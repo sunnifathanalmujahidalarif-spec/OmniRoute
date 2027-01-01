@@ -45,8 +45,8 @@ Ti ponudniki ponujajo nepovratna sredstva za registracijo ali promocijske kredit
 
 Ti ponudniki imajo** brezplačne stopnje** s posebnimi omejitvami:
 
-| Ponudnik                         | Brezplačna omejitev                                                                             | Modeli                                | Najboljše za |
-| -------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------- | ------------ |
+| Ponudnik                         | Brezplačna omejitev                                                                             | Najboljše za                          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------- |
 | **modeli GitHub**                | Revidirane skupne ocene ~ 18M tokens/month                                                      | Široko vrednotenje modela             |
 | **Objem obraza**                 | Majhen ponavljajoči se mesečni sklad                                                            | Poskusi in raznolikost modelov        |
 | **brezplačni modeli OpenRouter** | Skupni bazen, omejen na zahteve; opcijsko enkratno doplačilo poveča ponavljajoče se nadomestilo | Širok nadomestni katalog              |

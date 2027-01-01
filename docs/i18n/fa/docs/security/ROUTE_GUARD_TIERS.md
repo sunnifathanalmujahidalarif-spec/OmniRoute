@@ -14,53 +14,53 @@
 
 ### ردیف 1 — LOCAL_ONLY
 
-**اجرا شده توسط:** بررسی میزبان حلقه بک `isLocalOnlyPath(path)` →** دور زدن:** هیچ کدام به صورت پیش فرض زمانی که درخواست دارای یک کلید API معتبر با محدوده `manage` باشد، برای مسیرها در `LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES` حک کنید ( [به مدیریت حک کردن دامنه](#manage-scope-carve-out) مراجعه کنید).
+**اجرا شده توسط:** بررسی میزبان حلقه بک `isLocalOnlyPath(path)` →** دور زدن:** هیچ کدام به صورت پیش فرض حک کردن باریک برای مسیرها در `LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES` زمانی که درخواست یک کلید API معتبر با دامنه `manage` دارد ( [به مدیریت حک کردن دامنه](#manage-scope-carve-out) مراجعه کنید).
 
 این مسیرها فرآیندهای فرزند را ایجاد می کنند یا کد زمان اجرا را اجرا می کنند. قرار دادن آنها در معرض ترافیک غیرحلقه ای به مهاجمی که یک JWT معتبر (مثلاً از طریق یک تونل Cloudflared/Ngrok ) به دست آورده است، اجازه می دهد تا فرآیند تخم ریزی — یک کلاس CVE شناخته شده ( [GHSA-fhh6-4qxv-rpqj](https://github.com/advisories/GHSA-fhh6-4qxv-rpqj) ) را آغاز کند.
 
-**GHSA-fhh6-4qxv-rpqj چیست (کلاس حمله):** یک سرور management/agent یک نقطه پایانی را نشان می دهد که یک فرآیند فرعی را راه اندازی می کند (`npm install`، `node`، یک مرورگر، یک پروکسی، `git`، `tar`، ...). اگر آن نقطه پایانی از — خارج از میزبان قابل دسترسی باشد، زیرا اپراتور OmniRoute در پشت یک تونل nginx/Cloudflare/Tailscale قرار داده و JWT به بیرون درز کرده است، یا auth به اشتباه پیکربندی شده است — مهاجم «تماس یک API» را به «اجرای یک فرمان بر روی میزبان» (اجرای کد از راه دور) تبدیل میکند. OmniRoute این را با اجرای a می بندد** قبل از هر گونه بررسی اعتبار، بدون قید و شرط میزبان حلقه بک را بررسی کنید** در هر مسیری که قابلیت تخمریزی دارد: یک توکن نشتشده روی تونل هنوز نمیتواند به تخمریزی برسد.
+**GHSA-fhh6-4qxv-rpqj چیست (کلاس حمله):** یک سرور management/agent یک نقطه پایانی را نشان می دهد که یک فرآیند فرعی را راه اندازی می کند (`npm install`، `node`، یک مرورگر، یک پروکسی، `git`، `tar`، ...). اگر آن نقطه پایانی از — خارج از میزبان قابل دسترسی باشد، زیرا اپراتور OmniRoute در پشت یک تونل nginx/Cloudflare/Tailscale قرار داده و JWT به بیرون درز کرده است، یا auth به اشتباه پیکربندی شده است — مهاجم «تماس یک API» را به «اجرای یک فرمان بر روی میزبان» (اجرای کد از راه دور) تبدیل میکند. OmniRoute این را با اجرای a می بندد** قبل از هر گونه بررسی احراز هویت، میزبان حلقه بک را بدون قید و شرط بررسی کنید** در هر مسیری که قابلیت تخمریزی دارد: یک توکن نشتشده روی تونل هنوز نمیتواند به تخمریزی برسد.
 
 **مجموعه کامل LOCAL_ONLY.** منبع معتبر `LOCAL_ONLY_API_PREFIXES` / `LOCAL_ONLY_API_PATTERNS` در `src/server/authz/routeGuard.ts` است. جدول زیر وضعیت فعلی را منعکس می کند. دروازه `check-route-guard-membership` هر `route.ts` را تحت پیشوندهای spwn-capable برمیشمارد و در صورتی که فقط محلی طبقهبندی نشده باشد CI با شکست مواجه میشود.
 
-| پیشوند / الگو                                                                                            | چرا فقط محلی است                                                                                        |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `/api/mcp/`                                                                                              | سرور MCP — کنترل کننده های stdio bridges + SSE ایجاد می کند                                             |
-| `/api/cli-tools/runtime/`                                                                                | CLI tool زمان اجرا — کد افزونه دلخواه را اجرا می کند                                                    |
-| `/api/cli-tools/{omp,letta,grok-build,forge,jcode,qwen}-settings`                                        | نویسندگان تنظیمات هر ابزار که می توانند ابزار binaries/config روی هاست لمس کنند                         |
-| `/api/cli-tools/{claude,cline,codewhale,codex,crush,deepseek-tui,droid,kilo,openclaw,pi,smelt}-settings` | همان `getCliRuntimeStatus()` تخم ریزی شش خواهر و برادر بالا (GHSA-35fw-cv32-2373)                       |
-| `/api/cli-tools/{all-statuses,status,detect}`                                                            | کاوشگر موجودی CLI — تخم ریزی `command -v` / `--version` در هر ابزار (GHSA-35fw-cv32-2373)               |
-| `/api/cli-tools/antigravity-mitm`                                                                        | کنترل پروکسی Antigravity MITM (پراکسی سیستم spawns/points )                                             |
-| `/api/modality-bridge/video/`                                                                            | کاوشگر زمان اجرا پل ویدیویی و پل استخراج داخلی دقیق و مطمئن                                             |
-| `/api/services/`                                                                                         | خدمات جاسازی شده (9Router / CLIProxy / Bifrost / Mux / Dario) — `npm install` + spawn                   |
-| `/dashboard/providers/services/`                                                                         | معکوس پروکسی به UIs با سرویس جاسازی شده                                                                 |
-| `/api/tunnels/cloudflared`                                                                               | Installs/spawns باینری ابری                                                                             |
-| `/api/tunnels/tailscale/{install,enable,disable,login,start-daemon}`                                     | Installs/controls tailscaled روی میزبان                                                                 |
-| `/api/copilot/`                                                                                          | درایور LLM تأیید نشده — فقط CLI به طور پیشفرض                                                           |
-| `/api/tools/agent-bridge/`                                                                               | AgentBridge — سرور MITM ویرایش می کند + DNS                                                             |
-| `/api/tools/traffic-inspector/`                                                                          | Traffic Inspector — http-proxy listener + system proxy                                                  |
-| `/api/settings/mitm`                                                                                     | رهگیری MITM را فعال می کند (وضعیت پروکسی در سطح سیستم)                                                  |
-| `/api/issue-agent/`                                                                                      | عامل صدور — ابزارهای محلی را علیه مخزن ایجاد می کند                                                     |
-| `/api/plugins/`, `/api/plugins`                                                                          | افزونه های — load/execute از طریق `worker_threads` + `child_process`                                    |
-| `/api/middleware/`                                                                                       | کد اپراتور میان افزار کاربر — loads/executes در حال پردازش است                                          |
-| `/api/system/version`                                                                                    | بهروزرسانی خودکار (فقط POST ؛ مستثنی از GET/HEAD/OPTIONS ) — تولید `git checkout` + `npm install` میکند |
-| `/api/db-backups/exportAll`                                                                              | `tar` برای بایگانی صادرات ایجاد می کند                                                                  |
-| `/api/local/`                                                                                            | لانچرهای محلی 1-کلیک کنید (Redis today) — podman/docker را ایجاد می کند                                 |
-| `/api/headroom/start`, `/api/headroom/stop`                                                              | چرخه حیات پراکسی Headroom — پایتون CLI را ایجاد می کند / PID را سیگنال می دهد                           |
-| `/api/jobs`, `/api/jobs/`                                                                                | Job runner control — کارهای برنامه ریزی شده سمت میزبان را اجرا می کند                                   |
-| `/api/oauth/cursor/auto-import`                                                                          | `execFile("which", ["cursor"])` قبل از واردات اعتبار                                                    |
-| `/api/oauth/kiro/auto-import`                                                                            | فایل های اعتبار Kiro CLI را از میزبان می خواند                                                          |
-| `/api/oauth/cliproxy-import`                                                                             | فایل های CLIProxyAPI auth را از هاست می خواند و آنها را به عنوان اتصال وارد می کند                      |
-| `/api/skills/collect/`                                                                                   | مجموعه مهارت — detects/installs ابزار محلی                                                              |
-| `/api/skills/install`, `/api/skills/executions`                                                          | Skill handler ثبت نام + اعدام — رسیدن به sandbox ظروف تخم ریزی (GHSA-jx89)                              |
-| `/api/discovery/`                                                                                        | کاوشگرهای محلی کشف network/provider                                                                     |
-| `/api/vnc-session` (`VNC_ROUTE_PREFIX`)                                                                  | یک جلسه سرسخت مرورگر + VNC برای ورودهای تعاملی ایجاد می کند                                             |
-| `/api/acp/agents`                                                                                        | ACP — باینری های عامل CLI محلی را کشف و تولید می کند                                                    |
-| `/api/resilience/connections`                                                                            | JSON انعطاف پذیری هر حساب (سرد شدن، شکن، قفل کردن). داشبورد HTML فقط محلی نیست.                         |
-| `/api/providers/cursor/agent-availability`                                                               | داشبورد نصب-اشارت چک — تولید `cursor-agent status --format json`                                        |
-| `/api/providers/{id}/login` (regex)                                                                      | یک Playwright Chromium را برای ورود به وب کوکی راه اندازی می کند                                        |
-| `/api/providers/volcengine-plan/connect` (regex)                                                         | ورود به سیستم خودکار phone/SMS مبتنی بر جلسه + به صورت دستی جریان سرفول ( Playwright)                   |
-| `/api/providers/{id}/refresh-cursor` (regex)                                                             | دستی تجدید جلسه Cursor — nudges `cursor-agent`                                                          |
-| `/api/providers/{id}/chatgpt-web-codex-doctor` (regex)                                                   | نصب Codex CLI محلی را تشخیص می دهد (باینری را ایجاد می کند)                                             |
+| پیشوند / الگو                                                                                            | چرا فقط محلی است                                                                                           |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `/api/mcp/`                                                                                              | سرور MCP — کنترل کننده های stdio bridges + SSE ایجاد می کند                                                |
+| `/api/cli-tools/runtime/`                                                                                | CLI tool زمان اجرا — کد افزونه دلخواه را اجرا می کند                                                       |
+| `/api/cli-tools/{omp,letta,grok-build,forge,jcode,qwen}-settings`                                        | نویسندگان تنظیمات هر ابزار که می توانند ابزار binaries/config روی هاست لمس کنند                            |
+| `/api/cli-tools/{claude,cline,codewhale,codex,crush,deepseek-tui,droid,kilo,openclaw,pi,smelt}-settings` | همان `getCliRuntimeStatus()` تخم ریزی شش خواهر و برادر بالا (GHSA-35fw-cv32-2373)                          |
+| `/api/cli-tools/{all-statuses,status,detect}`                                                            | کاوشگر موجودی CLI — تخم ریزی `command -v` / `--version` در هر ابزار (GHSA-35fw-cv32-2373)                  |
+| `/api/cli-tools/antigravity-mitm`                                                                        | کنترل پروکسی Antigravity MITM (پراکسی سیستم spawns/points )                                                |
+| `/api/modality-bridge/video/`                                                                            | کاوشگر زمان اجرا پل ویدیویی و پل استخراج داخلی دقیق و مطمئن                                                |
+| `/api/services/`                                                                                         | خدمات جاسازی شده (9Router / CLIProxy / Bifrost / Mux / Dario) — `npm install` + spawn                      |
+| `/dashboard/providers/services/`                                                                         | معکوس پروکسی به UIs با سرویس جاسازی شده                                                                    |
+| `/api/tunnels/cloudflared`                                                                               | Installs/spawns باینری ابری                                                                                |
+| `/api/tunnels/tailscale/{install,enable,disable,login,start-daemon}`                                     | Installs/controls tailscaled روی میزبان                                                                    |
+| `/api/copilot/`                                                                                          | درایور LLM تأیید نشده — فقط CLI به طور پیشفرض                                                              |
+| `/api/tools/agent-bridge/`                                                                               | AgentBridge — سرور MITM ویرایش می کند + DNS                                                                |
+| `/api/tools/traffic-inspector/`                                                                          | Traffic Inspector — http-proxy listener + system proxy                                                     |
+| `/api/settings/mitm`                                                                                     | رهگیری MITM را فعال می کند (وضعیت پروکسی در سطح سیستم)                                                     |
+| `/api/issue-agent/`                                                                                      | عامل صدور — ابزارهای محلی را علیه مخزن ایجاد می کند                                                        |
+| `/api/plugins/`, `/api/plugins`                                                                          | افزونه های — load/execute از طریق `worker_threads` + `child_process`                                       |
+| `/api/middleware/`                                                                                       | کد اپراتور میان افزار کاربر — loads/executes در حال پردازش است                                             |
+| `/api/system/version`                                                                                    | به روز رسانی خودکار (فقط POST ؛ مستثنی از GET/HEAD/OPTIONS ) — تولید `git checkout` + `npm install` می کند |
+| `/api/db-backups/exportAll`                                                                              | `tar` برای بایگانی صادرات ایجاد می کند                                                                     |
+| `/api/local/`                                                                                            | لانچرهای محلی 1-کلیک کنید (Redis today) — podman/docker را ایجاد می کند                                    |
+| `/api/headroom/start`, `/api/headroom/stop`                                                              | چرخه حیات پراکسی Headroom — پایتون CLI را ایجاد می کند / PID را سیگنال می دهد                              |
+| `/api/jobs`, `/api/jobs/`                                                                                | Job runner control — کارهای برنامه ریزی شده سمت میزبان را اجرا می کند                                      |
+| `/api/oauth/cursor/auto-import`                                                                          | `execFile("which", ["cursor"])` قبل از واردات اعتبار                                                       |
+| `/api/oauth/kiro/auto-import`                                                                            | فایل های اعتبار Kiro CLI را از میزبان می خواند                                                             |
+| `/api/oauth/cliproxy-import`                                                                             | فایل های CLIProxyAPI auth را از هاست می خواند و آنها را به عنوان اتصال وارد می کند                         |
+| `/api/skills/collect/`                                                                                   | مجموعه مهارت — detects/installs ابزار محلی                                                                 |
+| `/api/skills/install`, `/api/skills/executions`                                                          | Skill handler ثبت نام + اعدام — رسیدن به sandbox container spawn (GHSA-jx89)                               |
+| `/api/discovery/`                                                                                        | کاوشگرهای محلی کشف network/provider                                                                        |
+| `/api/vnc-session` (`VNC_ROUTE_PREFIX`)                                                                  | یک جلسه سرسخت مرورگر + VNC برای ورودهای تعاملی ایجاد می کند                                                |
+| `/api/acp/agents`                                                                                        | ACP — باینری های عامل CLI محلی را کشف و تولید می کند                                                       |
+| `/api/resilience/connections`                                                                            | JSON انعطاف پذیری هر حساب (سرد شدن، شکن، قفل کردن). داشبورد HTML فقط محلی نیست.                            |
+| `/api/providers/cursor/agent-availability`                                                               | داشبورد نصب-اشارت چک — تولید `cursor-agent status --format json`                                           |
+| `/api/providers/{id}/login` (regex)                                                                      | یک Playwright Chromium را برای ورود به وب کوکی راه اندازی می کند                                           |
+| `/api/providers/volcengine-plan/connect` (regex)                                                         | ورود به سیستم خودکار + مبتنی بر جلسه phone/SMS به صورت دستی (Spawns Playwright)                            |
+| `/api/providers/{id}/refresh-cursor` (regex)                                                             | دستی تجدید جلسه Cursor — nudges `cursor-agent`                                                             |
+| `/api/providers/{id}/chatgpt-web-codex-doctor` (regex)                                                   | نصب Codex CLI محلی را تشخیص می دهد (باینری را ایجاد می کند)                                                |
 
 **پاسخ به تخلف:** `403 LOCAL_ONLY`
 
@@ -98,11 +98,11 @@
 
 - را باز کنید** موجودی مجوز** در `/dashboard/settings/security`: فهرست پیشوند LOCAL_ONLY زنده را ارائه میکند، که پیشوندها قابل دور زدن هستند، و مجموعه زمان کامپایل spawn-capable ("نمیتوان قابل دور زدن شد") را تنظیم کرد.
 - سیاهههای مربوط به پروکسی معکوس / دسترسی خود را برای پیشوندهای بالا جفت شده با یک آدرس کلاینت غیر حلقه بک بگیرید. هر ضربه ای که `200` را به جای `403 LOCAL_ONLY` برگرداند به این معنی است که پروکسی مشتری واقعی را پنهان می کند IP — پروکسی را تعمیر می کند.
-- یک `403 LOCAL_ONLY` در گزارشهای OmniRoute برای یکی از این مسیرها، نگهبانی است که طبق خواسته کار میکند، نه یک خطا برای سرکوب.
+- یک `403 LOCAL_ONLY` در گزارشهای OmniRoute برای یکی از این مسیرها، نگهبانی است که طبق برنامه کار میکند، نه یک خطا برای سرکوب.
 
 #### مسیرهای قابل دسترسی از راه دور با دروازه کاوشگر تماس سایت
 
-برخی از مسیرها باید از داشبورد راه دور قابل دسترسی باشند، اما یک کاوشگر سمت میزبان (`which <binary>`، `<binary> --version`، `tailscale status --json`) برای تماسگیرندگان محلی اجرا کنند. آنها LOCAL_ONLY نیستند برای `GET`; در عوض، کنترلکننده حکم همتای مورد اعتماد را با `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) میخواند و فقط کاوشگر را برای تماسگیرندگان `loopback` / `lan` اجرا میکند. یک تماس گیرنده `remote` همان شکل پاسخ ساخته شده از منابع غیر تخم ریزی شده (وضعیت پایدار، تنظیمات، بررسی های fs)، `probed: false` پرچمدار را دریافت می کند.
+برخی از مسیرها باید از داشبورد راه دور قابل دسترسی باشند اما یک کاوشگر سمت میزبان (`which <binary>`، `<binary> --version`، `tailscale status --json`) برای تماسگیرندگان محلی اجرا شود. آنها LOCAL_ONLY نیستند برای `GET`; در عوض، کنترلکننده حکم همتای مورد اعتماد را با `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) میخواند و فقط کاوشگر را برای تماسگیرندگان `loopback` / `lan` اجرا میکند. یک تماس گیرنده `remote` همان شکل پاسخ ساخته شده از منابع غیر تخم ریزی (وضعیت پایدار، تنظیمات، بررسی های fs)، `probed: false` پرچمدار را دریافت می کند.
 
 | مسیر                                                             | کاوشگر برای تماس گیرندگان راه دور رد شد                                   |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -113,7 +113,7 @@
 | `GET /api/tunnels/tailscale`, `GET /api/tunnels/tailscale/check` | `which tailscale`, `tailscale status/funnel --json`, `which brew`         |
 | `GET /api/tunnels/cloudflared` (دریافت مستثنی از LOCAL_ONLY)     | جستجوی `which cloudflared` PATH                                           |
 
-یک مسیر خواندن جدید که میزبان را بررسی میکند از همان الگو پیروی میکند، یا به طور کامل LOCAL_ONLY طبقهبندی میشود.
+یک مسیر خواندن جدید که میزبان را بررسی میکند از همان الگوی پیروی میکند یا به طور کامل LOCAL_ONLY طبقهبندی میشود.
 
 ### ردیف 2 — ALWAYS_PROTECTED
 
@@ -131,6 +131,7 @@
 | `/api/providers/health-autopilot/actions` | اقدامات اصلاحی خلبان خودکار را اجرا می کند                            |
 | `/api/settings/obsidian`                  | اعتبارات WebDAV قابل استفاده مجدد را برای هر ریشه طاق ضرابخانه می زند |
 | `/api/relay/tokens`                       | ضرابخانه، فهرست، ویرایش و ابطال نشانه های رله                         |
+| `/api/cli/tokens`                         | توکن های دسترسی CLI را ایجاد، فهرست و لغو می کند                      |
 | `/api/agent-skills/generate`              | پوشه های مهارت را روی هاست می نویسد و هرس می کند                      |
 | `/api/skills/marketplace/install`         | برای هر کلید یک مهارت جهانی نصب می کند                                |
 | `/api/skills/skillssh/install`            | برای هر کلید یک مهارت جهانی نصب می کند                                |
@@ -139,7 +140,7 @@
 | `/api/cli-tools/hermes-agent-settings`    | پیکربندی عامل هرمس را می نویسد                                        |
 | `/api/cli-tools/backups`                  | بک آپ های پیکربندی CLI را بازیابی و حذف می کند                        |
 | `/api/log-export`                         | گزارش های تماس را به مقصدی پیکربندی شده ارسال می کند                  |
-| `/api/restart`                            | فرآیند سرور را مجدداً راه اندازی می کند                               |
+| `/api/restart`                            | فرآیند سرور را مجدداً راه اندازی می کند                                |
 
 **پاسخ به تخلف:** `401 Authentication required`
 
@@ -147,9 +148,9 @@
 
 #### صادرات و بازیابی اعتبارنامه فقط برای اپراتور انجام می شود
 
-سطح بالا فقط تصمیم می گیرد که آیا اعتبار _some_ مورد نیاز است یا خیر. مسیرهایی که اعتبارنامههای ذخیرهشده را دانلود میکنند، چک دوم را در کنترلکننده اضافه میکنند: `GET /api/settings/export-json` (اتصالات ارائهدهنده رمزگشایی شده و کلیدهای API خام)، `GET /api/db-backups/export` (فایل SQLite ) و `GET /api/db-backups/exportAll` (بایگانی کامل) `requireOperatorCredential()` (`src/lib/api/operatorCredential.ts`) را فراخوانی میکنند. این یک جلسه داشبورد، موضوع CLI محلی، یا نمونهای با غیرفعال بودن ورود به API `403` هر دامنهای (از جمله `manage` و `admin`) و به نشانههای دسترسی `oma_` پاسخ میدهد. همتاهای مخرب همان مرز را دارند: `POST /api/db-backups/import` ( `.sqlite` آپلود شده، `dryRun=true` شامل)، `POST /api/db-backups` (بازیابی نسخه پشتیبان ذخیره شده توسط id) و `POST /api/settings/import-json` (بازیابی قدیمی JSON ) جایگزین پایگاه داده زنده یا کل مجموعه settings/connections/API-key میشوند، بنابراین اعتبار ماشین نیز نمیتواند آنها را فعال کند. از بین بردن نقاط بازیابی همان مرز را دارد: `DELETE /api/db-backups` (پاکسازی — آخرین N/D را قدیمیتر از روز D نگه میدارد) و `PATCH /api/db-backups` (تنظیمات حفظ)، زیرا حفظ ماندگار دقیقاً همان چیزی است که `cleanupDbBackups()` بعد از هر پشتیبانگیری خودکار اعمال میشود (`src/lib/db/backup.ts`)، بنابراین اعتبار دستگاهی که میتواند `keepLatest: 1` ذخیره کند، همه چیز را در عکس بعدی هرس میکند. فهرست کردن و ایجاد پشتیبان (`GET`/`PUT /api/db-backups`) اعتبار مدیریت عادی را حفظ می کند. صدور توکن همگامسازی (`POST /api/sync/tokens`) از همان کمککننده، بهعلاوه توکن سرویس داخلی حلقهبک مورد اعتماد استفاده میکند.
+سطح بالا فقط تصمیم می گیرد که آیا اعتبار _some_ مورد نیاز است یا خیر. مسیرهایی که اعتبارنامههای ذخیرهشده را دانلود میکنند، چک دوم را در کنترلکننده اضافه میکنند: `GET /api/settings/export-json` (اتصالات ارائهدهنده رمزگشایی شده و کلیدهای API خام)، `GET /api/db-backups/export` (فایل SQLite ) و `GET /api/db-backups/exportAll` (بایگانی کامل) `requireOperatorCredential()` (`src/lib/api/operatorCredential.ts`) را فراخوانی میکنند. این یک جلسه داشبورد، موضوع CLI محلی، یا نمونهای با غیرفعال بودن ورود به API `403` هر دامنهای (از جمله `manage` و `admin`) و به نشانههای دسترسی `oma_` پاسخ میدهد. همتاهای مخرب همان مرز را دارند: `POST /api/db-backups/import` ( `.sqlite` آپلود شده، `dryRun=true` شامل)، `POST /api/db-backups` (بازیابی نسخه پشتیبان ذخیره شده توسط id) و `POST /api/settings/import-json` (بازیابی قدیمی JSON ) جایگزین پایگاه داده زنده یا کل مجموعه settings/connections/API-key میشوند، بنابراین اعتبار ماشین نیز نمیتواند آنها را فعال کند. از بین بردن نقاط بازیابی همان مرز را دارد: `DELETE /api/db-backups` (پاکسازی — آخرین N/D را قدیمیتر از روز D نگه میدارد) و `PATCH /api/db-backups` (تنظیمات حفظ)، زیرا حفظ ماندگار دقیقاً همان چیزی است که `cleanupDbBackups()` بعد از هر پشتیبانگیری خودکار اعمال میشود (`src/lib/db/backup.ts`)، بنابراین اعتبار دستگاهی که میتواند `keepLatest: 1` ذخیره کند، همه چیز را در عکس بعدی هرس میکند. فهرست کردن و ایجاد پشتیبان (`GET`/`PUT /api/db-backups`) اعتبار مدیریت عادی را حفظ می کند. صدور توکن همگامسازی (`POST /api/sync/tokens`) از همان کمککننده بهعلاوه توکن سرویس داخلی حلقهبک مورد اعتماد استفاده میکند.
 
-### بوت استرپ تازه نصب شده — فقط با loopback توسط peer واقعی است نه `Host`
+### بوت استرپ تازه نصب شده — فقط با حلقه بک توسط peer واقعی است نه `Host`
 
 بدون رمز عبور مدیریتی پیکربندی شده (و بدون `INITIAL_PASSWORD`)، `isAuthRequired()` در `src/shared/utils/apiAuth.ts` بوت استرپ ناشناس را باز نگه می دارد** فقط برای همتایان حلقه بک** . Loopback از طریق سیگنالهای همتای مورد اعتماد به ترتیب تعیین میشود: همتای TCP واقعی مهر و موم شده (`PEER_IP_HEADER` + `VIA_PROXY_HEADER`، آنچه خطمشی میبیند)، حکم `AUTHZ_HEADER_PEER_LOCALITY` خود خط لوله (آنچه که گردانندگان مسیر میبینند، فقط زمانی که `OMNIROUTE_PEER_STAMP_TOKEN` تنظیم شده است قابل اعتماد است)، یا یک همتای سوکت واقعی برای تماسگیرندگان مستقیم. `Host` / `nextUrl.hostname` هرگز مورد مشورت قرار نمیگیرند، و اولین نوشتن رمز عبور (`POST /api/settings/require-login`) به جای باز بودن برای هر همتای شبکه (GHSA-7pq4-8pvv-rx7r) تحت یک محدودیت قرار دارد. `managementPolicy` حکم `peerContext` خود را به صراحت پایین میآورد، بنابراین سرصفحههای درخواست ORIGINAL (پیش نوار) هرگز درباره آن تصمیم نمیگیرند.
 

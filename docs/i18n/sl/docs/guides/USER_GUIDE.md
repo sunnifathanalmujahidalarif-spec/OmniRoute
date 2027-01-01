@@ -10,24 +10,24 @@ Celovit vodnik za konfiguriranje ponudnikov, ustvarjanje kombinacij, integracijo
 
 ---
 
-## Kazalo vsebine
+## Kazalo
 
-- [Pregled cen](#-pricing-at-a-glance)
+- [Cene na prvi pogled](#-pricing-at-a-glance)
 - [Primeri uporabe](#-use-cases)
 - [Nastavitev ponudnika](#-provider-setup)
 - [Integracija CLI](#-cli-integration)
-- [Uvajanje](#-deployment)
+- [Razporeditev](#-deployment)
 - [Razpoložljivi modeli](#-available-models)
 - [Napredne funkcije](#-advanced-features)
 - [Samodejno usmerjanje (brez konfiguracije)](#-auto-routing-zero-config)
 - [Integracija MCP in A2A](#-mcp--a2a-integration)
-- [Sistem veščin](#-skills-system)
+- [Sistem spretnosti](#-skills-system)
 - [Pomnilniški sistem](#-memory-system)
-- [Spletni kavlji](#-webhooks)
-- [Agenti v oblaku](#-cloud-agents)
-- [Programsko upravljanje](#-programmatic-management)
+- [Webhooks](#-webhooks)
+- [Agenti v oblaku](#️-cloud-agents)
+- [Programsko upravljanje](#️-programmatic-management)
 - [Notranji CLI](#-internal-cli)
-- [Namizna aplikacija (Electron)](#-desktop-application-electron)
+- [Namizna aplikacija (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -237,6 +237,8 @@ Modeli: kr/claude-sonnet-4.5, kr/claude-haiku-4.5
 
 Kombinirane karte lahko prerazporedite neposredno v** → na armaturni plošči** tako, da povlečete ročaj na vsaki kartici. Naročilo je shranjeno v SQLite in obnovljeno ob ponovnem nalaganju.
 
+Za kombinacijo brez ciljev klepeta njena kartica prikazuje število ciljev, konfiguriranih za vsako pot zmožnosti, ki ni prazna. Urejanje se odpre v klepetu, če ima cilje, sicer pa v prvi konfigurirani zmožnosti. V vodenem načinu stopnja Koraki prikazuje cilje izbrane poti; preklapljanje zmožnosti iz korakov ohranja to stopnjo odprto.
+
 ### Poiščite ponudnika, model ali račun
 
 V možnosti Ustvari ali Uredi kombinacijo izbirniki ponudnika, modela, računa in kombiniranih sklicev po korakih vključujejo lokalno iskalno polje. Iščite po prikazanem imenu, identifikatorju, vzdevku ponudnika ali viru modela, nato kliknite rezultat ali uporabite puščične tipke in Enter. Več iskalnih izrazov se mora ujemati. Če izbrišete iskanje ali pritisnete Escape, ostane izbrana vrednost nespremenjena.
@@ -354,7 +356,7 @@ Model: cc/claude-opus-4-7
 ### Globalna namestitev npm (priporočeno)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 
 # Create config directory
 mkdir -p ~/.omniroute
@@ -368,7 +370,7 @@ omniroute
 omniroute --port 3000
 ```
 
-CLI samodejno naloži `.env` iz `~/.omniroute/.env` ali `./.env`. `./.env` v delovnem imeniku lahko nastavi le kratek seznam dovoljenih ključev (`REQUIRE_API_KEY`, področne nastavitve, časovni pas in barvne nastavitve, ne pa vrat); vse ostalo daj v `~/.omniroute/.env`. Oglejte si [pogodbe o lansiranju CLI](CLI-LAUNCH-CONTRACTS.md#working-directory-env).
+CLI samodejno naloži `.env` iz `~/.omniroute/.env` ali `./.env`. `./.env` v delovnem imeniku lahko nastavi samo kratek seznam dovoljenih ključev (`REQUIRE_API_KEY`, področne nastavitve, časovni pas in barvne nastavitve, ne pa vrat); vse ostalo daj v `~/.omniroute/.env`. Oglejte si [pogodbe o lansiranju CLI](CLI-LAUNCH-CONTRACTS.md#working-directory-env).
 
 ### Način pladnja
 
@@ -521,60 +523,60 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	# Determine target CPU arch for node-gyp
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  # Determine target CPU arch for node-gyp
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	# 1) Install all deps – skip scripts
-	NODE_ENV=development npm ci --ignore-scripts
+  # 1) Install all deps – skip scripts
+  NODE_ENV=development npm ci --ignore-scripts
 
-	# 2) Build the Next.js standalone bundle
-	npm run build
+  # 2) Build the Next.js standalone bundle
+  npm run build
 
-	# 3) Copy static assets into standalone
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  # 3) Copy static assets into standalone
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	# 4) Compile better-sqlite3 native binding
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  # 4) Compile better-sqlite3 native binding
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	# 5) Place the compiled binding into the standalone bundle
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  # 5) Place the compiled binding into the standalone bundle
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	# 6) Remove arch-specific sharp bundles
-	rm -rf .next/standalone/node_modules/@img
+  # 6) Remove arch-specific sharp bundles
+  rm -rf .next/standalone/node_modules/@img
 
-	# 7) Copy pino runtime deps omitted by Next.js static analysis:
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  # 7) Copy pino runtime deps omitted by Next.js static analysis:
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	# Prevent removal of empty Next.js app router dirs by the post-install hook
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  # Prevent removal of empty Next.js app router dirs by the post-install hook
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -582,11 +584,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 
@@ -653,7 +655,7 @@ Za celotno referenco spremenljivk okolja glejte [README](../README.md).
 
 **xAI (`xai/`)** — Grok izvirno: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — gostuje v EU: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (upokoji se 30. 4. 2027; uporabite `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral umakne Codestral 31. 12. 2026; OmniRoute ga zavrne s 410 od tega datuma)
+**Mistral (`mistral/`)** — gostuje v EU: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (upokoji se 30. 4. 2027; uporabite `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral upokoji Codestral 31. 12. 2026; OmniRoute ga zavrne s 410 od tega datuma)
 
 **Zmedenost (`pplx/`)** — Iskalno razširjeno: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -673,7 +675,7 @@ Za celotno referenco spremenljivk okolja glejte [README](../README.md).
 
 **Gemini (Google Cloud `gemini/`)** : sinhronizirano v živo po ključu API z Google — ni statičnega seznama. Priključite ključ** Nadzorna plošča Ponudniki →** potem uporabite** Razpoložljivi modeli** za uvoz trenutnega kataloga (npr. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
 
-#### Vertex AI s privzetimi poverilnicami aplikacije
+### Vertex AI s privzetimi poverilnicami aplikacije
 
 ADC je privzeto izklopljen. Najprej nastavite `OMNIROUTE_VERTEX_ADC=true` na strežniku: omogoča, da povezava Vertex brez ključa uporablja lastno identiteto Google Cloud gostitelja OmniRoute.
 
@@ -684,7 +686,7 @@ gcloud auth application-default login
 export GOOGLE_CLOUD_PROJECT=my-vertex-project
 ```
 
-Zaženite OmniRoute s tem okoljem. noter** Ponudniki nadzorne plošče →** , dodajte a** Vertex AI** oz** Partnerji Vertex AI** povezava. Pustite polje poverilnic prazno, vnesite projekt Google Cloud ID če želite preglasiti projekt strežnika, in izberite regijo. Privzeta regija je `us-central1`. Uporaba** Preverite** da potrdite, da lahko strežnik pred shranjevanjem pridobi žeton.
+Zaženite OmniRoute s tem okoljem. notri** Ponudniki nadzorne plošče →** , dodajte a** Vertex AI** oz** Partnerji Vertex AI** povezava. Pustite polje poverilnic prazno, vnesite projekt Google Cloud ID če želite preglasiti projekt strežnika, in izberite regijo. Privzeta regija je `us-central1`. Uporaba** Preverite** da potrdite, da lahko strežnik pred shranjevanjem pridobi žeton.
 
 Priložen ključ API ali poverilnica storitvenega računa ima prednost. Ko je polje prazno, OmniRoute preveri `GOOGLE_APPLICATION_CREDENTIALS` za servisni račun ali datoteko JSON pooblaščenega uporabnika, nato lokalno datoteko ADC ki jo je ustvaril gcloud, in nato priložen servisni račun v Google Cloud. Zaženite gcloud, kjer lahko proces OmniRoute prebere svojo datoteko ADC. Za oddaljeni strežnik ali vsebnik navedite poverilnice v tem okolju.
 
@@ -718,7 +720,7 @@ Ali pa uporabite nadzorno ploščo:** Ponudniki → [ponudnik] → modeli po mer
 
 Opombe:
 
-- ponudnika OpenRouter in OpenAI/Anthropic-compatible se upravlja iz** Razpoložljivi modeli** samo. Ročno dodajanje, uvoz in samodejno sinhroniziranje vsega na istem seznamu razpoložljivih modelov, zato za te ponudnike ni ločenega razdelka za modele po meri.
+- ponudnika OpenRouter in OpenAI/Anthropic-compatible se upravlja iz** Razpoložljivi modeli** samo. Ročno dodajanje, uvoz in samodejno sinhroniziranje vsega na istem seznamu razpoložljivih modelov, tako da za te ponudnike ni ločenega razdelka za modele po meri.
 - The** Modeli po meri** je namenjen ponudnikom, ki ne izpostavljajo upravljanih uvozov razpoložljivega modela.
 
 ### Vgrajena Anthropic s končno točko sporočil po meri
@@ -726,6 +728,16 @@ Opombe:
 Za pošiljanje vgrajenega**Anthropic** Povezava s ključem API prek prehoda, uredite povezavo, izberite** Napredno: preglasi osnovni URL** in vnesite celotno končno točko prehoda za sporočila, na primer `https://gateway.example/v1/messages?deployment=blue`. OmniRoute uporablja ta URL za zahteve in za preverjanje povezave. `beta=true` doda le, če poizvedba nima parametra `beta`, preostanek poizvedbe pa pusti kot napisan, tako da podpisani URL še naprej deluje. URL, ki ne razčlenjuje ali ni `http` ali `https`, ne uspe izvesti zahteve, namesto da bi se vrnil na `api.anthropic.com`.
 
 Končna točka velja samo za ključe API. Žeton OAuth Claude (`sk-ant-oat…`) na tej povezavi ohranja lastno končno točko Anthropic. Nastavitveni žetoni pripadajo ponudniku kode Claude, glejte [Koda Claude z žetonom `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+
+### Amazon zaščitne ograje Bedrock
+
+Če želite uporabiti zaščitno ograjo Bedrock za vsako zahtevo za klepet povezave, vstavite te ključe v njen `providerSpecificData` (na primer prek `PUT /api/providers/{id}`). Nadzorna plošča nima polja zanje:
+
+- `guardrailIdentifier`: zaščitna ograja ID ali ARN. Brez tega se nobena zaščitna ograja ne pošlje.
+- `guardrailVersion`: različica za uporabo. Privzeta vrednost je `DRAFT`.
+- `guardrailTrace`: `enabled`, `disabled` ali `enabled_full`. To ni obvezno.
+
+Zaščitna ograja pokriva klepet, s pretakanjem ali brez njega. Ne zajema vdelav.
 
 ### Ponudniki po meri, združljivi z OpenAI
 
@@ -756,7 +768,7 @@ Ti ključi gredo v `providerSpecificData` povezave (na primer prek `PUT /api/pro
 
 - `toolNameMaxLength` (celo število, 1–1024) — za povezave, združljive s formatom klepeta OpenAI, katerih prehod zavrača dolga imena orodij. Daljša imena se pošljejo kot kratki vzdevki in obnovijo v odgovoru. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go in Muse Code že imajo vzdevke, ki vsebujejo več kot 64 znakov brez nastavitve. Vrednost povezave nadomesti privzeto vrednost Azure OpenAI /Azure AI Foundry (povezava Azure za strožjim prehodom) in nastavi omejitev za združljivo vozlišče po meri; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go in Muse Code ohranjajo svojo omejitev registra in jo ignorirajo.
 - `quotaEndpoint` — končna točka quota/credits prehoda, branje za trak s kvotami na nadzorni plošči in usmerjanje, ki upošteva kvote. Deluje na povezavah, združljivih z OpenAI in Anthropic; polna oblika je dokumentirana v `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: nastavite ga na `"openai-format"`, da ohranite odjemalske označevalce `cache_control` v zahtevah v formatu OpenAI za navzgornje tokove, ki jih sprejemajo, kot so LiteLLM ali posredniki, združljivi z Anthropic. Privzeto je izklopljen. Povezave, združljive z OpenAI, ga imajo tudi na nadzorni plošči, kot** Prehod nadzora predpomnilnika** v pogovornih oknih Dodaj in Uredi povezavo. Ta možnost sama po sebi ni dovolj. z** Nadzor predpomnilnika odjemalca** na samodejno (privzeto) se označevalci ohranijo samo za zahteve kode Claude in le, če povezava tudi nastavi `cache.supportsPromptCaching` na `true`, kot v spodnjem primeru. Da jih obdržite za vsako stranko, izberite** Vedno ohrani** namesto tega. `PUT` nadomesti celoten objekt `cache`, zato pošljite oba ključa.
+- `cache.cacheControlPassthrough`: nastavite ga na `"openai-format"`, da ohranite odjemalske označevalce `cache_control` v zahtevah v formatu OpenAI za navzgornje tokove, ki jih sprejemajo, kot so LiteLLM ali posredniki, združljivi z Anthropic. Privzeto je izklopljen. Povezave, združljive z OpenAI, ga imajo tudi na nadzorni plošči, kot** Prehod nadzora predpomnilnika** v pogovornih oknih Dodaj in Uredi povezavo. Ta možnost sama po sebi ni dovolj. z** Nadzor predpomnilnika odjemalca** na samodejno (privzeto) se označevalci ohranijo le, če povezava tudi nastavi `cache.supportsPromptCaching` na `true`, kot v spodnjem primeru. Če jih želite obdržati brez tega ključa, pustite prehod vključen in nastavite** Nadzor predpomnilnika odjemalca** do** Vedno ohrani** . `PUT` nadomesti celoten objekt `cache`, zato pošljite oba ključa.
 
 ```json
 {
@@ -838,7 +850,7 @@ Vrne modele, razvrščene po ponudnikih s tipi (`chat`, `embedding`, `image`).
 
 - Sinhronizirajte ponudnike, kombinacije in nastavitve med napravami
 - Samodejna sinhronizacija v ozadju s časovno omejitvijo + fail-fast
-- Raje `NEXT_PUBLIC_BASE_URL`/`NEXT_PUBLIC_CLOUD_URL` na strani strežnika v proizvodnji
+- Raje `NEXT_PUBLIC_BASE_URL`/`NEXT_PUBLIC_CLOUD_URL` na strani strežnika v produkciji
 
 ### Cloudflare hitri tunel
 
@@ -1018,9 +1030,10 @@ OmniRoute implementira odpornost na ravni ponudnika s petimi komponentami:
    - **Največ sočasnih zahtev** — Največje število sočasnih zahtev na račun
 
 2. **Ohladitev povezave** — Per-auth-type konfiguracija za eno povezavo po napakah, ki jih je mogoče znova poskusiti:
-   - **Osnovno ohlajanje** — Privzeto ohlajevalno okno za napake navzgor, ki jih je mogoče znova poskusiti
+   - **Osnovno ohlajanje** — Privzeto ohlajevalno okno za ponovne napake navzgor
    - **Uporabite namige za ponovni poskus navzgor** — Upošteva avtoritativne namige `Retry-After` ali ponastavitev, če so na voljo
    - **Največji koraki odmika** — Največja eksponentna stopnja odmika za ponavljajoče se okvare
+
 3. **Odklopnik ponudnika** — Sledi okvaram ponudnika od konca do konca, označi ponudnika, ki je degradiran pri konfiguriranem opozorilnem pragu, in odpre odklopnik, ko je dosežen konfigurirani prag odpovedi:
    - **Prag degradacije** — Zaporedne napake ponudnika pred vstopom v `DEGRADED`
    - **Prag napake** — Zaporedne napake ponudnika pred vstopom v `OPEN`
@@ -1066,7 +1079,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 **Preverjanje uvoza:** Uvožena datoteka je potrjena glede celovitosti (SQLite pragma check), zahtevanih tabel (`provider_connections`, `provider_nodes`, `combos`, `api_keys`) in velikosti (največ 100 MB).
 
-**Sistemski ključi API :** oba prenosa izpustita skrivnost sistemskih ključev API (ključev, ki jih funkcija strežnika ustvari in uporablja samo znotraj strežnika). Datoteka `.sqlite` in arhiv namesto tega vsebujeta oznako, ki ni tajna, tako da po uvozu prenesene datoteke teh ključev ni več mogoče uporabiti (`required_api_key_unavailable`) in funkcija, ki jih ima v lasti, mora povezati nov ključ. Obnovitev varnostne kopije strežnika z id (`POST /api/db-backups`) jih ohrani. Navadni ključi API se izvozijo kot prej.
+**Sistemski ključi API :** oba prenosa izpustita skrivnost sistemskih ključev API (ključev, ki jih funkcija strežnika ustvari in uporablja samo znotraj strežnika). Datoteka `.sqlite` in arhiv namesto tega vsebujeta oznako, ki ni skrivna, tako da po uvozu prenesene datoteke teh ključev ni več mogoče uporabiti (`required_api_key_unavailable`) in funkcija, ki jih ima v lasti, mora povezati nov ključ. Obnovitev varnostne kopije strežnika z id (`POST /api/db-backups`) jih ohrani. Navadni ključi API se izvozijo kot prej.
 
 **Primeri uporabe:**
 
@@ -1083,14 +1096,14 @@ Stran z nastavitvami je organizirana v** 7 zavihkov** za enostavno navigacijo:
 | Tab            | Vsebina                                                                                                                                                                                               |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Splošno**    | Orodja za sistemsko shranjevanje, privzeto vedenje, vidnost tunela končne točke                                                                                                                       |
-| **Videz**      | Kontrolniki teme (light/dark/system), vidnost stranske vrstice, preklopi plošč za kartice tunela Cloudflare/Tailscale/ngrok                                                                           |
+| **Videz**      | Kontrolniki teme (light/dark/system), vidnost stranske vrstice, preklopi plošče za kartice tunela Cloudflare/Tailscale/ngrok                                                                          |
 | **AI**         | Razmišljanje proračuna (prehod / samodejno odstranjevanje / po meri / prilagodljiv — glejte [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), globalni sistemski poziv, statistika predpomnilnika pozivov |
 | **Varnost**    | nastavitve Login/Password, nadzor dostopa IP, auth API za `/models`, blokiranje ponudnika, zaščita pred vstavljanjem                                                                                  |
 | **Usmerjanje** | Globalna strategija usmerjanja (Fill First / Round Robin / P2C / Random / Least Used / Cost Optimized), vzdevki modela z nadomestnimi znaki, nadomestne verige, privzete kombinacije                  |
 | **Odpornost**  | Čakalna vrsta zahtev, ohlajanje povezave, konfiguracija prekinitve ponudnika in vedenje čakanja na ohlajanje                                                                                          |
 | **Napredno**   | Globalna konfiguracija proxyja (HTTP/SOCKS5), preglasitve proxyja za posameznega ponudnika                                                                                                            |
 
-Splošno ne podvaja več beležk samo za branje in predpomnilnika. Nastavitve hrambe in optimizacije baze podatkov se ohranjajo prek `/api/settings/database`; ročno brisanje predpomnilnika uporablja `DELETE /api/cache`. Omejitve vrstic dnevnika zahtev in proxyja nadzirata `CALL_LOGS_TABLE_MAX_ROWS` in `PROXY_LOGS_TABLE_MAX_ROWS`.
+Splošno ne podvaja več beležk samo za branje in predpomnilnika. Nastavitve hrambe podatkovne baze in optimizacije se ohranjajo prek `/api/settings/database`; ročno brisanje predpomnilnika uporablja `DELETE /api/cache`. Omejitve vrstic dnevnika zahtev in proxyja nadzirata `CALL_LOGS_TABLE_MAX_ROWS` in `PROXY_LOGS_TABLE_MAX_ROWS`.
 
 ---
 
@@ -1113,7 +1126,7 @@ curl -X POST http://localhost:20128/api/usage/budget \
 curl http://localhost:20128/api/usage/budget
 ```
 
-**Sledenje stroškom:** Vsaka zahteva beleži uporabo žetonov in izračuna stroške z uporabo tabele cen. Oglejte si razčlenitve v** Uporaba nadzorne plošče →** po ponudniku, modelu in ključu API.
+**Sledenje stroškom:** Vsaka zahteva zabeleži uporabo žetona in izračuna stroške z uporabo tabele cen. Oglejte si razčlenitve v** Uporaba nadzorne plošče →** po ponudniku, modelu in ključu API.
 
 ---
 
@@ -1130,10 +1143,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` je izvirna pot Deepgram in potrebuje ključ Deepgram API. Če je konfiguriran samo OpenRouter, uporabite `openrouter/deepgram/nova-3`.
+Predpona izbere ponudnika. Ko ta ponudnik nima ključa, gre zahteva k prvemu povezanemu ponudniku, ki navaja isti model, tako da gre `deepgram/nova-3` prek OpenRouter, če ima samo OpenRouter ključ.
 
 **Pretvorba govora v besedilo (transkripcija)** ponudniki:
 
@@ -1144,6 +1157,10 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `nvidia/` (papagaj, kanarček)
 - `huggingface/` (šepetajoče različice)
 - `qwen/`
+- `lemonfox/` (šepet large-v3)
+- `speechflow/` (prebere zvok kot angleščino, razen če zahteva navaja jezik)
+- `voicegain/` (do 60 sekund zvoka)
+- `google-cloud-speech/` (približno ena minuta zvoka in brez MP3)
 
 **Pretvorba besedila v govor (`POST /v1/audio/speech`)** ponudniki:
 
@@ -1155,14 +1172,16 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `huggingface/`
 - `inworld/`
 - `cartesia/`
-- `playht/`
 - `kie/`
 - `aws-polly/`
 - `xiaomi-mimo/`
 - `coqui/`, `tortoise/`
 - `qwen/`
+- `speechify/`, `lemonfox/`, `unreal-speech/`, `rime/`
+- `typecast/`, `camb-ai/`, `smallest-ai/`, `google-cloud-tts/`
+- `tts-ai/` (vsak model razen `tts-ai/kokoro` potrebuje `voice` v zahtevi)
 
-Podprti zvočni formati za transkripcijo: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`. Izhodni formati TTS so odvisni od ponudnika (mp3, wav, opus, pcm, mulaw).
+Podprti zvočni formati za transkripcijo: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`. izhodni formati TTS so odvisni od ponudnika (mp3, wav, opus, pcm, mulaw).
 
 ---
 
@@ -1183,7 +1202,7 @@ Nastavite lahko globalne privzete kombinacije** Nadzorna plošča Nastavitve →
 
 Kombinirane optimizacije brez zakasnitve so opt-in. Pusti** Optimizacije brez zakasnitve** onemogočeno, da se prepreči, da bi te funkcije zakasnitve tekmovale z nadomestnimi cilji, preskakovale cilje na podlagi zgodovine TTFT ali stiskale nadomestne zahteve; omogočanje omogoča konfigurirano varovanje pred tveganjem, napovedne preskoke TTFT in proaktivno nadomestno stiskanje za zamenjavo zvestobe routing/request za nižjo zakasnitev repa.
 
-Onemogoči** Reasoning token buffer** ko navzgornji ponudniki zahtevajo stroge omejitve `max_tokens` / `maxOutputTokens`. Ko je omogočeno, kombinirano usmerjanje samo doda prostor za obrazložitveni model za modele z znano izhodno zgornjo mejo in pusti omejitev odjemalskega žetona nespremenjeno, ko bi vrednost varnega medpomnilnika presegla to zgornjo mejo. Če je omejitev odjemalca že nad znano omejitvijo, jo OmniRoute stisne do te omejitve, preden pošlje zahtevo navzgor.
+Onemogoči** Reasoning token buffer** ko navzgornji ponudniki zahtevajo stroge omejitve `max_tokens` / `maxOutputTokens`. Ko je omogočeno, kombinirano usmerjanje samo doda prostor za obrazložitveni model za modele z znano izhodno zgornjo mejo in pusti omejitev odjemalskega žetona nespremenjeno, ko bi varna medpomnilniška vrednost presegla to zgornjo mejo. Če je omejitev odjemalca že nad znano omejitvijo, jo OmniRoute stisne do te omejitve, preden pošlje zahtevo navzgor.
 
 ---
 
@@ -1235,19 +1254,19 @@ Samodejni usmerjevalnik je v celoti opisan v [AUTO-COMBO.md](../routing/AUTO-COM
 
 ---
 
-## 🔌 Integracija MCP in A2A
+## Integracija 🔌 MCP in A2A
 
-OmniRoute je hkrati **strežnik MCP** (Model Context Protocol) in **strežnik A2A** (Agent-to-Agent JSON-RPC 2.0). Vsako razvojno okolje ali gostitelj agenta, združljiv z MCP, lahko neposredno kliče orodja OmniRoute — dodatni ovoj ni potreben.
+OmniRoute je hkrati an** strežnik MCP** (Model Context Protocol) in an** strežnik A2A** (Agent-to-Agent JSON-RPC 2.0). Vsak gostitelj IDE ali posrednik, združljiv z MCP, lahko neposredno kliče orodja OmniRoute — brez dodatnega ovoja.
 
-### Prenosi MCP
+### MCP prevozi
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Pretočni HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (za vtičnike razvojnih okolij, ki dajejo prednost stdio)
+- **Pretočni HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (za vtičnike IDE, ki imajo raje stdio)
 
-### Povezava z aplikacijo Claude Desktop
+### Povežite Claude
 
-Uredite `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) ali enakovredno datoteko v sistemu Windows/Linux:
+Uredite `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) ali enakovredno na Windows/Linux:
 
 ```json
 {
@@ -1260,13 +1279,13 @@ Uredite `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS
 }
 ```
 
-### Povezava z okolji Cursor / Continue / VS Code MCP
+### Poveži Cursor / Nadaljuj / VS Koda MCP
 
-Uporabite naslov URL SSE `http://localhost:20128/api/mcp/sse` in ključ API Bearer, ustvarjen v razdelku **Nadzorna plošča → Ključi API**.
+Uporabite ključ SSE URL `http://localhost:20128/api/mcp/sse` in nosilec API ustvarjen v** Armaturna plošča → API Tipke** .
 
-### Obsegi
+### Območja
 
-MCP trenutno določa 32 poimenovanih obsegov. Vsak ključ Bearer je mogoče omejiti na določene obsege — za merodajen seznam obsegov in orodij glejte [MCP-SERVER.md](../frameworks/MCP-SERVER.md), za shemo JSON-RPC pa [A2A-SERVER.md](../frameworks/A2A-SERVER.md).
+MCP definira imenovana področja. Vsak nosilni ključ je mogoče omejiti na določene obsege — glejte [MCP-SERVER.md](../frameworks/MCP-SERVER.md) za avtoritativni obseg in inventar orodij ter [A2A-SERVER.md](../frameworks/A2A-SERVER.md) za shemo JSON-RPC.
 
 ---
 

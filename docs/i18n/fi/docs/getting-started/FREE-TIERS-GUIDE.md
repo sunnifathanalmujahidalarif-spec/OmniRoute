@@ -40,7 +40,7 @@ Nämä palveluntarjoajat tarjoavat liittymisapurahoja tai tarjoushyvityksiä kel
 | Palveluntarjoaja | Ilmaiset krediitit                                                      | Mallit                    | Miten saada                                                     |
 | ---------------- | ----------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------------- |
 | **Cerebras**     | Kertaluonteinen 5 dollarin tarjoushyvitys; vanhenee 30 päivän kuluttua  | Nykyinen päättelyluettelo | Tili ja voimassa oleva maksutapa                                |
-| **DeepSeek**     | 5 miljoonaa ilmaista tokenia                                            | DeepSeek V4               | Rekisteröidy osoitteessa platform.deepseek.com                  |
+| **DeepSeek**     | 5M ilmaisia tokeneja                                                    | DeepSeek V4               | Rekisteröidy osoitteessa platform.deepseek.com                  |
 | **LongCat**      | 10 miljoonan token kertaluonteinen apuraha                              | LongCat 2.0               | API avain + KYC; jako-jako apurahan jälkeen                     |
 | **Vertex AI**    | 300 dollarin kirjautumishyvitys edusti ~ 300M tokeneja budjettimallissa | Gemini ja kumppanimallit  | Google Cloud-tili; laskutus- ja kelpoisuussäännöt ovat voimassa |
 
@@ -48,8 +48,8 @@ Nämä palveluntarjoajat tarjoavat liittymisapurahoja tai tarjoushyvityksiä kel
 
 Näillä palveluntarjoajilla on** ilmaiset tasot** tietyillä rajoituksilla:
 
-| Palveluntarjoaja               | Ilmainen raja                                                                                  | Mallit                              | Paras |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------- | ----- |
+| Palveluntarjoaja               | Ilmainen raja                                                                                  | Paras                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
 | **GitHub mallit**              | Auditoitu yhteinen pooli arvioi ~ 18M tokens/month                                             | Laaja mallin arviointi              |
 | **Halaavat kasvot**            | Pieni toistuva kuukausittainen allas                                                           | Kokeilut ja mallivalikoima          |
 | **OpenRouter ilmaiset mallit** | Jaettu pyynnöstä rajoitettu allas; valinnainen kertaluontoinen lisäys lisää toistuvaa lisäystä | Laaja varaluettelo                  |

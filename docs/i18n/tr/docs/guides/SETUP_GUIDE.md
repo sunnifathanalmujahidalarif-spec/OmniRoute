@@ -22,16 +22,16 @@
 
 ## Yükleme Yöntemleri
 
-### npm (önerilen)
+### npm (önerilir)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 Kontrol paneli `http://localhost:20128` açılır ve API tabanı URL `http://localhost:20128/v1`.
 
-> **npm kullanıcıları:** Npm, yükleme komut dosyalarının engellendiğine dair uyarıda bulunursa (örneğin, `omniroute`, `better-sqlite3`), [bkz. — npm kurulum komut dosyalarının engellendiği sorun](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install) giderme.
+> **npm kullanıcıları:** Komut, paket yükleme komut dosyalarını bilerek atlar. Paketler zaten önceden oluşturulmuş yerel dosyaları taşıyor. Bunların nasıl kontrol edileceğini öğrenmek için bkz. [npm install-scriptsblocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### ppmpm
 
@@ -60,6 +60,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 
 > **Windows notu:** Varsayılan olarak OmniRoute, eski `%USERPROFILE%\.omniroute` dizini mevcut olmadığında `%APPDATA%\omniroute` kullanır. Farklı bir veri dizini konumu seçmek için `DATA_DIR` ayarlayın.
 
+<!-- -->
+
 > **Not:** `npm install` ilk çalıştırmada `.env.example` `.env` otomatik olarak oluşturur. Sonraki kurulumlar mevcut `.env` üzerine yazılmayacak, dolayısıyla özelleştirmeler korunacaktır. Yeniden tohumlamak için yeniden çalıştırmadan önce `.env` silin.
 
 ### Docker
@@ -68,7 +70,7 @@ Compose profilleri ve Caddy HTTPS dahil Docker kurulumunun tamamı için [Docker
 
 ### Masaüstü Uygulaması (Electron)
 
-OmniRoute Electron 41 + elektron oluşturucu 26.10 üzerine kurulu bir masaüstü paketleyici gönderir. Kullanılabilir komut dosyaları (çalışma alanı kökü):
+OmniRoute Electron 41 + elektron oluşturucu 26.10 üzerine kurulu bir masaüstü ambalajlayıcı gönderir. Kullanılabilir komut dosyaları (çalışma alanı kökü):
 
 ```bash
 npm run electron:dev          # Run desktop with hot-reload
@@ -140,46 +142,48 @@ omniroute providers validate
 
 ---
 
-## CLI Aracı Yapılandırması
+## CLI Araç Yapılandırması
 
 ### 1) Sağlayıcıları Bağlayın ve API Anahtarı Oluşturun
 
-1. Dashboard → `Providers` bölümünü açın ve en az bir sağlayıcı bağlayın (OAuth veya API anahtarı).
-2. Dashboard → `Endpoints` bölümünü açın ve bir API anahtarı oluşturun.
-3. (İsteğe bağlı) Dashboard → `Combos` bölümünü açın ve yedek zincirinizi ayarlayın.
+1. Kontrol Paneli → `Providers` açın ve en az bir sağlayıcıya (OAuth veya API anahtarı) bağlanın.
+2. Dashboard → `Endpoints` açın ve bir API anahtarı oluşturun.
+3. (İsteğe bağlı) Kontrol Paneli → `Combos` açın ve yedek zincirinizi ayarlayın.
 
-### 2) Kodlama Aracınızı Yönlendirin
-
-```txt
-Temel URL: http://localhost:20128/v1
-API Anahtarı:  [Endpoint sayfasından kopyalayın]
-Model:    if/qwen3.8-max-preview (veya herhangi bir sağlayıcı/model öneki)
-```
-
-Editörünüz `Authorization: Bearer ...` gönderemiyorsa bunun yerine token içeren uyumluluk temel adresini kullanın:
+### 2) Kodlama Aracınızı İşaretleyin
 
 ```txt
-Temel URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-Modeller URL'si: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-Sohbet URL'si: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-Ollama Etiketleri URL'si: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode ve OpenAI uyumlu SDK'larla çalışır.
+Düzenleyiciniz `Authorization: Bearer ...` gönderemezse bunun yerine simgeleştirilmiş uyumluluk tabanını kullanın:
+
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
+
+İstek günlüğü ve kullanım geçmişi, bu yolları anahtarın yerine `[redacted]` ile saklar. OmniRoute önündeki bir ters proxy veya erişim günlüğü hala URL tamamını görüyor, bu nedenle düzenleyicinin gönderebildiği her durumda `Authorization` başlığını tercih edin.
+
+Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode ve OpenAI uyumlu SDKs ile çalışır.
 
 #### `setup-*` ile otomatik yapılandırma
 
-Temel URL'yi ve anahtarı elle yapıştırmak yerine OmniRoute'un canlı model kataloğundan yararlanarak her aracın kendi yapılandırmasını yazmasına izin verin. Her araç için tek komut:
+Taban URL ve anahtarı elle yapıştırmak yerine, OmniRoute her aracın kendi yapılandırmasını canlı model kataloğundan yazmasına izin verin. Araç başına bir komut:
 
 ```bash
-omniroute setup-codex        # ~/.codex/<name>.config.toml profilleri
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai uyumlu)
-omniroute setup-cline        # Cline CLI + VS Code eklentisi ayarları
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # Cursor'ın uygulama içi adımlarını yazdırır
-omniroute setup-roo          # Roo Code içe aktarma + autoImport işaretçisi
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -187,11 +191,11 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Her biri, yerel bir aracı **uzak** bir OmniRoute'a göre yapılandırmak için `--remote <url> --api-key <key>` seçeneklerini ve önizleme için `--dry-run` seçeneğini kabul eder. Bir CLI'yi doğru ortam değişkenleri eklenmiş ve hiçbir yapılandırma yazılmamış şekilde başlatmak için genel başlatıcı `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini) komutunu kullanın; araç başına eski başlatıcılar olan `omniroute launch` (Claude Code) ve `omniroute launch-codex` (Codex) kullanılmaya devam edilebilir.
+Her biri `--remote <url> --api-key <key>` yerel bir aracı yapılandırmak için kabul eder.** uzak** OmniRoute ve önizleme için `--dry-run` artı. Doğru env enjekte edilmiş ve hiçbir yapılandırma yazılmamış bir CLI başlatmak için genel başlatıcı `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini) kullanın; eski araç başına başlatıcılar `omniroute launch` (Claude Code) ve `omniroute launch-codex` (Codex) kullanılabilir durumda kalır.
 
-Tam tablo için (her komutun ne yazdığı, tüm seçenekler, yerel ve uzak kullanım, temel URL `/v1` kuralları) **[CLI Entegrasyonları](./CLI-INTEGRATIONS.md)** belgesine bakın.
+Tablonun tamamı için (her komutun yazdıkları, her bayrak, yerel ve uzak, temel URL `/v1` kuralları), bkz.** [CLI Entegrasyonları](./CLI-INTEGRATIONS.md)** .
 
-Araç bazında ayrıntılı yapılandırma (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot ve daha fazlası) için özel **[CLI Araçları Kılavuzu](../reference/CLI-TOOLS.md)** belgesine bakın.
+Alet bazında ayrıntılı yapılandırma (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot ve daha fazlası) için özel kılavuza bakın.** [CLI Araçlar Kılavuzu](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -250,11 +254,11 @@ MCP ayarlarınıza ekleyin (stdio, arayanın bir anaparaya sahip olması için a
 }
 ```
 
-Veya `mcpTransport`, `streamable-http` olduğunda ( `/dashboard/mcp` veya `omniroute mcp enable --transport streamable-http` ile ayarlayın), istemcinin uzak MCP sunucusu girişini `http://localhost:20128/api/mcp/stream` yönlendirin.
+Veya `mcpTransport`, `streamable-http` olduğunda (bunu `/dashboard/mcp` veya `omniroute mcp enable --transport streamable-http` ile ayarlayın), istemcinin uzak MCP sunucusu girişini `http://localhost:20128/api/mcp/stream` yönlendirin.
 
 Anahtar `Authorization: Bearer <api-key>` olarak hareket eder (bkz. [MCP Sunucusu → Uzak ana bilgisayarlar için uzaktan erişim](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) ; uzak anahtarın `mcp:connect` artı read/write kapsamlarına ihtiyacı vardır).
 
-**Tam MCP belgeleri:** [MCP Sunucusu README](../../open-sse/mcp-server/README.md) — 110 araçları, IDE yapılandırmaları, Python/TS/Go istemcileri. Sıkıştırma CCR/dedup araçları için operatör referansı (işaretçiler, önkoşullar, araç başına kapsamlar, erişim sayfalandırması, tanılama): [Sıkıştırma Motorları → Önkoşullar / operatör kılavuzu](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Tam MCP belgeleri:** [MCP Sunucusu README](../../open-sse/mcp-server/README.md) — araçları, IDE yapılandırmaları, Python/TS/Go istemcileri. Sıkıştırma CCR/dedup araçları için operatör referansı (işaretçiler, önkoşullar, araç başına kapsamlar, erişim sayfalandırması, tanılama): [Sıkıştırma Motorları → Önkoşullar / operatör kılavuzu](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### A2A Kurulumu (Ajan-Ajan Protokolü)
 
@@ -359,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -409,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

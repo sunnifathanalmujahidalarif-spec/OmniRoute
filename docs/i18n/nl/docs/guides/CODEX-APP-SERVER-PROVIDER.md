@@ -31,7 +31,7 @@ Omdat `codex-app-server` een token nooit opnieuw afspeelt, geldt niet het gebrui
                              read by the sidecar's codex app-server)
 ```
 
-- Het zijspan luistert** alleen** op het interne compose-netwerk (`ws://codex-app-server:1456`) achter een capaciteitstoken. Het is** nooit** gepubliceerd op de host of op internet.
+- Het zijspan luistert** alleen** op het interne compose-netwerk (`ws://codex-app-server:1456`) achter een capaciteitstoken. Het is** nooit** gepubliceerd op de host of internet.
 - Het zijspan maakt gebruik van `omniroute:cli-no-docker`, opgebouwd uit het `runner-cli-no-docker` doel, dat de Codex CLI omvat.
 
 ## 2. Opstarten
@@ -65,7 +65,7 @@ Een bevestigde reset wist OmniRoute's lokale quota-afkoelperiode voor de verbind
 
 Stuur `persistent_mode: true` (of `reasoning.effort: "persistent"`) naar `POST /v1/responses` om een beurt maximaal 24 uur te laten duren. De app-server moet Codex CLI 0.178.0 of nieuwer draaien, aangemeld zijn en `persistent` vermelden als een van de ondersteunde inspanningen van het model. Anders mislukt het verzoek met een `persistent_*` foutcode voordat de beurt begint.
 
-Voeg bij een niet-streamingverzoek `background: true` toe om een antwoord-ID terug te krijgen terwijl de beurt doorgaat. Gebruik dat ID om de status te lezen, de beurt te annuleren of te sturen. Zie [Achtergrond- en aanhoudende reacties](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Verstuur het verzoek met `stream: true`. Een niet-streaming verzoek met `background: true` mislukt met 502 terwijl de beurt blijft lopen, en een lopende beurt kan nog niet door id worden gelezen, geannuleerd of gestuurd. Zie [Achtergrond- en aanhoudende reacties](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Implementatiescenario's
 

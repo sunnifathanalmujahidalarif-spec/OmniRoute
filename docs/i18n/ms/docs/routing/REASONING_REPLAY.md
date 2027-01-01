@@ -104,7 +104,8 @@ Main semula didayakan apabila `requiresReasoningReplay(provider, model)` mengemb
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; varian `-nothink` kekal dikecualikan)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -161,7 +162,8 @@ Cache mendedahkan dua titik akhir di bawah `src/app/api/cache/reasoning/route.ts
 - **Nota naik taraf:** entri berterusan sebelum perubahan ruang nama provider/model menggunakan ringkasan sebelumnya dan tidak lagi sepadan; ia kekal dalam SQLite sehingga 2 h TTL mereka luput dan kemudian dibersihkan.
 - **Tiada alasan, tiada cache:** `cacheReasoningFromAssistantMessage` mengembalikan `0` apabila mesej pembantu tidak mempunyai medan `reasoning_content` / `reasoning`, jadi respons tidak berfikir tidak memerlukan sebarang bayaran.
 - **Tulis juga berpagar:** kedua-dua tapak panggilan dalam `chatCore.ts` (bukan penstriman dan penstriman) hanya memanggil `cacheReasoningFromAssistantMessage()` apabila `requiresReasoningReplay(provider, model)` ialah `true` — predikat yang sama cek sisi baca. Pemasangan yang tidak pernah menyentuh penyedia main semula berhenti membayar untuk penulisan, kemas kini indeks dan try/catch pada setiap respons yang membawa alasan.
-- **Pembekal yang tidak ketat:** Apabila `requiresReasoningReplay` ialah `false` dan format sasaran ialah OpenAI, penterjemah** jalur** mana-mana medan `reasoning_content` daripada mesej keluar — OpenAI Chat Completions tidak menerimanya.
+- **Pembekal yang tidak ketat:** Apabila `requiresReasoningReplay` ialah `false` dan format sasaran ialah OpenAI, penterjemah** jalur** sebarang medan `reasoning_content` daripada mesej keluar — OpenAI Chat Completions tidak menerimanya.
+- **pemeliharaan oportunistik Qwen4:** Lalai `preserve_thinking` Qwen4 dihidupkan dan NVIDIA/Inferway menerima `reasoning_content` bergema kembali pada giliran alat susulan. Model ini mengekalkan client/translated sebenar atau penaakulan yang ditangkap pada sejarah alat format OpenAI dan memainkan semula pemikiran cache pada sejarah alat sasaran Claude, manakala varian `-nothink` kekal dikecualikan dan hos yang tidak ketat tidak menerima ruang letak sintetik pada kehilangan cache untuk mana-mana format sasaran.
 
 ## Muse Opaque-Reasoning Pemilikan
 

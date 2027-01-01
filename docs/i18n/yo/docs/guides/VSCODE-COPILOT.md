@@ -12,7 +12,7 @@
 | **Fi sori ẹrọ (Ṣi VSX)**    | [Ṣii VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — nbeere olupese awoṣe ede-ibaramu ati iwiregbe APIs |
 | **Orisun / oran**           | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                      |
 | **Nbeere**                  | koodu VS 1.104 + (1.122 + lati lo laisi iwọle GitHub tabi ero Copilot )                                                 |
-| **Itusilẹ lọwọlọwọ**        | OmniCopilot v1.5.5 lori awọn ile itaja mejeeji (ti a tu silẹ 2026-12-13)                                                |
+| **Itusilẹ lọwọlọwọ**        | OmniCopilot v1.5.6 lori awọn ile itaja mejeeji (ti a tu silẹ 2026-12-29)                                                |
 
 Fi aworan pamọ sori** 2026-12-02 (13:25 UTC)** , itusilẹ lọwọlọwọ:** 54.469 Ibi ọja fifi sori ẹrọ** ati** 23.856 Ṣii awọn igbasilẹ VSX** . Iwọnyi jẹ awọn metiriki itaja ti o yatọ, kii ṣe iṣiro olumulo apapọ. Awọn orisun: [Ibi ọja](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) ati [Ṣii VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
@@ -24,7 +24,7 @@ Fi aworan pamọ sori** 2026-12-02 (13:25 UTC)** , itusilẹ lọwọlọwọ:**
 
 ## Ṣeto
 
-1. **Ṣiṣe OmniRoute** — `npm install -g omniroute && omniroute` (dasibodu lori `http://localhost:20128`).
+1. **Ṣiṣe OmniRoute** : fi sori ẹrọ pẹlu `npm install -g --ignore-scripts --include=optional omniroute`, lẹhinna ṣiṣe `omniroute` (dashboard lori `http://localhost:20128`).
 2. **Fi itẹsiwaju sii** — search "OmniRoute" ni wiwo awọn amugbooro.
 3. **Sopọ** — tọju `http://localhost:20128` aiyipada tabi ṣeto URL olupin rẹ ati bọtini API nipasẹ**OmniRoute: Ṣakoso awọn Asopọmọra** .
 4. **Yan awoṣe kan** — Copilot Awo → awoṣe picker →** Ṣakoso Awọn awoṣe…** →**OmniRoute** , lẹhinna fi ami si ohun ti o fẹ.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Bii o ti fi sori ẹrọ       | Ṣe o le mu ifibọ ṣiṣẹ?                                                                                                                 |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Lati orisun                | Ṣeto oniyipada lori aṣẹ kikọ, bi loke                                                                                                  |
-| `npm install -g omniroute` | Apopọ ti a tẹjade n gbe lapapo — ti a ti kọ tẹlẹ lati orisun dipo                                                                      |
-| aworan Docker              | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — aworan ti a ti kọ tẹlẹ lori Docker Hub ko ṣiṣẹ ni ifibọ |
+| Bii o ti fi sori ẹrọ   | Ṣe o le mu ifibọ ṣiṣẹ?                                                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Lati orisun            | Ṣeto oniyipada lori aṣẹ kikọ, bi loke                                                                                                  |
+| npm agbaye fi sori ẹrọ | Apopọ ti a tẹjade n gbe lapapo — ti a ti kọ tẹlẹ lati orisun dipo                                                                      |
+| aworan Docker          | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — aworan ti a ti kọ tẹlẹ lori Docker Hub ko ṣiṣẹ ni ifibọ |
 
 Laisi ifibọ-ṣiṣẹ kikọ oju-iwe naa kọ lati ṣe fireemu, ifaagun ṣe iwari pe lati awọn akọle idahun ati ṣubu pada si aṣawakiri ita — ko si ohun ti o fọ, ati pe o sọ bẹ lẹẹkan. Wo [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) ati atejade [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

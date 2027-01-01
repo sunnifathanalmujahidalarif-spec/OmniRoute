@@ -75,7 +75,7 @@ Kaikki seuratut tiedostot arkiston juuressa (`git ls-files | grep -v /`) ryhmite
 | Tiedosto    | Tarkoitus                                                                                     |
 | ----------- | --------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Yksi totuuden lähde jokaiselle AI assistentille: sopimukset, laadukkaat portit, kovat säännöt |
-| `CLAUDE.md` | Claude Code -kohtaiset deltat; tuonti `AGENTS.md`                                             |
+| `CLAUDE.md` | Claude Koodikohtaiset deltat; tuonti `AGENTS.md`                                              |
 | `GEMINI.md` | Kaksosille ominaiset deltat; osoittaa takaisin `AGENTS.md`                                    |
 
 Sisäkkäisiä oppaita on myös niiden kuvaaman koodin vieressä: `open-sse/services/AGENTS.md` ja `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Sisäkkäisiä oppaita on myös niiden kuvaaman koodin vieressä: `open-sse/serv
 | `eslint.complexity.config.mjs`            | Itsenäinen konfiguraatio, jossa on vain ydin `complexity` + `max-lines-per-function` (testeissä käytetty)                      |
 | `prettier.config.mjs` / `.prettierignore` | Prettier säännöt ja poikkeukset                                                                                                |
 | `.editorconfig`                           | Editorin oletusasetukset (2 välilyönnin sisennys)                                                                              |
-| `.markdownlint.json`                      | neuvoa-antava nukka (`npm run lint:md`)                                                                                        |
+| `.markdownlint.json`                      | Advisory markdown lint (`npm run lint:md`), tiedostot se ohittaa `.markdownlint-cli2.jsonc` ssä                                |
 | `.vale.ini`                               | Advisory proosa lint (`npm run lint:prose`), sanasto `.vale/`                                                                  |
 
 ### Testit, arviointi ja kattavuus
@@ -262,14 +262,14 @@ Huipputason moduulit, jotka kannattaa tietää:
 
 ### `src/lib/db/` — -tietokanta
 
-| Polku                 | Tarkoitus                                                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                   |
-| `db/migrations/`      | Numeroidut, idempotentit `.sql` -siirrot (281 tiedostoa kirjoitushetkellä; `check-migration-numbering.mjs` vartioi numerointi) |
-| `db/migrationRunner/` | Muuttoliikkeen juoksija                                                                                                        |
-| `db/adapters/`        | SQLite -ohjainsovittimet (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                     |
-| `db/repositories/`    | SQLite arkiston toteutukset (kombot, leikkikentän esiasetukset, reititysasetukset)                                             |
-| `db/<domain>.ts`      | Noin 213 verkkotunnusmoduulia (palveluntarjoajat, yhdistelmät, apiKeys, asetukset, käyttö jne.) — tuo ne aina suoraan          |
+| Polku                 | Tarkoitus                                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                    |
+| `db/migrations/`      | Numeroidut, idempotentit `.sql` -siirrot (281 tiedostoa kirjoitushetkellä; `check-migration-numbering.mjs` vartioi numerointia) |
+| `db/migrationRunner/` | Muuttoliikkeen juoksija                                                                                                         |
+| `db/adapters/`        | SQLite -ohjainsovittimet (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                      |
+| `db/repositories/`    | SQLite arkiston toteutukset (kombot, leikkikentän esiasetukset, reititysasetukset)                                              |
+| `db/<domain>.ts`      | Noin 213 verkkotunnusmoduulia (palveluntarjoajat, yhdistelmät, apiKeys, asetukset, käyttö jne.) — tuo ne aina suoraan           |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -560,8 +560,9 @@ Täysi matriisi: `CONTRIBUTING.md` → "Running Tests" ja [COVERAGE_PLAN.md](../
 | Polku                                              | Tarkoitus                                                                                                                       |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `deploy/helm/omniroute/`                           | Ruorikaavio (`Chart.yaml`, `values.yaml`, mallit käyttöönotolle, palvelulle, sisääntulolle, PVC, salainen, konfiguraatiokartta) |
-| `deploy/kubernetes/base/`                          | Kustomize-kanta (nimiavaruus, käyttöönotto, palvelu, PVC, konfigurointikartta, `secret.example.yaml`)                           |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Klusterikohtaiset peittokuvat (sisääntulo, tallennusluokka, resurssit, anturit)                                                 |
+| `deploy/kubernetes/base/`                          | Kustomize-pohja (nimiavaruus, käyttöönotto, palvelu, PVC, konfiguraatiokartta, verkkokäytäntö, `secret.example.yaml`)           |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Klusterikohtaiset peittokuvat (tallennusluokka, resurssit, anturit)                                                             |
+| `deploy/kubernetes/components/`                    | Opt-in Ingress ingress-nginxille tai Traefikille, jokaisella on NetworkPolicy salli -sääntö                                     |
 
 Katso [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

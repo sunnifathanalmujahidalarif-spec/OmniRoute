@@ -15,19 +15,19 @@ Kompletná príručka ku konfigurácii poskytovateľov, vytváraniu kombinácií
 - [Prehľad cien](#-pricing-at-a-glance)
 - [Prípady použitia](#-use-cases)
 - [Nastavenie poskytovateľa](#-provider-setup)
-- [Integrácia CLI](#-cli-integration)
+- [CLI integrácia](#-cli-integration)
 - [Nasadenie](#-deployment)
 - [Dostupné modely](#-available-models)
 - [Pokročilé funkcie](#-advanced-features)
-- [Automatické smerovanie (bez konfigurácie)](#-auto-routing-zero-config)
+- [Automatické smerovanie (nulová konfigurácia)](#-auto-routing-zero-config)
 - [Integrácia MCP a A2A](#-mcp--a2a-integration)
 - [Systém zručností](#-skills-system)
 - [Pamäťový systém](#-memory-system)
 - [Webhooky](#-webhooks)
-- [Cloudoví agenti](#-cloud-agents)
-- [Programová správa](#-programmatic-management)
-- [Interné CLI](#-internal-cli)
-- [Desktopová aplikácia (Electron)](#-desktop-application-electron)
+- [Cloud Agenti](#️-cloud-agents)
+- [Programové riadenie](#️-programmatic-management)
+- [Vnútorná CLI](#-internal-cli)
+- [Počítačová aplikácia (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -249,6 +249,8 @@ Modely: kr/claude-sonnet-4.5, kr/claude-haiku-4.5
 
 Kombinované karty si môžete doobjednať priamo v** Prístrojová doska → Combos** potiahnutím rukoväte na každej karte. Objednávka je uložená v SQLite a obnovená pri opätovnom načítaní.
 
+V prípade kombinácie bez cieľov četu sa na jej karte zobrazuje počet cieľov nakonfigurovaných pre každú neprázdnu trasu schopnosti. Upraviť sa otvorí na chate, ak má ciele, alebo na prvej nakonfigurovanej funkcii, inak. V režime so sprievodcom zobrazuje fáza Kroky ciele vybranej trasy; možnosti prepínania z Steps udržiavajú túto fázu otvorenú.
+
 ### Nájdite poskytovateľa, model alebo účet
 
 V položke Create or Edit Combo obsahuje podrobný výber poskytovateľa, modelu, účtu a kombinovanej referencie pole lokálneho vyhľadávania. Vyhľadajte podľa zobrazeného názvu, identifikátora, aliasu poskytovateľa alebo zdroja modelu, potom kliknite na výsledok alebo použite klávesy so šípkami a Enter. Všetky hľadané výrazy sa musia zhodovať. Vymazaním vyhľadávania alebo stlačením klávesu Escape zostane vybratá hodnota nezmenená.
@@ -366,7 +368,7 @@ Model: cc/claude-opus-4-7
 ### Globálna inštalácia npm (odporúča sa)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 
 # Create config directory
 mkdir -p ~/.omniroute
@@ -436,7 +438,7 @@ Keď už nepotrebujete OmniRoute, poskytujeme dva rýchle skripty na čisté ods
 
 > Poznámka: Ak chcete spustiť tieto príkazy, prejdite do priečinka projektu OmniRoute (ak ste ho naklonovali) a spustite ich. Prípadne, ak je globálne nainštalovaný, môžete jednoducho spustiť `npm uninstall -g omniroute`.
 
-### nasadenie VPS
+### VPS nasadenie
 
 ```bash
 git clone https://github.com/cheaper-inference/OmniRoute.git
@@ -533,60 +535,60 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	# Determine target CPU arch for node-gyp
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  # Determine target CPU arch for node-gyp
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	# 1) Install all deps – skip scripts
-	NODE_ENV=development npm ci --ignore-scripts
+  # 1) Install all deps – skip scripts
+  NODE_ENV=development npm ci --ignore-scripts
 
-	# 2) Build the Next.js standalone bundle
-	npm run build
+  # 2) Build the Next.js standalone bundle
+  npm run build
 
-	# 3) Copy static assets into standalone
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  # 3) Copy static assets into standalone
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	# 4) Compile better-sqlite3 native binding
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  # 4) Compile better-sqlite3 native binding
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	# 5) Place the compiled binding into the standalone bundle
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  # 5) Place the compiled binding into the standalone bundle
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	# 6) Remove arch-specific sharp bundles
-	rm -rf .next/standalone/node_modules/@img
+  # 6) Remove arch-specific sharp bundles
+  rm -rf .next/standalone/node_modules/@img
 
-	# 7) Copy pino runtime deps omitted by Next.js static analysis:
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  # 7) Copy pino runtime deps omitted by Next.js static analysis:
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	# Prevent removal of empty Next.js app router dirs by the post-install hook
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  # Prevent removal of empty Next.js app router dirs by the post-install hook
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -594,11 +596,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 
@@ -641,7 +643,7 @@ post_install() {
 
 > Nižšie uvedený zoznam je kurátorom `open-sse/config/providerRegistry.ts` pre verziu 3.8.0. Cloudové katalógy (Gemini, OpenRouter atď.) sa synchronizujú dynamicky —, aby sa otvoril úplný živý katalóg** Dashboard → Poskytovatelia → [poskytovateľ] → Dostupné modely** alebo zavolajte `GET /api/models/catalog`.
 >
-> Ak sa vstavaný zoznam poskytovateľa posunul, použite** Importovať z /models** na tejto stránke (alebo povoliť** Automatická synchronizácia** ) na stiahnutie živého upstream katalógu. Toto bolo overené vo verzii 3.8.50 pre LLM7.io (`gemini-3.1-flash-lite`) a UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`); Anonymný prístup k opeľovaniu zostal počas rovnakého testovania obmedzený.
+> Ak sa vstavaný zoznam poskytovateľa posunul, použite** Import zo /models** na tejto stránke (alebo povoliť** Automatická synchronizácia** ) na stiahnutie živého upstream katalógu. Toto bolo overené vo verzii 3.8.50 pre LLM7(`gemini-3.1-flash-lite`) a UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`); Anonymný prístup k opeľovaniu zostal počas rovnakého testovania obmedzený.
 
 **Claude kód (`cc/`)** — Pro/Max OAuth: `cc/claude-opus-4-8`, `cc/claude-opus-4-7`, `cc/claude-opus-4-6`, `cc/claude-opus-4-5-20251101`, `cc/claude-sonnet-4-6`, `cc/claude-sonnet-4-5-20250929`, `cc/claude-haiku-4-5-20251001`
 
@@ -685,7 +687,7 @@ post_install() {
 
 **Gemini (Google Cloud `gemini/`)** : Synchronizované naživo na kľúč API zo Google — bez statického zoznamu. Pripojte kľúč** Poskytovatelia Dashboard →** potom použite** Dostupné modely** importovať aktuálny katalóg (napr. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
 
-#### Vertex AI s predvolenými povereniami aplikácie
+### Vertex AI s predvolenými povereniami aplikácie
 
 ADC je predvolene vypnuté. Najprv nastavte `OMNIROUTE_VERTEX_ADC=true` na serveri: umožní to bezkľúčovému pripojeniu Vertex používať vlastnú identitu Google Cloud hostiteľa OmniRoute.
 
@@ -735,9 +737,19 @@ Poznámky:
 
 ### Vstavaná Anthropic s vlastným koncovým bodom Správy
 
-Ak chcete poslať vstavaný**Anthropic** Pripojenie pomocou kľúča API cez bránu, upravte pripojenie, vyberte** Pokročilé: prepíše základný URL** a zadajte úplný koncový bod správ brány, napríklad `https://gateway.example/v1/messages?deployment=blue`. OmniRoute používa toto URL na požiadavky a na kontrolu pripojenia. `beta=true` pridá iba vtedy, keď dotaz nemá parameter `beta` a zvyšok dotazu ponechá tak, ako bol napísaný, takže podpísané URL bude naďalej fungovať. URL ktorý neanalyzuje alebo ktorý nie je `http` alebo `https`, zlyhá pri požiadavke namiesto toho, aby sa vrátil späť na `api.anthropic.com`.
+Ak chcete odoslať vstavaný**Anthropic** Pripojenie pomocou kľúča API cez bránu, upravte pripojenie, vyberte** Pokročilé: prepíše základný URL** a zadajte úplný koncový bod správ brány, napríklad `https://gateway.example/v1/messages?deployment=blue`. OmniRoute používa toto URL na požiadavky a na kontrolu pripojenia. `beta=true` pridá iba vtedy, keď dotaz nemá parameter `beta` a zvyšok dotazu ponechá tak, ako bol napísaný, takže podpísané URL bude naďalej fungovať. URL ktorý neanalyzuje alebo ktorý nie je `http` alebo `https`, zlyhá pri požiadavke namiesto toho, aby sa vrátil späť na `api.anthropic.com`.
 
 Koncový bod sa vzťahuje iba na kľúče API. Token Claude OAuth (`sk-ant-oat…`) na tomto pripojení uchováva vlastný koncový bod Anthropic. Tokeny nastavenia patria poskytovateľovi kódu Claude, pozrite si [kód Claude s tokenom `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+
+### Amazon zábradlia Bedrock
+
+Ak chcete použiť zábradlie Bedrock na každú žiadosť o pripojenie k chatu, vložte tieto kľúče do jeho `providerSpecificData` (napríklad cez `PUT /api/providers/{id}`). Prístrojová doska pre nich nemá žiadne pole:
+
+- `guardrailIdentifier`: zábradlie ID alebo ARN. Bez nej nie je odoslaná žiadna zábrana.
+- `guardrailVersion`: verzia, ktorá sa má použiť. Predvolená hodnota je `DRAFT`.
+- `guardrailTrace`: `enabled`, `disabled` alebo `enabled_full`. Je to voliteľné.
+
+Zábradlie pokrýva chat, so streamovaním alebo bez neho. Nezahŕňa vsadenia.
 
 ### Vlastní poskytovatelia kompatibilní s OpenAI
 
@@ -768,7 +780,7 @@ Tieto kľúče idú do `providerSpecificData` pripojenia (napríklad cez `PUT /a
 
 - `toolNameMaxLength` (celé číslo, 1–1024) — pre pripojenia kompatibilné s formátom chatu OpenAI, ktorých brána odmieta dlhé názvy nástrojov. Dlhšie mená sa odošlú ako krátke aliasy a obnovia sa v odpovedi. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go a Muse Code už aliasy majú viac ako 64 znakov bez nastavenia. Hodnota pripojenia nahrádza predvolenú hodnotu Azure OpenAI / Azure AI Foundry (pripojenie Azure za prísnejšou bránou) a nastavuje limit pre vlastný kompatibilný uzol; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go a Muse Code si zachovávajú svoj limit registra a ignorujú ho.
 - `quotaEndpoint` — koncový bod quota/credits brány, prečítajte si pás kvóty dashboardu a smerovanie s ohľadom na kvóty. Funguje na pripojeniach kompatibilných s OpenAI aj Anthropic; plný tvar je zdokumentovaný v `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: nastavte ho na `"openai-format"` ak chcete, aby klientske značky `cache_control` zostali v požiadavkách vo formáte OpenAI pre upstreamy, ktoré ich akceptujú, ako napríklad proxy kompatibilné LiteLLM alebo Anthropic. Štandardne je vypnutá. Pripojenia kompatibilné s OpenAI to majú aj na palubnej doske, ako** Kontrola vyrovnávacej pamäte** v dialógových oknách Pridať a Upraviť pripojenie. Táto možnosť sama o sebe nestačí. s** Kontrola vyrovnávacej pamäte klienta** v automatickom režime (predvolené nastavenie) sa značky uchovávajú iba pre požiadavky kódu Claude a iba vtedy, keď pripojenie nastaví aj `cache.supportsPromptCaching` na `true`, ako v príklade nižšie. Ak ich chcete zachovať pre každého klienta, vyberte si** Vždy zachovať** namiesto toho. `PUT` nahradí celý objekt `cache`, takže pošlite oba kľúče.
+- `cache.cacheControlPassthrough`: nastavte ho na `"openai-format"` ak chcete, aby klientske značky `cache_control` zostali v požiadavkách vo formáte OpenAI pre upstreamy, ktoré ich akceptujú, ako napríklad proxy kompatibilné LiteLLM alebo Anthropic. Štandardne je vypnutá. Pripojenia kompatibilné s OpenAI to majú aj na palubnej doske, ako** Kontrola vyrovnávacej pamäte** v dialógových oknách Pridať a Upraviť pripojenie. Táto možnosť sama o sebe nestačí. s** Kontrola vyrovnávacej pamäte klienta** v automatickom režime (predvolené nastavenie) sa značky ponechajú iba vtedy, keď pripojenie nastaví aj `cache.supportsPromptCaching` na `true`, ako v príklade nižšie. Ak ich chcete ponechať bez tohto kľúča, nechajte priechod zapnutý a nastavte ho** Kontrola vyrovnávacej pamäte klienta** do** Vždy zachovať** . `PUT` nahradí celý objekt `cache`, takže pošlite oba kľúče.
 
 ```json
 {
@@ -904,7 +916,7 @@ Konfigurovať cez** Dashboard → Nastavenia → Smerovanie** . Prístrojová do
 | **P2C (Sila dvoch možností)** | Vyberie 2 náhodné účty a cesty k zdravšiemu — vyrovnáva záťaž s uvedomením si zdravia                |
 | **Náhodný**                   | Náhodne vyberie účet pre každú požiadavku pomocou Fisher-Yates shuffle                               |
 | **Najmenej používané**        | Smeruje na účet s najstaršou časovou pečiatkou `lastUsedAt`, čím sa návštevnosť rozdeľuje rovnomerne |
-| **Optimalizované náklady**    | Smeruje na účet s najnižšou prioritou, pričom sa optimalizuje pre poskytovateľov s najnižšou cenou   |
+| **Optimalizované náklady**    | Smeruje na účet s najnižšou prioritou, optimalizuje sa pre poskytovateľov s najnižšou cenou          |
 
 **Pokročilé kombinované a automatické stratégie** (konfigurovateľné pre kombináciu alebo cez predpony `auto/*` — pozri [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
@@ -1033,6 +1045,7 @@ OmniRoute implementuje odolnosť na úrovni poskytovateľa s piatimi komponentmi
    - **Ochladzovanie základne** — Predvolené chladiace okno pre opakovateľné zlyhania upstreamu
    - **Použite Upstream Retry Hints** — Oceňuje autoritatívne `Retry-After` alebo resetovacie rady, ak sú poskytnuté
    - **Maximálny počet krokov na ústup** — Maximálna exponenciálna úroveň stiahnutia pre opakované zlyhania
+
 3. **Istič poskytovateľa** — Sleduje zlyhania koncového poskytovateľa, označí poskytovateľa za zníženého na nakonfigurovanom prahu varovania a otvorí istič, keď sa dosiahne nakonfigurovaný prah zlyhania:
    - **Prah degradácie** — Po sebe idúce zlyhania poskytovateľa pred zadaním `DEGRADED`
    - **Prah zlyhania** — Po sebe idúce zlyhania poskytovateľa pred zadaním `OPEN`
@@ -1050,7 +1063,7 @@ OmniRoute implementuje odolnosť na úrovni poskytovateľa s piatimi komponentmi
 
 5. **Automatická detekcia limitu rýchlosti** — Keď upstream poskytovatelia vrátia explicitné čakacie okná, tieto rady prepíšu chladenie lokálneho pripojenia, keď je toto nastavenie povolené.
 
-**Tip pre profesionálov:** Použite** Zdravie** stránku na kontrolu a resetovanie aktívnych ističov poskytovateľa po výpadku. Stránka Odolnosť mení iba konfiguráciu.
+**Tip pre profesionálov:** Použite** Zdravie** stránku na kontrolu a resetovanie živých ističov poskytovateľa po výpadku. Stránka Odolnosť mení iba konfiguráciu.
 
 ---
 
@@ -1142,10 +1155,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` je natívna trasa Deepgramu a potrebuje kľúč Deepgram API. Ak je nakonfigurovaný iba OpenRouter, použite `openrouter/deepgram/nova-3`.
+Predpona vyberie poskytovateľa. Keď tento poskytovateľ nemá žiadny kľúč, požiadavka sa dostane k prvému pripojenému poskytovateľovi, ktorý uvádza rovnaký model, takže `deepgram/nova-3` prechádza cez OpenRouter ak má kľúč iba OpenRouter.
 
 **Prevod reči na text (prepis)** poskytovatelia:
 
@@ -1156,6 +1169,10 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `nvidia/` (Parakeet, Kanárske ostrovy)
 - `huggingface/` (varianty šepotu)
 - `qwen/`
+- `lemonfox/` (šepot large-v3)
+- `speechflow/` (prečíta zvuk v angličtine, pokiaľ žiadosť neuvádza jazyk)
+- `voicegain/` (až 60 sekúnd zvuku)
+- `google-cloud-speech/` (asi jedna minúta zvuku a žiadne MP3)
 
 **Prevod textu na reč (`POST /v1/audio/speech`)** poskytovatelia:
 
@@ -1167,12 +1184,14 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `huggingface/`
 - `inworld/`
 - `cartesia/`
-- `playht/`
 - `kie/`
 - `aws-polly/`
 - `xiaomi-mimo/`
 - `coqui/`, `tortoise/`
 - `qwen/`
+- `speechify/`, `lemonfox/`, `unreal-speech/`, `rime/`
+- `typecast/`, `camb-ai/`, `smallest-ai/`, `google-cloud-tts/`
+- `tts-ai/` (každý model okrem `tts-ai/kokoro` potrebuje v požiadavke `voice` )
 
 Podporované zvukové formáty na prepis: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`. Výstupné formáty TTS závisia od poskytovateľa (mp3, wav, opus, pcm, mulaw).
 
@@ -1195,7 +1214,7 @@ Je možné nastaviť globálne predvolené hodnoty komb** Dashboard → Settings
 
 Kombinované optimalizácie s nulovou latenciou sú voliteľné. Odísť** Optimalizácia s nulovou latenciou** deaktivované, aby sa zabránilo týmto funkciám latencie pretekať s záložnými cieľmi, preskakovať ciele na základe histórie TTFT alebo komprimovať záložné požiadavky; umožňuje nakonfigurované hedging, prediktívne preskoky TTFT a proaktívnu núdzovú kompresiu na výmenu vernosti routing/request za nižšiu latenciu chvosta.
 
-Zakázať** Vyrovnávacia pamäť tokenov odôvodnenia** keď upstream poskytovatelia vyžadujú prísne limity `max_tokens` / `maxOutputTokens`. Ak je povolené, kombinované smerovanie pridáva priestor pre model uvažovania iba pre modely so známym limitom výstupu a ponecháva limit tokenov klienta nezmenený, keď by bezpečná hodnota vo vyrovnávacej pamäti prekročila tento limit. Ak je klientsky limit už nad známym limitom, OmniRoute ho pred odoslaním upstream požiadavky zníži na tento limit.
+Zakázať** Vyrovnávacia pamäť tokenov odôvodnenia** keď upstream poskytovatelia vyžadujú prísne limity `max_tokens` / `maxOutputTokens`. Ak je povolené, kombinované smerovanie iba pridáva priestor pre model uvažovania pre modely so známym limitom výstupu a ponecháva limit tokenov klienta nezmenený, keď by bezpečná hodnota vo vyrovnávacej pamäti prekročila tento limit. Ak je limit klienta už nad známym limitom, OmniRoute ho pred odoslaním upstream požiadavky zníži na tento limit.
 
 ---
 
@@ -1247,19 +1266,19 @@ Auto-router je plne opísaný v [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — vr
 
 ---
 
-## 🔌 Integrácia MCP a A2A
+## 🔌 MCP & A2A integrácia
 
-OmniRoute je zároveň **server MCP** (Model Context Protocol) aj **server A2A** (Agent-to-Agent JSON-RPC 2.0). Ľubovoľné IDE alebo hostiteľ agenta kompatibilný s MCP môže priamo volať nástroje OmniRoute — nie je potrebná žiadna ďalšia obálka.
+OmniRoute je oboje an**MCP server** (Model Context Protocol) a an**A2A server** (Agent-to-Agent JSON-RPC 2.0). Akýkoľvek hostiteľ IDE alebo agenta kompatibilný s MCP môže volať nástroje OmniRoute priamo — nie je potrebný žiadny ďalší obal.
 
-### Transporty MCP
+### MCP transporty
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Streamovateľné HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (pre zásuvné moduly IDE, ktoré uprednostňujú stdio)
+- **Streamovateľné HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (pre doplnky IDE, ktoré uprednostňujú stdio)
 
-### Pripojenie Claude Desktop
+### Pripojte Claude Desktop
 
-Upravte súbor `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) alebo jeho ekvivalent v systéme Windows/Linux:
+Upravte `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) alebo ekvivalent na Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1291,13 @@ Upravte súbor `~/Library/Application Support/Claude/claude_desktop_config.json`
 }
 ```
 
-### Pripojenie Cursor / Continue / VS Code MCP
+### Pripojiť Cursor / Pokračovať / VS Kód MCP
 
-Použite adresu URL SSE `http://localhost:20128/api/mcp/sse` a kľúč Bearer API vygenerovaný v časti **Ovládací panel → Kľúče API**.
+Použite kľúč SSE URL `http://localhost:20128/api/mcp/sse` a nosný kľúč API vygenerovaný v** Klávesy prístrojovej dosky → API** .
 
 ### Rozsahy
 
-MCP v súčasnosti definuje 32 pomenovaných rozsahov. Každý kľúč Bearer možno obmedziť na konkrétne rozsahy — autoritatívny zoznam rozsahov a nástrojov nájdete v dokumente [MCP-SERVER.md](../frameworks/MCP-SERVER.md) a schému JSON-RPC v dokumente [A2A-SERVER.md](../frameworks/A2A-SERVER.md).
+MCP definuje pomenované rozsahy. Každý nosný kľúč môže byť obmedzený na konkrétne rozsahy — pozri [MCP-SERVER.md](../frameworks/MCP-SERVER.md) pre autoritatívny rozsah a inventár nástrojov a [A2A-SERVER.md](../frameworks/A2A-SERVER.md) pre schému JSON-RPC.
 
 ---
 

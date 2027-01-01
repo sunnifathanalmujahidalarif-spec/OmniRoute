@@ -49,7 +49,7 @@ comhroinnte `codex-appserver-token`) agus léann an aip an comhartha céanna tr�
 ## 3. Ceangail + síniú isteach
 
 1. Sa deais, cuir nasc le haghaidh**OpenAI Codex (App-Freastalaí)** . Níl aon eochair nó comhartha API ag teastáil (is soláthraí gan údarás é — is leis an taobhcharr é).
-2. Má tá Codex CLI an sidecar** gan síniú isteach fós** , tuairiscíonn an tseiceáil sláinte nasctha _"ag rith ach níl sé sínithe isteach"_ (ní earráid dhearg údar). Úsáid** Sínigh isteach le ChatGPT** : ritheann sé seo an gléas caighdeánach Codex -OAuth i do bhrabhsálaí agus ansin scríobhann sé `~/.codex/auth.json` isteach san imleabhar roinnte trí** Cuir iarratas isteach údar** (Freastalaíonn an logáil isteach céanna ar na soláthraithe `codex` agus `codex-app-server` araon).
+2. Má tá Codex CLI an sidecar** gan síniú isteach fós** , tuairiscíonn an tseiceáil sláinte nasctha _"ag rith ach níl sé sínithe isteach"_ (ní earráid dhearg í). Úsáid** Sínigh isteach le ChatGPT** : ritheann sé seo an gléas caighdeánach Codex -OAuth i do bhrabhsálaí agus ansin scríobhann sé `~/.codex/auth.json` isteach san imleabhar roinnte trí** Cuir iarratas isteach údar** (Freastalaíonn an logáil isteach céanna ar na soláthraithe `codex` agus `codex-app-server` araon).
 3. Rith an tástáil nasctha tar éis duit síniú isteach. Ní mór `/readyz` HTTP 200 a thabhairt ar ais agus iompar OmniRoute' WebSocket a bheith ar fáil. Scrúdaíonn sé `account/read` agus tuairiscíonn sé riachtanas síniú isteach más eol go bhfuil an CLI logáilte amach. Féadfaidh taiscéalaí cuntais neamhchonclúideach an tástáil a fhágáil glas fós.
 
 Ní chlobbann an deais riamh `~/.codex/auth.json` — sláintiúil atá ann cheana féin a scríobhann sé ach amháin nuair a bhíonn an comhad as láthair nó nuair a bhíonn an comhartha sean (tógtar cúltaca i gcónaí).
@@ -64,7 +64,7 @@ Ní ghlanann athshocrú deimhnithe fuarú cuóta áitiúil OmniRoute don nasc de
 
 Seol `persistent_mode: true` (nó `reasoning.effort: "persistent"`) chuig `POST /v1/responses` chun ligean do sheal rith ar feadh suas le 24 uair. Ní mór don aip-fhreastalaí Codex CLI 0.178.0 nó níos nuaí a rith, a bheith sínithe isteach, agus `persistent` a liostú i measc iarrachtaí tacaithe an mhúnla. Seachas sin ní theipeann ar an iarratas le cód earráide `persistent_*` sula dtosaíonn an casadh.
 
-Ar iarratas neamh-sruthaithe, cuir `background: true` leis chun aitheantas freagartha a fháil ar ais fad a leanann an cas ar aghaidh. Úsáid an t-aitheantas sin chun an stádas a léamh, cuir an casadh ar ceal nó chun é a stiúradh. Féach [Cúlra agus Freagraí Seasta](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Seol an t-iarratas le `stream: true`. Theipeann ar iarratas neamh-sruthaithe le `background: true` le 502 agus an cas ag dul i gcónaí, agus ní féidir cas reatha a léamh, a chealú ná a stiúradh le haitheantas fós. Féach [Cúlra agus Freagraí Seasta](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Cásanna imlonnaithe
 

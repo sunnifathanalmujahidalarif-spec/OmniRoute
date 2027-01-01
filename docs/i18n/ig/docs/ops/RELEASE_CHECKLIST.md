@@ -142,7 +142,7 @@ na-akpaghị aka, na-enweghị label ọ bụla.
 
 ### nko (Husky kwadoro)
 
-Husky hooks bi na `.husky/` ma na-arụ ọrụ git na-akpaghị aka.
+Husky hooks na-ebi na `.husky/` ma na-arụ ọrụ git na-akpaghị aka.
 
 - **buru ụzọ mee:** `npx lint-staged + node scripts/check/check-docs-sync.mjs + npm run check:any-budget:t11`
 - **tupu igbapu:** ọnụ ụzọ ekpebi ngwa ngwa — `npm run check:any-budget:t11 && npm run check:tracked-artifacts` (2026-06-13 arụnyere). Ma ụma ewepu `test:unit` (nwayọọ; ọrụ `test-unit` CI kpuchie).
@@ -252,6 +252,7 @@ Mee NOT na-agba ọsọ `npm run build` sochiri `npm run build:cli` dị iche ma
   - Mepee ntọhapụ GitHub na ahụ mgbanwe
   - Na-agbakwunye ndị nrụnye Electron (ọ bụrụ na arụnyere ya)
 - [ ] Ma ọ bụ aka:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -336,34 +337,25 @@ Tupu izipu mbipụta ọ bụla nwere mgbanwe n'ọrụ agbakwunyere, nyochaa:
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` na-eweghachi `403 LOCAL_ONLY`
 - [ ] Nzaghachi njehie sitere na `/api/services/*` enweghị `err.stack` ma ọ bụ ụzọ faịlụ zuru ezu
 
-## Nnyocha v3.8.0+
+## v3.8.0 + nlele
 
-Tupu izipu mbipụta v3.8.x ọ bụla, nyochaa ihe ndị ọzọ ndị a:
+Tupu ibupu ntọhapụ v3.8.x ọ bụla, nyochaa ihe ndị a agbakwunyere:
 
-- [ ] `omniroute --tray` na-amalite na macOS (etinyere systray2 n'ime `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` na-amalite na Linux (chọrọ DISPLAY; njehie dị mma ma ọ bụrụ na edoghị ya)
-- [ ] `omniroute --tray` na-amalite na Windows (PowerShell NotifyIcon, enweghị binary ndị ọzọ)
-- [ ] `omniroute config tray enable` na-emepụta ntinye mmalite akpaka; disable na-ewepụ ya
-- [ ] `npm install -g omniroute@<this-version>` na-eme postinstall na-enweghị nkwụsị dị njọ
-- [ ] Ụzọ mmelite na-edobe deps nhọrọ: `omniroute update --apply` na auto-updater
-      na-eme `npm install -g … --include=optional` ka `optionalDependencies` (better-sqlite3,
-      keytar, tls-client, na nchịkọta SLM llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) wee lanarị mmelite. Ọkwa SLM ultra `modelPath` chọkwara
-      ụdị tinybert, nke a na-ebudata na-akpaghị aka gaa `${DATA_DIR}/models/llmlingua` n'oge ojiji mbụ. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) na-edokọzi closure nhọrọ nke SLM n'ime
-      `dist/node_modules` ka worker ahụ wee chọta otu instance `@huggingface/transformers` ^4.2.0
-      NAANỊ — trace kwụụrụ onwe ya na-achịkọta naanị transformers, ọ bụghị optionals ndị e ji dynamic import webata,
-      ya mere, ma e wezụga nke a, worker ahụ ga-ebunye llmlingua-2 megide transformers nke root
-      ma ọkwa SLM ahụ ga-ada nwayọọ nwayọọ gaa na fail-open.
-- [ ] `omniroute status` na-arụ ọrụ n'enweghị `.env` (ụzọ token CLI, naanị loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` na-eweghachi 401 (ụzọ a na-echebe mgbe niile)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` na-eweghachi 401 (nche loopback)
-- [ ] Runtime SQLite na-ahọrọ `bundled` n'oge ojiji mbụ (binary etinyere n'ime ngwugwu dabara na platform)
-- [ ] Runtime SQLite na-alaghachi na `runtime` mgbe ehichapụrụ `node_modules/better-sqlite3`
-- [ ] Nzacha Smart MCP na-akpakọ mmepụta `playwright-mcp browser_snapshot` n'ezie (mbelata ≥50%)
-- [ ] Faịlụ `skills/omniroute*/SKILL.md` iri niile dị ka ọha nwee ike ịnweta ha site na URL raw GitHub
-- [ ] Ọkachamara ntọlite mbụ na-egosi nzọụkwụ nlegharị ọkwa "Otu O Si Arụ Ọrụ" n'oge ntọlite ọhụrụ
-- [ ] Wijet mkpuchi ọkwa dị na dashboard Home na-egosi ọnụọgụ ahaziri/na-arụ ọrụ
+- [ ] akpụkpọ ụkwụ `omniroute --tray` na macOS (systray2 etinyere n'ime `~/.omniroute/runtime/`)
+- [ ] akpụkpọ ụkwụ `omniroute --tray` na Linux (chọrọ DISPLAY; njehie mara mma ma ọ bụrụ na edoghị ya)
+- [ ] akpụkpọ ụkwụ `omniroute --tray` na Windows (PowerShell NotifyIcon, enweghị ọnụọgụ abụọ ọzọ)
+- [ ] `omniroute config tray enable` na-emepụta ntinye autostart; gbanyụọ na-ewepụ ya
+- [ ] `npm install -g omniroute@<this-version>` na-agba ọsọ postinstall na-enweghị ọpụpụ na-egbu egbu
+- [ ] Ụzọ mmelite na-edobe deps nhọrọ: `omniroute update --apply` na onye na-emelite onwe ya na-agba ọsọ `npm install -g … --include=optional` so `optionalDependencies` (better-sqlite3, keytar, na llmlinga SLM stack: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) na-adị ndụ na mmelite. Ọkwa ultra `modelPath` SLM chọkwara ụdị obere obere, ebudatara ya na `${DATA_DIR}/models/llmlingua` na ojiji mbụ. Postinstall (`scripts/build/colocateOptionals.mjs`) wee jikọta SLM nhọrọ mmechi n'ime `dist/node_modules` ka onye ọrụ ahụ dozie SINGLE `@huggingface/transformers` ^4.3.2 ọmụmaatụ — naanị trace bundles naanị ndị na-ebubata, ọ bụghị nhọrọ ndị a na-ebubata, yabụ na-enweghị nke a, onye ọrụ ga-ebunye llmlingua-2 megide ndị na-eme mgbanwe mgbọrọgwụ na SLM ga-ada ada.
+- [ ] `omniroute status` na-arụ ọrụ na-enweghị `.env` (ụzọ CLI token, loopback naanị)
+- [ ] `curl http://localhost:20128/api/shutdown` weghachiri 401 (ụzọ echedoro mgbe niile)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` laghachiri 401 (onye nche loopback)
+- [ ] SQLite na-ekpebi oge ịgba ọsọ `bundled` na ọsọ mbụ ( ọnụọgụ abụọ jikọtara ọnụ maka ikpo okwu)
+- [ ] SQLite oge ojiri gaa na-adaghachi na `runtime` mgbe ehichapụrụ `node_modules/better-sqlite3`
+- [ ] Smart MCP nzacha na-akpakọ ezigbo mmepụta `playwright-mcp browser_snapshot` (mbelata ≥ 50%)
+- [ ] A na-enweta faịlụ `skills/omniroute*/SKILL.md` 10 niile n'ihu ọha site na raw GitHub URL
+- [ ] Ọkachamara nbanye na-egosi nzọụkwụ nlegharị anya "Otú Ọ Si arụ ọrụ" na nhazi ọhụrụ
+- [ ] Ngwa mkpuchi dashboard ụlọ na-egosi ọnụọgụ configured/active
 
 ---
 

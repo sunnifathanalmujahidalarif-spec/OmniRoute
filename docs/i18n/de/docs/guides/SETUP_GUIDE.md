@@ -25,13 +25,13 @@
 ### npm (empfohlen)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 Das Dashboard wird bei `http://localhost:20128` und API geöffnet. Basis URL ist `http://localhost:20128/v1`.
 
-> **npm-Benutzer:** Wenn npm warnt, dass Installationsskripte blockiert wurden (z. B. `omniroute`, `better-sqlite3`), lesen Sie [Fehlerbehebung bei blockierten — npm install-scripts](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
+> **npm-Benutzer:** Der Befehl überspringt absichtlich Paketinstallationsskripte. Die Pakete enthalten bereits die vorgefertigten nativen Dateien. Informationen zur Überprüfung finden Sie unter [npm install-scripts blockiert](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### pnpm
 
@@ -59,6 +59,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 ```
 
 > **Windows -Hinweis:** Standardmäßig verwendet OmniRoute `%APPDATA%\omniroute`, wenn das alte `%USERPROFILE%\.omniroute` Verzeichnis nicht vorhanden ist. Stellen Sie `DATA_DIR` so ein, dass ein anderer Speicherort für das Datenverzeichnis ausgewählt wird.
+
+<!-- -->
 
 > **Notiz:** `npm install` generiert bei der ersten Ausführung automatisch `.env` aus `.env.example`. Bei späteren Installationen wird ein vorhandener `.env` nicht überschrieben, sodass Anpassungen erhalten bleiben. Um ein erneutes Seeding durchzuführen, löschen Sie `.env` vor der erneuten Ausführung.
 
@@ -140,65 +142,60 @@ omniroute providers validate
 
 ---
 
-## Konfiguration von CLI-Tools
+## CLI Tool-Konfiguration
 
-### 1) Anbieter verbinden und API-Schlüssel erstellen
+### 1) Anbieter verbinden und API -Schlüssel erstellen
 
-1. Öffnen Sie Dashboard → `Providers` und verbinden Sie mindestens einen Anbieter (OAuth oder API-Schlüssel).
-2. Öffnen Sie Dashboard → `Endpoints` und erstellen Sie einen API-Schlüssel.
-3. (Optional) Öffnen Sie Dashboard → `Combos` und legen Sie Ihre Fallback-Kette fest.
+1. Öffnen Sie das Dashboard → `Providers` und verbinden Sie mindestens einen Anbieter (OAuth oder API -Schlüssel).
+2. Öffnen Sie das Dashboard → `Endpoints` und erstellen Sie einen API -Schlüssel.
+3. (Optional) Öffnen Sie das Dashboard → `Combos` und legen Sie Ihre Fallback-Kette fest.
 
-### 2) Ihr Coding-Tool konfigurieren
-
-```txt
-Basis-URL:   http://localhost:20128/v1
-API-Schlüssel: [von der Endpoint-Seite kopieren]
-Modell:      if/qwen3.8-max-preview (oder ein beliebiges Anbieter-/Modellpräfix)
-```
-
-Falls Ihr Editor `Authorization: Bearer ...` nicht senden kann, verwenden Sie stattdessen die tokenisierte Kompatibilitätsbasis:
+### 2) Zeigen Sie auf Ihr Codierungstool
 
 ```txt
-Basis-URL:        http://localhost:20128/api/v1/vscode/YOUR_KEY/
-Modell-URL:       http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-Chat-URL:         http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-Ollama-Tags-URL:  http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Funktioniert mit Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode und OpenAI-kompatiblen SDKs.
+Wenn Ihr Editor `Authorization: Bearer ...` nicht senden kann, verwenden Sie stattdessen die tokenisierte Kompatibilitätsbasis:
+
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
+
+Das Anforderungsprotokoll und der Nutzungsverlauf speichern diese Pfade mit `[redacted]` anstelle des Schlüssels. Ein Reverse-Proxy oder ein Zugriffsprotokoll vor OmniRoute sieht immer noch den vollständigen URL, also bevorzugen Sie den `Authorization` Header, wann immer der Editor ihn senden kann.
+
+Funktioniert mit Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode und OpenAI-kompatiblem SDKs.
 
 #### Automatische Konfiguration mit `setup-*`
 
-Anstatt die Basis-URL und den Schlüssel manuell einzufügen, lassen Sie OmniRoute die
-jeweilige Konfiguration jedes Tools anhand des aktuellen Modellkatalogs erstellen. Ein Befehl pro Tool:
+Anstatt die Basis- URL und den Schlüssel von Hand einzufügen, lassen Sie OmniRoute die eigene Konfiguration jedes Tools aus dem Live-Modellkatalog schreiben. Ein Befehl pro Werkzeug:
 
 ```bash
-omniroute setup-codex        # Profile unter ~/.codex/<name>.config.toml
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (OpenAI-kompatibel)
-omniroute setup-cline        # Einstellungen für Cline CLI und die VS-Code-Erweiterung
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # gibt die auszuführenden Schritte in Cursor aus
-omniroute setup-roo          # Roo-Code-Import und autoImport-Zeiger
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
 omniroute setup-aider        # ~/.aider.conf.yml
-omniroute setup-qwen         # ~/.qwen/settings.json und ~/.qwen/.env
+omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Jeder Befehl akzeptiert `--remote <url> --api-key <key>`, um ein lokales Tool für eine
-**entfernte** OmniRoute-Instanz zu konfigurieren, sowie `--dry-run` für eine Vorschau. Um eine CLI mit den richtigen
-eingefügten Umgebungsvariablen zu starten, ohne überhaupt eine Konfiguration zu schreiben, verwenden Sie den generischen Starter
-`omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini);
-die bisherigen toolspezifischen Starter `omniroute launch` (Claude Code) und
-`omniroute launch-codex` (Codex) bleiben verfügbar.
+Jeder akzeptiert `--remote <url> --api-key <key>`, um ein lokales Tool gegen a zu konfigurieren** Fernbedienung** OmniRoute, plus `--dry-run` zur Vorschau. Um einen CLI mit der richtigen eingefügten Umgebung und ohne geschriebene Konfiguration zu starten, verwenden Sie den generischen Launcher `omniroute run <target>` (Claude, Codex, Aider, Goose, Opencode, Qwen, Gemini); Die veralteten pro-tool-Launcher `omniroute launch` (Claude Code) und `omniroute launch-codex` (Codex) bleiben verfügbar.
 
-Die vollständige Tabelle (welche Dateien die einzelnen Befehle schreiben, alle Flags, lokal im Vergleich zu entfernt, Basis-URL-
-`/v1`-Konventionen) finden Sie unter **[CLI-Integrationen](./CLI-INTEGRATIONS.md)**.
+Die vollständige Tabelle (was jeder Befehl schreibt, jedes Flag, lokal vs. remote, Basis-URL- `/v1` Konventionen) finden Sie unter** [CLI Integrationen](./CLI-INTEGRATIONS.md)** .
 
-Eine ausführliche Konfiguration für die einzelnen Tools (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot und weitere) finden Sie im entsprechenden **[Leitfaden für CLI-Tools](../reference/CLI-TOOLS.md)**.
+Detaillierte Informationen zur Konfiguration pro Tool (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot und mehr) finden Sie im entsprechenden** [CLI Tools-Handbuch](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -261,7 +258,7 @@ Oder, wenn `mcpTransport` `streamable-http` ist (setzen Sie es auf `/dashboard/m
 
 Der Schlüssel wird als `Authorization: Bearer <api-key>` übertragen (siehe [MCP Server → Remotezugriff](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) für Remote-Hosts; ein Remote-Schlüssel benötigt `mcp:connect` plus seine read/write Bereiche).
 
-**Vollständige MCP -Dokumentation:** [MCP Server README](../../open-sse/mcp-server/README.md) — 110 Tools, IDE Konfigurationen, Python/TS/Go Clients. Bedienerreferenz für die Komprimierungs- CCR/dedup Tools (Markierungen, Voraussetzungen, Bereiche pro Tool, Abrufpaginierung, Diagnose): [Komprimierungs-Engines → -Voraussetzungen/Bedienerhandbuch](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Vollständige MCP -Dokumentation:** [MCP Server, README,](../../open-sse/mcp-server/README.md) — Tools, IDE -Konfigurationen, Python/TS/Go Clients. Bedienerreferenz für die Komprimierungs- CCR/dedup Tools (Markierungen, Voraussetzungen, Bereiche pro Tool, Abrufpaginierung, Diagnose): [Komprimierungs-Engines → -Voraussetzungen/Bedienerhandbuch](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### A2A Setup (Agent-zu-Agent-Protokoll)
 
@@ -366,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -416,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

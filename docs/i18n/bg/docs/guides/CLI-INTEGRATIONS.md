@@ -10,13 +10,12 @@ OmniRoute доставя семейство от `setup-*` команди, ко�
 
 Каталогът и командите за автоматизация покриват различни набори от инструменти:
 
-| Повърхност                     | Брой                | Какво означава                                                                                                                         |
-| ------------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Каталог инструменти            | 39                  | Документирани инструменти и агенти за кодиране, включително ръчни и IDE интеграции                                                     |
-| `omniroute setup-omp`          | О, моето Пи (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`, ключ чрез env-var NAME) + по избор `modelRoles` се слива в `~/.omp/agent/config.yml` | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | И двете |
-| `omniroute run <target>`       | 8                   | Стартирайте адаптери, които доставят крайната точка, идентификационните данни и модела на целта                                        |
-| `omniroute configure <target>` | 12                  | Интерактивни рецепти за конфигурация, подкрепени от `setup-*` команди                                                                  |
-| `setup-*` команди              | 16                  | Регистрирани команди за настройка, включително настройка на guided/manual редактор                                                     |
+| Повърхност                     | Брой | Какво означава                                                                                  |
+| ------------------------------ | ---- | ----------------------------------------------------------------------------------------------- |
+| Каталог инструменти            | 39   | Документирани инструменти и агенти за кодиране, включително ръчни и IDE интеграции              |
+| `omniroute run <target>`       | 8    | Стартирайте адаптери, които доставят крайната точка, идентификационните данни и модела на целта |
+| `omniroute configure <target>` | 12   | Интерактивни рецепти за конфигурация, подкрепени от `setup-*` команди                           |
+| `setup-*` команди              | 16   | Регистрирани команди за настройка, включително настройка на guided/manual редактор              |
 
 Броят отразява [манифеста на инструмента](../../config/cli-tools-manifest.json) и [регистъра на командите](../../bin/cli/commands/registry.mjs) на 2026-11-17. Записът в каталога не предполага адаптер за стартиране. Вижте [каталога на инструментите CLI](../reference/CLI-TOOLS.md) за пълния инвентар.
 
@@ -41,7 +40,7 @@ omniroute providers remove <connection-id> --yes
 - [Claude конфигурация на кода](./CLAUDE-CODE-CONFIGURATION.md)
 - [Codex CLI конфигурация](./CODEX-CLI-CONFIGURATION.md)
 - [Дистанционен режим](./REMOTE-MODE.md) — управлява дистанционен OmniRoute (VPS / Tailnet) от вашия лаптоп
-- [VS Код Copilot Чат](./VSCODE-COPILOT.md) — разширението OmniCopilot ; може също така да изпълнява тези `setup-*` команди за вас от вътрешността на редактора
+- [VS Код Copilot Чат](./VSCODE-COPILOT.md) — разширението OmniCopilot ; може също така да изпълнява тези `setup-*` команди вместо вас от редактора
 
 ---
 
@@ -55,18 +54,19 @@ omniroute providers remove <connection-id> --yes
 | `omniroute setup-claude`   | Claude код                                    | `~/.claude/profiles/<name>/settings.json` — един профил на съответстващ модел (`CLAUDE_CONFIG_DIR`)                                                                     | `--remote` `--api-key` `--only` `--dry-run` `--port` `--claude-home`                                                                       | И двете                  |
 | `omniroute setup-opencode` | OpenCode (съвместим с openai)                 | `~/.config/opencode/opencode.json` — `omniroute` доставчик с всеки каталожен модел (`opencode -m omniroute/<model>`)                                                    | `--remote` `--api-key` `--only` `--model` `--dry-run` `--port`                                                                             | И двете                  |
 | `omniroute setup-cline`    | Cline                                         | `~/.cline/data/{globalState,secrets}.json` (режим CLI ) + отпечатва настройките за разширение VS код                                                                    | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--cline-dir`                                                                | И двете                  |
-| `omniroute setup-kilo`     | Кило код                                      | `~/.local/share/kilo/auth.json` (CLI) + обединява `kilocode.*` в VS Код `settings.json` ако присъства                                                                   | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--auth-path` `--vscode-settings`                                            | И двете                  |
+| `omniroute setup-kilo`     | Кило код                                      | `~/.local/share/kilo/auth.json` (CLI) + слива `kilocode.*` в VS Код `settings.json` ако присъства                                                                       | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--auth-path` `--vscode-settings`                                            | И двете                  |
 | `omniroute setup-continue` | Продължете / `cn` CLI                         | `~/.continue/config.yaml` — `provider: openai` модели, ключ чрез `${{ secrets.OMNIROUTE_API_KEY }}`                                                                     | `--remote` `--api-key` `--only` `--dry-run` `--port` `--config-path`                                                                       | И двете                  |
 | `omniroute setup-cursor`   | Cursor                                        | Нищо — не отпечатва стъпките в приложението (Cursor конфигурацията е непрозрачна SQLite)                                                                                | `--remote` `--api-key` `--only` `--port`                                                                                                   | И двете                  |
 | `omniroute setup-roo`      | Ру кодекс                                     | `~/.omniroute/roo-settings.json` (импортиране на документ) + задава `roo-cline.autoImportSettingsPath` ако съществува VS код `settings.json`                            | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--import-path` `--vscode-settings`                                          | И двете                  |
 | `omniroute setup-crush`    | Смачкайте                                     | `~/.config/crush/crush.json` — `openai-compat` доставчик, ключ чрез `$OMNIROUTE_API_KEY`                                                                                | `--remote` `--api-key` `--only` `--dry-run` `--port` `--config-path`                                                                       | И двете                  |
-| `omniroute setup-zed`      | Zed                                           | `~/.config/zed/settings.json` — `openai_compatible.omniroute` доставчик (≤ 25 модели с възможност за използване на инструменти), ключ чрез `$OMNIROUTE_API_KEY`         | `--remote` `--api-key` `--only` `--reset` `--dry-run` `--port` `--config-path`                                                             | И двете                  |
+| `omniroute setup-zed`      | Zed                                           | `~/.config/zed/settings.json` — `openai_compatible.omniroute` доставчик (≤ 25 модели с възможност за инструмент), ключ чрез `$OMNIROUTE_API_KEY`                        | `--remote` `--api-key` `--only` `--reset` `--dry-run` `--port` `--config-path`                                                             | И двете                  |
 | `omniroute setup-goose`    | гъска                                         | `~/.config/goose/config.yaml` (`GOOSE_PROVIDER`/`OPENAI_HOST`/`GOOSE_MODEL`) + отпечатва env рецепта                                                                    | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | И двете                  |
 | `omniroute setup-aider`    | Помощник                                      | `~/.aider.conf.yml` (`openai-api-base` + `model: openai/<id>`) + отпечатва env рецепта                                                                                  | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | И двете                  |
 | `omniroute setup-qwen`     | Qwen код                                      | `~/.qwen/settings.json` — V4 `modelProviders.openai` + `OMNIROUTE_API_KEY` в `~/.qwen/.env`                                                                             | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path` `--env-path`                                                 | И двете                  |
 | `omniroute setup-gemini`   | Gemini CLI (роден Gemini API)                 | `~/.gemini/settings.json` — избор на удостоверяване и модел; `~/.gemini/.env` — ключ, root сървър и Gemini среда                                                        | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | И двете                  |
 | `omniroute setup-5dive`    | 5dive (агентски флот)                         | Нищо под `$HOME` — не пише 5dive** профил за удостоверяване** (`/var/lib/5dive/auth-profiles/<name>/`) чрез `5dive agent auth set`; само root, работи на хоста на флота | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | И двете                  |
 | `omniroute setup-whycodes` | WhyCodes                                      | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); пътят е `$WHYCODES_HOME/config.toml` или `~/.whycodes/config.toml`                                | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | И двете                  |
+| `omniroute setup-omp`      | О, моето Пи (`omp`)                           | `~/.omp/agent/models.yml` (`providers.omniroute`, ключ чрез env-var NAME) + по избор `modelRoles` се слива в `~/.omp/agent/config.yml`                                  | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | И двете                  |
 | `omniroute run <target>`   | Стартиране по време на изпълнение (генерично) | Нищо — създава `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` с правилните env и args; Qwen и Gemini използват временно изолиран дом            | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | И двете                  |
 | `omniroute launch`         | Claude код                                    | Нищо — създава `claude` с инжектиран `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN`                                                                                        | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | И двете                  |
 | `omniroute launch <tool>`  | Всеки инструмент за стартиране                | Нищо във вашата собствена конфигурация: конфигурация за стартиране в частна временна директория, токен на сесия                                                         | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | И двете                  |
@@ -80,7 +80,7 @@ omniroute providers remove <connection-id> --yes
 - `--model <id>` — се изисква (или се избира интерактивно) за инструментите, които нямат автоматично откриване на модел: Cline, Kilo, Roo, Goose, Qwen, Gemini, Aider, 5dive, WhyCodes. Тези инструменти също приемат `--yes` за неинтерактивни изпълнения (което след това изисква `--model`). `setup-opencode` взема `--model`, за да зададе модела от най-високо ниво по подразбиране. `setup-omp` има автоматично откриване на модела, така че не се изисква флаг: `--model` закрепва ролята `default` и `--role <name>=<id[:thinking]>` (повтарящ се или `--roles-all`) обединява пинове за всяка роля в `modelRoles`; `@alias` стойностите са цитирани в писмената YAML.
 - `--model <id>` на `omniroute run` следва окабеляването на манифеста за цел (`bin/cli/cli-manifest.mjs`):** помощник** получава `--model openai/<id>` и** отворен код** и** omp** получаване на `--model omniroute/<id>` (префиксът се добавя само когато идентификаторът вече не го носи);** куен** и** близнаци** получи идентификацията дословно;** Клод** получава го чрез `ANTHROPIC_MODEL`,** гъска** чрез `GOOSE_MODEL`,** защо кодове** чрез `-P omniroute -m <id>` и** кодекс** чрез `-c model_providers.omniroute.*` args.**Qwen е единствената цел за изпълнение, която твърдо изисква `--model`** — `omniroute run qwen` без него излиза `2` с изрична грешка.
 - `--port <port>` — локален OmniRoute порт (по подразбиране `20128`, игнорира се, когато е зададен `--remote` ). Присъства във всички `setup-*` и двата стартера.
-- `omniroute run` изходни кодове: собственият изходен код на дъщерния CLI се разпространява дословно; `2` = невалидни аргументи (неподдържана цел, липсващ необходим `--model`, предпазител на контейнер); `127` = целевият двоичен файл не е в `PATH`; `130`/`143`/`129`, когато стартирането приключи от `SIGINT`/`SIGTERM`/`SIGHUP`; `1` = друга грешка при стартиране по време на изпълнение.
+- `omniroute run` изходни кодове: собственият изходен код на дъщерния CLI се разпространява дословно; `2` = невалидни аргументи (неподдържана цел, липсващ задължителен `--model`, защита на контейнера); `127` = целевият двоичен файл не е в `PATH`; `130`/`143`/`129`, когато стартирането приключи от `SIGINT`/`SIGTERM`/`SIGHUP`; `1` = друга грешка при стартиране по време на изпълнение.
 - Двете програми за стартиране (`launch`, `launch-codex`) приемат `--profile <name>`, за да изберат профил, написан от `setup-claude` / `setup-codex`, плюс аргументи за преминаване за основния двоичен файл `claude` / `codex`.
 
 Интерактивният избор също се споделя от рецептите за настройка:
@@ -95,7 +95,7 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` понастоящем делегира на тестваните рецепти за `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` и `omp`. Записите в каталога само за IDE, MITM и само за ръководство остават изрични `setup-*`/ръчни потоци и не се представят като цели за стартиране.
+`configure` в момента делегира на тестваните рецепти за `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` и `omp`. Записите в каталога само за IDE, MITM и само за ръководство остават изрични `setup-*` /manual потоци и не се представят като цели за стартиране.
 
 > `setup-opencode` е** лек openai-съвместим** OpenCode интеграция. Има и по-богата интеграция на плъгини — `omniroute setup opencode` —, която инсталира `@omniroute/opencode-plugin`. Те са различни команди; таблицата по-горе документи `setup-opencode`.
 >
@@ -112,7 +112,7 @@ OpenCode 2.x (проверено на 2.4.5) чете незадължителе
 | `reasoningField: "reasoning_content"` | Мислещи модели, които се нуждаят от своите разсъждения, изпратени обратно, като DeepSeek, Kimi | OpenCode изпраща полето за мотивиране на всяко по-ранно помощно съобщение. Това също включва `requireReasoning`, който OpenCode вече включва за идентификатори на модели DeepSeek. OmniRoute поддържа `reasoning_content` при по-ранни извиквания на инструменти за доставчици, които се нуждаят от него.                                                                            |
 | `supportsPromptCacheKey: true`        | Модели, чийто възходящ поток приема `prompt_cache_key`                                         | OpenCode след това изпраща стабилен `prompt_cache_key`. OmniRoute запазва ключ, изпратен от клиента, вместо да създаде свой собствен, използва го като ключ за афинитет, когато комбо нарежда цели за посещения в кеша, и го запазва в тялото на OpenAI-формат. Изпуска ключа за NVIDIA NIM. Оставете го ненастроено, когато възходящият поток отхвърля неизвестни полета на тялото. |
 
-`cacheFormat` няма ефект за Claude модели, обслужвани от OmniRoute в режим по подразбиране. OmniRoute поставя свои собствени точки на прекъсване на кеша върху Claude заявки и премахва `cache_control` маркерите, които OpenCode добавя, защото запазва клиентски маркери само за Claude код (и за изрични маркери на DigitalOcean цели). Настройката `Always Preserve Client Cache` променя това за доставчици, които приемат маркери във формат OpenAI.
+`cacheFormat` няма ефект за Claude модели, обслужвани от OmniRoute в режим по подразбиране. OmniRoute поставя свои собствени точки на прекъсване на кеша върху Claude заявки и премахва `cache_control` маркерите, които OpenCode добавя, защото на цели във формат Claude запазва клиентски маркери само за Claude код (и за изрични маркери на DigitalOcean цели). Цели, които приемат маркери във формат OpenAI, като модели Bedrock и OpenRouter `anthropic/*`, запазват маркерите на всеки клиент.
 
 ```json
 {
@@ -194,31 +194,31 @@ omniroute run claude -- --print-system-prompt "review this diff"
 
 ---
 
-## Отдалечено използване
+## Дистанционно използване
 
-Насочете която и да е команда за настройка към отдалечен OmniRoute чрез `--remote` + `--api-key`. Каталогът се извлича от отдалечения сървър, а конфигурацията се записва на локалната ви машина.
+Насочете всяка команда за настройка към отдалечен OmniRoute с `--remote` + `--api-key`. Каталогът се извлича от дистанционното; конфигурацията е написана на вашата локална машина.
 
 ```bash
-# OpenCode срещу отдалечен VPS, като се запазват само моделите glm/kimi
-omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key oma_live_xxx \
+# OpenCode against a remote VPS, keep only glm/kimi models
+omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key sk-xxx \
   --only glm,kimi
-opencode -m omniroute/glm/glm-5.2 "..."   # първо експортирайте OMNIROUTE_API_KEY
+opencode -m omniroute/glm/glm-5.2 "..."   # export OMNIROUTE_API_KEY first
 
-# Профили на Codex от отдалечен каталог
-omniroute setup-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Codex profiles from a remote catalog
+omniroute setup-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Директно стартиране на CLI срещу отдалечения сървър
-omniroute launch       --remote http://192.168.0.15:20128 --api-key oma_live_xxx
-omniroute launch-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Launch a CLI straight against the remote
+omniroute launch       --remote http://192.168.0.15:20128 --api-key sk-xxx
+omniroute launch-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 ```
 
-Вместо всеки път да подавате `--remote`/`--api-key`, влезте веднъж и оставете **активния контекст** да ги предоставя автоматично:
+Вместо да предавате `--remote`/`--api-key` всеки път, влезте веднъж и оставете** активен контекст** доставя ги автоматично:
 
 ```bash
-omniroute connect 192.168.0.15        # създава токен с ограничен обхват и съхранява контекста
-omniroute setup-codex                 # ← вече използва отдалечения каталог
-omniroute setup-opencode              # ← същото
-omniroute launch                      # ← Claude Code срещу отдалечения сървър
+omniroute connect 192.168.0.15        # mints a scoped token, stores the context
+omniroute setup-codex                 # ← now uses the remote catalog
+omniroute setup-opencode              # ← same
+omniroute launch                      # ← Claude Code against the remote
 ```
 
 Вижте [Отдалечен режим](./REMOTE-MODE.md) за контексти, обхвати и управление на токени.

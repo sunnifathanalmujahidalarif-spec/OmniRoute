@@ -15,6 +15,7 @@
 - [התקשות מיכל](#container-hardening)
 - [הגדרת כלי CLI מארח כאשר OmniRoute פועל ב- Docker](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
 - [Redis Sidecar](#redis-sidecar)
+- [Qdrant Sidecar](#qdrant-sidecar)
 - [הפקה חיבור](#production-compose)
 - [Dockerfile Stages](#dockerfile-stages)
 - [משתני סביבה קריטיים](#critical-environment-variables)
@@ -22,7 +23,7 @@
 - [Cloudflare המנהרה המהירה](#cloudflare-quick-tunnel)
 - [תגיות תמונה](#image-tags)
 - [עדכוני לוח המחוונים ב- Docker](#dashboard-updates-in-docker)
-- [זמינות: ברירת המחדל SQLite היא עותק יחיד](#availability-default-sqlite-is-single-replica)
+- [זמינות: ברירת המחדל SQLite היא עותק בודד](#availability-default-sqlite-is-single-replica)
 - [שגיאות אזוריות Gemini בתוך Docker](#gemini-regional-errors-inside-docker)
 - [הערות חשובות](#important-notes)
 
@@ -115,39 +116,29 @@ docker compose --profile base up -d
 
 תושבת `/app/data` הקיימת נשארת ניתנת לכתיבה. בדוק את עומס העבודה שלך לפני השימוש בעקיפה זו בייצור, מכיוון שייתכן שיהיה צורך לכתוב לנתיבים אחרים.
 
-## הגדרת כלי CLI במארח כאשר OmniRoute פועל ב-Docker
+## הגדרת כלי CLI מארח כאשר OmniRoute פועל ב- Docker
 
-`omniroute setup-codex`,‏ `setup-claude`,‏ `config set <tool>` והכפתור
-**שמירת תצורה** בלוח הבקרה כותבים קבצים כגון `~/.codex/*.config.toml`. לנתיבים האלה
-יש משמעות רק במכונה שבה ה-CLI פועל בפועל. אם מריצים אותם בתוך
-הקונטיינר, הכתיבה מתבצעת בספריית הבית של הקונטיינר עצמו (`/home/node` —
-ה-image פועל עם `USER node`), שממנה אף CLI במארח לעולם לא יקרא, ושתוכנה
-נמחק ברגע שיוצרים מחדש את הקונטיינר.
+`omniroute setup-codex`, `setup-claude`, `config set <tool>` ושל לוח המחוונים** שמור תצורה** כפתור כל כותב קבצים כמו `~/.codex/*.config.toml`. הנתיבים האלה אומרים רק משהו במכונה שבה ה- CLI פועל בפועל. הפעל אותם בתוך הקונטיינר והכתובת נוחתת בביתו של המיכל עצמו (`/home/node` — the image runs `USER node`), היכן שאף CLI מארח לא יקרא אותו לעולם והיכן הוא מושלך ברגע שהמכל נוצר מחדש.
 
-OmniRoute מזהה זאת ומסרב לבצע את הכתיבה תוך הצגת הוראות, במקום
-לדווח על הצלחה שאי אפשר להשתמש בה: ה-CLI יוצא עם קוד `2`, וה-API מחזיר `422`
-עם `containerEphemeralTarget: true`.
+OmniRoute מזהה זאת ומסרבת לכתוב עם הוראות במקום לדווח על הצלחה שאינך יכול להשתמש בה: ה- CLI יוצא `2`, וה- API עונה `422` ב- `containerEphemeralTarget: true`.
 
-### מומלץ: הפעילו את ה-CLI במארח ואת OmniRoute ב-Docker
+### מומלץ: הפעל את CLI על המארח, OmniRoute ב- Docker
 
-הקונטיינר מספק את ה-API; ה-CLI מגדיר את כלי המארח שלכם.
+המכולה משרתת את API; ה- CLI מגדיר את כלי המארח שלך.
 
 ```bash
 docker compose --profile base up -d
 
-npm install -g omniroute
-omniroute connect http://localhost:20128   # הפניית ה-CLI אל הקונטיינר
-omniroute setup-codex                      # כתיבה אל ~/.codex האמיתי במארח שלכם
+npm install -g --ignore-scripts --include=optional omniroute
+omniroute connect http://localhost:20128   # point the CLI at the container
+omniroute setup-codex                      # writes the real ~/.codex on your host
 ```
 
-זו הבחירה הנכונה כאשר Codex,‏ Claude Code,‏ Cursor או כלים דומים פועלים על
-המחשב הנייד שלכם — וזוהי התצורה הנפוצה.
+זו הבחירה הנכונה כאשר Codex, Claude Code, Cursor או דומה פועלים על המחשב הנייד — שזו ההגדרה הרגילה.
 
-### חלופה: עיגון ספריות התצורה של המארח באמצעות bind mount (פרופיל `host`)
+### אלטרנטיבה: הרכיבו את תצורת המארח (פרופיל `host` )
 
-אם אתם רוצים שהקונטיינר עצמו יכתוב את תצורת המארח שלכם, עגנו בתוכו את
-הספריות והפנו את `CLI_CONFIG_HOME` אל שורש העיגון. פרופיל `host`
-כבר עושה זאת:
+אם אתה רוצה שהמכל עצמו יכתוב את תצורת המארח שלך, טען את הספריות פנימה והצביע על `CLI_CONFIG_HOME` על שורש ה-mount. פרופיל `host` כבר עושה את זה:
 
 ```yaml
 environment:
@@ -158,44 +149,19 @@ volumes:
   - ~/.claude:/host-home/.claude:rw
 ```
 
-עיגון bind הוא שהופך את הנתיב למהימן: OmniRoute קורא את
-`/proc/self/mountinfo` ומתיר כתיבה לנתיבים מעוגנים (וכן לספריות
-שהילדים שלהן הם נקודות עיגון, בדיוק כמו המבנה של `/host-home` לעיל), ובו בזמן
-ממשיך לסרב לכתיבה לנתיבים שאינם מעוגנים.
+mount binding הוא מה שהופך את הנתיב לאמין: OmniRoute קורא `/proc/self/mountinfo` ומאפשר כתיבה לנתיבים רכובים (ולספריות שהילדים שלהן הם mounts, שזו בדיוק צורת `/host-home` שלמעלה) תוך כדי סירוב לא-רכובים.
 
-### נתיב מילוט: הגדרת כלי ה-CLI של הקונטיינר עצמו (יש להשתמש במשורה)
+### פתח מילוט: הגדר את CLIs של המכולה (השתמש במשורה)
 
-כאשר כלי ה-CLI אכן נמצאים בתוך הקונטיינר (פרופיל `cli`), הכתיבה
-מכוונת. העבירו את `--allow-container-write` לכל פקודת `setup-*`, או הגדירו
-`OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` עבור השרת. הכתיבה תתבצע
-עם אזהרה שהיא לא תשרוד את הקונטיינר.
+כאשר ה- CLIs באמת חי בתוך המיכל (פרופיל `cli` ), הכתיבה היא מכוונת. העבר `--allow-container-write` לכל פקודת `setup-*`, או הגדר `OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` עבור השרת. הכתיבה ממשיכה עם אזהרה שהוא לא ישרוד את המכולה.
 
-> **אזהרת אבטחה — פרופיל `cli` יחד עם עיגון `docker.sock`.**
-> פרופיל `cli` מעגן באמצעות bind את `/var/run/docker.sock`, כדי שמנגנון
-> העדכון האוטומטי שבתוך הקונטיינר יוכל ליצור מחדש את המחסנית דרך ה-daemon של המארח
-> (`src/lib/system/autoUpdate.ts` בודק אם ה-socket הזה קיים ומדלג על
-> נתיב Docker כאשר הוא אינו קיים). ה-socket הזה הוא **גבול אמון ברמת root
-> של המארח**: כל דבר שיכול לגשת אליו שולט ב-Docker daemon של המארח בתור
-> root — הוא יכול ליצור, לבדוק, לעצור ולהסיר כל קונטיינר במארח.
-> המשמעויות:
+> **אזהרת אבטחה — `cli` profile + `docker.sock` mount.** פרופיל `cli` מתחבר ל- `/var/run/docker.sock` כך שהעדכון האוטומטי בתוך המיכל יכול ליצור מחדש את המחסנית מהדמון המארח (`src/lib/system/autoUpdate.ts` בודק עבור השקע הזה ומדלג על נתיב Docker כאשר הוא נעדר). השקע הזה הוא** גבול אמון מארח-שורש** : כל דבר שיכול להגיע אליו מניע את הדמון Docker המארח בתור root — הוא יכול ליצור, לבדוק, לעצור ולהסיר כל מיכל במארח. השלכות:
 >
-> 1. **לעולם אל תחשפו לרשת את הפורט של פרופיל `cli`.** פרסמו
->    אותו ב-`127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`)
->    — פרופיל `cli` שנגיש דרך ה-LAN הופך כל RCE ברמת לוח הבקרה
->    להשתלטות מלאה על המארח.
-> 2. **אל תעגנו ספריות מארח נוספות בתוך פרופיל `cli`.**
->    ה-Docker socket יחד עם כל עיגון נוסף מעניקים לקונטיינר גישת
->    קריאה/כתיבה מלאה למערכת הקבצים ולתצורת המארח שלכם. אם כלי צריך
->    לגשת לפרויקט, הפעילו אותו מקומית באמצעות קובץ ה-CLI הבינארי — אל תעגנו אותו
->    בתוך קונטיינר `cli`.
+> 1. **לעולם אל תחשוף את היציאה של פרופיל `cli` לרשת.** פרסם אותו ב- `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`) — פרופיל `cli` הנגיש באמצעות LAN הופך כל RCE ברמת לוח המחוונים לפשרה מארח מלאה. 2.** אין לאגד שום ספריות מארח נוספות לפרופיל `cli`.** שקע Docker בתוספת כל הרכבה נוספת מעניק למכל read/write מלא למערכת הקבצים ולתצורת המארח שלך. אם אתה צריך כלי כדי לראות פרויקט, הפעל אותו באופן מקומי עם CLI binary — אל תעלה אותו לתוך מיכל `cli`.
 >
-> אם אינכם זקוקים לעדכון אוטומטי מתוך הקונטיינר, השאירו את פרופיל `cli` כבוי
-> (`COMPOSE_PROFILES=core,redis` או גרסה קצרה יותר). הפרופילים האחרים אינם
-> מעגנים את ה-Docker socket.
+> אם אינך זקוק לעדכון אוטומטי בתוך המיכל, השאר את פרופיל `cli` כבוי (`COMPOSE_PROFILES=core,redis` או קצר יותר). הפרופילים האחרים אינם מרכיבים את שקע Docker.
 >
-> ראו `docs/security/MITM-TPROXY-DECRYPT.md` (ב-git; אינו מהודר לתוך `/docs`) למודל האיומים הקשור
-> ל-MITM, ואת `docs/security/SUPPLY_CHAIN.md` לשרשרת המקור של קובצי ה-binary
-> ‏`codex`/`claude-code`/`droid`/`openclaw`.
+> ראה `docs/security/MITM-TPROXY-DECRYPT.md` (git; לא הידור ל- `/docs`) עבור מודל האיום הקשור סביב MITM, ו- `docs/security/SUPPLY_CHAIN.md` עבור שרשרת המוצא הבינארית `codex`/`claude-code`/`droid`/`openclaw`.
 
 ## שירות Redis נלווה
 
@@ -229,6 +195,49 @@ OmniRoute מסתמך על Redis עבור מגביל הקצב המבוזר והמ
 docker compose up -d --scale redis=0
 ```
 
+## Qdrant Sidecar
+
+פרופיל `memory` מפעיל Qdrant כחנות וקטורית אופציונלית. ראה [מערכת זיכרון](../frameworks/MEMORY.md) מתי להשתמש בה.
+
+התקנה חדשה אינה זקוקה לשלב נוסף: `docker compose --profile memory up -d` יוצר נפח ריק.
+
+### שדרוג כרך Qdrant קיים
+
+Qdrant אינו תומך בדילוג על גרסאות משניות בצומת בודד: כל התחלה מעבירה את האחסון מהקטנה הקודמת. הפעלת התמונה הנוכחית בנפח ישן יותר יכולה להפסיק עם ההפעלה עם `Failed to read segment state`. שלב את עוצמת הקול `omniroute-qdrant-data` דרך התיקון האחרון של כל קטין לפני שתתחיל את קובץ הכתיבה החדש.
+
+1. עצור את הצד ושמור עותק של אמצעי האחסון בספרייה הנוכחית:
+
+   ```bash
+   docker compose --profile memory rm --stop --force qdrant
+   docker run --rm --entrypoint tar \
+     -v omniroute-qdrant-data:/qdrant/storage:ro -v "$PWD:/backup" \
+     docker.io/qdrant/qdrant:v1.17.1 czf /backup/qdrant-storage.tgz -C /qdrant/storage .
+   ```
+
+2. התחל כל גרסה פעם אחת, לפי הסדר. הלולאה נעצרת בגרסה הראשונה שלא מתחילה או לא הופכת מוכנה:
+
+   ```bash
+   for version in v1.17.1 v1.18.3 v1.19.2 v1.20.4; do
+     if ! docker run -d --name qdrant-upgrade -p 127.0.0.1:6333:6333 \
+       -v omniroute-qdrant-data:/qdrant/storage "docker.io/qdrant/qdrant:$version"; then
+       echo "Qdrant $version did not start. Free port 6333 and remove any leftover qdrant-upgrade container."
+       break
+     fi
+     if ! timeout 300 bash -c 'until curl -fs -o /dev/null http://127.0.0.1:6333/readyz; do sleep 2; done'; then
+       docker logs --tail 50 qdrant-upgrade
+       echo "Qdrant $version did not become ready"
+       break
+     fi
+     docker stop qdrant-upgrade && docker rm qdrant-upgrade
+   done
+   ```
+
+3. הפעל שוב את הקרון הצדדי: `docker compose --profile memory up -d`.
+
+דלג על הגרסאות שהנפח שלך כבר רץ עליהן. OmniRoute v3.8.55 וקודם לכן נשלחו Qdrant v1.12.4, ו-v3.8.56 נשלחו v1.17.1; הלולאה מתחילה בגרסה 1.17.1 מכיוון שהיא פותחת אחסון שנכתב על ידי v1.12.4.
+
+אם שלב נכשל, הסר את מיכל `qdrant-upgrade` ושחזר `qdrant-storage.tgz` לאמצעי האחסון לפני שתנסה שוב. OmniRoute ממשיך לעבוד בינתיים: השליפה חוזרת לחנות המקומית כאשר לא ניתן להגיע Qdrant.
+
 ## הפקה חיבור
 
 לתמונת מצב ייצור מבודדת הפועלת לצד ה-dev, השתמש `docker-compose.prod.yml`.
@@ -239,7 +248,7 @@ docker compose up -d --scale redis=0
 | יציאת ברירת המחדל של לוח המחוונים | `PROD_DASHBOARD_PORT=20130` (ממוה ל- `${DASHBOARD_PORT:-20128}` פנימי)           |
 | ברירת המחדל של יציאת API          | `PROD_API_PORT=20131`                                                            |
 | תְמוּנָה                             | `omniroute:prod` (נבנה מ- `runner-cli` target)                                   |
-| Redis                             | `omniroute-redis-prod` (`redis:8.8.5`, נפח `redis-prod-data` ייעודי)             |
+| Redis                             | `omniroute-redis-prod` (`redis:8.8.6`, נפח `redis-prod-data` ייעודי)             |
 | נפח נתונים                        | `omniroute-prod-data` (שם, נמשך לאורך כל הבנייה מחדש)                            |
 | בדיקות בריאות                     | `node healthcheck.mjs` + `redis-cli ping`, עם `depends_on` gated on Redis health |
 
@@ -277,6 +286,19 @@ docker build --target runner-cli  -t omniroute:cli  .
 docker build --target runner-web  -t omniroute:web  .
 ```
 
+### גרסה מוקשה (DHI).
+
+`Dockerfile.hardened` היא תמונת הסכמה לפריסות פרוקסי בלבד. הוא מעתיק את יישום OmniRoute מתמונת `runner-base` ל- Docker Hardened Images (DHI) Node מוצמד זמן ריצה ופועל כ- UID/GID `1000:1000`. לגרסה אין תג שפורסם עדיין. בנה אותו באופן מקומי לאחר כניסה ל- `dhi.io`.
+
+```bash
+docker login dhi.io
+docker build -f Dockerfile.hardened \
+  --build-arg OMNIROUTE_IMAGE=ghcr.io/cheaper-inference/omniroute:next \
+  -t omniroute:hardened .
+```
+
+זמן הריצה נשלח ללא מעטפת, npm, libsecret או ספק חבילה CLIs. תכונות שמשיקות את CLIs האלה, מתקינות שירותים משובצים דרך npm, קוראים את מחזיק המפתחות Linux דרך libsecret, או מפעילים פקודות דרך `sh` אינן זמינות. בנה מחדש ופריסה מחדש מהמארח כדי לעדכן את התמונה. לוח המחוונים לא יכול לעדכן אותו במקום. התמונה מדלגת על `check-permissions.sh`, כך שהיא לא מזהירה על נפח נתונים בלתי ניתן לכתיבה או להחיל שינויים בנתיב הבסיס בזמן ריצה.
+
 ### משאבים בזמן בנייה
 
 שלושה ארג'ים לבנות שולטות בעלות שלב `builder`. הם בזמן בנייה רק — `OMNIROUTE_MEMORY_MB` (להלן) הוא כפתור נפרד, זמן ריצה.
@@ -287,7 +309,7 @@ docker build --target runner-web  -t omniroute:web  .
 | `OMNIROUTE_BUILD_MEMORY_MB` | `6144`     | תקרת ערימה V8 (`--max-old-space-size`) עבור `next build` שהולידה.             |
 | `OMNIROUTE_BUILD_WORKERS`   | `2`        | מאכיל `CIRCLE_NODE_TOTAL`; Next מפיקה `workers = N - 1` לאיסוף נתוני עמוד.    |
 
-`OMNIROUTE_BUILD_WORKERS` הוא זה שיעלה על בנאי גדול וזה שחושד כשמבנה מוגבל מת** לְאַחַר** `✓ Compiled successfully`. כל עובד דפי נתונים הוא תהליך משלו, וכך גם האב `next build` עצמו; רפרודוקציה חיה VPS (בעיה #7518) מדדה את שיא RSS של כל תהליך ב- ~ 4.5 GB ללא תלות בדגל `NODE_OPTIONS` heap (Turbopack קומפילציה בזיכרון native/Rust מחוץ ל-V8 heap). ברירת המחדל של `2` (→ 1 עובד, 2 תהליכים בסך הכל) היא בגודל של 16 GB / 4 vCPU GitHub המתארחים בהם צינור הפרסום משתמש. ב- `8` (→ 7 עובדים) לאותו ראנר נגמר הזיכרון וה-buildkit נכשל בשלב עם `ResourceExhausted: ... cannot allocate memory`; `3` (→ 2 עובדים) עדיין לא התאימו ברגע שה- RSS לכל תהליך נמדד ישירות במקום להסיק. `tests/unit/docker-build-memory-budget.test.ts` עושה את החשבון מול הנתון הנמדד ונכשל אם אחד הכפתורים גדל מהרץ.
+`OMNIROUTE_BUILD_WORKERS` הוא זה שיעלה על בנאי גדול וזה שחושד כשמבנה מוגבל מת** לְאַחַר** `✓ Compiled successfully`. כל עובד דפי נתונים הוא תהליך משלו, וכך גם האב `next build` עצמו; רפרודוקציה חיה VPS (בעיה #7518) מדדה את שיא RSS של כל תהליך ב- ~ 4.5 GB ללא תלות בדגל `NODE_OPTIONS` heap (Turbopack קומפילציה בזיכרון native/Rust מחוץ ל-V8 heap). ברירת המחדל של `2` (→ 1 עובד, 2 תהליכים בסך הכל) היא בגודל של 16 GB / 4 vCPU GitHub המתארחים בהם צינור הפרסום משתמש. ב- `8` (→ 7 עובדים) לרץ הזה נגמר הזיכרון וה-buildkit נכשל בשלב עם `ResourceExhausted: ... cannot allocate memory`; `3` (→ 2 עובדים) עדיין לא התאימו ברגע שה- RSS לכל תהליך נמדד ישירות במקום להסיק. `tests/unit/docker-build-memory-budget.test.ts` עושה את החשבון מול הנתון הנמדד ונכשל אם אחד הכפתורים גדל מהרץ.
 
 Turbopack מלקט בזיכרון חלודה מקורי שחי** בָּחוּץ** ערימת ה-V8, אז `OMNIROUTE_BUILD_MEMORY_MB` לא כובל אותה. במארח עם תקרת זיכרון ה-build אז הוא SIGKILLed על ידי ה- OOM killer ללא טקסט שגיאה בכלל — הוא פשוט מפסיק באמצע `Creating an optimized production build`, שנקרא כמו תלייה ולא מחוץ לזיכרון. זו הסיבה שה- `Dockerfile` הוא ברירת המחדל ל-webpack (`OMNIROUTE_USE_TURBOPACK=0`), שלא כמו `npm run dev` / `npm run build`, שבו Turbopack הוא ברירת המחדל של הקוד: `docker build .` חשוף ללא args build (מה ש-Railway ומארחים אחרים בלחיצה אחת מריצים) אסור למות בשקט על בונה עם מכסת זיכרון. התמונות שפורסמו כבר עוברות `OMNIROUTE_USE_TURBOPACK=0` במפורש ב- `docker-publish.yml`. בבונה עם הרבה RAM, הצטרף ל- Turbopack לבנייה מהירה יותר:
 
@@ -297,7 +319,7 @@ docker build --target runner-base \
   -t omniroute:base .
 ```
 
-`webpackBuildWorker` מופעל, אז `next build` מפעיל הורה** ו** תהליך עובד וכל אחד מכבד `OMNIROUTE_BUILD_MEMORY_MB` בנפרד. גודל תקרת המיכל מעל בערך פי שניים מהערך הזה, לא פעם אחת.
+`webpackBuildWorker` מופעל, אז `next build` מפעיל הורה** ו** תהליך עובד וכל אחד מכבד את `OMNIROUTE_BUILD_MEMORY_MB` בנפרד. גודל תקרת המיכל מעל בערך פי שניים מהערך הזה, לא פעם אחת.
 
 נמדד על העץ הזה (`--target runner-base`, `OMNIROUTE_BUILD_MEMORY_MB=6144`):
 
@@ -442,7 +464,7 @@ volumes:
   omniroute-data:
 ```
 
-Caddy מגדיר את כותרות ההעברה הסטנדרטיות עבור המכולה במעלה הזרם. OmniRoute משתמש ב- `NEXT_PUBLIC_BASE_URL` כמקור הציבורי הקנוני להתקשרות חוזרת OAuth וקישורים ציבוריים שנוצרו; כתיבת לוח מחוונים מאומתת משתמשת בבקשות מאותו מקור בתוספת הגנת CSRF הקשורה להפעלה. אפשר `OMNIROUTE_TRUST_PROXY` רק עבור פריסות מתקדמות שבהן אתה רוצה בכוונה OmniRoute יגזור את המקור הציבורי מכותרות מועברות מהימנות במקום תצורה מפורשת.
+Caddy מגדיר את כותרות ההעברה הסטנדרטיות עבור המכולה במעלה הזרם. OmniRoute משתמש ב- `NEXT_PUBLIC_BASE_URL` כמקור הציבורי הקנוני להתקשרות חוזרת OAuth וקישורים ציבוריים שנוצרו; כתיבת לוח מחוונים מאומתת משתמשת בבקשות מאותו מוצא בתוספת הגנת CSRF הקשורה להפעלה. אפשר `OMNIROUTE_TRUST_PROXY` רק עבור פריסות מתקדמות שבהן אתה רוצה בכוונה OmniRoute יגזור את המקור הציבורי מכותרות מועברות מהימנות במקום תצורה מפורשת.
 
 ## מנהרה מהירה של Cloudflare
 

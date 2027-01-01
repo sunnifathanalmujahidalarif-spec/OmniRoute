@@ -74,16 +74,16 @@
 
 ## Сервер маршрутизації ретрансляції Axis B — (сторона відправлення)
 
-Лише проксі-шлях ретрансляції `/api/v1/relay/chat/completions` вибирає серверну частину відправлення; основна поверхня `/api/v1/chat/completions` ніколи не звертається до `routingBackend.ts`.
+Проксі-шлях ретрансляції `/api/v1/relay/chat/completions` вибирає серверну частину відправлення. `/v1/chat/completions` і `/v1/messages` зчитують однакові параметри через `src/shared/services/bifrost/bifrostRouting.ts` і зберігають деякі запити на рідному конвеєрі: див. [Кінцеві точки Bifrost](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
 - **Вибір** (`resolveRelayRoutingBackend`): один глобальний перемикач env — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Якщо не встановлено, `auto` коли Bifrost налаштовано,+ увімкнено, інакше `ts`.
 - **Поведінка:**
-  - `bifrost` (примусово): збій Bifrost → жорсткий `502`, без резервного варіанту.
+  - `bifrost` (примусовий): збій Bifrost → жорсткий `502`, без резервного варіанту.
   - `auto`: спробуй Біфрост, на failure/cooldown тихо провалиться на рідну.
   - `ts` / post-fallback: власний конвеєр `open-sse` translator/executor.
 - **Зарядка:** per-`baseUrl` відмова відновлення в `bifrostCooldown.ts`.
 
-Відбір є** сьогодні на рівні естафети все або нічого** — немає заміни двигуна для кожного постачальника чи запиту на `release/v3.8.43`. Шлюз для кожного запиту додається роботою маніфесту побічної коляски ( [#5869](https://github.com/cheaper-inference/OmniRoute/pull/5869) manifest + [#5870](https://github.com/cheaper-inference/OmniRoute/pull/5870) `shouldTryBifrostForRequest`), яка дозволяє `auto` направляти через Bifrost лише постачальників, які відповідають вимогам маніфесту.
+Відбір є** сьогодні на рівні естафети все або нічого** — немає заміни двигуна для кожного постачальника чи кожного запиту на `release/v3.8.43`. Шлюз для кожного запиту додається роботою маніфесту побічної коляски ( [#5869](https://github.com/cheaper-inference/OmniRoute/pull/5869) manifest + [#5870](https://github.com/cheaper-inference/OmniRoute/pull/5870) `shouldTryBifrostForRequest`), яка дозволяє `auto` направляти через Bifrost лише постачальників, які відповідають вимогам маніфесту.
 
 ## Інтеграція з панеллю керування
 

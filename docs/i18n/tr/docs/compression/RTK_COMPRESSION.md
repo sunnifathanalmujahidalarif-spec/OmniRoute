@@ -146,7 +146,7 @@ Bir araç sonucu, filtrelerle kesilmek yerine formatına göre özetlenebilir. B
 
 - Herhangi bir filtreden, tekilleştirmeden veya kesmeden önce orijinal çıktıda çalışır. Kabul edilen bir özet doğrudan token muhasebesine ve ham çıktı saklamaya gider.
 - Biçim, varsa ilişkili kabuk komutundan (`git diff` / `git show`) gelir, aksi takdirde ilk satırdaki fark imzasından gelir. Kabuk olmayan araçlar, yardımcı metin ve kod blokları bir istisna dışında hiçbir zaman buraya yönlendirilmez: araç adına göre seçilen yerel `Grep` aracı (aşağıdaki "Eşleşmeleri arama" konusuna bakın); Yanıtlar gövdesinde yalnızca uygun bir `local_shell_call_output` bulunur. `is_error: true` işaretli veya `cache_control` taşıyan Anthropic `tool_result` blokları, daha önce olduğu gibi dokunulmadan döndürülür.
-- Aslına uygun olarak özetlenemeyen tanınmış bir fark döndürülür** değişmedi** : birleştirilmiş (birleştirilmiş) farklar, çakışma işaretleri, ikili bölümler (`Binary files … differ`, `GIT binary patch`), bildirilen satır sayıları eşleşmeyen parçalar, kelime farkı çıktısı (`--word-diff`, `--color-words` veya değiştirilmemiş satırı olan bir parça), kesilmiş bölümler veya sondaki metin. Özet `maxLinesPerResult` / `maxCharsPerResult` aştığında (hiçbir zaman bir satırın altına düşmeyen `effectiveMaxLines` yoğunluk ölçeklendirmesinden sonra, dolayısıyla `0` `maxLinesPerResult` burada tam olarak eski yolda olduğu gibi tek satırlık bir bütçedir) veya belirteç bakımından daha küçük olmadığında da aynı durum geçerlidir.
+- Aslına uygun olarak özetlenemeyen tanınmış bir fark döndürülür** değişmedi** : birleştirilmiş (birleştirilmiş) farklar, çakışma işaretleri, ikili bölümler (`Binary files … differ`, `GIT binary patch`), bildirilen satır sayıları eşleşmeyen parçalar, kelime farkı çıktısı (`--word-diff`, `--color-words` veya değiştirilmemiş satırı olan bir parça), kesilmiş bölümler veya sondaki metin. Özet `maxLinesPerResult` / `maxCharsPerResult` aştığında da aynı durum geçerlidir (hiçbir zaman bir satırın altına düşmeyen `effectiveMaxLines` yoğunluk ölçeklendirmesinden sonra, dolayısıyla `0` `maxLinesPerResult` burada tek satırlık bir bütçedir; eski yolda bir satırdan daha uzun olan tüm çıktıları keser ancak tam baş ve kuyruğu korur) veya jeton olarak daha küçük değildir.
 - Analiz tavanı: 512 KiB, 8.192 satır veya 16 KiB (UTF-8 bayt) üzerindeki giriş ayrıştırıcıyı atlar ve eski RTK kullanır; görülme sıklığının ölçülebilmesi için `rtk:structural:over-budget` kuralı kaydedilir.
 - Komutla eşleşen bir proje veya genel filtre, açıkça etkinleştirilmiş herhangi bir filtre veya açıkça devre dışı bırakılan eşleşen filtre, eski yolu korur. `rtkConfig.renderers` izin verilenler listesi, biçim adıyla (`git-diff`, `shell-grep`, `git-status`, `docker-logs`, `json-output`, `aws`, test çıktısı için bir çalıştırıcı adı ve aşağıdaki listeleme biçimleri) eşleştirilir.
 
@@ -380,7 +380,7 @@ node --import tsx/esm --test \
 
 ## Yoğunluk Seviyeleri (v3.8.16 +)
 
-RTK destekler** 3 yoğunluk seviyesi** arasındaki bu değiş tokuş** sıkıştırma agresifliği** Ve** emniyet** . Seviye, motor yapılandırmasında `config.intensity` aracılığıyla ayarlanır.
+RTK destekler** 3 yoğunluk seviyesi** arasındaki bu değiş tokuş** sıkıştırma saldırganlığı** Ve** emniyet** . Seviye, motor yapılandırmasında `config.intensity` aracılığıyla ayarlanır.
 
 ### 3 Seviye
 
@@ -404,6 +404,8 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 ```
 
 Her ikisi de** KAFA** Ve** kuyruk** her bölümün muhafaza edildiği; kesme devreye girdiğinde ortadaki içerik bırakılır. Önem çizgileri ve bir filtrenin `preserve.*Patterns` eşleşen satırlar bu dilimlerin dışında tutulur ve `[rtk:truncated N lines]` işaretçisi karakter geçişinden sonra yeniden sayılır, böylece metindeki sayı her zaman eksik olanla eşleşir.
+
+`maxLinesPerResult` `1` veya daha fazla olduğunda ve ölçeklendirilmiş bütçe tam baş ve kuyruk için çok küçük olduğunda, son sınır, işaret çizgisi dahil olmak üzere her ikisi de sığıncaya kadar orantılı olarak küçülür. Önem sınırları hala en üstte yer aldığından, birçoğunun bulunduğu bir çıktı, bütçeden daha uzun olabilir. Bu satır adımı her zaman ilk ve son satırı bırakır, dolayısıyla en küçük sonucu üç satırdır; karakter sınırı yine de daha da azaltılabilir. `0` başın ve kuyruğun tamamını korur ve bir filtrenin kendi `headLines` / `tailLines` asla küçültülmez.
 
 ### Kalanlar ve Kesilenler
 
@@ -477,7 +479,7 @@ updateEngineConfig("rtk", { intensity: "aggressive" });
 
 ### Efektin Doğrulanması
 
-Kullanın** Kapıyı Doğrula** (aşağıya bakın) filtrenizin seçtiğiniz yoğunlukta güvenli olduğunu doğrulamak için:
+Şunu kullanın:** Kapıyı Doğrula** (aşağıya bakın) filtrenizin seçtiğiniz yoğunlukta güvenli olduğunu doğrulamak için:
 
 ```ts
 import { runRtkFilterTests } from "omniroute/compression/engines/rtk/verify";

@@ -6,11 +6,13 @@
 
 > **TL;DR** — tatlong utos, isang lokal na endpoint, zero buwanang bayad. Walang SaaS billing, walang multi-tenant isolation, walang naka-host na prompt-processing hop. Ang iyong mga prompt ay dumiretso sa provider na iyong pipiliin.
 
+<!-- -->
+
 > **Tala ng bersyon:** nalalapat ang daloy na ito mula sa** v3.8.51** sa. Ang dalawang file na ginagamit nito (`docker-compose.selfhost.yml` at `.env.selfhost.example`) ay wala sa v3.8.50 o anumang naunang tag. Sa v3.8.50, gamitin na lang ang single-container [`docker run` flow sa Docker Guide](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -18,7 +20,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 open http://127.0.0.1:20128
 ```
 
-Ito ang** carrier ng sariling host** para sa anyo ng produkto na "零月费+自托管" ng OmniRoute: isang nakabalot na container/binary na pinapatakbo mo sa sarili mong makina sa loob ng 5 minuto.
+Ito ang** carrier ng self-host** para sa anyo ng produkto na "零月费+自托管" ng OmniRoute: isang nakabalot na container/binary na pinapatakbo mo sa sarili mong makina sa loob ng 5 minuto.
 
 ---
 
@@ -47,11 +49,11 @@ Walang build toolchain, walang Node, walang git clone na kinakailangan: magda-do
 
 ## Hakbang 1 — I-configure (1 min)
 
-I-download ang dalawang self-host na file sa isang walang laman na direktoryo, na naka-pin sa release tag, at gawin ang iyong `.env` mula sa template:
+I-download ang dalawang self-host na file sa isang walang laman na direktoryo at gawin ang iyong `.env` mula sa template. Ang `main` branch ang may hawak ng pinakabagong release:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -68,7 +70,7 @@ REQUIRE_API_KEY=true          # was false — lock the endpoint down
 APP_BIND_HOST=127.0.0.1       # keep loopback; see "Exposing" only if needed
 ```
 
-`REQUIRE_API_KEY=true` ay gumagawa ng mga kahilingan `/v1` na nangangailangan ng API key (ang isang naka-log-in na sesyon ng dashboard ay gumagana rin), at ang dashboard ay nangangailangan ng pag-login kapag may isang password. Sa unang pagbisita, gagawa ka ng password sa pag-log in sa onboarding wizard ng dashboard; Ang paglaktaw sa hakbang na iyon ay pinapatay ang pag-login sa dashboard, kahit na may `REQUIRE_API_KEY=true`. Ginagawa ng Docker port-forwarding na hindi lokal ang iyong browser sa container, kaya pagkatapos mong isumite ang password ang wizard ay humihingi ng isang beses na bootstrap token, na ipi-print ng container sa log nito sa sandaling iyon:
+`REQUIRE_API_KEY=true` ay gumagawa ng mga kahilingan `/v1` na nangangailangan ng isang API key (ang isang naka-log-in na sesyon ng dashboard ay gumagana rin), at ang dashboard ay nangangailangan ng pag-login kapag mayroong isang password. Sa unang pagbisita, gagawa ka ng password sa pag-log in sa onboarding wizard ng dashboard; Ang paglaktaw sa hakbang na iyon ay magpapasara sa pag-log in sa dashboard, kahit na may `REQUIRE_API_KEY=true`. Ang Docker port-forwarding ay ginagawang hindi lokal ang iyong browser sa container, kaya pagkatapos mong isumite ang password ang wizard ay humihingi ng isang beses na bootstrap token, na ipi-print ng container sa log nito sa sandaling iyon:
 
 ```bash
 docker logs omniroute | grep BOOTSTRAP
@@ -84,7 +86,7 @@ Ang iba pang mga variable (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIRO
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Hilahin ang `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB compressed) at `redis:8.8.5-alpine`, magsisimula pareho, at hintaying maging malusog Redis bago mag-boot ang app.
+Hilahin ang `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB compressed) at `redis:8.8.6-alpine`, magsisimula pareho, at hintaying maging malusog Redis bago mag-boot ang app.
 
 ### Hakbang 3 — I-verify (30 s)
 
@@ -148,10 +150,10 @@ Ang memorya ay isang V8 heap ceiling; ang mga katutubong buffer (SQLite, ONNX, b
 
 ## Lokal na binary build (opsyonal)
 
-Mas gusto ang isang binary kaysa sa Docker? Ang npm package ay ang parehong code:
+Mas gusto ang isang binary kaysa sa Docker? Ang npm package ay parehong code:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -168,11 +170,11 @@ npm run build && npm start
 
 ---
 
-## Ang paglalantad sa labas ng localhost
+## Paglalantad nang higit sa localhost
 
-**huwag** i-flip `APP_BIND_HOST=0.0.0.0` habang `REQUIRE_API_KEY=false`. Nagpa-publish iyon ng bukas na `/v1` proxy sa bawat LAN/WAN interface — maaaring masunog ng sinuman sa network ang mga quota ng iyong provider. Ang order ay naayos:
+**huwag** i-flip `APP_BIND_HOST=0.0.0.0` habang `REQUIRE_API_KEY=false`. Nagpa-publish iyon ng bukas na `/v1` proxy sa bawat LAN/WAN interface — maaaring masunog ng sinuman sa network ang mga quota ng iyong provider. Naayos ang order:
 
-1. Itakda `REQUIRE_API_KEY=true` sa `.env`.
+1. Itakda ang `REQUIRE_API_KEY=true` sa `.env`, pagkatapos ay i-restart OmniRoute: binabasa lang nito ang file na iyon kapag nagsimula na ito. Gamit ang Docker Compose, patakbuhin muli `docker compose -f docker-compose.selfhost.yml up -d`, dahil pinapanatili `docker restart` ang lumang halaga.
 2. Lumikha ng password sa pag-log in sa onboarding wizard (tingnan sa itaas) at mag-log in.
 3. _Only then_ set `APP_BIND_HOST=0.0.0.0` (o maglagay ng auth-enforcing reverse proxy sa harap at panatilihin ang loopback).
 
@@ -184,15 +186,23 @@ Para sa TLS / isang domain, patakbuhin ang Caddy o Traefik sa harap at iwanan `A
 
 - **Data dir** : `./data` (bind-mount sa `/app/data`). Dito nakatira ang lahat SQLite DBs, migration, audit trail, at naka-encrypt na provider key.
 - **Mga backup** : SQLite auto-backup ay naka-on bilang default (`DISABLE_SQLITE_AUTO_BACKUP` ay hindi nakatakda → pinagana). Para sa manu-manong snapshot:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Ibalik gamit ang `./bin/restore-data.sh`.
-- **I-reset ang password ng dashboard** :
+
+- **I-reset ang password ng dashboard** (v3.8.57 o mas bago):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Pagkalipas ng ilang segundo maaari kang mag-sign in gamit ang bagong password. Para sa mas lumang mga larawan, npm at ang desktop app, tingnan ang [Nakalimutan ang Dashboard Password](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **I-reset ang mga patakaran** (routing/failover/quota sa mga factory default):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Para sa TLS / isang domain, patakbuhin ang Caddy o Traefik sa harap at iwanan `A
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Ang mga self-host na file ay wala sa iyong kasalukuyang direktoryo. I-download muna ang mga ito (tingnan [ang Hakbang 1](#step-1--configure-1-min) ); nagpapadala sila mula sa v3.8.51 sa, kaya ang tag-pin URLs ay hindi umiiral para sa v3.8.50 o mas maaga. Sa v3.8.50 gamitin ang [`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run).
+Ang mga self-host na file ay wala sa iyong kasalukuyang direktoryo. I-download muna ang mga ito (tingnan [ang Hakbang 1](#step-1--configure-1-min) ). Ang mga ito ay para sa v3.8.51 at mas bago. Sa v3.8.50 gamitin ang [`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

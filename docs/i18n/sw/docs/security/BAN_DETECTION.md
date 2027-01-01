@@ -59,7 +59,9 @@ Kumbuka: misemo ya kawaida ya muda mfupi kama**`rate limit`** / `429` hushughuli
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,27 +72,19 @@ upstream error response
 ```
 
 - mechi ni** mfuatano mdogo usiojali kesi** tafuta majibu** mwili** (`isAccountDeactivated`, `accountFallback.ts`).
-- Utekelezaji wa kudumu `banned` huwaka kwenye mwili wa ishara iliyopigwa marufuku katika hali yoyote ya HTTP** isipokuwa 408, 429 na 5xx** (hali ya muda ambayo inanukuu tu kishazi cha kupiga marufuku sio marufuku), kupitia `markAccountUnavailable` → `checkFallbackError`. nyembamba zaidi**`deactivated`** lebo (`isActive=false` wakati muunganisho hauna funguo za API za ziada) imeandikwa na njia ya ndani `chatCore.ts` kwenye**HTTP 401 / 403** (iliyoainishwa kupitia `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Kumbuka njia `markAccountUnavailable()` inaandika hali _different_ terminal —**`expired`** — kwa mawimbi sawa `ACCOUNT_DEACTIVATED` (kupitia `resolveTerminalConnectionStatus`), kwa hivyo marufuku hiyo hiyo inaweza kuonekana kama `deactivated` au `expired` kulingana na njia iliyoshughulikia majibu. (Maoni ya nambari ya zamani yanasema "wakati mwili wa 401 una kamba hizi" — ambayo inasisitiza tabia ya sasa.)
+- A** iliyojengwa ndani** neno kuu huhesabiwa tu kwa maneno ya mtoaji mwenyewe. Ukurasa HTML unatoka kwa wakala au CDN mbele ya mtoaji, kwa hivyo sio uamuzi. Neno kuu ambalo kosa hurudia tu kati ya nukuu (`Unknown value: '...'`) sio moja pia.** Desturi** maneno muhimu hayana ubaguzi.
+- Utekelezaji wa kudumu `banned` huwaka kwenye mwili wa ishara iliyopigwa marufuku katika hali yoyote ya HTTP** isipokuwa 408, 429 na 5xx** (hali ya muda ambayo inanukuu tu kishazi cha kupiga marufuku sio marufuku), kupitia `markAccountUnavailable` → `checkFallbackError`. Nyembamba zaidi**`deactivated`** lebo imeandikwa na njia ya ndani `chatCore.ts`**HTTP 401 / 403** (iliyoainishwa kupitia `classifyProviderError` → `ACCOUNT_DEACTIVATED`) wakati muunganisho hauna funguo za ziada API na mpangilio hapo juu hukizima. Kwa kuzima, au nje ya upeo wake, njia hiyo huandika `banned` na kuacha `isActive` kama ilivyo. Kumbuka njia `markAccountUnavailable()` inaandika hali _different_ terminal —**`expired`** — kwa mawimbi sawa `ACCOUNT_DEACTIVATED` (kupitia `resolveTerminalConnectionStatus`), kwa hivyo marufuku hiyo hiyo inaweza kujitokeza kama `deactivated` au `expired` kulingana na njia iliyoshughulikia majibu. (Maoni ya nambari ya zamani yanasema "wakati mwili wa 401 una kamba hizi" — ambayo inasisitiza tabia ya sasa.)
 - Muunganisho wa `banned` haujumuishwi kwenye uteuzi kila mahali hali za wastaafu huchujwa (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Wigo — ni watoa huduma gani wanaochanganuliwa
+## Upeo — ambao watoa huduma huchanganuliwa
 
-**Watoa huduma wote.** Ukaguzi huendeshwa katika mkondo wa jumla wa kushughulikia hitilafu ambao
-kila ombi lililoshindwa la upstream hupitia — **haujawekewa** kikomo cha
-vichanganuzi vya OAuth/usajili. Hali ya mwisho inayotokana ni ya kila **muunganisho**,
-si ya kila mtoa huduma.
+**Watoa huduma wote.** Cheki huendeshwa kwa njia ya kawaida ya kushughulikia makosa ambayo kila ombi la mkondo wa juu lililoshindwa linapita kupitia — ni** sivyo** imefungwa kwa vichaka vya OAuth/subscription. Hali ya mwisho inayotokana ni kwa** uhusiano** , si kwa mtoa huduma.
 
-Hata hivyo, _strings_ zilizojengewa ndani zimeelekezwa kwa watoa huduma wa
-usajili/OAuth walio na hatari halisi ya kupigwa marufuku (ChatGPT Web Codex,
-Claude Web, Codex, Muse Spark, Antigravity). Mtoa huduma wa API key atawasha
-kitambuzi tu ikiwa mwili wa hitilafu yake una moja ya substrings hizo kihalisi.
+Hiyo ilisema, _strings_ zilizojengwa zimeelekezwa kwa watoa huduma wa subscription/OAuth walio na hatari halisi ya kupiga marufuku (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). Mtoa huduma wa ufunguo wa API atakwaza kigunduzi ikiwa tu kiini chake cha hitilafu kina mojawapo ya mifuatano midogo.
 
-`autoDisableBannedScope` (`all` | `subscription`, chaguo-msingi `all`) hudhibiti ikiwa
-ulinganifu pia huweka `isActive=false`. `subscription` humaanisha nafasi za mtindo
-wa kuingia (usajili wa kulipia na akaunti za bure, ikiwa ni pamoja na vipindi vya
-web-cookie). Bado hurekodi `testStatus=banned` kwa API keys za kulipia mapema lakini
-huziacha katika hifadhi ya uelekezaji. Muundo wa kudumu ni ubatilishaji wa kila
-mtoa huduma na kila akaunti; enum ya kimataifa ni hatua ya kwanza.
+`autoDisableBannedScope` (`all` | `subscription`, chaguo-msingi `all`) hudhibiti iwapo kilinganishi pia kitapinduka `isActive=false`. `subscription` inamaanisha viti vya mtindo wa kuingia (usajili unaolipishwa na akaunti zisizolipishwa, ikijumuisha vipindi vya vidakuzi vya wavuti). Bado hurekodi `testStatus=banned` kwa funguo za API za kulipia kabla lakini inaziacha kwenye bwawa la kuelekeza. Muundo wa kudumu ni ubatilishaji wa kila mtoa huduma na kwa kila akaunti; enum ya kimataifa ni kata ya kwanza.
+
+`autoDisableBannedAccounts` ikiwa imezimwa (chaguo-msingi), au nje ya wigo, akaunti iliyokataliwa huweka `isActive=true`. Bado haipati msongamano, kwa sababu hali ya `banned` pekee haijumuishi kwenye uteuzi, na jaribio la kitambulisho la mara kwa mara huiruka: mtihani wa kitambulisho unaofaulu hauthibitishi kuwa mkondo wa juu uliondoa kukataa. Kazi za chinichini ambazo huita mkondo wa juu kivyake (usawazishaji wa kielelezo, ukaguzi wa afya wa kielelezo, pings za kiasi na kuamsha, kuweka upya mikopo, kuingia kila siku) ruka akaunti `banned` pia. Uonyeshaji upya wa tokeni, jaribio la muunganisho ambalo halijafaulu au upunguzaji upya mpya hauchukui nafasi ya hali ya `banned` ya akaunti iliyoachwa.
 
 ## Maneno maalum ya marufuku
 
@@ -114,26 +108,15 @@ Pendelea kifungu kirefu zaidi kisicho na utata ambacho mtoa huduma hurejesha wak
 wa marufuku halisi. Ukiwa na shaka, angalia kwanza `lastError` ya muunganisho,
 kisha uongeze maneno halisi.
 
-## Kurejesha muunganisho uliotiwa alama
+## Inarejesha muunganisho ulioalamishwa
 
-Hali za mwisho za `banned` / `deactivated` **hazijirejeshi kamwe kiotomatiki**
-(zimeondolewa kwenye mzunguko wa urejeshaji wa mapema — ni vipindi vya kusubiri
-vya `unavailable` pekee vinavyojirejesha). Opereta lazima azifute waziwazi:
+Terminal `banned` / `deactivated` majimbo** usiwahi kupona kiotomatiki** (hazijajumuishwa kwenye tiki ya urejeshaji — tu `unavailable` baridi hupona zenyewe). Opereta lazima azifute kwa uwazi:
 
-1. **Jaribu tena muunganisho** — kitendo cha **Test** kwenye dashibodi
-   (`POST /api/providers/{id}/test`); uchunguzi uliofanikiwa hurejesha `testStatus`
-   kuwa `active` na kufuta sehemu za hitilafu.
-2. **Thibitisha utambulisho upya / hariri vitambulisho** — kwa watoa huduma wa
-   OAuth, endesha tena mtiririko wa kuingia / kuonyesha upya; njia za kuunda/kuleta
-   mtoa huduma huweka `isActive = true`.
-3. **Washa tena muunganisho** — ikiwa uzimaji wa kiotomatiki uliweka
-   `isActive = false` (wigo `all`, au `subscription` kwa muunganisho wa
-   OAuth/cookie/session), uwashe tena baada ya kurekebisha akaunti.
+1. **Jaribu tena muunganisho** — dashibodi** Mtihani** hatua (`POST /api/providers/{id}/test`); uchunguzi uliofanikiwa huweka upya `testStatus` hadi `active` na kufuta sehemu za makosa.
+2. **Thibitisha upya / hariri vitambulisho** — kwa watoa huduma OAuth, ingia tena; kwa watoa huduma za ufunguo wa API, hifadhi ufunguo mpya. Njia za create/import mtoaji zimewekwa `isActive = true`. Uonyeshaji upya wa tokeni pekee haufuti akaunti ambayo iliachwa.
+3. **Washa muunganisho upya** — ikiwa zima kiotomatiki seti `isActive = false` (wigo `all`, au `subscription` kwa muunganisho wa OAuth/cookie/session ), iwashe tena baada ya kurekebisha akaunti. Ikiwa akaunti iliachwa, iwashe na uwashe tena. Vyovyote vile, jaribio linalofuata la kitambulisho la mara kwa mara linaweza kufuta hali, isipokuwa kwenye akaunti za Usimbaji Kimi, ambazo kukataa kwake hakuna jaribio la muunganisho husafisha.
 
-Hakuna kitufe tofauti cha "clear ban flag" — urejeshaji ni kujaribu tena,
-kuthibitisha utambulisho upya, au kuwasha tena, kulingana na kanuni ya jumla ya
-hali ya mwisho katika
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Hakuna kitufe tofauti cha "wazi bendera ya kupiga marufuku" — ahueni ni kujaribu upya, kuthibitisha upya, au kuwasha upya, inayolingana na kanuni ya jumla ya hali ya wastaafu katika [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
 
 ## Utengaji wa uchunguzi (model test-all)
 

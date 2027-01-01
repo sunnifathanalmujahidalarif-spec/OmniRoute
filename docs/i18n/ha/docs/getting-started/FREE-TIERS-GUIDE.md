@@ -48,8 +48,8 @@ Waɗannan masu samarwa suna ba da tallafin rajista ko ƙimar talla, dangane da �
 
 Waɗannan masu samarwa suna da** matakan kyauta** tare da takamaiman iyaka:
 
-| Mai bayarwa               | Iyaka Kyauta                                                                                     | Samfura                         | Mafi kyawun Ga |
-| ------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------- | -------------- |
+| Mai bayarwa               | Iyaka Kyauta                                                                                     | Mafi kyawun Ga                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------- |
 | **GitHub Model**          | Ƙimar tafkin da aka yi nazari a kai ~ 18M tokens/month                                           | Faɗin ƙima                      |
 | **Fuskar Runguma**        | Ƙananan tafkin ruwa mai maimaitawa kowane wata                                                   | Gwaje-gwaje da samfurin iri-iri |
 | **OpenRouter free model** | Tafki mai iyakataccen buƙatu; na zaɓi na zaɓi na lokaci ɗaya yana ƙara yawan izni mai maimaitawa | Kataloji mai faɗi               |

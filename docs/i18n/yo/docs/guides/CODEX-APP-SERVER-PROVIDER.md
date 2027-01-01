@@ -57,7 +57,7 @@ Dasibodu naa ko ṣe clobbers ni ilera ti o wa tẹlẹ `~/.codex/auth.json` —
 
 ### Lilo iroyin ati awọn kirediti
 
-Ṣii** Lilo → Awọn ifilelẹ Olupese** lati wo iforukọsilẹ Codex App Server iroyin lilo awọn window, iwọntunwọnsi kirẹditi sisan, ati awọn kirẹditi atunto banki nigba ti a pese nipasẹ Codex. Eyi tun ṣiṣẹ fun awọn asopọ Codex ti a ṣeto ni gbangba lati lo irinna App Server. Wọle si dasibodu naa, lẹhinna yan ki o jẹrisi kirẹditi ti banki kan ninu oluyan kirẹditi lati tun awọn opin lilo akọọlẹ App Server naa pada. awọn alabara API nilo ijẹrisi iṣakoso lati ṣe atokọ tabi ra awọn kirẹditi banki pada. Awọn ẹya olupin App tabi awọn akọọlẹ ti o yọkuro awọn alaye atunto-kirẹditi le ṣe afihan kika kan laisi fifun ipilẹ.
+Ṣii** Lilo → Awọn ifilelẹ Olupese** lati wo iforukọsilẹ Codex App Server iroyin lilo awọn window, iwọntunwọnsi kirẹditi sisan, ati awọn kirẹditi atunto banki nigba ti a pese nipasẹ Codex. Eyi tun ṣiṣẹ fun awọn asopọ Codex ti a tunto ni gbangba lati lo irinna App Server. Wọle si dasibodu naa, lẹhinna yan ki o jẹrisi kirẹditi ti banki kan ninu oluyan kirẹditi lati tun awọn opin lilo akọọlẹ App Server naa pada. awọn alabara API nilo ijẹrisi iṣakoso lati ṣe atokọ tabi ra awọn kirẹditi banki pada. Awọn ẹya olupin App tabi awọn akọọlẹ ti o yọkuro awọn alaye atunto-kirẹditi le ṣe afihan kika kan laisi fifun ipilẹ.
 
 Atunto timo ko ni ko itutu agbaiye ipin agbegbe OmniRoute kuro fun asopọ nipasẹ aiyipada: itutu agbaiye nṣiṣẹ si opin rẹ. Tan asia ẹya `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` lati ko rẹ kuro, ati titiipa awoṣe idile iye Codex asopọ, ni kete ti kika tuntun lati daemon kanna ati awọn ijabọ akọọlẹ pe lilo lasan ni a gba laaye lẹẹkansi.
 
@@ -65,7 +65,7 @@ Atunto timo ko ni ko itutu agbaiye ipin agbegbe OmniRoute kuro fun asopọ nipas
 
 Firanṣẹ `persistent_mode: true` (tabi `reasoning.effort: "persistent"`) si `POST /v1/responses` lati jẹ ki Tan kan ṣiṣẹ fun wakati 24. Olupin app naa gbọdọ ṣiṣẹ Codex CLI 0.178.0 tabi tuntun, wọle, ati ṣe atokọ `persistent` laarin awọn akitiyan atilẹyin awoṣe. Bibẹẹkọ ibeere naa kuna pẹlu koodu aṣiṣe `persistent_*` ṣaaju ki o to bẹrẹ.
 
-Lori ibeere ti kii ṣe ṣiṣanwọle, ṣafikun `background: true` lati gba id idahun pada lakoko titan naa n ṣiṣẹ. Lo id naa lati ka ipo naa, fagilee titan tabi darí rẹ. Wo [Ipilẹṣẹ ati awọn idahun Jubẹẹlo](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Firanṣẹ ibere pẹlu `stream: true`. Ibeere ti kii ṣe ṣiṣanwọle pẹlu `background: true` kuna pẹlu 502 lakoko titan naa n ṣiṣẹ, ati pe ṣiṣiṣẹ ko le ka, fagile tabi dari nipasẹ id sibẹsibẹ. Wo [Ipilẹṣẹ ati awọn idahun Jubẹẹlo](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Awọn oju iṣẹlẹ imuṣiṣẹ
 

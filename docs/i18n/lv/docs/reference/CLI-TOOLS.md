@@ -8,7 +8,7 @@ OmniRoute integrējas ar trīs CLI rīku kategorijām, kas izvietotas trīs īpa
 
 | Lapa           | Maršruts                | Koncepcija                                                                             | Skaitīt          |
 | -------------- | ----------------------- | -------------------------------------------------------------------------------------- | ---------------- |
-| **CLI kods**   | `/dashboard/cli-code`   | Kodēšanas rīki, kurus norādāt uz OmniRoute (klienta → CLI → OmniRoute → nodrošinātājs) | 26               |
+| **CLI kods**   | `/dashboard/cli-code`   | Kodēšanas rīki, kurus norādāt uz OmniRoute (klienta → CLI → OmniRoute → nodrošinātājs) | 25               |
 | **CLI aģenti** | `/dashboard/cli-agents` | Autonomie aģenti, uz kuriem norādāt OmniRoute (tā pati plūsma, plašāks darbības joma)  | 11               |
 | **ACP aģenti** | `/dashboard/acp-agents` | CLIs, ka OmniRoute parādās kā aizmugursistēma, izmantojot stdio/ACP (reverse flow)     | skatiet reģistru |
 
@@ -105,7 +105,7 @@ vienai saskarnei, bet ne pārējām, testu komplekts neizdodas, nevis ļauj neat
 
 ---
 
-## 1. CLI koda katalogs (28 rīki)
+## 1. CLI koda katalogs (30 rīki)
 
 Visi rīki, kas parādās `/dashboard/cli-code`. Tie, kuriem ir `baseUrlSupport: none` ir savienoti ar MITM vai manuālo ceļvedi, nevis pielāgotu bāzes URL:
 
@@ -133,6 +133,8 @@ Visi rīki, kas parādās `/dashboard/cli-code`. Tie, kuriem ir `baseUrlSupport:
 | simpātiju        | Sasmalciniet                | OSS (šarms)               | pilns          | pasūtījuma           | viltus       |
 | qwen             | Qwen kods                   | Alibaba                   | pilns          | ceļvedis             | taisnība     |
 | openclaude       | OpenClaude                  | Gitlawb (OSS)             | pilns          | ceļvedis             | viltus       |
+| atomkods         | AtomCode                    | AtomGit (OSS)             | pilns          | ceļvedis             | viltus       |
+| mistral-vibe     | Mistral Vibe CLI            | Mistral AI                | pilns          | pasūtījuma           | taisnība     |
 | zed              | Zed                         | Zed Industries            | pilns          | ceļvedis             | viltus       |
 | kursors          | Cursor                      | Jebkura sfēra             | neviens        | ceļvedis             | viltus       |
 | antigravitācija  | Antigravity                 | Google                    | neviens        | mitm                 | viltus       |
@@ -141,6 +143,7 @@ Visi rīki, kas parādās `/dashboard/cli-code`. Tie, kuriem ir `baseUrlSupport:
 | pasūtījuma       | Pielāgots CLI               | —                         | pilns          | pasūtījuma celtnieks | viltus       |
 
 Rīki ar `baseUrlSupport: "partial"` informācijas paneļa kartē parāda emblēmu "⚠ Base URL parcial".
+
 ---
 
 ## 2. CLI aģentu katalogs (11 rīki)
@@ -724,7 +727,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` ir vispirms API, un tāpēc tie darbojas pret aktīvo lokālo vai attālo kontekstu. Akreditācijas datu ievadei jāizmanto `--credential-stdin` vai `--credential-env`; `--dry-run --json` ziņo tikai par rediģētu presence/shape. `providers available` nolasa OmniRoute katalogu; `providers list/test/test-all/validate` saglabā savu vietējo SQLite uzvedību un neprasa, lai serveris darbotos.
+`providers add/import/auth/edit/remove` ir vispirms API, un tāpēc tie darbojas pret aktīvo lokālo vai attālo kontekstu. Akreditācijas datu ievadei jāizmanto `--credential-stdin` vai `--credential-env`; `--dry-run --json` ziņo tikai par rediģētu presence/shape. `providers available` nolasa OmniRoute katalogu; `providers list/test/test-all/validate` lasa šīs iekārtas datubāzi un neprasa, lai serveris darbotos. Informāciju par attālo serveri skatiet [sadaļā Komandas, kas paliek jūsu datorā](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Lai izveidotu pielāgotu ar OpenAI vai Anthropic saderīgu mezglu, pievienojiet akreditācijas datus mezglam ID, ko atgrieza `omniroute nodes add`, izmantojot `omniroute keys add "$NODE_ID" --stdin`. Tam ir nepieciešams darboties serveris un pārvaldības autentifikācija aktīvajam kontekstam. CLI izmanto `POST /api/providers`, kas apstiprina mezglu un kopē tā galapunkta iestatījumus savienojumā. Trūkstošs mezgls, autorizācijas kļūme vai nepieejams serveris atgriež kļūdu, neizveidojot lokālos rezerves akreditācijas datus.
 

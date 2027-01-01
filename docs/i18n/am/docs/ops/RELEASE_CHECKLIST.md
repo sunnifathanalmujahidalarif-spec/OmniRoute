@@ -127,7 +127,7 @@ unit shards፣ integration፣ vitest፣ lint/typecheck፣ docs-sync፣ `check:pa
 - [ ] `npm run check:route-validation:t06` — ንጹህ
 - [ ] `npm run check:node-runtime` — የሚደገፈው Runtime ፎቅ ተገናኘ (`>=22.22.2 <23`፣ `>=24.0.0 <27`፣ per `SUPPORTED_NODE_RANGE` in `src/shared/utils/nodeRuntimeSupport.ts`፣ ከ `package.json` `engines` ጋር የተስተካከለ)
 
-### በመሞከር ላይ
+### መሞከር
 
 - [ ] `npm run test:unit` — ማለፍ
 - [ ] `npm run test:vitest` — ማለፊያ (MCP አገልጋይ፣ autoCombo፣ መሸጎጫ)
@@ -176,7 +176,7 @@ Husky መንጠቆዎች በ `.husky/` ይኖራሉ እና በራስ-ሰር በg
 
 ### i18n
 
-- [ ] `npm run i18n:check` 0 — የትርጉም ሁኔታ (`.i18n-state.json`) ይወጣል ከምንጭ ሰነዶች (በጥብቅ ሁነታ ምንም የተንሸራተቱ ምንጮች የሉም፣ የማስጠንቀቂያ ሁነታ ምክር ለመጨረሻ ደቂቃ የሰነድ ንክኪዎች ተቀባይነት አለው፣ ግን መለያ ከማድረጉ በፊት 0 መሆን አለበት)
+- [ ] `npm run i18n:check` 0 — የትርጉም ሁኔታ (`.i18n-state.json`) ይወጣል ከምንጭ ሰነዶች ጋር (በጥብቅ ሁነታ ምንም የተንሸራተቱ ምንጮች የሉም፣ የማስጠንቀቂያ ሁነታ ምክር ለመጨረሻ ደቂቃ የሰነድ ንክኪዎች ተቀባይነት አለው፣ ግን መለያ ከማድረጉ በፊት 0 መሆን አለበት)
 - [ ] `npm run i18n:check-ui-coverage` በ 80% ሽፋን ወለል ላይ ወይም ከዚያ በላይ በእያንዳንዱ UI አካባቢ ከ0 — ይወጣል
 - [ ] `npm run i18n:sync-ui:dry` በሁሉም 66 ኢላማ አካባቢዎች ( `en` ምንጭ በስተቀር እያንዳንዱ አካባቢ) 0 የጎደሉ ቁልፎችን ዘግቧል።
 - [ ] የእንግሊዘኛ ሰነዶች ምንጭ ከተቀየረ፣ መለያ ከመስጠትዎ በፊት `npm run i18n:run` ( `OMNIROUTE_TRANSLATION_API_KEY` in `.env` ያስፈልገዋል) ያሂዱ
@@ -252,6 +252,7 @@ NOT አሂድ `npm run build` ን እና የተለየ `npm run build:cli` ን �
   - GitHub ልቀትን በለውጥ አካል ይከፍታል።
   - Electron ጫኚዎችን ያያይዛል (ከተገነባ)
 - [ ] ወይም በእጅ፡-
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -271,7 +272,7 @@ NOT አሂድ `npm run build` ን እና የተለየ `npm run build:cli` ን �
 - [ ] የተዘረጋው የጭስ ሙከራ ምሳሌ፡-
   - `/dashboard/health` → ፈትሽ የሥሪት ሕብረቁምፊ መለቀቅን ይክፈቱ
   - በሚታወቅ አቅራቢ ላይ የ `/v1/chat/completions` ጥያቄን ያሂዱ
-  - `/api/monitoring/health` መመለሻዎችን `CLOSED` ወረዳ መግቻዎችን ያረጋግጡ
+  - `/api/monitoring/health` መመለሱን ያረጋግጡ `CLOSED` የወረዳ የሚላተም
   - MCP ማጓጓዣዎች ምላሽን ያረጋግጡ (`/mcp` HTTP፣ `/mcp-sse` SSE)
 
 ### ከተለቀቀ በኋላ
@@ -336,35 +337,25 @@ NOT አሂድ `npm run build` ን እና የተለየ `npm run build:cli` ን �
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` `403 LOCAL_ONLY` ይመልሳል
 - [ ] ከ`/api/services/*` የሚመጡ የስህተት ምላሾች `err.stack` ወይም ፍጹም የፋይል ዱካዎችን አያካትቱም
 
-## የv3.8.0+ ማረጋገጫዎች
+## v3.8.0 + ቼኮች
 
-ማንኛውንም የv3.8.x ልቀት ከማሰራጨትዎ በፊት፣ እነዚህን ተጨማሪ ንጥሎች ያረጋግጡ፦
+ማንኛውንም v3.8.x ልቀት ከመላክዎ በፊት እነዚህን ተጨማሪ እቃዎች ያረጋግጡ፡
 
-- [ ] `omniroute --tray` በmacOS ላይ ይነሳል (systray2 ወደ `~/.omniroute/runtime/` ተጭኗል)
-- [ ] `omniroute --tray` በLinux ላይ ይነሳል (DISPLAY ያስፈልጋል፤ ካልተዋቀረ በአግባቡ የተያዘ ስህተት ያሳያል)
-- [ ] `omniroute --tray` በWindows ላይ ይነሳል (PowerShell NotifyIcon፣ ምንም ተጨማሪ ባይነሪዎች የሉም)
-- [ ] `omniroute config tray enable` ራስ-ሰር መጀመሪያ ግቤት ይፈጥራል፤ ማሰናከል ያስወግደዋል
-- [ ] `npm install -g omniroute@<this-version>` postinstallን ያለ ከባድ መውጫ ያስኬዳል
-- [ ] የማዘመኛ ዱካው አማራጭ ጥገኞችን ይጠብቃል፦ `omniroute update --apply` እና ራስ-ሰር አዘማኙ
-      `npm install -g … --include=optional`ን ያስኬዳሉ፣ በዚህም `optionalDependencies` (better-sqlite3፣
-      keytar፣ tls-client፣ እና የllmlingua SLM ስብስብ፦ `@atjsh/llmlingua-2@2.0.5`፣
-      `js-tiktoken`) ከዝማኔ በኋላ እንዲቆዩ ያደርጋሉ። የultra `modelPath` SLM ደረጃም
-      tinybert ሞዴልን ይፈልጋል፣ ይህም ለመጀመሪያ ጊዜ ሲጠቀሙበት በራስ-ሰር ወደ
-      `${DATA_DIR}/models/llmlingua` ይወርዳል። ከዚያም Postinstall
-      (`scripts/build/colocateOptionals.mjs`) የSLM አማራጭ ጥገኝነት ሰንሰለቱን ወደ
-      `dist/node_modules` በአንድ ቦታ ያስቀምጣል፣ በዚህም worker አንድ ብቻ የሆነ `@huggingface/transformers` ^4.2.0
-      instance እንዲፈታ ያደርጋል — ራሱን የቻለው trace የሚጠቀልለው transformersን ብቻ እንጂ በተለዋዋጭ ሁኔታ የሚጫኑትን
-      አማራጮች አይደለም፤ ስለዚህ ይህ ከሌለ worker llmlingua-2ን ከroot transformers ጋር
-      ይጭን ነበር፣ እና የSLM ደረጃው ያለማስጠንቀቂያ fail-open ይሆን ነበር።
-- [ ] `omniroute status` `.env` ሳይኖር ይሰራል (የCLI ቶከን ዱካ፣ loopback ብቻ)
-- [ ] `curl http://localhost:20128/api/shutdown` 401 ይመልሳል (ሁልጊዜ የተጠበቀ መስመር)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` 401 ይመልሳል (የloopback መከላከያ)
-- [ ] የSQLite runtime በመጀመሪያው አሂድ ላይ ወደ `bundled` ይፈታል (የተጠቀለለው ባይነሪ ለፕላትፎርሙ ትክክለኛ ነው)
-- [ ] `node_modules/better-sqlite3` ሲሰረዝ የSQLite runtime ወደ `runtime` ይመለሳል
-- [ ] ብልህ የMCP ማጣሪያ ትክክለኛውን `playwright-mcp browser_snapshot` ውጤት ይጨመቃል (≥50% ቅነሳ)
-- [ ] ሁሉም 10 `skills/omniroute*/SKILL.md` ፋይሎች በraw GitHub URL በኩል በይፋ ማውረድ ይቻላሉ
-- [ ] የመነሻ ማዋቀሪያ አዋቂው በአዲስ ማዋቀር ላይ የ"እንዴት እንደሚሰራ" የደረጃ ጉብኝት እርምጃን ያሳያል
-- [ ] የመነሻ ዳሽቦርዱ የደረጃ ሽፋን መግብር የተዋቀሩ/ንቁ ቁጥሮችን ያሳያል
+- [ ] `omniroute --tray` ቡትስ በ macOS ላይ (systray2 ወደ `~/.omniroute/runtime/` ተጭኗል)
+- [ ] `omniroute --tray` ቡትስ በ Linux ላይ ( DISPLAY ያስፈልገዋል፣ ካልተዋቀረ የሚያምር ስህተት)
+- [ ] `omniroute --tray` ቡትስ በ Windows (PowerShell NotifyIcon፣ ምንም ተጨማሪ ሁለትዮሽ የለም)
+- [ ] `omniroute config tray enable` በራስ ማስጀመሪያ ግቤት ይፈጥራል; ማሰናከል ያስወግደዋል
+- [ ] `npm install -g omniroute@<this-version>` ያለ ገዳይ መውጫ ድህረ መጫንን ይሰራል
+- [ ] የዝማኔ ዱካ የአማራጭ deps ያቆያል `omniroute update --apply` እና ራስ-አፕዴተሩ `npm install -g … --include=optional` so `optionalDependencies` (better-sqlite3፣ keytar እና llmlinga SLM ቁልል `@atjsh/llmlingua-2@3.0.0`፣ `@huggingface/transformers`፣ `js-tiktoken`) ከዝማኔ ይተርፋሉ። የ ultra `modelPath` SLM ደረጃ እንዲሁ በመጀመሪያ ጥቅም ላይ ሲውል ወደ `${DATA_DIR}/models/llmlingua` በራስ-ሰር የወረደውን ትንሽበርት ሞዴል ይፈልጋል። Postinstall (`scripts/build/colocateOptionals.mjs`) ከዚያም የ SLM አማራጭ መዝጊያን ወደ `dist/node_modules` በማያያዝ ሠራተኛው አንድ SINGLE `@huggingface/transformers` ^4.3.2 ለምሳሌ — ራሱን የቻለ ዱካ የሚይዘው ትራንስፎርመሮችን ብቻ እንጂ በተለዋዋጭ የሚገቡ አማራጮችን አይደለም፣ ስለዚህ ያለዚህ ሠራተኛው llmlingua-2 ከሥሩ ትራንስፎርመሮች ጋር ይጭናል እና SLM ሳይሳካ ይቀራል።
+- [ ] `omniroute status` ያለ `.env` ይሰራል (CLI ማስመሰያ መንገድ፣ loopback ብቻ)
+- [ ] `curl http://localhost:20128/api/shutdown` 401 ይመልሳል (ሁልጊዜ የተጠበቀ መንገድ)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` 401 ይመልሳል (loopback guard)
+- [ ] SQLite Runtime በመጀመሪያ አሂድ ወደ `bundled` ወስኗል (ጥቅል ባለ ሁለትዮሽ ለመድረክ የሚሰራ)
+- [ ] SQLite ሩጫ ጊዜ ወደ `runtime` የሚወድቅ ሲሆን `node_modules/better-sqlite3` ሲሰረዝ ነው።
+- [ ] ብልጥ MCP ማጣሪያ እውነተኛውን `playwright-mcp browser_snapshot` ውፅዓት ይጨመቃል (≥ 50% ቅናሽ)
+- [ ] ሁሉም 10 `skills/omniroute*/SKILL.md` ፋይሎች በጥሬ GitHub URL በይፋ ሊመጡ ይችላሉ።
+- [ ] የመሳፈሪያ አዋቂ በአዲስ ማዋቀር ላይ "እንዴት እንደሚሰራ" የደረጃ ጉብኝት ደረጃን ያሳያል
+- [ ] የቤት ዳሽቦርድ ደረጃ ሽፋን መግብር configured/active ቆጠራዎችን ያሳያል
 
 ---
 

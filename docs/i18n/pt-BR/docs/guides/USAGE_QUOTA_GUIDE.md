@@ -169,17 +169,17 @@ O módulo `usageAnalytics.ts` calcula widgets do painel a partir de dados brutos
 
 Para qualquer intervalo de datas, a camada analítica calcula:
 
-| Widget                          | Descrição                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------- |
-| **Cartões de resumo**           | Total de solicitações, custo total, total de tokens, taxa de sucesso      |
-| **Gráfico de tendência diária** | Custo de tokens + por dia, empilhados por modelo                          |
-| **Mapa de calor de atividades** | Grade de hora do dia × dia da semana, contagem de solicitações = em cores |
-| **Detalhamento do modelo**      | Gráfico de pizza de custo por modelo                                      |
-| **Análise do provedor**         | Gráfico de barras de solicitações por provedor                            |
-| **Principais teclas API**       | Tabela das 10 principais chaves por custo                                 |
-| **Análise de erros**            | Taxa de erro ao longo do tempo, principais classes de erro                |
+| Widget                          | Descrição                                                                  |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| **Cartões de resumo**           | Total de solicitações, custo total, total de tokens, taxa de sucesso       |
+| **Gráfico de tendência diária** | Custo de tokens + por dia, empilhados por modelo                           |
+| **Mapa de calor de atividades** | Grade de horas do dia × dia da semana, contagem de solicitações = em cores |
+| **Detalhamento do modelo**      | Gráfico de pizza de custo por modelo                                       |
+| **Análise do provedor**         | Gráfico de barras de solicitações por provedor                             |
+| **Principais teclas API**       | Tabela das 10 principais chaves por custo                                  |
+| **Análise de erros**            | Taxa de erro ao longo do tempo, principais classes de erro                 |
 
-### Acesso Programático
+### Acesso programático
 
 ````ts
 import { computeAnalytics } from "@/lib/usageAnalytics";
@@ -268,7 +268,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 **O que acontece a seguir** (`open-sse/services/sensenovaQuotaFetcher.ts`):
 
-- O leitor de cota troca o token de atualização em `https://signin.sensecore.cn/oauth2/token` por um token de acesso ao console (cerca de 3 horas, ou o `expires_in` que o console retorna) e grava os `sensenovaRefreshToken`, `sensenovaAccessToken` e `sensenovaAccessTokenExpiresAt` girados de volta na conexão.
+- O leitor de cota troca o token de atualização em `https://signin.sensecore.cn/oauth2/token` por um token de acesso ao console (cerca de 3 horas ou o `expires_in` que o console retorna) e grava os `sensenovaRefreshToken`, `sensenovaAccessToken` e `sensenovaAccessTokenExpiresAt` girados de volta na conexão.
 - O console gira o token de atualização em cada troca e invalida a anterior, portanto, não armazene o mesmo token em duas conexões ou duas instâncias OmniRoute.
 - O saldo vem de `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; o pool padrão da conta é relatado como duas janelas, `5h` e `7d`.
 
@@ -382,7 +382,7 @@ A retenção do histórico de uso é configurada por meio das Configurações do
 
 Por padrão, o histórico de uso é retido para** 90 dias** .
 
-Os instantâneos de cota do provedor são varridos separadamente, com um limite integrado de 90 dias. Um valor salvo o substitui:** Instantâneos de cota (dias)** nas Configurações do banco de dados aceita de 1 a 365 e `retention.quotaSnapshots` no API aceita de 1 a 3650. Qualquer salvamento nessa página do painel também armazena o valor mostrado no campo.
+Os instantâneos de cota do provedor são varridos separadamente, com um limite integrado de 90 dias. Um valor salvo o substitui:** Instantâneos de cota (dias)** nas Configurações do Banco de Dados aceita de 1 a 365 e `retention.quotaSnapshots` no API aceita de 1 a 3650. Salvar as Configurações do Banco de Dados no painel também armazena o valor mostrado nesse campo.
 
 ### Limpar
 

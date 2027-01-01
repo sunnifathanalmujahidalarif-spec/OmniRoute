@@ -6,11 +6,13 @@
 
 > **TL;DR** — drei Befehle, ein lokaler Endpunkt, keine monatlichen Gebühren. Keine SaaS Abrechnung, keine mandantenfähige Isolation, kein gehosteter Prompt-Processing-Hop. Ihre Eingabeaufforderungen werden direkt an den von Ihnen ausgewählten Anbieter weitergeleitet.
 
+<!-- -->
+
 > **Versionshinweis:** Dieser Fluss gilt ab** v3.8.51** An. Die beiden verwendeten Dateien (`docker-compose.selfhost.yml` und `.env.selfhost.example`) sind nicht in Version 3.8.50 oder einem früheren Tag. Verwenden Sie in Version 3.8.50 stattdessen den Single-Container [`docker run` Flow im Docker Handbuch](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Keine Build-Toolchain, kein Knoten, kein Git-Klon erforderlich: Sie laden zwei D
 
 ## Schritt 1 — Konfigurieren (1 Min.)
 
-Laden Sie die beiden Self-Host-Dateien in ein leeres Verzeichnis herunter, heften Sie sie an das Release-Tag und erstellen Sie Ihr `.env` aus der Vorlage:
+Laden Sie die beiden Self-Host-Dateien in ein leeres Verzeichnis herunter und erstellen Sie Ihr `.env` aus der Vorlage. Der `main` Zweig enthält die neueste Version:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ Die anderen Variablen (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Ruft `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB komprimiert) und `redis:8.8.5-alpine`, startet beide und wartet, bis Redis fehlerfrei ist, bevor die App startet.
+Ruft `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB komprimiert) und `redis:8.8.6-alpine`, startet beide und wartet, bis Redis fehlerfrei ist, bevor die App startet.
 
 ### Schritt 3 — Verify (30 s)
 
@@ -148,10 +150,10 @@ Der Speicher ist eine V8-Heap-Obergrenze; Native Puffer (SQLite, ONNX, better-sq
 
 ## Lokaler Binär-Build (optional)
 
-Bevorzugen Sie eine Binärdatei gegenüber Docker? Das npm-Paket ist derselbe Code:
+Bevorzugen Sie eine Binärdatei gegenüber Docker? Das npm-Paket hat den gleichen Code:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,8 +174,8 @@ npm run build && npm start
 
 **Nicht** `APP_BIND_HOST=0.0.0.0` umdrehen, während `REQUIRE_API_KEY=false`. Dadurch wird auf jeder LAN/WAN Schnittstelle ein offener `/v1` Proxy veröffentlicht — jeder im Netzwerk Ihre Provider-Kontingente zerstören kann. Die Reihenfolge ist festgelegt:
 
-1. Setze `REQUIRE_API_KEY=true` in `.env`.
-2. Erstellen Sie im Onboarding-Assistenten das Login-Passwort (siehe oben) und melden Sie sich an.
+1. Setzen Sie `REQUIRE_API_KEY=true` in `.env` und starten Sie dann OmniRoute neu: Es liest diese Datei nur, wenn es startet. Führen Sie mit Docker Compose erneut `docker compose -f docker-compose.selfhost.yml up -d` aus, da `docker restart` den alten Wert behält.
+2. Erstellen Sie das Login-Passwort im Onboarding-Assistenten (siehe oben) und melden Sie sich an.
 3. _Nur dann_ setzen Sie `APP_BIND_HOST=0.0.0.0` (oder stellen Sie einen Authentifizierungs-erzwingenden Reverse-Proxy vor und behalten Sie den Loopback bei).
 
 Führen Sie für TLS /a-Domänen Caddy oder Traefik voran und belassen Sie `APP_BIND_HOST` bei `127.0.0.1`. Informationen zu Reverse-Proxy-Konfigurationen zum Kopieren und Einfügen finden Sie in den Abschnitten [DOCKER_GUIDE — Caddy, HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) und [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel).
@@ -184,15 +186,23 @@ Führen Sie für TLS /a-Domänen Caddy oder Traefik voran und belassen Sie `APP_
 
 - **Datenverzeichnis** : `./data` (an `/app/data` gebunden). Alle SQLite DBs, Migrationen, Audit-Trails und verschlüsselten Anbieterschlüssel sind hier verfügbar.
 - **Backups** : Die automatische Sicherung SQLite ist standardmäßig aktiviert (`DISABLE_SQLITE_AUTO_BACKUP` ist nicht festgelegt → aktiviert). Für einen manuellen Schnappschuss:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Mit `./bin/restore-data.sh` wiederherstellen.
-- **Setzen Sie das Dashboard-Passwort zurück** :
+
+- **Setzen Sie das Dashboard-Passwort zurück** (v3.8.57 oder höher):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Wenige Sekunden später können Sie sich mit dem neuen Passwort anmelden. Informationen zu älteren Bildern, npm und der Desktop-App finden Sie [unter „Dashboard-Passwort vergessen“](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Richtlinien zurücksetzen** (routing/failover/quota auf Werkseinstellungen):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Führen Sie für TLS /a-Domänen Caddy oder Traefik voran und belassen Sie `APP_
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Die Self-Host-Dateien befinden sich nicht in Ihrem aktuellen Verzeichnis. Laden Sie sie zuerst herunter (siehe [Schritt 1](#step-1--configure-1-min) ); Sie werden ab Version 3.8.51 ausgeliefert, sodass die mit Tags versehenen URLs für Version 3.8.50 oder früher nicht vorhanden sind. Verwenden Sie in Version 3.8.50 den [`docker run` Flow](../guides/DOCKER_GUIDE.md#quick-run).
+Die Self-Host-Dateien befinden sich nicht in Ihrem aktuellen Verzeichnis. Laden Sie sie zuerst herunter (siehe [Schritt 1](#step-1--configure-1-min) ). Sie gelten für Version 3.8.51 und höher. Verwenden Sie in Version 3.8.50 den [`docker run` Flow](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

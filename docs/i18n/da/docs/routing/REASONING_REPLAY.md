@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 );
 ```
 
-Indekser: `expires_at`, `provider`, `model`, `created_at`. `expires_at` er gemt som Unix-epokesekunder; SELECT laget normaliserer ældre tekstværdier via `EXPIRES_AT_EPOCH_SQL`.
+Indekser: `expires_at`, `provider`, `model`, `created_at`. `expires_at` er gemt som Unix epoke sekunder; SELECT laget normaliserer ældre tekstværdier via `EXPIRES_AT_EPOCH_SQL`.
 
 ## Udbyder / Model Detektion
 
@@ -104,7 +104,8 @@ Genafspilning er aktiveret, når `requiresReasoningReplay(provider, model)` retu
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; `-nothink` varianter forbliver ekskluderet)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -162,6 +163,7 @@ Cachen afslører to endepunkter under `src/app/api/cache/reasoning/route.ts`. Be
 - **Ingen begrundelse, ingen cache:** `cacheReasoningFromAssistantMessage` returnerer `0` når assistentmeddelelsen ikke har noget `reasoning_content` / `reasoning` felt, så ikke-tænkende svar koster ingenting.
 - **Skriv er også lukket:** begge opkaldssteder i `chatCore.ts` (ikke-streaming og streaming) kalder kun `cacheReasoningFromAssistantMessage()` når `requiresReasoningReplay(provider, model)` er `true` — det samme prædikat læsesiden kontrollerer. Installationer, der aldrig rører en replay-udbyder, stopper med at betale for skrivningen, indeksopdateringen og try/catch ved hvert ræsonnementbærende svar.
 - **Ikke-strenge udbydere:** Når `requiresReasoningReplay` er `false` og målformatet er OpenAI, oversætteren** strimler** ethvert `reasoning_content` felt fra udgående beskeder — OpenAI Chat-afslutninger accepterer det ikke.
+- **Qwen4 opportunistisk bevarelse:** Qwen4's `preserve_thinking` standard er slået til, og NVIDIA/Inferway accepterer `reasoning_content` ekkoet tilbage på opfølgende værktøjsvendinger. Disse modeller bevarer ægte client/translated eller indfanget ræsonnement på OpenAI-format værktøjshistorik og afspiller cachetankegang på Claude-target værktøjshistorik, mens `-nothink` varianter forbliver ekskluderede, og ikke-strenge værter ikke modtager nogen syntetisk pladsholder på en cache-miss for begge målformater.
 
 ## Muse Opaque-Reasoning Ejerskab
 

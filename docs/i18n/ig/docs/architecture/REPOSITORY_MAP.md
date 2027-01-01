@@ -75,7 +75,7 @@ Faịlụ niile echekwara na mgbọrọgwụ nchekwa (`git ls-files | grep -v /`
 | Faịlụ       | Ebumnuche                                                                                   |
 | ----------- | ------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Otu isi iyi nke eziokwu maka onye inyeaka AI ọ bụla: mgbakọ, ọnụ ụzọ mara mma, Iwu siri ike |
-| `CLAUDE.md` | Koodu Claude – deltas akọwapụtara; mbubata `AGENTS.md`                                      |
+| `CLAUDE.md` | Claude Koodu–kpọmkwem deltas; mbubata `AGENTS.md`                                           |
 | `GEMINI.md` | Gemini-kpọmkwem deltas; na-atụ aka azụ `AGENTS.md`                                          |
 
 Ntụziaka akwụkwụ dịkwa n'akụkụ koodu ha kọwara: `open-sse/services/AGENTS.md` na `src/lib/db/AGENTS.md`.
@@ -100,9 +100,9 @@ Ntụziaka akwụkwụ dịkwa n'akụkụ koodu ha kọwara: `open-sse/services
 | `tsconfig.typecheck-core.json`            | `npm run typecheck:core` iberi                                              |
 | `tsconfig.typecheck-noimplicit-core.json` | `npm run typecheck:noimplicit:core` (nke siri ike `noImplicitAny`) iberi    |
 | `tsconfig.typecheck-api.json`             | Mpekere mpempe akwụkwọ ụzọ API (`scripts/check/check-api-typecheck.mjs`)    |
-| `tsconfig.typecheck-dashboard.json`       | Mpekere akara akara dashboard (`npm run check:dashboard-typecheck`)         |
+| `tsconfig.typecheck-dashboard.json`       | Mpekere mpempe akwụkwọ dashboard (`npm run check:dashboard-typecheck`)      |
 | `tsconfig.build.json`                     | Ụdị ụdị mmepụta (`npm run typecheck:build`, `check:build-typecheck`)        |
-| `tsconfig.mitm.json`                      | MITM build config ji `scripts/build/buildMitm.mjs`                          |
+| `tsconfig.mitm.json`                      | MITM build config nke `scripts/build/buildMitm.mjs` na-eji                  |
 | `next.config.mjs`                         | Next.js 16 config (mpụta nke kwụ ọtọ, aha njirimara profaịlụ)               |
 | `source.config.ts`                        | Fumadocs `defineDocs` config: nke ngalaba `docs/` na-achịkọta n'ime `/docs` |
 | `postcss.config.mjs`                      | PostCSS / Tailwind pipeline                                                 |
@@ -116,7 +116,7 @@ Ntụziaka akwụkwụ dịkwa n'akụkụ koodu ha kọwara: `open-sse/services
 | `eslint.complexity.config.mjs`            | Nhazi standalone nwere naanị isi `complexity` + `max-lines-per-function` (nnwale ejiri ya)   |
 | `prettier.config.mjs` / `.prettierignore` | Prettier iwu na mwepu                                                                        |
 | `.editorconfig`                           | Ederede ndị editọ (ntinye oghere 2)                                                          |
-| `.markdownlint.json`                      | Ndụmọdụ markdown lint (`npm run lint:md`)                                                    |
+| `.markdownlint.json`                      | Ndụmọdụ markdown lint (`npm run lint:md`), faịlụ ọ na-amafe na `.markdownlint-cli2.jsonc`    |
 | `.vale.ini`                               | Ndụmọdụ prose lint (`npm run lint:prose`), okwu na `.vale/`                                  |
 
 ### Nnwale, nyocha na mkpuchi
@@ -140,7 +140,7 @@ Ntụziaka akwụkwụ dịkwa n'akụkụ koodu ha kọwara: `open-sse/services
 | `Dockerfile`                      | Foto nwere ọtụtụ ọkwa (`builder` → `runner-base` → `runner-web` / `runner-cli*`) |
 | `Dockerfile.bun`                  | Foto ọzọ na oge ọsọ Bun (nke `docker-publish.yml` wuru)                          |
 | `docker-compose.yml`              | Mepụta profaịlụ nke ọma (base, web, cli, host, memory, cliproxyapi, ...)         |
-| `docker-compose.prod.yml`         | Ihe atụ mmepụta-esetịpụ iche na ọdụ ụgbọ mmiri 20130                             |
+| `docker-compose.prod.yml`         | Ihe atụ mmepụta ihe dị iche na ọdụ ụgbọ mmiri 20130                              |
 | `docker-compose.selfhost.yml`     | Otu iwu loopback onwe onye ọbịa (ụzọ abụọ na `.env.selfhost.example`)            |
 | `docker-compose.ollama-local.yml` | Docker OmniRoute na-agwa onye nwe obodo Ollama                                   |
 | `.dockerignore`                   | Docker wuo-okwu mwepu                                                            |
@@ -557,11 +557,12 @@ Matrik zuru ezu: `CONTRIBUTING.md` → "Nnwale na-agba ọsọ" na [COVERAGE_PLA
 
 ## `deploy/` — Kubernetes
 
-| Ụzọ                                                | Ebumnuche                                                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Chaatị Helm (`Chart.yaml`, `values.yaml`, ndebiri maka ibuga, ọrụ, ntinye, PVC, nzuzo, nhazi map) |
-| `deploy/kubernetes/base/`                          | Hazie ntọala (oghere aha, ntinye, ọrụ, PVC, configmap, `secret.example.yaml`)                     |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Mkpuchi dị iche iche nke ụyọkọ (ntinye, klaasị nchekwa, akụrụngwa, nyocha)                        |
+| Ụzọ                                                | Ebumnuche                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `deploy/helm/omniroute/`                           | Chaatị Helm (`Chart.yaml`, `values.yaml`, ndebiri maka ibuga, ọrụ, ntinye, PVC, nzuzo, nhazi map)      |
+| `deploy/kubernetes/base/`                          | Kwado ntọala (oghere aha, ntinye, ọrụ, PVC, nhazi map, amụma netwọkụ, `secret.example.yaml`)           |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Mkpuchi nke kpọkọtara ụyọkọ (klas nchekwa, akụrụngwa, nyocha)                                          |
+| `deploy/kubernetes/components/`                    | Ịbanye Ingress maka ingress-nginx ma ọ bụ Traefik, nke ọ bụla nwere NetworkPolicy ya na-enye ohere iwu |
 
 Lee [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

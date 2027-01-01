@@ -382,7 +382,7 @@ Het bewaren van de gebruiksgeschiedenis wordt geconfigureerd via de Database-ins
 
 Standaard wordt de gebruiksgeschiedenis bewaard** 90 dagen** .
 
-Quotummomentopnamen van providers worden afzonderlijk geveegd, met een ingebouwde afsluiting van 90 dagen. Een opgeslagen waarde vervangt deze:** Momentopnamen van quota (dagen)** in de Database-instellingen accepteert 1 tot 365, en `retention.quotaSnapshots` in de API accepteert 1 tot 3650. Bij elke opslag op die dashboardpagina wordt ook de waarde opgeslagen die in het veld wordt weergegeven.
+Quotummomentopnamen van providers worden afzonderlijk geveegd, met een ingebouwde afsluiting van 90 dagen. Een opgeslagen waarde vervangt deze:** Momentopnamen van quota (dagen)** in de Database-instellingen accepteert 1 tot 365, en `retention.quotaSnapshots` in de API accepteert 1 tot 3650. Door de Database-instellingen in het dashboard op te slaan, wordt ook de waarde opgeslagen die in dat veld wordt weergegeven.
 
 ### Opruimen
 

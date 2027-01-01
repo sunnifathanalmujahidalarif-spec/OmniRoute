@@ -13,8 +13,9 @@
 - [Docker Skriv](#docker-compose)
 - [Tilgængelige profiler](#available-profiles)
 - [Beholderhærdning](#container-hardening)
-- [Konfiguration af værts CLI -værktøjer, når OmniRoute kører i Docker](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
+- [Konfiguration af vært CLI -værktøjer, når OmniRoute kører i Docker](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
 - [Redis Sidevogn](#redis-sidecar)
+- [Qdrant Sidevogn](#qdrant-sidecar)
 - [Produktion komponere](#production-compose)
 - [Dockerfile-stadier](#dockerfile-stages)
 - [Kritiske miljøvariabler](#critical-environment-variables)
@@ -22,7 +23,7 @@
 - [Cloudflare Quick Tunnel](#cloudflare-quick-tunnel)
 - [Billed-tags](#image-tags)
 - [Dashboard-opdateringer i Docker](#dashboard-updates-in-docker)
-- [Tilgængelighed: standard SQLite er enkelt-replika](#availability-default-sqlite-is-single-replica)
+- [Tilgængelighed: standard SQLite er enkelt replika](#availability-default-sqlite-is-single-replica)
 - [Gemini regionale fejl inde i Docker](#gemini-regional-errors-inside-docker)
 - [Vigtige bemærkninger](#important-notes)
 
@@ -115,39 +116,29 @@ docker compose --profile base up -d
 
 Det eksisterende `/app/data` montering forbliver skrivbart. Test din arbejdsbyrde, før du bruger denne tilsidesættelse i produktionen, da den muligvis skal skrive til andre stier.
 
-## Konfiguration af værtsbaserede CLI-værktøjer, når OmniRoute kører i Docker
+## Konfiguration af vært CLI -værktøjer, når OmniRoute kører i Docker
 
-`omniroute setup-codex`, `setup-claude`, `config set <tool>` og dashboardets
-**Gem konfiguration**-knap skriver alle filer som `~/.codex/*.config.toml`. Disse stier
-giver kun mening på den maskine, hvor CLI'en faktisk kører. Kør dem inde i
-containeren, og skrivningen ender i containerens egen hjemmemappe (`/home/node` —
-imaget kører med `USER node`), hvor ingen CLI på værten nogensinde vil læse den, og hvor den
-forsvinder i det øjeblik, containeren genoprettes.
+`omniroute setup-codex`, `setup-claude`, `config set <tool>` og instrumentbrættets** Gem konfiguration** knappen alle skrive filer som `~/.codex/*.config.toml`. Disse stier betyder kun noget på den maskine, hvor CLI faktisk kører. Kør dem inde i containeren, og skrivningen lander i containerens eget hjem (`/home/node` — billedet kører `USER node`), hvor ingen vært CLI nogensinde vil læse det, og hvor det kasseres i det øjeblik, containeren genskabes.
 
-OmniRoute registrerer dette og afviser skrivningen med instruktioner i stedet for
-at rapportere en succes, du ikke kan bruge: CLI'en afsluttes med `2`, og API'et svarer med `422`
-og `containerEphemeralTarget: true`.
+OmniRoute registrerer dette og nægter at skrive med instruktioner i stedet for at rapportere en succes, du ikke kan bruge: CLI afslutter `2`, og API svarer `422` med `containerEphemeralTarget: true`.
 
-### Anbefalet: Kør CLI'en på værten og OmniRoute i Docker
+### Anbefalet: kør CLI på værten, OmniRoute i Docker
 
-Containeren leverer API'et; CLI'en konfigurerer dine værtsbaserede værktøjer.
+Beholderen tjener API; CLI konfigurerer dine værtsværktøjer.
 
 ```bash
 docker compose --profile base up -d
 
-npm install -g omniroute
-omniroute connect http://localhost:20128   # peg CLI'en mod containeren
-omniroute setup-codex                      # skriver den faktiske ~/.codex på din vært
+npm install -g --ignore-scripts --include=optional omniroute
+omniroute connect http://localhost:20128   # point the CLI at the container
+omniroute setup-codex                      # writes the real ~/.codex on your host
 ```
 
-Dette er det rette valg, når Codex, Claude Code, Cursor eller lignende kører på din
-bærbare computer — hvilket er den normale opsætning.
+Dette er det rigtige valg, når Codex, Claude Code, Cursor eller lignende kører på din bærbare pc — som er den sædvanlige opsætning.
 
-### Alternativ: Bind-mount værtens konfigurationsmapper (`host`-profil)
+### Alternativ: bind-mount host config dirs (`host` profile)
 
-Hvis containeren selv skal skrive din værtskonfiguration, skal du mounte
-mapperne og pege `CLI_CONFIG_HOME` på mount-roden. `host`-profilen
-gør allerede dette:
+Hvis du ønsker, at containeren selv skal skrive din værtskonfiguration, skal du montere mapperne og pege `CLI_CONFIG_HOME` på mount-roden. `host` profilen gør allerede dette:
 
 ```yaml
 environment:
@@ -158,44 +149,19 @@ volumes:
   - ~/.claude:/host-home/.claude:rw
 ```
 
-Et bind-mount er det, der gør stien pålidelig: OmniRoute læser
-`/proc/self/mountinfo` og tillader skrivninger til mountede stier (og til mapper,
-hvis undermapper er mounts, hvilket præcis svarer til `/host-home`-strukturen ovenfor), mens
-ikke-mountede stier stadig afvises.
+Et bind-mount er det, der gør stien troværdig: OmniRoute læser `/proc/self/mountinfo` og tillader skrivninger til monterede stier (og til mapper, hvis børn er mounts, hvilket er nøjagtigt `/host-home` formen ovenfor), mens de stadig nægter umonterede stier.
 
-### Nødudvej: Konfigurer containerens egne CLI'er (brug med omtanke)
+### Escape luge: Konfigurer containerens egen CLIs (brug sparsomt)
 
-Når CLI'erne reelt befinder sig inde i containeren (`cli`-profilen), er skrivningen
-tilsigtet. Angiv `--allow-container-write` til enhver `setup-*`-kommando, eller indstil
-`OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` for serveren. Skrivningen gennemføres
-med en advarsel om, at den ikke overlever containeren.
+Når CLIs virkelig bor inde i beholderen ( `cli` profilen), er skrivningen med vilje. Send `--allow-container-write` til enhver `setup-*` kommando, eller indstil `OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` for serveren. Skrivningen fortsætter med en advarsel om, at den ikke vil overleve beholderen.
 
-> **Sikkerhedsadvarsel — `cli`-profil + `docker.sock`-mount.**
-> `cli`-profilen bind-mounter `/var/run/docker.sock`, så den automatiske opdatering
-> inde i containeren kan genoprette stacken via værtsdaemonen
-> (`src/lib/system/autoUpdate.ts` undersøger, om denne socket findes, og springer
-> Docker-stien over, når den ikke gør). Denne socket er **en tillidsgrænse med
-> root-adgang til værten**: Alt, der kan tilgå den, styrer værtens Docker-daemon som
-> root — det kan oprette, inspicere, stoppe og fjerne enhver container på værten.
-> Konsekvenser:
+> **Sikkerhedsadvarsel — `cli` profil + `docker.sock` montering.** `cli` profilen bind-mounts `/var/run/docker.sock`, så den automatiske opdatering i beholderen kan genskabe stakken fra værtsdæmonen (`src/lib/system/autoUpdate.ts` sonderer for den socket og springer Docker -stien over, når den er fraværende). Det er den stikkontakt** en værtsrods-tillidsgrænse** : alt, der kan nå den, driver værtens Docker -dæmon som root — den kan oprette, inspicere, stoppe og fjerne enhver container på værten. Implikationer:
 >
-> 1. **Eksponér aldrig `cli`-profilens port til netværket.** Udgiv
->    den på `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`)
->    — en `cli`-profil, der kan nås fra LAN'et, forvandler enhver RCE på dashboardniveau til
->    fuld kompromittering af værten.
-> 2. **Bind ikke yderligere værtsmapper ind i `cli`-profilen.**
->    Docker-socketen kombineret med et hvilket som helst yderligere mount giver containeren fuld
->    læse-/skriveadgang til dit filsystem og din værtskonfiguration. Hvis et værktøj skal
->    kunne se et projekt, skal du køre det lokalt med CLI-binærfilen — mount det ikke
->    ind i `cli`-containeren.
+> 1. **Udsæt aldrig `cli` profilens port for netværket.** Udgiv den på `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`) — en LAN-tilgængelig `cli` profil forvandler enhver RCE på dashboard-niveau til fuld værtskompromis. 2.** Bind ikke ekstra værtsmapper til `cli` profilen.** Docker socket plus enhver yderligere montering giver containeren fuld read/write til dit filsystem og værtskonfiguration. Hvis du har brug for et værktøj til at se et projekt, skal du køre det lokalt med CLI binære — ikke montere det i `cli` containeren.
 >
-> Hvis du ikke har brug for automatisk opdatering inde i containeren, skal du lade `cli`-profilen være deaktiveret
-> (`COMPOSE_PROFILES=core,redis` eller kortere). De andre profiler
-> mounter ikke Docker-socketen.
+> Hvis du ikke har brug for automatisk opdatering i beholderen, skal du lade `cli` -profilen være slået fra (`COMPOSE_PROFILES=core,redis` eller kortere). De andre profiler monterer ikke Docker fatningen.
 >
-> Se `docs/security/MITM-TPROXY-DECRYPT.md` (git; ikke kompileret ind i `/docs`) for den relaterede trusselsmodel
-> omkring MITM og `docs/security/SUPPLY_CHAIN.md` for
-> oprindelseskæden for de binære filer `codex`/`claude-code`/`droid`/`openclaw`.
+> Se `docs/security/MITM-TPROXY-DECRYPT.md` (git; ikke kompileret i `/docs`) for den relaterede trusselmodel omkring MITM og `docs/security/SUPPLY_CHAIN.md` for den binære herkomstkæde `codex`/`claude-code`/`droid`/`openclaw`.
 
 ## Redis-sidecar
 
@@ -229,7 +195,50 @@ Det anbefales ikke at **deaktivere Redis** (hastighedsbegrænseren vil gå over 
 docker compose up -d --scale redis=0
 ```
 
-## Produktion Compose
+## Qdrant Sidevogn
+
+`memory` profilen kører Qdrant som et valgfrit vektorlager. Se [Hukommelsessystem](../frameworks/MEMORY.md) for, hvornår det skal bruges.
+
+En ny installation behøver ikke noget ekstra trin: `docker compose --profile memory up -d` opretter et tomt volumen.
+
+### Opgradering af en eksisterende Qdrant volumen
+
+Qdrant understøtter ikke at springe mindre versioner over på en enkelt node: hver start migrerer lageret fra den forrige mindre. Start af det aktuelle billede på en ældre diskenhed kan stoppe ved opstart med `Failed to read segment state`. Træd `omniroute-qdrant-data` volumen gennem den seneste patch af hver minor, før du starter den nye compose-fil.
+
+1. Stop sidevognen og gem en kopi af volumen i den aktuelle mappe:
+
+   ```bash
+   docker compose --profile memory rm --stop --force qdrant
+   docker run --rm --entrypoint tar \
+     -v omniroute-qdrant-data:/qdrant/storage:ro -v "$PWD:/backup" \
+     docker.io/qdrant/qdrant:v1.17.1 czf /backup/qdrant-storage.tgz -C /qdrant/storage .
+   ```
+
+2. Start hver version én gang i rækkefølge. Sløjfen stopper ved den første version, der ikke starter eller ikke bliver klar:
+
+   ```bash
+   for version in v1.17.1 v1.18.3 v1.19.2 v1.20.4; do
+     if ! docker run -d --name qdrant-upgrade -p 127.0.0.1:6333:6333 \
+       -v omniroute-qdrant-data:/qdrant/storage "docker.io/qdrant/qdrant:$version"; then
+       echo "Qdrant $version did not start. Free port 6333 and remove any leftover qdrant-upgrade container."
+       break
+     fi
+     if ! timeout 300 bash -c 'until curl -fs -o /dev/null http://127.0.0.1:6333/readyz; do sleep 2; done'; then
+       docker logs --tail 50 qdrant-upgrade
+       echo "Qdrant $version did not become ready"
+       break
+     fi
+     docker stop qdrant-upgrade && docker rm qdrant-upgrade
+   done
+   ```
+
+3. Start sidevognen igen: `docker compose --profile memory up -d`.
+
+Spring de versioner over, dit volumen allerede har kørt på. OmniRoute v3.8.55 og tidligere afsendt Qdrant v1.12.4 og v3.8.56 afsendt v1.17.1; løkken starter ved v1.17.1, fordi den åbner lager skrevet af v1.12.4.
+
+Hvis et trin mislykkes, skal du fjerne `qdrant-upgrade` beholderen og gendanne `qdrant-storage.tgz` i volumen, før du prøver igen. OmniRoute fortsætter med at arbejde imens: Hentning falder tilbage til den lokale butik, når Qdrant ikke er tilgængelig.
+
+## Produktion komponere
 
 Brug `docker-compose.prod.yml` til et isoleret produktionsøjebliksbillede, der kører sammen med dev.
 
@@ -239,7 +248,7 @@ Brug `docker-compose.prod.yml` til et isoleret produktionsøjebliksbillede, der 
 | Standard dashboard-port | `PROD_DASHBOARD_PORT=20130` (tilknyttet intern `${DASHBOARD_PORT:-20128}`)         |
 | Standard API port       | `PROD_API_PORT=20131`                                                              |
 | Billede                 | `omniroute:prod` (bygget fra `runner-cli` mål)                                     |
-| Redis container         | `omniroute-redis-prod` (`redis:8.8.5`, dedikeret `redis-prod-data` volumen)        |
+| Redis container         | `omniroute-redis-prod` (`redis:8.8.6`, dedikeret `redis-prod-data` volumen)        |
 | Datamængde              | `omniroute-prod-data` (navngivet, vedblev på tværs af genopbygninger)              |
 | Sundhedstjek            | `node healthcheck.mjs` + `redis-cli ping`, med `depends_on` gated på Redis sundhed |
 
@@ -277,9 +286,22 @@ docker build --target runner-cli  -t omniroute:cli  .
 docker build --target runner-web  -t omniroute:web  .
 ```
 
+### Hærdet (DHI) variant
+
+`Dockerfile.hardened` er et opt-in-billede til kun proxy-implementeringer. Den kopierer OmniRoute applikationen fra et `runner-base` billede til en sammenfattet Docker Hardened Images (DHI) Node-runtime og kører som UID/GID `1000:1000`. Varianten har endnu ikke noget offentliggjort tag. Byg det lokalt efter at have logget ind på `dhi.io`.
+
+```bash
+docker login dhi.io
+docker build -f Dockerfile.hardened \
+  --build-arg OMNIROUTE_IMAGE=ghcr.io/cheaper-inference/omniroute:next \
+  -t omniroute:hardened .
+```
+
+Kørselstiden sendes uden en shell, npm, libsecret eller medfølgende udbyder CLIs. Funktioner, der starter disse CLIs, installerer indlejrede tjenester via npm, læser Linux -nøgleringen via libsecret eller kører kommandoer gennem `sh` er ikke tilgængelige. Genopbyg og geninstaller fra værten for at opdatere billedet. Dashboardet kan ikke opdatere det på plads. Billedet springer `check-permissions.sh` over, så det advarer ikke om en uskrivelig datavolumen eller anvender runtime-basisstiændringer.
+
 ### Byggetidsressourcer
 
-Tre build-argumenter styrer, hvad `builder` stadiet koster. De er kun byggetid. — `OMNIROUTE_MEMORY_MB` (nedenfor) er en separat, runtime-knap.
+Tre build-arg styrer, hvad `builder` stadiet koster. De er kun byggetid. — `OMNIROUTE_MEMORY_MB` (nedenfor) er en separat, runtime-knap.
 
 | Byg arg                     | Misligholdelse | Effekt                                                                                    |
 | --------------------------- | -------------- | ----------------------------------------------------------------------------------------- |

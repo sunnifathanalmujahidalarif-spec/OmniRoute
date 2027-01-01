@@ -10,6 +10,8 @@ OmniRoute ima tri različita, ali povezana mehanizma otpornosti. Svaka ima druga
 
 > Izvor: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
+<!-- -->
+
 > **Env-vs-dashboard prioritet za prekidače otpornosti.** Opt-in otpornost prebacuje iz okruženja — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — isporučuje samo _default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`). Boolean je ostao u `resilienceSettings` (Nadzorna ploča →** Postavke → Otpornost** / `PATCH /api/resilience`, pohranjen u `key_value`) pobjeđuje vrijednost env: normalizacija (`toBoolean`, `src/lib/resilience/settings/normalize.ts`) zadržava pohranjeni boolean kad god postoji. Postavljanje takvog env var na `true` na implementaciji gdje je kontrolna ploča već spremljena `false` stoga ništa ne mijenja — okrenite prekidač u** Postavke → Otpornost** (ili obrišite pohranjeno polje).
 
 ## 1. Provajderski prekidač
@@ -84,7 +86,7 @@ Ispod praga je provajder** ne** razmatra hlađenje; uspjeh otvara prozor. Umjest
 
 - OAuth baza: 5s
 - Baza API ključeva: 3s
-- API-ključ 429: preferira upstream `Retry-After`/reset headers/parseable tekst resetovanja
+- API-ključ 429: preferira upstream `Retry-After` /reset headers/parseable tekst resetovanja
 - Backoff: `baseCooldownMs * 2 ** failureIndex`
 
 **Kašnjenje ponovnog pokušaja po dobavljaču.** Stranica sa detaljima o dobavljaču ima a** Kašnjenje ponovnog pokušaja** izaberite (Auto, 15s do 1h). To štedi `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, kroz `PATCH /api/resilience`). Kada greška ograničenja brzine ne nosi nagoveštaj ponovnog pokušaja uzvodno, ta vrijednost zamjenjuje smanjeno povlačenje za dobavljača i resetuje `backoffLevel` na 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Prioritet za grešku ograničenu stopom, prva najviša: upstream nagoveštaj ponovnog pokušaja, zatim po-vezi `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, zatim kašnjenje ponovnog pokušaja po dobavljaču, zatim env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, zatim skalirani backoff. Automatski uklanja polje. Utječe samo na razlog ograničenja brzine, nikada na terminalna stanja.
@@ -105,7 +107,7 @@ Ispod praga je provajder** ne** razmatra hlađenje; uspjeh otvara prozor. Umjest
 
 **Signal kašnjenja za izbor `p2c` naloga.** Svaki poslani pokušaj bilježi svoje vrijeme do prvog bajta i ishod po konekciji (i po modelu + veze) u stalnom prozoru u memoriji: posljednjih 20 uzoraka unutar 15 minuta (`open-sse/services/connectionLatencyTracker.ts`, snimljeno iz `safeLogEvents()` u `src/sse/handlers/chatHelpers.ts`). Kada je `resilienceSettings.p2cLatency.weight` iznad `0` (opseg 0-20, zadani `0` = isključen), `compareP2CConnections()` u `src/sse/services/auth.ts` dodaje do `weight` poena svakom kandidatu u paru. Polovina toga dolazi od kašnjenja kao omjera prema bržem kandidatu (dva puta sporiji zauzima punu polovinu), a polovina od stope grešaka. Termin se primjenjuje samo kada oba kandidata imaju najmanje 3 uzorka, tako da se novi računi ne kažnjavaju, a njegova gornja granica ostaje ispod kazni za blokirane i iscrpljene kvote. To pravilo znači da spor račun nastavlja pobjeđivati protiv onog koji nikada nije isproban, tako da neisprobani nikada ne dobije prve uzorke. `p2cLatency.oneSidedFloorMs` (opseg 0-600000, zadani `0` = isključen) se odlučuje za jednostrano poređenje: kada samo jedan kandidat ima 3 uzorka, uzima kaznu kašnjenja ako je njegov prosječni TTFB iznad poda, mjereno u odnosu na pod (dva puta pod zauzima punu polovinu), plus polovinu stope greške. Nesuđeni kandidat nikada nije kažnjen. Ne dodaje vlastito kolo: neispravnim računima i dalje upravljaju slojevi hlađenja, zaključavanja i prekida. Postavite ga sa `PATCH /api/resilience` `{ "p2cLatency": { "weight": 10 } }` ili `{ "p2cLatency": { "weight": 10, "oneSidedFloorMs": 20000 } }` da dodate jednostrani pod.
 
-**Okviri za obrazloženje ponovo pokreću budžet za odugovlačenje sadržaja.** Model rasuđivanja može razmišljati nekoliko minuta prije svog prvog vidljivog tokena: Claude prenosi `thinking_delta` okvire čiji misaoni tekst može biti prazan, a Responses API prenosi jednu stavku rezonovanja za drugom. `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) prepoznaje ove okvire, a čuvar ponovo pokreće svoj budžet za svaki od njih umjesto da otkaže skretanje. Oni još uvijek nisu izlazni model, tako da se zaokret koji se završava samo rasuđivanjem i dalje prijavljuje kao prazan, a okret koji zaustavlja razmišljanje i šalje samo otkucaje srca i dalje pokreće psa čuvara.
+**Okviri za obrazloženje ponovo pokreću budžet za zastoj sadržaja.** Model rasuđivanja može razmišljati nekoliko minuta prije svog prvog vidljivog tokena: Claude prenosi `thinking_delta` okvire čiji misaoni tekst može biti prazan, a Responses API prenosi jednu stavku rezonovanja za drugom. `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) prepoznaje ove okvire, a čuvar ponovo pokreće svoj budžet za svaki od njih umjesto da otkaže skretanje. Oni još uvijek nisu izlazni model, tako da se zaokret koji se završava samo rasuđivanjem i dalje prijavljuje kao prazan, a okret koji zaustavlja razmišljanje i šalje samo otkucaje srca i dalje pokreće psa čuvara.
 
 Kiro-ovi binarni `reasoningContentEvent` okviri sa nepraznim potpisom čuvaju ovu aktivnost zaključivanja kroz izvršilac kao praznu `reasoning_content` deltu. Potpis se ne prosljeđuje. Metapodaci, nepotpuni okviri i prazni potpisi ne pokreću ponovo budžet sadržaja; nezavisno vremensko ograničenje aktivnog toka i otkazivanje klijenta i dalje se primenjuju (`open-sse/executors/kiro/reasoning.ts`).
 
@@ -121,7 +123,7 @@ Oni traju sve dok se vjerodajnice ne promijene ili ih operater resetuje. Nemojte
 
 ### Isključivanje hlađenja po konekciji (`disableCooling`, #2997)
 
-`providerSpecificData.disableCooling === true` održava vezu usmjerivom kroz svaki prolazni kvar. Greška se i dalje bilježi (`lastError`, `errorCode`), ali:
+`providerSpecificData.disableCooling === true` održava vezu usmjerljivom kroz svaki prolazni kvar. Greška se i dalje bilježi (`lastError`, `errorCode`), ali:
 
 - uporno hlađenje se nikada ne zadržava: `buildMergedConnectionUpdate()` u `src/lib/db/providers.ts` ispušta budući `rateLimitedUntil`, prolazni `testStatus` (`unavailable` / `rate_limited`) i `backoffLevel` kroz `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`), koji god pisac ih je proizveo; `setConnectionRateLimitUntil()` je ne-op;
 - omogućavanje zastavice briše ono što je već postojalo, a `clearCoolingForOptedOutConnections()` briše takve redove pri pokretanju;
@@ -186,7 +188,7 @@ Regresijski čuvari: `tests/unit/claude-low-priority-mode.test.ts`, `tests/unit/
 5. Zaštita prirodnog resetovanja: preskočite kada se zazidani 5-satni prozor resetuje unutar `sessionResetGuardMinutes` (90), ili zazidani sedmični prozor unutar `weeklyResetGuardHours` (12).
 6. Sedmični prag: preskočite 5-satno resetiranje kada je sedmični preostali iznos ispod `weeklyFloorPercent` (10).
 7. `last-resort` način: preskočite dok drugi in-scope nalog istog provajdera ima najmanje `poolHeadroomPercent` (10) preostalo u oba prozora. Okidači kredita koji ističu ovo zaobilaze.
-8. `dry-run` snima red i ništa ne otkupljuje; `last-resort` i `eager` otkupiti.
+8. `dry-run` snima niz i ne otkupljuje ništa; `last-resort` i `eager` otkupiti.
 
 Nedostajući podaci o kvoti nikada ne otključavaju otkup: nepoznato vrijeme poništavanja ili nedjeljno korištenje preskače.
 
@@ -206,12 +208,12 @@ Regresijski čuvari: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banke
 
 - TTL rezolucija: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Novi pinovi: `fill-first`, `priority` i `cost-optimized` zakaču novu sesiju na prvi kvalifikovani nalog u prioritetnom redoslijedu (preskačući račune na njihovom ograničenju istovremenosti), tako da niži prioriteti ostaju samo za nadilaženje greške. Ostale strategije računa ga pričvršćuju na račun koji je najmanje korišten (`startsNewSessionsOnLru()`).
+- Novi pinovi: `fill-first`, `priority` i `cost-optimized` zakaču novu sesiju na prvi kvalifikovani nalog u prioritetnom redoslijedu (preskačući račune na njihovom ograničenju istovremenosti), tako da niži prioriteti ostaju samo za nadilaženje greške. `expiry-first` sa `expiryFirstOrder: "deadline"` ga prikačuje na račun čija se kvota prva resetira. Ostale strategije naloga, i `expiry-first` u njegovom podrazumevanom `rate` redosledu, prikače ga na nalog koji je najmanje korišćen (`startsNewSessionsOnLru()`).
 - Ekstrakcija zaglavlja (generičko, bilo koji provajder): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Trajna pin tablica: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Setting: `sessionAffinityTtlMs` (global TTL in ms, `0` disables) — `src/lib/db/settings.ts`. Renamed from the Codex-only `codexSessionAffinityTtlMs` by migration `124_generic_session_affinity_ttl.sql`, which carries over any previously-configured Codex TTL as the new default.
 
-Prije #7274, `resolveSessionAffinityTtlMs()` je teško bailed na `0` za svakog provajdera osim `codex`, tako da TTL postavka (i zaglavlja sesije) nije imala efekta nigdje drugdje iako su mehanizam zakačenja i ekstrakcija zaglavlja već bili agnostički za provajdera. Ispravka je uklonila taj rani povratak; TTL se sada ujednačeno primjenjuje na svakog provajdera jednom postavljenog globalno iznad `0`.
+Prije #7274, `resolveSessionAffinityTtlMs()` je teško bailed na `0` za svakog provajdera osim `codex`, tako da TTL postavka (i zaglavlja sesije) nije imala efekta nigdje drugdje iako su mehanizam zakačenja i ekstrakcija zaglavlja već bili agnostički za provajdera. Popravka je uklonila taj rani povratak; TTL se sada ujednačeno primjenjuje na svakog dobavljača jednom postavljenog globalno iznad `0`.
 
 Tri zaglavlja afiniteta sesije nikada se ne prosleđuju uzvodno. — izvršioci grade svoja sopstvena uzvodna zaglavlja od nule, umesto da prolaze zaglavlja klijenta kroz njih, tako da ovo ostaje samo interni id korelacije.
 
@@ -233,7 +235,7 @@ Regresioni čuvar: `tests/unit/revoked-credential-failover.test.ts`.
 
 **svrha:** pružaju trajno ekskluzivno vlasništvo veze za klijente kojima je potrebna čvrsta ograda za usmjeravanje među zahtjevima. Ovo se razlikuje od afiniteta sesije, što je meka preferencija kontinuiteta: ekskluzivni zakup zadržava stanje životnog ciklusa u SQLite, nameće jedinstvenost globalnog aktivnog vlasnika i aktivne veze i odbija zastarelu generaciju pre slanja provajdera.
 
-Funkcija je mogućnost uključivanja po API ključu. Upravljani ključ mora imati `lease:exclusive` opseg i eksplicitnu nepraznu `allowedConnections` listu. Svaki HTTP klijent može koristiti krajnju točku životnog ciklusa; nije potrebno ime klijenta, korisnički agent, provajder, OAuth metoda ili model. Zakup posjeduje vezu, a ne model, tako da promjena modela zadržava vezivanje dok veza ostaje uobičajeno prihvatljiva. Pravila normalnog modela, kvote, zdravlja, hlađenja i liste dozvoljenih ostaju mjerodavna i mogu prenijeti istu generaciju na drugu besplatnu kvalifikovanu vezu.
+Funkcija je opt-in po API ključu. Upravljani ključ mora imati `lease:exclusive` opseg i eksplicitnu nepraznu `allowedConnections` listu. Svaki HTTP klijent može koristiti krajnju točku životnog ciklusa; nije potrebno ime klijenta, korisnički agent, provajder, OAuth metoda ili model. Zakup posjeduje vezu, a ne model, tako da promjena modela zadržava vezivanje dok veza ostaje uobičajeno prihvatljiva. Pravila normalnog modela, kvote, zdravlja, hlađenja i liste dozvoljenih ostaju mjerodavna i mogu prenijeti istu generaciju na drugu besplatnu kvalifikovanu vezu.
 
 Životni ciklus je `POST /api/v1/session-leases` sa JSON akcijama `acquire`, `renew` i `release`. Zahtjevi upravljanog zaključivanja predstavljaju neprozirnu `X-OmniRoute-Lease-Owner` vrijednost i točan `X-OmniRoute-Lease-Generation`. Vlasnik koristi `vlo_` praćen 43 base64url karaktera; pohranjuje se samo njegov SHA-256 hash. Svaka konačna dispečerska ograda također povezuje autentificirani API ključ ID i aktivnu vezu ID. Zaglavlja kontrole zakupa su uklonjena iz dnevnika, zadržanih snimaka zahtjeva i zaglavlja izvršitelja uzvodno.
 
@@ -383,6 +385,8 @@ Nalozi za pretplatu (GLM, MiniMax, itd.) često prihvataju samo ~ 1–3 istovrem
 
 Svaka veza provajdera može deklarisati `max_concurrent` plafon (`provider_connections.max_concurrent`, postavljen u modalnoj vezi / API / DB). Ostavite ga praznim bez ograničenja. Ovo je jedno dugme koje pokreće sloj serijalizacije ispod — ga postavlja na stvarnu konkurentnost naloga (npr. GLM ~ 1, MiniMax ~ 2).
 
+U kombinaciji sa naređenom strategijom, cilj čije su sve veze na svom vrhu se prebacuje dok drugi cilj može poslužiti zahtjevu. Kada korak ne imenuje vezu, strategija naloga provajdera bira između veza koje još uvek imaju slot. Kada niko ne može, ili kada kombinacija ima jedan cilj, korak koji ne imenuje vezu čeka utor. Korak koji imenuje svoju vezu, ili da se strategija proširuje na jedan cilj po vezi, ne čeka osim ako njegov provajder nema svoj vlastiti red čekanja naloga: kada se svaki korak preskoči na ovaj način, odgovor je `429 concurrency_limited`. Sa `queueDepth` iznad `0` u kombinaciji, obje vrste koraka čekaju do `queueTimeoutMs` za utor prije nego što se kombinacija nastavi.
+
 ### Ograničenja istodobnosti po modelu (`modelConcurrency`)
 
 Veza može dodatno deklarirati tačne gornje granice konkurentnosti po modelu unutar svoje `rateLimitOverrides` mape:
@@ -396,18 +400,33 @@ Veza može dodatno deklarirati tačne gornje granice konkurentnosti po modelu un
 }
 ```
 
-Postavite u modalnu vezu (** Ograničenje brzine nadjačava → ograničenja istodobnosti po modelu** , jedan `model=cap` po liniji) ili preko `PATCH /api/providers/[id]` sa istim JSON oblikom. Ključna semantika:
+Postavite u modalnu vezu (** Ograničenje brzine nadjačava → ograničenja istodobnosti po modelu** , jedan `model=cap` po redu) ili preko `PATCH /api/providers/[id]` sa istim JSON oblikom. Ključna semantika:
 
 - **Širom konekcije nasuprot specifičnom modelu:** `maxConcurrent` ostaje zajednički plafon za cijelu vezu. Kada se primjenjuju oba, oba gejta se dobijaju atomski u istoj kompozitnoj kapiji (`global → provider → account → model`); efektivno ponašanje je stroža primjenjiva granica.
-- **Tačno podudaranje modela i ključa:** ključ je niz modela koji se prosljeđuje izvršiocu nakon rezolucije rutiranja — obično je goli uzvodni id modela (`glm-5`), a ne `provider/model` alias na strani klijenta (`zai/glm-5` ne odgovara `glm-5`). Vrijednosti su pozitivni cijeli broj istovremenih zahtjeva.
-- **Lokalno čekanje u redu, bez otkrivanja:** suvišni zahtjevi u redu čekaju lokalno sa postojećom queue/timeout semantikom (ukucane greške pri prijemu `SEMAPHORE_TIMEOUT` / `SEMAPHORE_QUEUE_FULL` ). OmniRoute ne otkriva niti zaključuje politiku upstream — primjenjuje točne gornje granice koje je konfigurirao operater. Zasićena kapija modela nikada ne onemogućava dobavljača i nikada ne stvara trajno zaključavanje modela; upstream 429/cooldown/fallback ponašanje ostaje backstop greške.
+- **Tačno podudaranje modela i ključa:** ključ je niz modela koji se prosljeđuje izvršiocu nakon rezolucije rutiranja — obično je goli uzvodni id modela (`glm-5`), a ne `provider/model` alias na strani klijenta (`zai/glm-5` ne odgovara `glm-5`). Vrijednosti su gornje granice istovremenog zahtjeva pozitivnog cijelog broja.
+- **Lokalno čekanje u redu, bez otkrivanja:** suvišni zahtjevi čekaju u lokalnom redu s postojećom queue/timeout semantikom (ukucane greške pri prijemu `SEMAPHORE_TIMEOUT` / `SEMAPHORE_QUEUE_FULL` ). OmniRoute ne otkriva niti zaključuje politiku upstream — primjenjuje točne gornje granice koje je konfigurirao operater. Zasićena kapija modela nikada ne onemogućava dobavljača i nikada ne stvara trajno zaključavanje modela; upstream 429/cooldown/fallback ponašanje ostaje backstop greške.
 - **Po konekciji, opseg po procesu:** caps su po vezi sa bazom podataka i drže se u memoriji, tako da dvije veze koje ponovno koriste isti uzvodni API ključ ne koordiniraju jedna s drugom.
-- **Nekonfigurirano znači nepromijenjeno:** izostavljanje karte (ili ostavljanje polja kontrolne table prazno) ne dodaje vrata modela. Primjer konfiguracije bez potvrđivanja ograničenja univerzalnog dobavljača:
+- **Nekonfigurirano znači nepromijenjeno:** izostavljanje karte (ili ostavljanje polja kontrolne table prazno) ne dodaje vrata modela. Primjer konfiguracije bez postavljanja ograničenja univerzalnog dobavljača:
 
 ```text
 glm-5=1
 glm-4.7=3
 ```
+
+### Ograničenje dnevnog zahtjeva po konekciji (`rpd`)
+
+`rateLimitOverrides.rpd` ograničava koliko zahtjeva za chat konekcija šalje dnevno. Postavite u modalnu vezu (** Ograničenje brzine poništava → RPD** ) ili kroz API; `0` ili prazno polje znači da nema ograničenja:
+
+```json
+{ "rateLimitOverrides": { "rpd": 200, "rpdResetMode": "fixed", "rpdResetTime": "08:30" } }
+```
+
+- **Poništi:** `rolling` (podrazumevano) broji poslednja 24 sata; `fixed` počinje novi dan u `rpdResetTime` (UTC, default `00:00`).
+- **prozor:** `rpdWindowHours` (1–24, zadano 24) skraćuje period koji pokriva kapa. Rolling broji toliko sati unazad. Prozori fiksnog brojanja te dužine od `rpdResetTime` i počinju tamo svaki dan: `5` od `00:00` se resetuje u 05, 10, 15, 20 i 00 h.
+- **šta se računa:** svaki pokušaj ćaskanja predat provajderu, neuspjeli i testovi modela kontrolne ploče su uključeni. Zahtjev koji lokalni red odbije vraća svoj slot.
+- **na kapu:** veza dobija `rate_limited_until` = svoj sljedeći reset, a zahtjev ide na drugi račun ili kombinirani cilj. Ako ništa ne ostane, klijent dobija grešku ograničenja brzine. To je lokalno odbijanje: nema kvara prekidača, nema blokade modela.
+- **Mijenjam kapu** podiže pauzu koju je stari napisao i nastavlja brojati. Duže hlađenje koje je postavio provajder nikada se ne skraćuje ili podiže.
+- **Ponovno pokretanje:** Brojevi se čuvaju u `key_value` (imenski prostor `rpdCounters`), zapisuju se u roku od 15 sekundi i nakon isključivanja.
 
 ### Serijalizacija zahtjeva za dijeljenjem kvote
 
@@ -415,9 +434,13 @@ Kada otpremanje dijeljenja kvote cilja vezu koja deklarira pozitivan `max_concur
 
 > Gate za usmjeravanje kvote dijeljenja (`selectQuotaShareTarget`, DRR + P2C) je sam po sebi otvoren za neuspjeh i samo _depriorizira_ at-cap vezu — sa spremištem jedne veze koje ne može čvrsto ograničiti, tako da je ovaj semafor ono što zapravo sadrži poplavu.
 
-### Kombinirani pokušaj ponovnog hlađenja svjestan hlađenja
+### Kombinovani pokušaj ponovnog hlađenja svjestan hlađenja
 
-Za svaku kombinovanu strategiju (kada je omogućena), zahtjev koji bi kristalizirao 429 za SHORT prolazno hlađenje čeka ga i ponovo šalje umjesto vraćanja 429 — ovo pokriva TPM/RPM prozore klase Gemini (~ 60s ponovni pokušaj nakon) na kombinacijama više modela od 2 kombo ciljane brzine, npr. limit. Ograničeno `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) u** Postavke → Otpornost** . Nikada ne čeka na `quota_exhausted` (zaključan do ponoći) ili auth/not-found razloge. Sa `comboTimeoutMs` postavljenim, čekanje koje ne može završiti prije tog roka ne počinje (#18998): kombinacija odmah odgovara svojim terminalnim odgovorom umjesto `COMBO_TIMEOUT` 504.
+Za svaku kombinovanu strategiju osim round-robin, fuzije i cevovoda (kada je omogućeno), zahtjev koji bi kristalizirao 429 za SHORT prolazno hlađenje čeka ga i ponovo šalje umjesto vraćanja 429 — ovo pokriva prozore TPM/RPM klase Gemini (~ 60-ih ponovnih pokušaja-modeleg com na multibo-modeleg com). Kombinacija od 2 modela dostiže ograničenje stope po modelu. Ograničeno `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) u** Postavke → Otpornost** ; `COMBO_COOLDOWN_WAIT_*` env vars postavlja zadane vrijednosti dok se vrijednost ne spremi tamo. Nikada ne čeka na `quota_exhausted` (zaključan do ponoći) ili auth/not-found razloge. Sa `comboTimeoutMs` postavljenim, čekanje koje se ne može završiti prije tog roka ne počinje (#18998): kombinacija odmah odgovara svojim terminalnim odgovorom umjesto `COMBO_TIMEOUT` 504.
+
+Meta čije je zaključavanje ponestalo dok je sporija meta još uvijek odbijala je već slobodna, tako da kombinacija odmah započinje dodatni krug umjesto da čeka sporiju. Dodatni krug se ne računa u `maxAttempts`, ali se njegovi pozivi računaju u `maxGlobalAttempts`. Ako ne uspije, sljedeće čekanje je za ciljeve koji su još uvijek bili zaključani kada je započeo, i to čekanje se računa. Nema dodatnog kruga kada nije dozvoljeno čekanje, ili kada `comboTimeoutMs` ostavi manje vremena nego što je bilo potrebno za posljednju rundu.
+
+Round-robin i dalje koristi ovo čekanje za okret native-Codexa zakačen na jednu vezu.
 
 Kombinacija se može isključiti sa `config.comboCooldownWaitEnabled: false`. Samo doslovni `false` onemogućuje ova dijeljena kombinirana čekanja (hlađenje nakon otpreme i circuit-open/model-lock čekanja prije otpreme) i njihovo produženje praga vremena čekanja-budžeta. Nedostaje ili `true` čuva globalnu politiku; `true` ne može omogućiti globalno onemogućeno čekanje. Eksplicitni `targetTimeoutMs` i dalje pobjeđuje. Ovo odbijanje ne mijenja odvojeno čekanje prije otpreme native-Codex-a.
 
@@ -737,9 +760,9 @@ Provajderi u `EGRESS_BUCKETED_LOCK_PROVIDERS` (familija otvorenih kodova) se tre
 
 ## Ostale karakteristike otpornosti
 
-- **22 strategije rutiranja** (prioritet, ponderisan, round-robin, kontekstualni relej, prvo popunjavanje, p2c, nasumično, najmanje korišten, optimiziran za troškove, svjestan resetiranja, reset-prozor, prvi istekne, prostor za zaglavlje, ponderiran kvotom, strogo-nasumično, automatski, lkgp, optimiziran za kontekst, optimiziran za kontekst, seefusion-optimiziran, zip- [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ) —
+- **22 strategije rutiranja** (prioritet, ponderisan, round-robin, kontekstualni relej, prvo popunjavanje, p2c, nasumično, najmanje korišten, optimiziran za troškove, svjestan resetiranja, prozor za poništavanje, prvi istek, prostor za zaglavlje, ponderiran kvotom, strogo-nasumično, automatski, lkgp, optimiziran za kontekst, optimiziran za kontekst, seefusion-optimiziran, zip- [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ) —
 - **Reset-svjesno rutiranje** (v3.8.0) — daje prioritet vezama prema vremenu resetiranja kvote.
-- **Degradacija pozadinskog načina rada** — Odgovori API `background: true` degradirani na sinhronizaciju sa upozorenjem.
+- **Degradacija pozadinskog načina rada** — a Odgovori API zahtjev koji prolazi kroz Chat Completions gubi `background: true` i završava se sinhrono, s upozorenjem u dnevniku. Provajderi koji direktno koriste Responses API ga još ne podržavaju: pogledajte [Rješavanje problema](../guides/TROUBLESHOOTING.md#responses-api-background-true-fails-or-is-ignored).
 - **Dinamička detekcija ograničenja alata** — povlači provajdere kada dostigne ograničenja broja alata.
 - **Hitna pomoć** — kontrolira `OMNIROUTE_EMERGENCY_FALLBACK`; operatori ga mogu nadjačati sa stranice Feature Flags bez ponovnog pokretanja. Kombinovani ciljevi i automatizovane probe (test naloga na kontrolnoj tabli, kombinovani test uživo, procene) nikada to ne prihvataju, tako da test izveštava o sopstvenoj grešci testiranog naloga.
 

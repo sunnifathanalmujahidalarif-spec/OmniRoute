@@ -37,23 +37,23 @@ Questi provider dispongono di un percorso ad accesso gratuito ricorrente, senza 
 
 Questi fornitori offrono sovvenzioni per l'iscrizione o crediti promozionali, soggetti alle rispettive regole di idoneità. Come verificato il 08-10-2026, [i prezzi Cerebras](https://www.cerebras.ai/pricing) richiedono un metodo di pagamento per un credito una tantum di $ 5 che scade dopo 30 giorni; non è una quota token ricorrente. [I limiti di tariffa Gemini](https://ai.google.dev/gemini-api/docs/rate-limits) variano in base al progetto, al modello e al livello, quindi non vengono convertiti in una concessione di token mensile garantita.
 
-| Fornitore      | Crediti gratuiti                                                                               | Modelli                       | Come ottenere                                                              |
-| -------------- | ---------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
-| **Cerebras**   | Credito promozionale una tantum di $ 5; scade dopo 30 giorni                                   | Catalogo di inferenze attuale | Conto e metodo di pagamento valido                                         |
-| **DeepSeek**   | 5 milioni di token gratuiti                                                                    | DeepSeek V4                   | Iscriviti su platform.deepseek.com                                         |
-| **LongCat**    | Sovvenzione una tantum di 10 milioni di token                                                  | LongCat 2.0                   | tasto API + KYC; pagamento in base al consumo dopo la concessione          |
-| **Vertice AI** | Credito di iscrizione di $ 300 rappresentato come token da 300 milioni ~ nel modello di budget | Gemini e modelli di partner   | Google Conto cloud; si applicano le regole di fatturazione e ammissibilità |
+| Fornitore      | Crediti gratuiti                                                                            | Modelli                       | Come ottenere                                                              |
+| -------------- | ------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
+| **Cerebras**   | Credito promozionale una tantum di $ 5; scade dopo 30 giorni                                | Catalogo di inferenze attuale | Conto e metodo di pagamento valido                                         |
+| **DeepSeek**   | 5 milioni di token gratuiti                                                                 | DeepSeek V4                   | Iscriviti su platform.deepseek.com                                         |
+| **LongCat**    | Sovvenzione una tantum di 10 milioni di token                                               | LongCat 2.0                   | tasto API + KYC; pagamento in base al consumo dopo la concessione          |
+| **Vertice AI** | Credito di iscrizione di $ 300 rappresentato come token ~ 300 milioni nel modello di budget | Gemini e modelli di partner   | Google Conto cloud; si applicano le regole di fatturazione e ammissibilità |
 
 ### Altro accesso limitato
 
 Questi fornitori hanno** livelli gratuiti** con limiti specifici:
 
-| Fornitore                       | Limite gratuito                                                                                        | Modelli                              | Ideale per |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------ | ---------- |
-| **GitHub Modelli**              | Stime verificate del pool condiviso ~ 18 milioni tokens/month                                          | Valutazione del modello ampio        |
-| **Volto che abbraccia**         | Piccolo pool mensile ricorrente                                                                        | Esperimenti e varietà di modelli     |
-| **OpenRouter modelli gratuiti** | Pool condiviso con richieste limitate; la ricarica opzionale una tantum aumenta l'indennità ricorrente | Ampio catalogo di riserva            |
-| **AI Orda**                     | Capacità della comunità senza chiavi; la disponibilità varia                                           | Inferenza distribuita opportunistica |
+| Fornitore                       | Limite gratuito                                                                                         | Ideale per                           |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| **GitHub Modelli**              | Stime verificate del pool condiviso ~ 18 milioni tokens/month                                           | Valutazione del modello ampio        |
+| **Volto che abbraccia**         | Piccolo pool mensile ricorrente                                                                         | Esperimenti e varietà di modelli     |
+| **OpenRouter modelli gratuiti** | Pool condiviso limitato alle richieste; la ricarica opzionale una tantum aumenta l'indennità ricorrente | Ampio catalogo di riserva            |
+| **AI Orda**                     | Capacità della comunità senza chiavi; la disponibilità varia                                            | Inferenza distribuita opportunistica |
 
 ---
 

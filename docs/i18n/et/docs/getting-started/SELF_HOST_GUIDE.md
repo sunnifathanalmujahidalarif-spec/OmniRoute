@@ -6,11 +6,13 @@
 
 > **TL;DR** — kolm käsku, üks kohalik lõpp-punkt, null kuutasu. Ei mingit SaaS arveldust, ei mingit mitme rentniku isolatsiooni ega hostitud viiptöötluse hüpet. Teie juhised suunatakse otse teie valitud teenusepakkujale.
 
+<!-- -->
+
 > **Versiooni märkus:** see voog kehtib alates** v3.8.51** sisse. Kaks faili, mida see kasutab (`docker-compose.selfhost.yml` ja `.env.selfhost.example`) ei ole versioonis 3.8.50 ega üheski varasemas sildis. Versioonil 3.8.50 kasutage selle asemel [Docker juhendis ühe konteineriga `docker run` voogu](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Pole vaja koostada tööriistaahelat, sõlme ega git-klooni: laadite alla kaks f
 
 ## 1. samm — seadistamine (1 min)
 
-Laadige kaks isehosti faili alla tühja kataloogi, mis on kinnitatud väljalaskesildi külge, ja looge mallist oma `.env` :
+Laadige kaks isehosti faili tühja kataloogi ja looge mallist oma `.env`. `main` harus on uusim versioon:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ Teistel muutujatel (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEM
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Tõmbab `cheaperinference/omniroute:latest` (mitme kaarega AMD64 + ARM64, ~ 530 MB tihendatud) ja `redis:8.8.5-alpine`, käivitab mõlemad ja ootab, kuni Redis on terve, enne kui rakendus käivitub.
+Tõmbab `cheaperinference/omniroute:latest` (mitme kaarega AMD64 + ARM64, ~ 530 MB tihendatud) ja `redis:8.8.6-alpine`, käivitab mõlemad ja ootab, kuni Redis on terve, enne kui rakendus käivitub.
 
 ### 3. samm — kinnitamine (30 s)
 
@@ -151,11 +153,11 @@ Mälu on V8 kuhja lagi; natiivsed puhvrid (SQLite, ONNX, better-sqlite3) asuvad 
 Kas eelistate kahendkoodi Docker asemel? Npm pakett on sama koodiga:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
-See käivitab Next.js eraldiseisva serveri otse teie hostis samades portides. See hoiab oma andmeid ja `.env` vaikimisi `~/.omniroute` (kui `~/.omniroute` pole olemas: `%APPDATA%\omniroute` on Windows või `$XDG_CONFIG_HOME/omniroute`, kui see muutuja on määratud; `$DATA_DIR` alistab need kõik), mitte `./data` -kataloogis ei paigaldata Docker voogu. Kasutage seda siis, kui te ei saa Docker käivitada (nt lukustatud VM). Ülaltoodud konteineritee on soovitatav vaikeseade, kuna see koondab täpse käitusaja, millega pilti testiti.
+See käivitab Next.js eraldiseisva serveri otse teie hostis samades portides. See hoiab oma andmeid ja `.env` vaikimisi `~/.omniroute` (kui `~/.omniroute` pole olemas: `%APPDATA%\omniroute` on Windows või `$XDG_CONFIG_HOME/omniroute`, kui see muutuja on määratud; `$DATA_DIR` alistab need kõik), mitte `./data` -kataloogis ei paigaldata Docker voogu. Kasutage seda, kui te ei saa Docker käivitada (nt lukustatud VM). Ülaltoodud konteineritee on soovitatav vaikeseade, kuna see koondab täpse käitusaja, millega pilti testiti.
 
 Allikast (ainult arendus — mitte juurutustee):
 
@@ -172,9 +174,9 @@ npm run build && npm start
 
 **Ärge tehke** pöörake `APP_BIND_HOST=0.0.0.0` ja `REQUIRE_API_KEY=false`. See avaldab avatud `/v1` puhverserveri igas LAN/WAN liideses — igaüks võrgus saab teie teenusepakkuja kvoote põletada. Järjekord on fikseeritud:
 
-1. Määrake `REQUIRE_API_KEY=true` sisse `.env`.
+1. Määrake `REQUIRE_API_KEY=true` olekusse `.env`, seejärel taaskäivitage OmniRoute: see loeb seda faili ainult käivitamisel. Funktsiooniga Docker Compose käivita `docker compose -f docker-compose.selfhost.yml up -d` uuesti, sest `docker restart` säilitab vana väärtuse.
 2. Looge sisselogimisviisardis sisselogimisparool (vt ülal) ja logige sisse.
-3. _Ainult siis_ määrake `APP_BIND_HOST=0.0.0.0` (või asetage autentimist jõustav pöördpuhverserver ette ja hoidke tagasisilmus).
+3. _Ainult siis_ määrake `APP_BIND_HOST=0.0.0.0` (või pange ette autentimist jõustav pöördpuhverserver ja hoidke tagasisilmus).
 
 TLS / domeeni jaoks käivitage ees Caddy või Traefik ja jätke `APP_BIND_HOST` olekusse `127.0.0.1`. Kopeerimise ja kleepimise pöördpuhverserveri konfiguratsioonide kohta vaadake jaotisi [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) ja [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel).
 
@@ -183,16 +185,24 @@ TLS / domeeni jaoks käivitage ees Caddy või Traefik ja jätke `APP_BIND_HOST` 
 ## Andmed, varukoopiad ja lähtestused
 
 - **Andmerež** : `./data` (seotud `/app/data` külge). Siin asuvad kõik SQLite DBs, migratsioonid, kontrolljälg ja krüptitud pakkuja võtmed.
-- **Varukoopiad** : SQLite automaatne varundamine on vaikimisi sisse lülitatud (`DISABLE_SQLITE_AUTO_BACKUP` on tühistatud, → on lubatud). Käsitsi hetktõmmise tegemiseks:
+- **Varukoopiad** : SQLite automaatne varundamine on vaikimisi sisse lülitatud (`DISABLE_SQLITE_AUTO_BACKUP` on määramata → lubatud). Käsitsi hetktõmmise tegemiseks:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Taastage `./bin/restore-data.sh`.
-- **Lähtestage armatuurlaua parool** :
+
+- **Lähtestage armatuurlaua parool** (v3.8.57 või uuem):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Mõne sekundi pärast saate uue parooliga sisse logida. Vanemate piltide, npm-i ja töölauarakenduse kohta vaadake teemat [Unustasin armatuurlaua parooli](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Lähtestage eeskirjad** (routing/failover/quota tehase vaikeseadetele):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ TLS / domeeni jaoks käivitage ees Caddy või Traefik ja jätke `APP_BIND_HOST` 
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Isehosti failid pole teie praeguses kataloogis. Laadige need esmalt alla (vt [1. sammu](#step-1--configure-1-min) ); need tarnitakse alates versioonist 3.8.51, seega pole sildiga kinnitatud URLs versiooni v3.8.50 või varasema jaoks olemas. V3.8.50 puhul kasutage [`docker run` voogu](../guides/DOCKER_GUIDE.md#quick-run).
+Isehosti failid pole teie praeguses kataloogis. Laadige need esmalt alla (vt [1. sammu](#step-1--configure-1-min) ). Need on mõeldud versioonile 3.8.51 ja uuematele versioonidele. V3.8.50 puhul kasutage [`docker run` voogu](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -249,7 +259,7 @@ Selle parandamiseks on kaks võimalust dokumenteeritud vaikeseadet muutmata:
 
 - **`chown` saatejuht rež** konteineri kasutajale, nii et sidumiskinnitus on kirjutatav. Pilt töötab `node` kasutajana (UID/GID 1000): `sudo chown -R 1000:1000 ./data`.
 - **Valige Dockeri hallatav nimeline köide** bind mount asemel: `docker-compose.selfhost.yml`, kommenteerige `- ./data:/app/data` rida ja tühjendage selle all olev `- omniroute-data:/app/data` alternatiiv, millele lisandub `omniroute-data:` kirje tipptaseme `volumes:` all. Pange tähele, et see muudab teie andmete asukohta:
-  - algab uue nimega köide** tühi** — olemasoleval installil, kopeerige kõigepealt `./data` sellesse või OmniRoute käivitub uue eksemplarina;
+  - algab uue nimega köide** tühi** — olemasoleval installil, kopeerige kõigepealt `./data` sellesse või OmniRoute käivitub värske eksemplarina;
   - `bin/snapshot-data.sh` ja `bin/restore-data.sh` read/write `./data` otse hostis, nii et nad ei näe nimega köite sisu, kui te seda eraldi ei varunda, näiteks:
 
     ```bash
@@ -263,7 +273,7 @@ Selle parandamiseks on kaks võimalust dokumenteeritud vaikeseadet muutmata:
 <summary>Veebiküpsiste pakkujad (Gemini Web, Claude Turnstile) ebaõnnestuvad
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-`base` pilt tarnitakse ilma Chromiumita. Isehosti koostamine kasutab avaldatud `base` pilti. Veebiküpsiste pakkujate puhul lülituge `web` profiiliga (mis koondab Playwright/Chromium) täielikule koostamisele:
+`base` pilt tarnitakse ilma Chromiumita. Iseseisev hosti koostamine kasutab avaldatud `base` pilti. Veebiküpsiste pakkujate puhul lülituge `web` profiiliga (mis koondab Playwright/Chromium) täielikule koostamisele:
 
 ```bash
 docker compose --profile web up -d

@@ -178,7 +178,7 @@ Son değişiklikler: kapsamdan sonra `BREAKING CHANGE:` altbilgisini veya `!` ek
 - [ ] `npm run i18n:check` kaynak dokümanlarla senkronize olarak 0 — çeviri durumundan (`.i18n-state.json`) çıkar (katı modda sürüklenmiş kaynaklar yoktur; son dakika doküman rötuşları için uyarı modu tavsiyesi kabul edilebilir, ancak etiketlemeden önce 0 olmalıdır)
 - [ ] `npm run i18n:check-ui-coverage` %80 kapsama tabanında veya üzerindeki her UI yerel ayarından 0 — çıkar
 - [ ] `npm run i18n:sync-ui:dry` 66 hedef yerel ayarın tamamında ( `en` kaynağı dışındaki her yerel ayar) 0 eksik anahtar bildirdi
-- [ ] Kaynak İngilizce dokümanlar değiştiyse etiketlemeden önce `npm run i18n:run` çalıştırın ( `.env` içinde `OMNIROUTE_TRANSLATION_API_KEY` gerektirir)
+- [ ] Kaynak İngilizce dokümanlar değiştiyse etiketlemeden önce `npm run i18n:run` çalıştırın ( `.env` `OMNIROUTE_TRANSLATION_API_KEY` gerekir)
 - [ ] Çeviri katkıları, küçük olması durumunda bir sonraki sürüme ertelenebilir ( CHANGELOG takip edin)
 
 ### Veritabanı Geçişleri
@@ -251,6 +251,7 @@ NOT `npm run build` ve ardından — dağıtımı için ayrı bir `npm run build
   - GitHub Sürümünü değişiklik günlüğü gövdesiyle açar
   - Electron yükleyicilerini ekler (yerleşikse)
 - [ ] Veya manuel olarak:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -288,14 +289,14 @@ Radar duyurusu kasıtlı olarak `active: false` ile gerçekleştirilir. Etkinle�
 
 - [ ] Yığılmış tüm Radar PRs birleştirilir ve serbest bırakma ucu CI yeşil olur
 - [ ] Radar ekranlarının varsayılan olarak görünür olduğunu ve yayın senkronizasyonunun etkinleştirilene kadar boşta kaldığını dağıtın ve onaylayın
-- [ ] Adlandırılmış Radar ana bilgisayarında `GET /planos`, `/termos`, `/privacidade` ve `/reembolso` dumanlayın
+- [ ] Adlandırılmış Radar ana bilgisayarında `GET /planos`, `/termos`, `/privacidade` ve `/reembolso` öğelerini dumanlayın
 - [ ] Özel hizmette kayıt operatörü identity/contact/address ve sahibi onaylı yasal inceleme
 - [ ] Stripe Checkout'u ve imzalı web kancasını yalnızca test modunda kullanın
 - [ ] Onaylanmış sender/domain ile şifrelenmiş bir işlemsel e-posta teslimatı gerçekleştirin
 - [ ] Yedekleme geri yüklemesini ve denetimli, bütçe sınırı olan bir araştırma çalışmasını kanıtlayın
 - [ ] Bağış kanıtlarını kabul etmeden önce BRL/PIX inceleme politikasını onaylayın
 - [ ] Genel Ödemeyi yalnızca önceki kapılardan sonra etkinleştirin, ardından yeni `news.json` ID etkinleştirin
-- [ ] Ana banner'ın yerelleştirilmiş kopya kullandığını ve eski bir ID kapatıldıktan sonra yeni bir ID yeniden göründüğünü doğrulayın
+- [ ] Ana sayfa banner'ının yerelleştirilmiş kopya kullandığını ve eski bir ID kapatıldıktan sonra yeni bir ID yeniden göründüğünü doğrulayın
 
 ## Gömülü Hizmetler smoke testi (v3.8.4+)
 
@@ -335,34 +336,25 @@ Gömülü hizmet değişiklikleri içeren herhangi bir sürümü yayımlamadan �
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start`, `403 LOCAL_ONLY` döndürür
 - [ ] `/api/services/*` kaynaklı hata yanıtları `err.stack` veya mutlak dosya yolları içermez
 
-## v3.8.0+ kontrolleri
+## v3.8.0 + kontrolleri
 
-Herhangi bir v3.8.x sürümünü yayımlamadan önce şu ek öğeleri doğrulayın:
+Herhangi bir v3.8.x sürümünü göndermeden önce şu ek öğeleri doğrulayın:
 
-- [ ] `omniroute --tray`, macOS'ta başlatılır (systray2, `~/.omniroute/runtime/` içine yüklenmiş olmalıdır)
-- [ ] `omniroute --tray`, Linux'ta başlatılır (DISPLAY gerektirir; ayarlanmamışsa düzgün bir hata verir)
-- [ ] `omniroute --tray`, Windows'ta başlatılır (PowerShell NotifyIcon, ek binary yoktur)
-- [ ] `omniroute config tray enable`, otomatik başlatma girdisi oluşturur; devre dışı bırakma işlemi bunu kaldırır
-- [ ] `npm install -g omniroute@<this-version>`, postinstall işlemini ölümcül bir çıkış olmadan çalıştırır
-- [ ] Güncelleme yolu isteğe bağlı bağımlılıkları korur: `omniroute update --apply` ve otomatik güncelleyici,
-      `npm install -g … --include=optional` komutunu çalıştırır; böylece `optionalDependencies` (better-sqlite3,
-      keytar, tls-client ve llmlingua SLM yığını: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) güncellemeden sonra korunur. Ultra `modelPath` SLM katmanı ayrıca ilk kullanımda
-      `${DATA_DIR}/models/llmlingua` konumuna otomatik olarak indirilen tinybert modeline ihtiyaç duyar. Ardından postinstall
-      (`scripts/build/colocateOptionals.mjs`), SLM isteğe bağlı bağımlılık kümesini `dist/node_modules`
-      içine birlikte yerleştirir; böylece worker, TEK bir `@huggingface/transformers` ^4.2.0
-      örneğini çözümler — bağımsız trace yalnızca transformers'ı paketler, dinamik olarak içe aktarılan
-      isteğe bağlı bağımlılıkları değil; bu işlem olmadan worker, llmlingua-2'yi kök dizindeki transformers
-      ile yükler ve SLM katmanı sessizce açık kalacak şekilde başarısız olur.
-- [ ] `omniroute status`, `.env` olmadan çalışır (CLI token yolu, yalnızca loopback)
-- [ ] `curl http://localhost:20128/api/shutdown`, 401 döndürür (her zaman korunan route)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse`, 401 döndürür (loopback koruması)
-- [ ] SQLite runtime, ilk çalıştırmada `bundled` olarak çözümlenir (paketlenmiş binary platform için geçerlidir)
-- [ ] `node_modules/better-sqlite3` silindiğinde SQLite runtime, `runtime` seçeneğine geri döner
-- [ ] Akıllı MCP filtresi, gerçek `playwright-mcp browser_snapshot` çıktısını sıkıştırır (≥%50 azalma)
-- [ ] 10 `skills/omniroute*/SKILL.md` dosyasının tamamına ham GitHub URL'si üzerinden herkese açık olarak erişilebilir
-- [ ] İlk kurulumda onboarding sihirbazı, "Nasıl Çalışır" katman tanıtım adımını gösterir
-- [ ] Ana dashboard'daki katman kapsamı widget'ı, yapılandırılmış/etkin sayılarını gösterir
+- [ ] macOS `omniroute --tray` önyüklemeleri (systray2 `~/.omniroute/runtime/` kurulu)
+- [ ] `omniroute --tray` Linux önyükleme yapar ( DISPLAY gerektirir; ayarlanmadıysa zarif hata)
+- [ ] Windows `omniroute --tray` önyüklemeleri (PowerShell NotifyIcon, fazladan ikili dosya yok)
+- [ ] `omniroute config tray enable` otomatik başlatma girişi oluşturur; devre dışı bırak onu kaldırır
+- [ ] `npm install -g omniroute@<this-version>` ölümcül çıkış olmadan postinstall'ı çalıştırıyor
+- [ ] Güncelleme yolu isteğe bağlı depoları korur: `omniroute update --apply` ve otomatik güncelleme `npm install -g … --include=optional` çalıştırır, böylece `optionalDependencies` (better-sqlite3, keytar ve llmlingua SLM yığını: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) güncellemeden sağ çıkar. Ultra `modelPath` SLM katmanı aynı zamanda ilk kullanımda `${DATA_DIR}/models/llmlingua` otomatik olarak indirilen Tinybert modeline de ihtiyaç duyar. Postinstall (`scripts/build/colocateOptionals.mjs`) daha sonra SLM isteğe bağlı kapatmayı `dist/node_modules` birlikte konumlandırır, böylece çalışan bir SINGLE `@huggingface/transformers` ^4.3.2 örneğini — çözer, bağımsız izleme dinamik olarak içe aktarılan seçenekleri değil yalnızca transformatörleri paketler; dolayısıyla bu olmadan çalışan llmlingua-2 kökün transformatörlerine karşı yükler ve SLM katmanı sessizce arızalanır.
+- [ ] `omniroute status` `.env` olmadan çalışır (CLI belirteç yolu, yalnızca geridöngü)
+- [ ] `curl http://localhost:20128/api/shutdown` 401 değerini döndürür (her zaman korunan rota)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` 401 değerini döndürür (geri döngü koruması)
+- [ ] SQLite çalışma zamanı, ilk çalıştırmada `bundled` çözümlenir (platform için geçerli paket halindeki ikili program)
+- [ ] `node_modules/better-sqlite3` silindiğinde SQLite çalışma zamanı `runtime` geri döner
+- [ ] Akıllı MCP filtresi gerçek `playwright-mcp browser_snapshot` çıktısını sıkıştırır (≥%50 azalma)
+- [ ] 10 `skills/omniroute*/SKILL.md` dosyasının tamamı ham GitHub URL aracılığıyla herkese açık olarak alınabilir
+- [ ] İlk katılım sihirbazı, yeni kurulumda "Nasıl Çalışır" katmanı tur adımını gösteriyor
+- [ ] Ana sayfa kontrol paneli katman kapsamı widget'ı configured/active sayımlarını gösterir
 
 ---
 

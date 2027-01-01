@@ -169,17 +169,17 @@ O módulo `usageAnalytics.ts` calcula os widgets do painel a partir de dados de 
 
 Para qualquer intervalo de datas, a camada analítica calcula:
 
-| Widget                           | Descrição                                                            |
-| -------------------------------- | -------------------------------------------------------------------- |
-| **Cartões de resumo**            | Total de pedidos, custo total, total de tokens, taxa de sucesso      |
-| **Gráfico de tendência diária**  | Custo de tokens + por dia, empilhados por modelo                     |
-| **Mapa de calor das atividades** | Grelha de hora do dia × dia da semana, contagem de pedidos = a cores |
-| **Detalhamento do modelo**       | Gráfico de pizza de custo por modelo                                 |
-| **Análise do fornecedor**        | Gráfico de barras de pedidos por prestador                           |
-| **Principais teclas API**        | Tabela das 10 principais chaves por custo                            |
-| **Análise de erros**             | Taxa de erro ao longo do tempo, principais classes de erro           |
+| Widget                           | Descrição                                                             |
+| -------------------------------- | --------------------------------------------------------------------- |
+| **Cartões de resumo**            | Total de pedidos, custo total, total de tokens, taxa de sucesso       |
+| **Gráfico de tendência diária**  | Custo de tokens + por dia, empilhados por modelo                      |
+| **Mapa de calor das atividades** | Grelha de horas do dia × dia da semana, contagem de pedidos = a cores |
+| **Detalhamento do modelo**       | Gráfico de pizza de custo por modelo                                  |
+| **Análise do fornecedor**        | Gráfico de barras de pedidos por prestador                            |
+| **Principais teclas API**        | Tabela das 10 principais chaves por custo                             |
+| **Análise de erros**             | Taxa de erro ao longo do tempo, principais classes de erro            |
 
-### Acesso Programático
+### Acesso programático
 
 ````ts
 import { computeAnalytics } from "@/lib/usageAnalytics";
@@ -249,7 +249,7 @@ Instantâneos são tirados** em cada pedido** que utiliza o custo > 0 e costumav
 
 ---
 
-## Quota do plano de tokens SenseNova
+## Cota do plano de tokens SenseNova
 
 O saldo SenseNova Token Plan é exposto apenas pela consola SenseNova, que rejeita a chave de inferência API. Para o ler, OmniRoute precisa de um token de atualização do login da consola (`signin.sensecore.cn`) armazenado na ligação. Sem ela, não será mostrada qualquer quota para a ligação.
 
@@ -268,9 +268,9 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 **O que acontece a seguir** (`open-sse/services/sensenovaQuotaFetcher.ts`):
 
-- O leitor de quotas troca o token de atualização em `https://signin.sensecore.cn/oauth2/token` por um token de acesso à consola (cerca de 3 horas, ou o `expires_in` que a consola devolve) e escreve os `sensenovaRefreshToken`, `sensenovaAccessToken` e `sensenovaAccessTokenExpiresAt` rodados de volta para a ligação.
+- O leitor de quotas troca o token de atualização em `https://signin.sensecore.cn/oauth2/token` por um token de acesso à consola (cerca de 3 horas ou o `expires_in` que a consola devolve) e escreve os `sensenovaRefreshToken`, `sensenovaAccessToken` e `sensenovaAccessTokenExpiresAt` rodados de volta para a ligação.
 - A consola roda o token de atualização em cada troca e invalida a anterior, por isso não armazene o mesmo token em duas ligações ou duas instâncias OmniRoute.
-- O saldo provém de `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; o pool padrão da conta é reportado como duas janelas, `5h` e `7d`.
+- O saldo vem de `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; o pool padrão da conta é reportado como duas janelas, `5h` e `7d`.
 
 ---
 
@@ -382,7 +382,7 @@ A retenção do histórico de utilização é configurada através das Definiç�
 
 Por predefinição, o histórico de utilização é retido para** 90 dias** .
 
-Os instantâneos da quota do fornecedor são varridos separadamente, com um limite integrado de 90 dias. Um valor guardado substitui-o:** Instantâneos de cota (dias)** nas Definições da base de dados aceita de 1 a 365 e `retention.quotaSnapshots` no API aceita de 1 a 3650. Qualquer gravação nesta página do painel também armazena o valor apresentado no campo.
+Os instantâneos da quota do fornecedor são varridos separadamente, com um limite integrado de 90 dias. Um valor guardado substitui-o:** Instantâneos de cota (dias)** nas Definições da Base de Dados aceita de 1 a 365 e `retention.quotaSnapshots` no API aceita de 1 a 3650. Guardar as Definições da Base de Dados no painel também armazena o valor apresentado neste campo.
 
 ### Limpar
 

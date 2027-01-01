@@ -25,13 +25,13 @@
 ### npm (disyorkan)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 Papan pemuka dibuka pada `http://localhost:20128` dan API asas URL ialah `http://localhost:20128/v1`.
 
-> **pengguna npm:** Jika npm memberi amaran bahawa skrip pemasangan telah disekat (cth, `omniroute`, `better-sqlite3`), lihat [Penyelesaian masalah — npm install-scripts blocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
+> **pengguna npm:** Perintah melangkau skrip pemasangan pakej dengan sengaja. Pakej-pakej tersebut sudah membawa fail asli terbina. Untuk cara menyemaknya, lihat [npm install-scripts blocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### pnpm
 
@@ -59,6 +59,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 ```
 
 > **nota Windows :** Secara lalai, OmniRoute menggunakan `%APPDATA%\omniroute` apabila direktori `%USERPROFILE%\.omniroute` lama tidak ada. Tetapkan `DATA_DIR` untuk memilih lokasi direktori data yang berbeza.
+
+<!-- -->
 
 > **Nota:** `npm install` auto menjana `.env` daripada `.env.example` pada larian pertama. Pemasangan seterusnya tidak akan menimpa `.env` sedia ada, jadi penyesuaian dikekalkan. Untuk menyemai semula, padam `.env` sebelum dijalankan semula.
 
@@ -142,45 +144,46 @@ omniroute providers validate
 
 ## Konfigurasi Alat CLI
 
-### 1) Sambungkan Penyedia dan Cipta Kunci API
+### 1) Sambungkan Pembekal dan Cipta Kunci API
 
-1. Buka Dashboard → `Providers` dan sambungkan sekurang-kurangnya satu penyedia (OAuth atau kunci API).
-2. Buka Dashboard → `Endpoints` dan cipta kunci API.
-3. (Pilihan) Buka Dashboard → `Combos` dan tetapkan rantaian sandaran anda.
+1. Buka Papan Pemuka → `Providers` dan sambungkan sekurang-kurangnya satu pembekal ( kunci OAuth atau API ).
+2. Buka Papan Pemuka → `Endpoints` dan buat kunci API.
+3. (Pilihan) Buka Papan Pemuka → `Combos` dan tetapkan rantaian sandaran anda.
 
 ### 2) Halakan Alat Pengekodan Anda
 
 ```txt
-URL Asas:  http://localhost:20128/v1
-Kunci API: [salin daripada halaman Endpoint]
-Model:     if/qwen3.8-max-preview (atau sebarang awalan penyedia/model)
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Jika editor anda tidak dapat menghantar `Authorization: Bearer ...`, gunakan asas keserasian bertoken sebagai ganti:
+Jika editor anda tidak boleh menghantar `Authorization: Bearer ...`, gunakan asas keserasian token sebagai ganti:
 
 ```txt
-URL Asas:         http://localhost:20128/api/v1/vscode/YOUR_KEY/
-URL Model:        http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-URL Sembang:      http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-URL Teg Ollama:   http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
 ```
 
-Berfungsi dengan Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode dan SDK yang serasi dengan OpenAI.
+Log permintaan dan sejarah penggunaan menyimpan laluan ini dengan `[redacted]` sebagai ganti kunci. Proksi terbalik atau log akses di hadapan OmniRoute masih melihat URL penuh, jadi lebih suka pengepala `Authorization` apabila editor boleh menghantarnya.
 
-#### Konfigurasi secara automatik dengan `setup-*`
+Berfungsi dengan Kod Claude, Codex CLI, Cursor, Cline, OpenClaw, OpenCode dan SDKs yang serasi dengan OpenAI.
 
-Daripada menampal URL asas dan kunci secara manual, biarkan OmniRoute menulis konfigurasi
-tersendiri bagi setiap alat daripada katalog model langsung. Satu perintah bagi setiap alat:
+#### Autokonfigurasi dengan `setup-*`
+
+Daripada menampal URL asas dan kunci dengan tangan, biarkan OmniRoute menulis konfigurasi setiap alat sendiri daripada katalog model langsung. Satu arahan setiap alat:
 
 ```bash
-omniroute setup-codex        # profil ~/.codex/<name>.config.toml
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (serasi dengan OpenAI)
-omniroute setup-cline        # tetapan Cline CLI + sambungan VS Code
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # mencetak langkah dalam aplikasi Cursor
-omniroute setup-roo          # import Roo Code + penuding autoImport
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -188,17 +191,11 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Setiap perintah menerima `--remote <url> --api-key <key>` untuk mengkonfigurasi alat setempat supaya menggunakan
-OmniRoute **jauh**, serta `--dry-run` untuk pratonton. Untuk melancarkan CLI dengan persekitaran yang betul
-disuntik dan tanpa menulis sebarang konfigurasi, gunakan pelancar generik
-`omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini);
-pelancar legasi khusus bagi setiap alat, `omniroute launch` (Claude Code) dan
-`omniroute launch-codex` (Codex), kekal tersedia.
+Masing-masing menerima `--remote <url> --api-key <key>` untuk mengkonfigurasi alat setempat terhadap a** jauh** OmniRoute, tambah `--dry-run` untuk pratonton. Untuk melancarkan CLI dengan env yang betul disuntik dan tiada konfigurasi ditulis sama sekali, gunakan pelancar generik `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); pelancar per-alat legasi `omniroute launch` ( Kod Claude ) dan `omniroute launch-codex` (Codex) kekal tersedia.
 
-Untuk jadual penuh (perkara yang ditulis oleh setiap perintah, setiap bendera, setempat berbanding jauh, konvensyen
-URL asas `/v1`), lihat **[Integrasi CLI](./CLI-INTEGRATIONS.md)**.
+Untuk jadual penuh (apa yang ditulis oleh setiap arahan, setiap bendera, tempatan vs jauh, konvensyen `/v1` URL asas), lihat** [CLI Integrasi](./CLI-INTEGRATIONS.md)** .
 
-Untuk konfigurasi terperinci bagi setiap alat (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot dan banyak lagi), lihat **[Panduan Alat CLI](../reference/CLI-TOOLS.md)** khusus.
+Untuk konfigurasi setiap alat terperinci ( Kod Claude, Codex CLI, Cursor, Cline, OpenClaw, Kod Kilo, Copilot dan banyak lagi), lihat** [Panduan Alat CLI](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -261,7 +258,7 @@ Atau, apabila `mcpTransport` ialah `streamable-http` (tetapkan pada `/dashboard/
 
 Kunci bergerak sebagai `Authorization: Bearer <api-key>` (lihat [MCP Server → Akses jauh](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) untuk hos jauh; kunci jauh memerlukan `mcp:connect` serta skop read/write ).
 
-**Dokumentasi MCP penuh:** [MCP Pelayan README](../../open-sse/mcp-server/README.md) — 110 alatan, konfigurasi IDE, pelanggan Python/TS/Go. Rujukan operator untuk alat CCR/dedup mampatan (penanda, prasyarat, skop setiap alat, penomboran pengambilan semula, diagnostik): [Enjin Mampatan → Prasyarat / panduan pengendali](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Dokumentasi MCP penuh:** [MCP Pelayan README](../../open-sse/mcp-server/README.md) alat —, konfigurasi IDE, pelanggan Python/TS/Go. Rujukan operator untuk alat CCR/dedup mampatan (penanda, prasyarat, skop setiap alat, penomboran dapatkan semula, diagnostik): [Enjin Mampatan → Prasyarat / panduan pengendali](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### A2A Persediaan (Protokol Agen-ke-Ejen)
 
@@ -338,7 +335,7 @@ PORT=20128 DASHBOARD_PORT=20129 omniroute
 
 ---
 
-## Void Linux (xbps-src) Templat
+## Templat Linux (xbps-src) tidak sah
 
 Untuk pengguna Void Linux, anda boleh membina pakej asli menggunakan `xbps-src`. Simpan blok ini sebagai `srcpkgs/omniroute/template`:
 
@@ -366,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -416,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

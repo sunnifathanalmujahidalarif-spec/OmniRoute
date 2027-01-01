@@ -45,8 +45,8 @@ Ndị na-enye ndị a na-enye onyinye ndebanye aha ma ọ bụ kredit nkwado, da
 
 Ndị na-enye ndị a nwere** ọkwa efu** nwere oke oke:
 
-| Onye na-enye            | Oke efu                                                                                              | Ụdị                             | Kachasị mma maka |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------- |
+| Onye na-enye            | Oke efu                                                                                              | Kachasị mma maka                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------- |
 | **GitHub Model**        | Atụmatụ ọdọ mmiri ekekọrịtara audited ~ 18M tokens/month                                             | Nlele ihe nlereanya sara mbara  |
 | **Ihu ịmakụ**           | Obere ọdọ mmiri na-emegharị kwa ọnwa                                                                 | Nlele na ụdị dị iche iche       |
 | **OpenRouter free ụdị** | ọdọ mmiri nwere oke arịrịọ nkekọrịta; Nhọrọ nke otu oge na-ebuli elu na-abawanye ohere ugboro ugboro | Katalọgụ ọdịda ọdịda sara mbara |

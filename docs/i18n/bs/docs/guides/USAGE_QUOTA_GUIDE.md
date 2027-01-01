@@ -383,7 +383,7 @@ Zadržavanje historije korištenja se konfigurira putem postavki baze podataka u
 
 Podrazumevano, historija korištenja se zadržava za** 90 dana** .
 
-Snimci kvote provajdera se zasebno pregledavaju, sa ugrađenim prekidom od 90 dana. Sačuvana vrijednost ga zamjenjuje:** Snimci kvote (dani)** u postavkama baze podataka prihvata od 1 do 365, a `retention.quotaSnapshots` u API prihvata od 1 do 3650. Svako spremanje na toj kontrolnoj stranici također pohranjuje vrijednost prikazanu u polju.
+Snimci kvote provajdera se zasebno pregledavaju, sa ugrađenim prekidom od 90 dana. Sačuvana vrijednost ga zamjenjuje:** Snimci kvote (dani)** u postavkama baze podataka prihvata od 1 do 365, a `retention.quotaSnapshots` u API prihvata od 1 do 3650. Čuvanje postavki baze podataka na kontrolnoj tabli takođe pohranjuje vrijednost prikazanu u tom polju.
 
 ### Čišćenje
 

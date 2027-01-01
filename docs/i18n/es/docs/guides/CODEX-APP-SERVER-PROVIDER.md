@@ -64,7 +64,7 @@ Un reinicio confirmado no borra el tiempo de reutilización de la cuota local de
 
 Envíe `persistent_mode: true` (o `reasoning.effort: "persistent"`) a `POST /v1/responses` para permitir que se ejecute un turno durante hasta 24 horas. El servidor de aplicaciones debe ejecutar Codex CLI 0.178.0 o posterior, iniciar sesión y incluir `persistent` entre los esfuerzos admitidos del modelo. De lo contrario, la solicitud falla con un código de error `persistent_*` antes de que comience el turno.
 
-En una solicitud que no sea de transmisión, agregue `background: true` para obtener una identificación de respuesta mientras el turno continúa ejecutándose. Utilice esa identificación para leer el estado, cancelar el giro o dirigirlo. Consulte [Antecedentes y respuestas persistentes](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Envíe la solicitud con `stream: true`. Una solicitud que no es de transmisión con `background: true` falla con 502 mientras el turno continúa ejecutándose, y un turno en ejecución aún no se puede leer, cancelar ni dirigir mediante id. Consulte [Antecedentes y respuestas persistentes](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Escenarios de implementación
 

@@ -176,7 +176,7 @@ Husky hooks រស់នៅក្នុង `.husky/` ហើយដំណើរក
 ### i18n
 
 - [ ] `npm run i18n:check` ចេញពីស្ថានភាពបកប្រែ 0 — (`.i18n-state.json`) ក្នុងសមកាលកម្មជាមួយឯកសារប្រភព (មិនមានប្រភពរសាត់ក្នុងរបៀបតឹងរ៉ឹងទេ ការណែនាំអំពីរបៀបព្រមានគឺអាចទទួលយកបានសម្រាប់ការប៉ះឯកសារនៅនាទីចុងក្រោយ ប៉ុន្តែគួរតែជា 0 មុនពេលដាក់ស្លាក)
-- [ ] `npm run i18n:check-ui-coverage` ចេញ 0 — រាល់មូលដ្ឋាន UI នៅ ឬលើសពីជាន់គ្របដណ្តប់ 80%
+- [ ] `npm run i18n:check-ui-coverage` ចេញ 0 — គ្រប់មូលដ្ឋាន UI នៅ ឬលើសពីជាន់គ្របដណ្តប់ 80%
 - [ ] `npm run i18n:sync-ui:dry` រាយការណ៍ 0 កូនសោដែលបាត់នៅទូទាំងមូលដ្ឋានគោលដៅ 66 (គ្រប់មូលដ្ឋានលើកលែងតែប្រភព `en` )
 - [ ] ប្រសិនបើឯកសារប្រភពភាសាអង់គ្លេសបានផ្លាស់ប្តូរ សូមដំណើរការ `npm run i18n:run` (ទាមទារ `OMNIROUTE_TRANSLATION_API_KEY` ក្នុង `.env`) មុនពេលដាក់ស្លាក
 - [ ] ការរួមចំណែកក្នុងការបកប្រែអាចត្រូវបានពន្យាពេលទៅការចេញផ្សាយបន្ទាប់ ប្រសិនបើអនីតិជន (បទនៅក្នុង CHANGELOG)
@@ -194,13 +194,13 @@ Husky hooks រស់នៅក្នុង `.husky/` ហើយដំណើរក
 ### កាតាឡុកអ្នកផ្តល់សេវា (Zod-validated)
 
 - [ ] គ្រោងការណ៍`src/shared/constants/providers.ts` Zod មានសុពលភាពនៅពេលផ្ទុក
-  - [ ] អ្នកផ្តល់សេវាទាំងអស់មានវាលដែលត្រូវការ (`id`, `label`, `kind`។ល។)
+  - [ ] អ្នកផ្តល់សេវាទាំងអស់មានវាលដែលត្រូវការ (`id`, `label`, `kind`, ល។ )
   - [ ] `freeNote` ផ្តល់ជូនសម្រាប់អ្នកផ្តល់សេវាឥតគិតថ្លៃថ្មី។
   - [ ] អ្នកផ្តល់សេវាOAuth មាន `oauthConfig` បានចុះឈ្មោះនៅក្នុង `src/lib/oauth/constants/oauth.ts`
 - [ ] ប្រសិនបើអ្នកផ្តល់សេវាថ្មីបានបន្ថែម៖ ប្រតិបត្តិករដែលត្រូវគ្នានៅក្នុង `open-sse/executors/`
 - [ ] ប្រសិនបើទម្រង់មិនមែន OpenAI៖ អ្នកបកប្រែជា `open-sse/translator/`
 - [ ] ម៉ូដែលដែលបានចុះឈ្មោះនៅក្នុង `open-sse/config/providerRegistry.ts`
-- [ ] ការធ្វើតេស្តឯកតានៅក្នុងការចាត់ថ្នាក់អ្នកផ្តល់សេវាគ្របដណ្តប់ `tests/unit/` និងការកំណត់ផ្លូវ
+- [ ] ការធ្វើតេស្តឯកតានៅក្នុងការចាត់ថ្នាក់អ្នកផ្តល់សេវាគ្របដណ្តប់ `tests/unit/` និងការនាំផ្លូវ
 
 ### ផ្ទៃតុ (Electron)
 
@@ -210,16 +210,16 @@ Husky hooks រស់នៅក្នុង `.husky/` ហើយដំណើរក
 - [ ] បង្កើតបានសាកល្បងយ៉ាងហោចណាស់មួយនៃ `:win`, `:mac`, `:linux`
 - [ ] វិញ្ញាបនបត្រចុះហត្ថលេខាលើលេខកូដមិនផុតកំណត់ទេ (ប្រសិនបើចុះហត្ថលេខា)
 - [ ] កំណែ`electron/package.json` ត្រូវគ្នានឹង root `package.json`
-- [ ] អាប់ដេតទ្រនិចឆានែលដោយស្វ័យប្រវត្តិបានធ្វើបច្ចុប្បន្នភាពប្រសិនបើចេញផ្សាយទៅ `stable`
+- [ ] អាប់ដេតទ្រនិចឆានែលដោយស្វ័យប្រវត្តិ បានធ្វើបច្ចុប្បន្នភាពប្រសិនបើចេញផ្សាយទៅ `stable`
 
 ### បង្កើតប្លង់
 
 ឃ្លាំងប្រើថតលទ្ធផលបីផ្សេងគ្នា — មិនដែលលាយពួកវាឡើង៖
 
-| ថតឯកសារ   | គោលបំណង                                                             | តាមដាន?      |
-| --------- | ------------------------------------------------------------------- | ------------ |
-| `src/`    | ប្រភពកម្មវិធី (TypeScript / TSX)                                    | បាទ          |
-| `.build/` | បង្កើតទិន្នផលមធ្យម — `next build` (`distDir`)                       | ទេ (មិនអើពើ) |
+| ថតឯកសារ   | គោលបំណង                                                    | តាមដាន?     |
+| --------- | --------------------------------------------------------- | ----------- |
+| `src/`    | ប្រភពកម្មវិធី (TypeScript / TSX)                              | បាទ         |
+| `.build/` | បង្កើតទិន្នផលមធ្យម — `next build` (`distDir`)                 | ទេ (មិនអើពើ) |
 | `dist/`   | កញ្ចប់ npm ដែលអាចដឹកជញ្ជូនបាន — ប្រមូលផ្តុំដោយ `assembleStandalone` | ទេ (មិនអើពើ) |
 
 > **កំណត់សម្គាល់ប្រតិបត្តិករ៖** ថតរូបភាព VPS ពីចម្ងាយនៅតែ `/usr/lib/node_modules/omniroute/app/`។ មានតែ** នៅក្នុង repo** បង្កើតលទ្ធផលបានផ្លាស់ទី (`app/` → `dist/`) ។ ការដាក់ពង្រាយជំនាញ rsync `dist/` មាតិកាចូលទៅក្នុង `app/` dir — ពីចម្ងាយដែលទាមទារការផ្លាស់ប្តូរផ្លូវ VPS ។
@@ -251,6 +251,7 @@ npm run build:release
   - បើកការចេញផ្សាយ GitHub ជាមួយនឹងតួការផ្លាស់ប្តូរ
   - ភ្ជាប់ឧបករណ៍ដំឡើង Electron (ប្រសិនបើបានសាងសង់)
 - [ ] ឬដោយដៃ៖
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -266,7 +267,7 @@ npm run build:release
   - `/deploy-vps-akamai-cc` — Akamai VPS (69.164.221.35)
   - `/deploy-vps-both-cc` — ទាំងពីរ
 - [ ] មុនពេលដាក់ពង្រាយ សូមបញ្ជាក់ `dist/BUILD_SHA` == `git rev-parse --short HEAD`
-- [ ] Build ត្រូវតែដំណើរការកន្លែងដែល `node_modules` គឺពិតប្រាកដ (ការពិនិត្យមើលចម្បង ឬ `npm ci`'d worktree — NOT a symlinked worktree)
+- [ ] Build ត្រូវតែដំណើរការកន្លែងដែល `node_modules` គឺពិតប្រាកដ (ការឆែកឆេរចម្បង ឬ `npm ci`'d worktree — NOT a symlinked worktree)
 - [ ] តេស្តផ្សែងដែលបានដាក់ឱ្យប្រើប្រាស់៖
   - បើក `/dashboard/health` → ពិនិត្យមើលកំណែខ្សែអក្សរដែលត្រូវគ្នានឹងការចេញផ្សាយ
   - ដំណើរការសំណើ `/v1/chat/completions` ប្រឆាំងនឹងអ្នកផ្តល់សេវាដែលគេស្គាល់
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` ត្រឡប់ `403 LOCAL_ONLY`
 - [ ] ការឆ្លើយតបកំហុសពី `/api/services/*` មិនមាន `err.stack` ឬ file paths ដាច់ខាត
 
-## ការត្រួតពិនិត្យ v3.8.0+
+## v3.8.0 + ពិនិត្យ
 
-មុនពេលចេញផ្សាយកំណែ v3.8.x ណាមួយ សូមផ្ទៀងផ្ទាត់ធាតុបន្ថែមទាំងនេះ៖
+មុនពេលដឹកជញ្ជូនការចេញផ្សាយ v3.8.x ណាមួយ សូមផ្ទៀងផ្ទាត់ធាតុបន្ថែមទាំងនេះ៖
 
-- [ ] `omniroute --tray` ចាប់ផ្ដើមបានលើ macOS (systray2 ត្រូវបានដំឡើងទៅក្នុង `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` ចាប់ផ្ដើមបានលើ Linux (តម្រូវឱ្យមាន DISPLAY; បង្ហាញកំហុសដោយរលូន ប្រសិនបើមិនបានកំណត់)
-- [ ] `omniroute --tray` ចាប់ផ្ដើមបានលើ Windows (PowerShell NotifyIcon ដោយគ្មាន binaries បន្ថែម)
-- [ ] `omniroute config tray enable` បង្កើត autostart entry; ការបិទវានឹងលុប entry នោះ
-- [ ] `npm install -g omniroute@<this-version>` ដំណើរការ postinstall ដោយមិនចាកចេញដោយសារកំហុសធ្ងន់ធ្ងរ
-- [ ] ផ្លូវ update រក្សា optional deps៖ `omniroute update --apply` និង auto-updater
-      ដំណើរការ `npm install -g … --include=optional` ដើម្បីឱ្យ `optionalDependencies` (better-sqlite3,
-      keytar, tls-client និង llmlingua SLM stack៖ `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) នៅតែមានបន្ទាប់ពី update។ SLM tier `modelPath` ប្រភេទ ultra ក៏ត្រូវការ
-      tinybert model ដែលត្រូវបានទាញយកដោយស្វ័យប្រវត្តិទៅ `${DATA_DIR}/models/llmlingua` នៅពេលប្រើលើកដំបូង។ Postinstall
-      (`scripts/build/colocateOptionals.mjs`) បន្ទាប់មកដាក់ SLM optional closure នៅទីតាំងរួមគ្នាក្នុង
-      `dist/node_modules` ដើម្បីឱ្យ worker resolve instance តែមួយនៃ `@huggingface/transformers` ^4.2.0
-      — standalone trace bundle រួមបញ្ចូលតែ transformers ប៉ុណ្ណោះ មិនរួមបញ្ចូល optionals ដែលត្រូវបាន import ជា dynamic
-      ទេ ដូច្នេះបើគ្មានវា worker នឹងផ្ទុក llmlingua-2 ប្រឆាំងនឹង transformers របស់ root
-      ហើយ SLM tier នឹង fail-open ដោយស្ងៀមស្ងាត់។
-- [ ] `omniroute status` ដំណើរការដោយគ្មាន `.env` (CLI token path, loopback ប៉ុណ្ណោះ)
-- [ ] `curl http://localhost:20128/api/shutdown` ត្រឡប់ 401 (route ដែលតែងតែត្រូវបានការពារ)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` ត្រឡប់ 401 (loopback guard)
-- [ ] SQLite runtime resolve ទៅជា `bundled` នៅពេលដំណើរការលើកដំបូង (bundled binary មានសុពលភាពសម្រាប់ platform)
-- [ ] SQLite runtime fallback ទៅជា `runtime` នៅពេល `node_modules/better-sqlite3` ត្រូវបានលុប
-- [ ] Smart MCP filter បង្ហាប់ output ពិតរបស់ `playwright-mcp browser_snapshot` (កាត់បន្ថយ ≥50%)
-- [ ] ឯកសារ `skills/omniroute*/SKILL.md` ទាំង 10 អាចទាញយកជាសាធារណៈតាម raw GitHub URL
-- [ ] Onboarding wizard បង្ហាញជំហានណែនាំ tier "How It Works" នៅពេល setup ថ្មី
-- [ ] tier coverage widget នៅលើ Home dashboard បង្ហាញចំនួនដែលបានកំណត់រចនាសម្ព័ន្ធ/កំពុងសកម្ម
+- [ ] `omniroute --tray` boots នៅលើ macOS (systray2 បានដំឡើងទៅក្នុង `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` boots នៅលើ Linux (ទាមទារ DISPLAY; កំហុសគួរឱ្យស្រឡាញ់ប្រសិនបើមិនបានកំណត់)
+- [ ] `omniroute --tray` ស្បែកជើងកវែងនៅលើ Windows (PowerShell NotifyIcon, មិនមានប្រព័ន្ធគោលពីរបន្ថែម)
+- [ ] `omniroute config tray enable` បង្កើត autostart ធាតុ; disable យកវាចេញ
+- [ ] `npm install -g omniroute@<this-version>` ដំណើរការក្រោយការដំឡើងដោយគ្មានការចាកចេញ
+- [ ] ផ្លូវអាប់ដេតរក្សា deps ស្រេចចិត្ត៖ `omniroute update --apply` និង auto-updater ដំណើរការ `npm install -g … --include=optional` ដូច្នេះ `optionalDependencies` (better-sqlite3, keytar និង llmlingua SLM stack: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) រស់រានមានជីវិតពីការអាប់ដេត។ កម្រិត `modelPath` SLM ជ្រុលក៏ត្រូវការម៉ូដែល tinybert ផងដែរ ដែលទាញយកដោយស្វ័យប្រវត្តិទៅ `${DATA_DIR}/models/llmlingua` នៅពេលប្រើលើកដំបូង។ Postinstall (`scripts/build/colocateOptionals.mjs`) បន្ទាប់មកសហការកំណត់ទីតាំងបិទជម្រើស SLM ទៅក្នុង `dist/node_modules` ដូច្នេះអ្នកធ្វើការដោះស្រាយ SINGLE `@huggingface/transformers` ^4.3.2 instance — the standalone trace bundles only transformers មិនមែនជាជម្រើសដែលនាំចូលដោយថាមវន្ត ដូច្នេះដោយគ្មានវាទេ កម្មករនឹងផ្ទុក llmlingua-2 ប្រឆាំងនឹង root's transformers បរាជ័យ ហើយ SLM នឹងបរាជ័យ
+- [ ] `omniroute status` ដំណើរការដោយគ្មាន `.env` (CLI token path, loopback only)
+- [ ] `curl http://localhost:20128/api/shutdown` ត្រឡប់ 401 (ផ្លូវដែលការពារជានិច្ច)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` ត្រឡប់ 401 (យាមរង្វិលជុំ)
+- [ ] SQLite runtime ដោះស្រាយទៅ `bundled` នៅលើការរត់ដំបូង (បណ្តុំប្រព័ន្ធគោលពីរមានសុពលភាពសម្រាប់វេទិកា)
+- [ ] SQLite runtime ត្រឡប់ទៅ `runtime` នៅពេលដែល `node_modules/better-sqlite3` ត្រូវបានលុប
+- [ ] តម្រង MCP ឆ្លាតវៃបង្រួមទិន្នផល `playwright-mcp browser_snapshot` ពិតប្រាកដ (≥ កាត់បន្ថយ 50%)
+- [ ] ឯកសារ `skills/omniroute*/SKILL.md` ទាំង 10 គឺអាចទាញយកជាសាធារណៈតាមរយៈ GitHub URL
+- [ ] អ្នកជំនួយការបើកដំណើរការបង្ហាញពីដំណើរទេសចរណ៍លំដាប់ថ្នាក់ "របៀបដែលវាដំណើរការ" លើការរៀបចំថ្មីៗ
+- [ ] ធាតុក្រាហ្វិកកម្រិតគ្របដណ្តប់លើផ្ទាំងគ្រប់គ្រងផ្ទះបង្ហាញចំនួន configured/active
 
 ---
 

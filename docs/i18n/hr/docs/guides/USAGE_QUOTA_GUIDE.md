@@ -383,7 +383,7 @@ Zadržavanje povijesti korištenja konfigurira se putem postavki baze podataka u
 
 Prema zadanim postavkama, povijest korištenja se čuva za** 90 dana** .
 
-Snimke kvota pružatelja zasebno se pregledavaju, s ugrađenim prekidom od 90 dana. Zamjenjuje je spremljena vrijednost:** Snimke kvote (dani)** u postavkama baze podataka prihvaća 1 do 365, a `retention.quotaSnapshots` u API prihvaća 1 do 3650. Svako spremanje na toj stranici nadzorne ploče također pohranjuje vrijednost prikazanu u polju.
+Snimke kvota pružatelja zasebno se pregledavaju, s ugrađenim prekidom od 90 dana. Zamjenjuje je spremljena vrijednost:** Snimke kvote (dani)** u postavkama baze podataka prihvaća 1 do 365, a `retention.quotaSnapshots` u API prihvaća 1 do 3650. Spremanje postavki baze podataka na nadzornoj ploči također pohranjuje vrijednost prikazanu u tom polju.
 
 ### Čišćenje
 

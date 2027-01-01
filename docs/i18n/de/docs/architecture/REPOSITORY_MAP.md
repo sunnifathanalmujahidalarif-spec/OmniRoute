@@ -75,7 +75,7 @@ Alle verfolgten Dateien im Repository-Stamm (`git ls-files | grep -v /`), gruppi
 | Datei       | Zweck                                                                                                |
 | ----------- | ---------------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Eine einzige Quelle der Wahrheit für jeden AI Assistenten: Konventionen, Quality Gates, harte Regeln |
-| `CLAUDE.md` | Claude-Code-spezifische Deltas; importiert `AGENTS.md`                                               |
+| `CLAUDE.md` | Claude Codespezifische Deltas; importiert `AGENTS.md`                                                |
 | `GEMINI.md` | Zwillingsspezifische Deltas; zeigt zurück auf `AGENTS.md`                                            |
 
 Neben dem Code, den sie beschreiben, gibt es auch verschachtelte Anleitungen: `open-sse/services/AGENTS.md` und `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Neben dem Code, den sie beschreiben, gibt es auch verschachtelte Anleitungen: `o
 | `eslint.complexity.config.mjs`            | Eigenständige Konfiguration mit nur Kern `complexity` + `max-lines-per-function` (wird von Tests verwendet)                          |
 | `prettier.config.mjs` / `.prettierignore` | Prettier -Regeln und Ausschlüsse                                                                                                     |
 | `.editorconfig`                           | Editor-Standardeinstellungen (Einrückung um zwei Leerzeichen)                                                                        |
-| `.markdownlint.json`                      | Beratender Markdown-Lint (`npm run lint:md`)                                                                                         |
+| `.markdownlint.json`                      | Hinweis: Markdown-Lint (`npm run lint:md`), Dateien werden in `.markdownlint-cli2.jsonc` übersprungen                                |
 | `.vale.ini`                               | Beratender Prosa-Lint (`npm run lint:prose`), Vokabular in `.vale/`                                                                  |
 
 ### Tests, Bewertung und Abdeckung
@@ -560,8 +560,9 @@ Vollständige Matrix: `CONTRIBUTING.md` → „Running Tests“ und [COVERAGE_PL
 | Weg                                                | Zweck                                                                                                              |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `deploy/helm/omniroute/`                           | Helm-Diagramm (`Chart.yaml`, `values.yaml`, Vorlagen für Bereitstellung, Service, Ingress, PVC, Secret, Configmap) |
-| `deploy/kubernetes/base/`                          | Kustomize-Basis (Namespace, Bereitstellung, Dienst, PVC, configmap, `secret.example.yaml`)                         |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Clusterspezifische Overlays (Eingang, Speicherklasse, Ressourcen, Sonden)                                          |
+| `deploy/kubernetes/base/`                          | Kustomize-Basis (Namespace, Bereitstellung, Dienst, PVC, configmap, Netzwerkrichtlinie, `secret.example.yaml`)     |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Clusterspezifische Overlays (Speicherklasse, Ressourcen, Sonden)                                                   |
+| `deploy/kubernetes/components/`                    | Opt-in-Ingress für ingress-nginx oder Traefik, jeweils mit seiner NetworkPolicy Zulassungsregel                    |
 
 Siehe [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

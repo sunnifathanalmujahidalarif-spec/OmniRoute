@@ -421,7 +421,7 @@ aliran SSE log langsung dari buffer cincin stdout/stderr 9Router.
 
 ### 4.2 titik akhir CLIProxyAPI (10 rute)
 
-CLIProxyAPI memiliki bentuk titik akhir yang sama dengan 9Router dikurangi `rotate-key`, ditambah `accounts`, `provider-expose` dan `auto-restart-adopted`. Sekarang ia menerima kunci API bidang data khusus yang disuntikkan saat spawn (`needsApiKey: true` di `bootstrap.ts`, digunakan untuk sinkronisasi model); `status` mencakup lebih sedikit bidang.
+CLIProxyAPI memiliki bentuk titik akhir yang sama dengan 9Router dikurangi `rotate-key`, ditambah `accounts`, `provider-expose` dan `auto-restart-adopted`. Sekarang ia menerima kunci API bidang data khusus yang dimasukkan saat spawn (`needsApiKey: true` di `bootstrap.ts`, digunakan untuk sinkronisasi model); `status` mencakup lebih sedikit bidang.
 
 | Metode | Jalur                               | Keterangan                                  |
 | ------ | ----------------------------------- | ------------------------------------------- |
@@ -455,7 +455,7 @@ Mux memiliki bentuk titik akhir yang sama dengan rute CLIProxyAPI — no `rotate
 
 ### 4.4 Titik akhir bifrost (8 rute)
 
-Bifrost adalah backend relai gerbang AI Go (`@maximhq/bifrost`). Ia menggunakan bentuk titik akhir yang sama dengan CLIProxyAPI (tidak ada `rotate-key` — Bifrost yang mengelola kunci penyedianya sendiri di `config.json` di bawah `-app-dir`).
+Bifrost adalah backend relay gerbang AI Go (`@maximhq/bifrost`). Ia menggunakan bentuk titik akhir yang sama dengan CLIProxyAPI (tidak ada `rotate-key` — Bifrost yang mengelola kunci penyedianya sendiri di `config.json` di bawah `-app-dir`).
 
 | Metode | Jalur                              | Keterangan                                                |
 | ------ | ---------------------------------- | --------------------------------------------------------- |
@@ -468,7 +468,17 @@ Bifrost adalah backend relai gerbang AI Go (`@maximhq/bifrost`). Ia menggunakan 
 | `POST` | `/api/services/bifrost/auto-start` | Alihkan mulai otomatis                                    |
 | `GET`  | `/api/services/bifrost/logs`       | SSE log tail (melalui rute dinamis `[name]/logs` bersama) |
 
-**Perutean kabel:** Ketika `BIFROST_BASE_URL` tidak disetel dan instans Bifrost yang diawasi sedang berjalan, `getBifrostRoutingConfig()` (dalam `routingBackend.ts`) secara otomatis menggunakan `http://127.0.0.1:{port}` sebagai basis relai URL. `BIFROST_BASE_URL` env eksplisit selalu diutamakan.
+**Perutean kabel:** Ketika `BIFROST_BASE_URL` tidak disetel dan instance Bifrost yang diawasi sedang berjalan, `getBifrostRoutingConfig()` (dalam `routingBackend.ts`) secara otomatis menggunakan `http://127.0.0.1:{port}` sebagai basis relai URL. `BIFROST_BASE_URL` env eksplisit selalu diutamakan.
+
+**Permintaan yang tetap berada di jalur pipa asli:** Bifrost memilih akun penyedianya sendiri. Permintaan yang memerlukan akun atau catatan OmniRoute dilayani oleh OmniRoute sendiri. Pada `/v1/chat/completions` dan `/v1/messages` mereka membawa header `X-Routing-Fallback: bifrost-ineligible`, juga ketika `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- tombol redaksi aktif (permintaan PII, respons PII atau kredensial);
+- hook pra-permintaan global atau plugin aktif;
+- kuncinya telah logout, atau permintaannya membawa `x-omniroute-no-log`;
+- modelnya adalah kombo atau rute `auto`, atau kunci atau permintaan memperbaiki model lain;
+- kunci API memiliki akun yang diperbolehkan atau pilihan, proksi keluar, kumpulan kuota, batas sesi simultan, anggaran (miliknya sendiri, grupnya, atau timnya), batas token, atau kuota kunci per menit atau bulanan.
+
+Permintaan seperti itu memerlukan akun penyedia di OmniRoute; akun yang hanya ada di konfigurasi Bifrost tidak melayaninya. Model, titik akhir, jadwal, dan batas permintaan kunci diperiksa sebelum sidecar dipanggil.
 
 ---
 
@@ -493,7 +503,7 @@ open-wa (`@open-wa/wa-automate`) menggerakkan instance Chromium tanpa kepala (me
 
 **kunci API :** disuntikkan saat `WA_KEY` — open-wa `WA_*` -prefixed env override memetakannya ke opsi `--key`/`-k` CLI (`dist/cli/setup.js::envArgs()`, diverifikasi terhadap paket 4.76.0 yang diinstal). Diawali `ow_` saat dibuat oleh `generateServiceApiKey()`. open-wa membaca kembali kunci dari header `key`/`api_key` HTTP (bukan `Authorization: Bearer`); `/api-docs*` secara eksplisit dikecualikan dari pemeriksaan (`setupAuthenticationLayer` di `dist/cli/server.js`), sehingga pemeriksaan kesehatan tidak memerlukan header autentikasi.
 
-**Memasangkan:** open-wa tidak resmi dan tidak terafiliasi dengan WhatsApp — nomor yang terhubung membawa risiko larangan dari deteksi otomatisasi WhatsApp sendiri. Pada permulaan pertama, kode QR berpasangan dicetak ke stdout dan muncul melalui aliran Log panel/SSE yang ada — belum ada titik akhir gambar QR khusus dalam integrasi ini.
+**Memasangkan:** open-wa tidak resmi dan tidak terafiliasi dengan WhatsApp — nomor yang terhubung membawa risiko larangan dari deteksi otomatisasi WhatsApp sendiri. Pada permulaan pertama, kode QR pasangan dicetak ke stdout dan muncul melalui aliran Log panel/SSE yang ada — belum ada titik akhir gambar QR khusus dalam integrasi ini.
 
 ---
 
@@ -541,7 +551,7 @@ sing-box memiliki bentuk titik akhir yang sama dengan Mux — tanpa rute `rotate
 
 ### 4.9 Proksi terbalik (penyematan dasbor 9Router)
 
-Dasbor menyematkan web UI 9Router di dalam iframe melalui proxy terbalik internal di:
+Dasbor menyematkan web UI 9Router di dalam iframe melalui proxy balik internal di:
 
 ```
 GET|POST|... /dashboard/providers/services/9router/embed/[...path]
@@ -555,9 +565,7 @@ Proksi ini:
 - Menghapus `set-cookie`, `content-security-policy`, `x-frame-options`, `cross-origin-*` dari respons
 - Menulis ulang respons HTML untuk memasukkan `<base href>` dan menormalkan jalur absolut (`/foo` → `/dashboard/.../embed/foo`)
 
-pemutakhiran WebSocket untuk dasbor tertanam ditangani oleh server pendamping pada port khusus (lihat `src/lib/services/embedWsProxy.ts`).
-
-Setiap pemutakhiran diotorisasi sebelum terowongan dibuka, dengan aturan yang sama seperti rute penyematan HTTP : rekan harus berupa loopback tanpa header penerusan proxy terbalik, `Origin` browser harus merupakan asal dasbor (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` memperpanjang default loopback), dan pemanggil memerlukan sesi dasbor atau kunci API cakupan manajemen kecuali login dasbor dinonaktifkan.
+pemutakhiran WebSocket untuk dasbor tertanam ditangani oleh server pendamping pada port khusus (lihat `src/lib/services/embedWsProxy.ts`). Setiap pemutakhiran diotorisasi sebelum terowongan terbuka, dengan aturan yang sama seperti rute penyematan HTTP : rekan harus berupa loopback tanpa header penerusan proksi terbalik, browser `Origin` harus merupakan asal dasbor (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` memperpanjang default loopback), dan pemanggil memerlukan sesi dasbor atau kunci API cakupan manajemen kecuali login dasbor dinonaktifkan.
 
 **Keamanan:** Rute proxy yang disematkan diklasifikasikan dalam `LOCAL_ONLY_API_PREFIXES` dan hanya dapat dijangkau dari loopback. Penyerang yang memperoleh JWT melalui terowongan Cloudflare/Ngrok tidak dapat melakukan proksi ke layanan tertanam.
 

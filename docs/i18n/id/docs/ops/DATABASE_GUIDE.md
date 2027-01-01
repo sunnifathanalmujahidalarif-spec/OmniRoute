@@ -4,15 +4,15 @@
 
 ---
 
-> **TL;DR**: OmniRoute menggunakan **SQLite dengan penjurnalan WAL** sebagai penyimpanan utamanya, dengan enkripsi **AES-256-GCM** untuk data sensitif yang tersimpan. Panduan ini membahas skema, migrasi, pencadangan/pemulihan, dan panduan operasional.
+> **TL;DR** : OmniRoute menggunakan**SQLite dengan penjurnalan WAL** sebagai toko utamanya, dengan**AES-256-GCM** enkripsi saat istirahat untuk bidang sensitif. Panduan ini mencakup skema, migrasi, backup/recovery, dan runbook operasional.
 
 **Sumber:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 tabel dasar)
-- `src/lib/db/migrationRunner.ts` — migrasi berversi
-- `src/lib/db/migrations/` — 167 file SQL berversi
-- `src/lib/db/encryption.ts` — fungsi bantuan enkripsi
-- `src/lib/db/backup.ts` — ekspor/impor cadangan
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (tabel dasar)
+- migrasi berversi `src/lib/db/migrationRunner.ts` —
+- `src/lib/db/migrations/` — berversi file SQL
+- pembantu enkripsi `src/lib/db/encryption.ts` —
+- `src/lib/db/backup.ts` — cadangan export/import
 - `src/lib/db/healthCheck.ts` — diagnostik kesehatan
 
 ---
@@ -81,106 +81,107 @@ DATA_DIR=/custom/path omniroute
 
 ## Arsitektur Modul Domain
 
-Database OmniRoute memiliki **110 modul TypeScript tingkat atas** di `src/lib/db/`. Setiap modul domain:
+Kode database OmniRoute berada di modul TypeScript tingkat atas di `src/lib/db/`. Setiap modul domain:
 
-- Memiliki satu atau beberapa tabel tertentu
-- Mengekspor fungsi CRUD yang memiliki tipe
-- Tidak pernah mengakses tabel milik modul lain
+- Memiliki satu atau lebih tabel tertentu
+- Mengekspor fungsi CRUD yang diketik
+- Jangan pernah menyentuh tabel modul lain
 - Menggunakan `getDbInstance()` dari `core.ts` untuk mengakses DB
 
-### 110 Modul DB Tingkat Atas
+### Modul DB Tingkat Atas
 
-OmniRoute memiliki **110 file TypeScript tingkat atas** di `src/lib/db/`. Berikut adalah beberapa contoh modul inti; lihat daftar direktori untuk daftar lengkapnya:
+Di bawah ini adalah contoh modul inti; lihat direktori `src/lib/db/` untuk daftar lengkap:
 
-| Modul                   | Tabel                                                          | Tanggung Jawab                                                               |
+| Modul                   | Tabel                                                          | Tanggung jawab                                                               |
 | ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Pendaftaran dan kredensial penyedia melalui OAuth/kunci API                  |
-| `models.ts`             | `key_value` (data model)                                       | Definisi model, kapabilitas, harga                                           |
-| `combos.ts`             | `combos`                                                       | Konfigurasi dan urutan perutean kombo                                        |
-| `apiKeys.ts`            | `api_keys`                                                     | Siklus hidup kunci API, cakupan, pelacakan kuota                             |
+| `providers.ts`          | `provider_connections`                                         | pendaftaran dan kredensial penyedia kunci OAuth/API                          |
+| `models.ts`             | `key_value` (data model)                                       | Definisi model, kemampuan, harga                                             |
+| `combos.ts`             | `combos`                                                       | Konfigurasi dan pemesanan perutean kombo                                     |
+| `apiKeys.ts`            | `api_keys`                                                     | siklus hidup kunci API, cakupan, pelacakan kuota                             |
 | `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfigurasi sistem dan penyimpanan KV bersama                                |
-| `backup.ts`             | —                                                              | Operasi ekspor/impor cadangan                                                |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfigurasi proksi dan aturan perutean                                       |
+| `backup.ts`             | —                                                              | Operasi export/import cadangan                                               |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfigurasi proxy dan aturan perutean                                        |
 | `prompts.ts`            | `prompt_templates`                                             | Templat prompt yang dapat digunakan kembali, pembuatan versi                 |
 | `webhooks.ts`           | `webhooks`                                                     | Langganan dan log webhook berbasis peristiwa                                 |
 | `detailedLogs.ts`       | `request_detail_logs`                                          | Pencatatan audit per permintaan (opsional, volume tinggi)                    |
-| `domainState.ts`        | `domain_*` (5 tabel)                                           | Anggaran domain, pemutus sirkuit, penguncian, rantai fallback, riwayat biaya |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Kunci API yang diizinkan untuk MCP/A2A                                       |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Riwayat penggunaan kuota                                                     |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Memetakan model ke kombo default                                             |
+| `domainState.ts`        | `domain_*`                                                     | Anggaran domain, pemutus sirkuit, penguncian, rantai cadangan, riwayat biaya |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Kunci API yang masuk daftar putih untuk MCP/A2A                              |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Penggunaan kuota historis                                                    |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Petakan model ke kombinasi default                                           |
 | `cliToolState.ts`       | `cli_tool_state`                                               | Status persisten khusus CLI                                                  |
-| `encryption.ts`         | —                                                              | Fungsi pembantu untuk mengenkripsi/mendekripsi bidang                        |
-| `readCache.ts`          | —                                                              | Cache dalam memori untuk operasi yang banyak melakukan pembacaan             |
+| `encryption.ts`         | —                                                              | Pembantu untuk bidang encrypting/decrypting                                  |
+| `readCache.ts`          | —                                                              | Cache dalam memori untuk operasi yang banyak membaca                         |
 | `secrets.ts`            | `key_value` (entri terenkripsi)                                | Penyimpanan rahasia terenkripsi                                              |
-| `stateReset.ts`         | —                                                              | Menghapus/mengatur ulang status DB untuk pengujian                           |
+| `stateReset.ts`         | —                                                              | status Wipe/reset DB untuk pengujian                                         |
 | `contextHandoffs.ts`    | `context_handoffs`                                             | Konteks sesi untuk serah terima agen                                         |
 | `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Pelacakan penggunaan                                                         |
 | `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfigurasi kompresi                                                         |
 
 ### Batasan Modul
 
-Aturan arsitektur inti: **modul tidak mengakses tabel milik modul lain secara langsung**. Untuk bekerja dengan data modul lain, impor fungsi dari modul tersebut.
+Aturan arsitektur inti:** modul tidak mengakses tabel satu sama lain secara langsung** . Untuk bekerja dengan data modul lain, impor fungsi dari modul tersebut.
 
 ```ts
-// ❌ SALAH: SQL langsung dari modul lain
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ BENAR: gunakan fungsi dari modul providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Aturan ini diberlakukan melalui tinjauan kode — tidak ada pemeriksaan statis, tetapi pelanggaran akan ditandai.
+Aturan ini diberlakukan oleh tinjauan kode — tidak ada pemeriksaan statis, tetapi pelanggaran ditandai.
 
 ---
 
-## Skema Dasar (17 tabel)
+## Skema Dasar
 
-`core.ts` mendefinisikan 17 tabel dasar dalam `SCHEMA_SQL`. Tabel-tabel ini dibuat oleh migrasi `001_initial_schema.sql` dan membentuk skema inti.
+`core.ts` mendefinisikan tabel dasar di `SCHEMA_SQL` dan membuatnya saat membuka database, sebelum migrasi dijalankan. Oleh karena itu, `001_initial_schema.sql` migrasi dicatat sebagai sudah diterapkan.
 
-### Tabel Inti (dibuat dalam migrasi awal)
+### Tabel Inti
 
-| Tabel                      | Tujuan                            | Kolom utama                                                             |
+| Meja                       | Tujuan                            | Kolom kunci                                                             |
 | -------------------------- | --------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Kredensial penyedia (terenkripsi) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Informasi perutean node penyedia  | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Penyimpanan KV umum               | `namespace`, `key`, `value`                                             |
-| `combos`                   | Definisi kombinasi perutean       | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Kunci API untuk gateway           | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `provider_connections`     | Kredensial penyedia (dienkripsi)  | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Info perutean node penyedia       | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Toko KV umum                      | `namespace`, `key`, `value`                                             |
+| `combos`                   | Definisi kombo perutean           | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | kunci API untuk gateway           | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
 | `db_meta`                  | Metadata basis data               | `key`, `value`                                                          |
-| `usage_history`            | Catatan penggunaan permintaan     | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Muatan permintaan & respons       | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Log permintaan proksi             | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `usage_history`            | Minta catatan penggunaan          | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Minta muatan & tanggapan          | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Log permintaan proxy              | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
 | `domain_fallback_chains`   | Rantai model-ke-penyedia          | `model`, `chain`                                                        |
-| `domain_budgets`           | Anggaran pengeluaran per domain   | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Riwayat pengaturan ulang anggaran | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_budgets`           | Anggaran pembelanjaan per domain  | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Riwayat penyetelan ulang anggaran | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
 | `domain_cost_history`      | Pelacakan biaya per domain        | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Status pembatasan laju domain     | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Status circuit breaker per domain | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Cache respons LLM                 | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Snapshot kuota historis           | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `domain_lockout_state`     | Status batas kecepatan domain     | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Status pemutus sirkuit per domain | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | cache respons LLM                 | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Cuplikan kuota historis           | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | templat kunci API                 | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Tabel Tambahan (ditambahkan oleh migrasi berikutnya)
+### Tabel Tambahan (ditambahkan oleh migrasi selanjutnya)
 
-Migrasi berikutnya menambahkan tabel seperti:
+Migrasi selanjutnya menambahkan tabel seperti:
 
-- `cli_tool_state` (migrasi 011) — status alat CLI
-- Tabel `mcp_*` — audit server MCP
-- Tabel `a2a_*` — status tugas A2A
-- Tabel `usage_*` — pelacakan penggunaan
-- Tabel `plugin_*` — sistem plugin
-- `skill_executions` — riwayat eksekusi keterampilan
-- Tabel `memory_*` — sistem memori
-- Tabel `compression_*` — sistem kompresi
-- Tabel `webhook_*` — log pengiriman webhook
-- Tabel `acp_*` — Agent Client Protocol
-- Tabel `oneproxy_*` — marketplace 1proxy
-- `proxy_assignments` — pengikatan cakupan proksi
+- `cli_tool_state` (migrasi 011) status alat — CLI
+- tabel `mcp_*` — audit server MCP
+- `a2a_*` tabel status tugas — A2A
+- tabel `usage_*` pelacakan penggunaan —
+- tabel `plugin_*` sistem plugin —
+- riwayat eksekusi keterampilan `skill_executions` —
+- tabel `memory_*` sistem memori —
+- tabel `compression_*` sistem kompresi —
+- tabel `webhook_*` log pengiriman webhook —
+- tabel `acp_*` — Agen Klien Protokol
+- `oneproxy_*` tabel — 1proxy pasar
+- pengikatan cakupan proxy `proxy_assignments` —
 - `detailed_call_artifacts` — metadata artefak log panggilan
-- `quota_alert_history` — audit peringatan kuota
-- `command_code_auth_sessions` — sesi OAuth Command Code
+- audit peringatan kuota `quota_alert_history` —
+- `command_code_auth_sessions` — Kode Perintah sesi OAuth
 
-Daftar lengkap sekitar 30+ tabel tersedia di `src/lib/db/migrations/`.
+Daftar lengkap tabel ada di `src/lib/db/migrations/`.
 
 ---
 
@@ -480,7 +481,7 @@ WAL diaktifkan secara default. Untuk beban kerja tulis tinggi, pertimbangkan:
 PRAGMA wal_autocheckpoint = 1000;  -- Checkpoint every 1000 pages
 ```
 
-OmniRoute tidak menyetel `journal_size_limit`. Sebuah pos pemeriksaan memindahkan frame WAL ke dalam file utama, tetapi file WAL mempertahankan ukuran alokasi terbesarnya. Penjaga `OMNIROUTE_WAL_GUARD_MAX_MB` hanya memperingatkan dan menjalankan `wal_checkpoint(RESTART)`; ini bukan batasan ukuran disk.
+OmniRoute tidak menyetel `journal_size_limit`. Sebuah pos pemeriksaan memindahkan frame WAL ke dalam file utama, tetapi file WAL mempertahankan ukuran alokasi terbesarnya. Penjaga `OMNIROUTE_WAL_GUARD_MAX_MB` hanya memperingatkan dan menjalankan `wal_checkpoint(RESTART)`, yang dilewatinya saat pekerja pemeriksaan kesehatan, `VACUUM`, atau baca sedang membuka file; ini bukan batasan ukuran disk.
 
 ### Indeks
 
@@ -518,22 +519,41 @@ sqlite3 ~/.omniroute/storage.sqlite "VACUUM;"
 
 Jalankan setiap bulan selama periode lalu lintas rendah. (Mode WAL mengurangi kebutuhan, namun tidak menghilangkannya.)
 
+Server juga menjalankan `VACUUM` sendiri, pada jadwal halaman Penyimpanan atau dari tombolnya (`src/lib/db/vacuumScheduler.ts`). `VACUUM` penuh berjalan dalam proses anak, sehingga permintaan dan `/healthz` tetap berfungsi, namun SQLite menahan kunci tulis hingga berakhir:** menulis gagal sementara itu** , termasuk riwayat penggunaan, log permintaan, dan pengaturan. Karena itu:
+
+- Kredensial yang diperbarui, penggunaan batas token, pembelanjaan anggaran, dan cooldown atau kesalahan terakhir akun disimpan saat `VACUUM` berakhir. Hingga batas tersebut tidak dihitung, penggunaan tersebut, dan akun yang menolak satu permintaan dapat dicoba lagi pada permintaan berikutnya.
+- Batas USD per kunci membaca riwayat penggunaan. Penulisannya dicoba ulang selama sekitar 30 detik dan kemudian dibatalkan, sehingga sebagian besar penggunaan dari `VACUUM` yang lebih panjang tidak pernah diperhitungkan.
+- Penggunaan terakhir akun atau kunci API, pin afinitas sesi, dan model kombo yang digunakan dalam suatu sesi tidak disimpan, sehingga round-robin dapat memilih akun yang sama lagi.
+- Setelah `401` permintaan menunggu hingga 30 detik untuk `VACUUM` sebelum mencoba akun berikutnya.
+- Permintaan yang mengadakan sewa sambungan eksklusif gagal, karena sewa tidak dapat diperiksa.
+- penyegaran OAuth ditahan selama `VACUUM`, karena beberapa penyedia hanya menerima setiap token penyegaran satu kali dan yang baru tidak dapat disimpan. Akun yang token aksesnya telah habis masa berlakunya tidak dapat digunakan hingga `VACUUM` berakhir.
+- `VACUUM` dihentikan setelah 24 jam. SQLite kemudian membuang sebagian pembangunan kembali.
+- Pada database 128 MiB atau lebih, jadwalnya tidak pernah dimulai secara penuh `VACUUM`. Ini mencatat peringatan dan membiarkan permintaan tertunda. Mulai dari halaman Penyimpanan di jendela yang tenang, atau jalankan secara offline dengan server berhenti, sehingga tidak ada penulisan yang hilang. Halaman tersebut meminta konfirmasi terlebih dahulu.
+- Basis data yang sudah `auto_vacuum = INCREMENTAL`, tanpa mode lain yang disimpan, tidak memerlukan `VACUUM`; jadwal mengambil kembali kumpulan halaman yang dibatasi dalam ukuran berapa pun.
+- Menyimpan mode `auto_vacuum` yang berbeda tidak akan membangun kembali file. Perubahan tersebut dicatat dan diterapkan pada `VACUUM` penuh berikutnya; sampai kemudian halaman Penyimpanan menunjukkan mode yang masih digunakan file. Untuk mengonversi database besar secara offline:
+
+  ```bash
+  sqlite3 ~/.omniroute/storage.sqlite "PRAGMA auto_vacuum = INCREMENTAL; VACUUM;"
+  ```
+
+- Ukuran halaman baru diterapkan pada penyimpanan hanya di bawah 128 MiB.
+
+Berikan ruang disk kosong sekitar dua kali ukuran database, untuk salinan sementara SQLite dan WAL.
+
 ---
 
 ## Pemeriksaan Kesehatan
 
-`src/lib/db/healthCheck.ts` menyediakan **diagnostik kesehatan tingkat basis data**:
+`src/lib/db/healthCheck.ts` menyediakan** Diagnostik kesehatan tingkat DB** :
 
-Kedua verba memerlukan autentikasi (`401` jika tidak ada). `GET` hanya melakukan diagnosis; `POST` menjalankan
-pemeriksaan yang sama dengan `autoRepair` diaktifkan.
+Kedua kata kerja tersebut memerlukan otentikasi (`401` sebaliknya). `GET` hanya mendiagnosis; `POST` menjalankan pemeriksaan yang sama dengan `autoRepair` diaktifkan.
 
 ```bash
-GET  /api/db/health   # diagnosis
-POST /api/db/health   # diagnosis + perbaikan
+GET  /api/db/health   # diagnose
+POST /api/db/health   # diagnose + repair
 ```
 
-Responsnya adalah `DbHealthCheckResult` yang dihasilkan oleh `runDbHealthCheck()`
-(`src/lib/db/healthCheck.ts`):
+Responnya adalah `DbHealthCheckResult` yang dihasilkan oleh `runDbHealthCheck()` (`src/lib/db/healthCheck.ts`):
 
 ```json
 {
@@ -554,26 +574,28 @@ Responsnya adalah `DbHealthCheckResult` yang dihasilkan oleh `runDbHealthCheck()
 }
 ```
 
-| Kolom             | Arti                                                                                                                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `isHealthy`       | `true` jika `issues` kosong. `driver` tidak pernah memengaruhinya.                                                                                                    |
-| `issues[].type`   | Salah satu dari `integrity_check_failed`, `broken_reference`, `stale_snapshot`, `invalid_state`.                                                                      |
-| `repairedCount`   | Baris yang diperbaiki selama proses ini; selalu `0` jika `autoRepair` bernilai false.                                                                                 |
-| `backupCreated`   | Apakah cadangan dibuat sebelum melakukan perbaikan.                                                                                                                   |
-| `checkedAt`       | Stempel waktu ISO yang digunakan bersama oleh proses ini dan catatan perbaikan apa pun yang ditulisnya.                                                               |
-| `driver.name`     | Driver SQLite yang melayani basis data yang diperiksa.                                                                                                                |
-| `driver.degraded` | `true` jika operasi tulis tidak disimpan secara persisten dalam berkas basis data — fallback WASM `sql.js` (persistensi seluruh berkas) atau basis data dalam memori. |
+| Bidang            | Arti                                                                                                                                                        |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isHealthy`       | `true` ketika `issues` kosong. `driver` tidak pernah mempengaruhinya.                                                                                       |
+| `issues[].type`   | Salah satu dari `integrity_check_failed`, `broken_reference`, `stale_snapshot`, `invalid_state`.                                                            |
+| `repairedCount`   | Baris diperbaiki selama proses ini; selalu `0` ketika `autoRepair` salah.                                                                                   |
+| `backupCreated`   | Apakah cadangan telah diambil sebelum perbaikan.                                                                                                            |
+| `checkedAt`       | stempel waktu ISO dibagikan oleh proses dan catatan perbaikan apa pun yang ditulisnya.                                                                      |
+| `driver.name`     | driver SQLite melayani database yang diperiksa.                                                                                                             |
+| `driver.degraded` | `true` ketika penulisan tidak didukung secara tahan lama oleh file database — fallback `sql.js` WASM (persistensi seluruh file) atau database dalam memori. |
 
-Payload yang sama dikembalikan oleh alat MCP `omniroute_db_health_check`.
+Muatan yang sama dikembalikan oleh alat `omniroute_db_health_check` MCP.
+
+Pemeriksaan juga dijalankan saat startup dan, secara default, setiap 6 jam. `OMNIROUTE_DB_HEALTHCHECK_INTERVAL_MS` mengubah interval; `0` mematikan pemeriksaan berkala. Kecuali saat startup pada database di bawah 128 MiB, ini berjalan dalam proses anak dan dihentikan setelah 30 menit. Basis data cadangan dan dalam memori `sql.js` tidak memiliki proses anak: di sana pemeriksaan memblokir server dan tidak memiliki batas waktu. Basis data `sql.js` dengan ukuran berapa pun diperiksa sebelum permintaan pertama, kecuali `DB_HEALTHCHECK_STARTUP_DEFERRED_ENABLED` aktif. Log menunjukkan awal, ukuran database, durasi, dan masalah apa pun yang ditemukan. Pemulihan cadangan ditolak saat pemeriksaan atau `VACUUM` sedang berjalan.
 
 Jalankan `PRAGMA integrity_check` untuk mendeteksi kerusakan:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
-# Seharusnya menampilkan: ok
+# Should print: ok
 ```
 
-Jika perintah tersebut mengembalikan hasil selain `ok`, **segera hentikan penggunaan basis data** dan pulihkan dari cadangan.
+Jika ia mengembalikan apa pun selain `ok`,** segera berhenti menggunakan database** dan pulihkan dari cadangan.
 
 ---
 
@@ -581,14 +603,14 @@ Jika perintah tersebut mengembalikan hasil selain `ok`, **segera hentikan penggu
 
 ### Skenario 1: File WAL Hilang
 
-File `-wal` hilang, tetapi `-shm` dan DB utama masih utuh:
+File `-wal` hilang tetapi `-shm` dan DB utama masih utuh:
 
 ```bash
-# Pulih secara otomatis saat dibuka berikutnya
+# Recovers automatically on next open
 omniroute
 ```
 
-Jika SQLite tidak dapat melakukan pemulihan otomatis:
+Jika SQLite tidak dapat pulih secara otomatis:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -601,24 +623,23 @@ mv recovered.db ~/.omniroute/storage.sqlite
 Pulihkan dari cadangan:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` hanya mengunduh arsip `.tar.gz` lengkap dari server yang sedang berjalan
-(`GET /api/db-backups/exportAll`, memerlukan kredensial operator); perintah ini tidak memulihkan apa pun.
+`omniroute sync pull [outPath]` hanya mengunduh arsip `.tar.gz` lengkap dari server yang sedang berjalan (`GET /api/db-backups/exportAll`, diperlukan kredensial operator); itu tidak memulihkan apa pun.
 
 ### Skenario 3: Kunci Enkripsi Hilang
 
-**Pemulihan tidak dapat dilakukan** tanpa kunci tersebut. Kolom yang dienkripsi tidak dapat dibaca. Tambahkan kembali semua penyedia secara manual dengan kredensial baru.
+**Tidak ada pemulihan yang mungkin terjadi** tanpa kuncinya. Bidang terenkripsi tidak dapat dibaca. Tambahkan kembali semua penyedia secara manual dengan kredensial baru.
 
-> **Mitigasi**: Selalu cadangkan kunci enkripsi secara terpisah, idealnya di pengelola kata sandi atau KMS.
+> **Mitigasi** : Selalu buat cadangan kunci enkripsi secara terpisah, idealnya di pengelola kata sandi atau KMS.
 
 ### Skenario 4: Disk Penuh
 
 SQLite akan mengembalikan kesalahan `SQLITE_FULL`. Kosongkan ruang disk, lalu:
 
 ```bash
-# Lakukan checkpoint pada WAL untuk mengosongkan ruang
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,7 +743,7 @@ Untuk mencegah hal ini, selalu uji migrasi pada salinan terlebih dahulu.
 
 ## Lihat Juga
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — tabel penggunaan
+- tabel penggunaan [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) —
 - [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — pemantauan kesehatan
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — alur rilis
-- Sumber: `src/lib/db/` (80+ file, ~25 ribu baris kode)
+- aliran rilis [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) —
+- Sumber: `src/lib/db/`

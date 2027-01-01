@@ -25,13 +25,13 @@
 ### npm（推荐）
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 仪表板在`http://localhost:20128`和API处打开，基础URL是`http://localhost:20128/v1`。
 
-> **npm 用户：**如果 npm 警告安装脚本被阻止（例如`omniroute`、 `better-sqlite3`），请参阅[排除— npm install-scripts 阻塞故障](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install)。
+> **npm 用户：**该命令有意跳过软件包安装脚本。这些包已经带有预构建的本机文件。有关如何检查它们的信息，请参阅[npm install-scriptsBlocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install) 。
 
 ### PNPM
 
@@ -59,6 +59,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 ```
 
 > **Windows注：**默认情况下，当旧的`%USERPROFILE%\.omniroute`目录不存在时， OmniRoute使用`%APPDATA%\omniroute` 。设置`DATA_DIR`以选择不同的数据目录位置。
+
+<!-- -->
 
 > **笔记：** `npm install`在第一次运行时自动从`.env.example`生成`.env` 。后续安装不会覆盖现有的`.env`，因此自定义内容将被保留。要重新播种，请在重新运行之前删除`.env` 。
 
@@ -140,58 +142,60 @@ omniroute providers validate
 
 ---
 
-## CLI 工具配置
+## CLI工具配置
 
-### 1) 连接提供者并创建 API 密钥
+### 1) 连接提供者并创建API密钥
 
-1. 打开仪表板 → `Providers`，并连接至少一个提供者（OAuth 或 API 密钥）。
-2. 打开仪表板 → `Endpoints`，并创建一个 API 密钥。
-3. （可选）打开仪表板 → `Combos`，并设置你的回退链。
+1. 打开仪表板→ `Providers`并连接至少一个提供者（OAuth或API密钥）。
+2. 打开仪表板→ `Endpoints`并创建API密钥。
+3. （可选）打开仪表板→ `Combos`并设置后备链。
 
-### 2) 配置你的编码工具
-
-```txt
-基础 URL: http://localhost:20128/v1
-API 密钥:  [从 Endpoint 页面复制]
-模型:      if/qwen3.8-max-preview（或任意提供者/模型前缀）
-```
-
-如果你的编辑器无法发送 `Authorization: Bearer ...`，请改用包含令牌的兼容基础地址：
+### 2) 指出你的编码工具
 
 ```txt
-基础 URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-模型 URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-聊天 URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-Ollama 标签 URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-适用于 Claude Code、Codex CLI、Cursor、Cline、OpenClaw、OpenCode 和兼容 OpenAI 的 SDK。
+如果您的编辑器无法发送`Authorization: Bearer ...`，请改用标记化的兼容性基础：
 
-#### 使用 `setup-*` 自动配置
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
 
-无需手动粘贴基础 URL 和密钥，可让 OmniRoute 根据实时模型目录写入每个工具自己的配置。每个工具使用一条命令：
+请求日志和使用历史记录使用`[redacted]`代替密钥存储这些路径。 OmniRoute前面的反向代理或访问日志仍然可以看到完整的URL，因此只要编辑器可以发送它，就更喜欢`Authorization`标头。
+
+适用于Claude Code、 Codex CLI、 Cursor、 Cline、 OpenClaw、 OpenCode和 OpenAI 兼容的SDKs。
+
+#### 使用`setup-*`自动配置
+
+让OmniRoute从实时模型目录中编写每个工具自己的配置，而不是手动粘贴基本URL和密钥。每个工具一个命令：
 
 ```bash
-omniroute setup-codex        # ~/.codex/<name>.config.toml 配置文件
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json（兼容 OpenAI）
-omniroute setup-cline        # Cline CLI + VS Code 扩展设置
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
-omniroute setup-continue     # ~/.continue/config.yaml（Continue / cn）
-omniroute setup-cursor       # 输出 Cursor 的应用内操作步骤
-omniroute setup-roo          # Roo Code 导入 + autoImport 指针
+omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
-omniroute setup-zed          # ~/.config/zed/settings.json（openai_compatible）
+omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
 omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-每条命令都接受 `--remote <url> --api-key <key>`，用于配置本地工具以连接**远程** OmniRoute；还支持使用 `--dry-run` 进行预览。若要在注入正确环境变量的情况下启动 CLI，同时完全不写入任何配置，请使用通用启动器 `omniroute run <target>`（claude、codex、aider、goose、opencode、qwen、gemini）；旧版的各工具专用启动器 `omniroute launch`（Claude Code）和 `omniroute launch-codex`（Codex）仍然可用。
+每个都接受`--remote <url> --api-key <key>`来配置本地工具**偏僻的**OmniRoute，加上`--dry-run`进行预览。要启动注入正确环境且根本不编写配置的CLI ，请使用通用启动器`omniroute run <target>` （claude、codex、aider、goose、opencode、qwen、gemini）；旧的每个工具启动器`omniroute launch` （Claude代码）和`omniroute launch-codex` （Codex）仍然可用。
 
-有关完整表格（每条命令写入的内容、所有标志、本地与远程模式、基础 URL 的 `/v1` 约定），请参阅 **[CLI 集成](./CLI-INTEGRATIONS.md)**。
+有关完整表格（每个命令写入的内容、每个标志、本地与远程、基本 URL `/v1`约定），请参阅**[CLI集成](./CLI-INTEGRATIONS.md)**。
 
-有关各工具的详细配置（Claude Code、Codex CLI、Cursor、Cline、OpenClaw、Kilo Code、Copilot 等），请参阅专门的 **[CLI 工具指南](../reference/CLI-TOOLS.md)**。
+有关每个工具的详细配置（Claude Code、 Codex CLI、 Cursor、 Cline、 OpenClaw、 Kilo Code 、 Copilot等），请参阅专用的**[CLI工具指南](../reference/CLI-TOOLS.md)**。
 
 ---
 
@@ -254,7 +258,7 @@ claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream 
 
 密钥作为`Authorization: Bearer <api-key>`传输（请参阅[MCP服务器→远程主机的远程访问](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass)；远程密钥需要`mcp:connect`及其read/write范围）。
 
-**完整的MCP文档：** [MCP服务器README](../../open-sse/mcp-server/README.md) — 110 工具、 IDE配置、 Python/TS/Go客户端。压缩CCR/dedup工具的操作员参考（标记、先决条件、每个工具范围、检索分页、诊断）：[压缩引擎→先决条件/操作员指南](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup)。
+**完整的MCP文档：** [MCP服务器README](../../open-sse/mcp-server/README.md) —工具、 IDE配置、 Python/TS/Go客户端。压缩CCR/dedup工具的操作员参考（标记、先决条件、每个工具范围、检索分页、诊断）：[压缩引擎→先决条件/操作员指南](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup)。
 
 ### A2A设置（代理到代理协议）
 
@@ -359,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -409,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

@@ -470,6 +470,16 @@ Bifrost ialah hujung belakang geganti get AI-Go (`@maximhq/bifrost`). Ia menggun
 
 **Pendawaian penghalaan:** Apabila `BIFROST_BASE_URL` dinyahset dan instance Bifrost yang diawasi sedang berjalan, `getBifrostRoutingConfig()` (dalam `routingBackend.ts`) secara automatik menggunakan `http://127.0.0.1:{port}` sebagai asas geganti URL. `BIFROST_BASE_URL` env eksplisit sentiasa diutamakan.
 
+**Permintaan yang kekal dalam saluran paip asli:** Bifrost memilih akaun pembekalnya sendiri. Permintaan yang memerlukan akaun atau rekod OmniRoute dilayan oleh OmniRoute sendiri. Pada `/v1/chat/completions` dan `/v1/messages` mereka membawa pengepala `X-Routing-Fallback: bifrost-ineligible`, juga apabila `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- suis redaksi dihidupkan (minta PII, respons PII atau bukti kelayakan);
+- cangkuk pra-permintaan global atau pemalam aktif;
+- kunci telah log keluar, atau permintaan membawa `x-omniroute-no-log`;
+- model ialah kombo atau laluan `auto`, atau kunci atau permintaan membetulkan model lain;
+- kunci API telah membenarkan atau memilih akaun, proksi keluar, kumpulan kuota, had pada sesi serentak, belanjawan (sendiri, kumpulannya atau pasukannya), had token, atau kuota kunci setiap minit atau bulanan.
+
+Permintaan sedemikian memerlukan akaun pembekal dalam OmniRoute; akaun yang wujud hanya dalam konfigurasi Bifrost tidak menyediakannya. Model, titik akhir, jadual dan had permintaan kunci disemak sebelum kereta sampingan dipanggil.
+
 ---
 
 ### 4.5 titik akhir Dario (12 laluan)
@@ -521,7 +531,7 @@ LLMLingua ialah `@atjsh/llmlingua-2` pembalut kereta sisi mampatan segera (model
 
 ### 4.8 titik akhir kotak nyanyian (8 laluan)
 
-kotak nyanyian mempunyai bentuk titik akhir yang sama seperti laluan Mux — no `rotate-key`, tiada suntikan kunci API (`needsApiKey: false` dalam `bootstrap.ts`). Ia diuruskan kitaran hayat sahaja: tidak pernah menjadi pembekal routing/LLM. `install()` memuat turun binari keluaran GitHub rasmi (`SagerNet/sing-box`) untuk versi yang disematkan (`SINGBOX_PINNED_VERSION` dalam `src/lib/services/installers/singbox.ts`) dan mengesahkan SHA256 terhadap jumlah semak yang dimasukkan ke dalam fail yang sama sebelum menulisnya ke cakera — mana-mana versi lain yang diminta ditolak.
+kotak nyanyian mempunyai bentuk titik akhir yang sama seperti laluan Mux — no `rotate-key`, tiada suntikan kunci API (`needsApiKey: false` dalam `bootstrap.ts`). Ia diuruskan kitaran hayat sahaja: bukan pembekal routing/LLM. `install()` memuat turun binari keluaran GitHub rasmi (`SagerNet/sing-box`) untuk versi yang disematkan (`SINGBOX_PINNED_VERSION` dalam `src/lib/services/installers/singbox.ts`) dan mengesahkan SHA256 terhadap jumlah semak yang dimasukkan ke dalam fail yang sama sebelum menulisnya ke cakera — mana-mana versi lain yang diminta ditolak.
 
 | Kaedah | Laluan                                       | Penerangan                                                           |
 | ------ | -------------------------------------------- | -------------------------------------------------------------------- |
@@ -550,16 +560,14 @@ GET|POST|... /dashboard/providers/services/9router/embed/[...path]
 Proksi ini:
 
 - Majukan permintaan kepada `http://127.0.0.1:{port}/{path}` (loopback sahaja)
-- Menolak pengepala `cookie` dan `authorization` masuk (tiada kebocoran sesi OmniRoute )
+- Menanggalkan pengepala `cookie` dan `authorization` masuk (tiada kebocoran sesi OmniRoute )
 - Menyuntik `Authorization: Bearer {apiKey}` untuk pengesahan 9Router
 - Keluarkan `set-cookie`, `content-security-policy`, `x-frame-options`, `cross-origin-*` daripada respons
 - Menulis semula respons HTML untuk menyuntik `<base href>` dan menormalkan laluan mutlak (`/foo` → `/dashboard/.../embed/foo`)
 
-peningkatan WebSocket untuk papan pemuka terbenam dikendalikan oleh pelayan pendamping pada port khusus (lihat `src/lib/services/embedWsProxy.ts`).
+peningkatan WebSocket untuk papan pemuka terbenam dikendalikan oleh pelayan pendamping pada port khusus (lihat `src/lib/services/embedWsProxy.ts`). Setiap peningkatan dibenarkan sebelum terowong dibuka, dengan peraturan yang sama seperti laluan benam HTTP : rakan setara mestilah gelung balik tanpa pengepala pemajuan proksi terbalik, `Origin` penyemak imbas mestilah asal papan pemuka (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` lanjutkan lalai gelung balik), dan pemanggil memerlukan sesi papan pemuka atau kunci API skop pengurusan melainkan log masuk papan pemuka dilumpuhkan.
 
-Setiap peningkatan dibenarkan sebelum terowong dibuka, dengan peraturan yang sama seperti laluan benam HTTP : rakan sebaya mestilah gelung balik tanpa pengepala pemajuan proksi terbalik, `Origin` penyemak imbas mestilah asal papan pemuka (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` lanjutkan lalai gelung balik), dan pemanggil memerlukan sesi papan pemuka atau kunci API skop pengurusan melainkan log masuk papan pemuka dilumpuhkan.
-
-**Keselamatan:** Laluan proksi benam diklasifikasikan di bawah `LOCAL_ONLY_API_PREFIXES` dan hanya boleh dicapai dari gelung balik. Penyerang yang memperoleh JWT melalui terowong Cloudflare/Ngrok tidak boleh proksi ke perkhidmatan terbenam.
+**Keselamatan:** Laluan proksi benam dikelaskan di bawah `LOCAL_ONLY_API_PREFIXES` dan hanya boleh dicapai dari gelung balik. Penyerang yang memperoleh JWT melalui terowong Cloudflare/Ngrok tidak boleh proksi ke dalam perkhidmatan terbenam.
 
 ---
 

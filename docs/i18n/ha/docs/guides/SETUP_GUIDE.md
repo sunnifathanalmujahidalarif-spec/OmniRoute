@@ -25,13 +25,13 @@
 ### npm (an bada shawarar)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 Dashboard yana buɗewa a `http://localhost:20128` kuma API tushe URL shine `http://localhost:20128/v1`.
 
-> **npm masu amfani:** Idan npm yayi kashedin cewa an katange rubutun shigarwa (misali, `omniroute`, `better-sqlite3`), duba [Shirya matsala — npm an katange rubutun shigarwa](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
+> **npm masu amfani:** Kunshin ya tsallake umarnin shigar da rubutun da gangan. Fakitin sun riga sun ɗauki fayilolin asali waɗanda aka riga aka gina su. Don yadda ake bincika su, duba [npm an katange-rubutun shigarwa](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### pnpm
 
@@ -59,6 +59,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 ```
 
 > **Windows note:** Ta hanyar tsoho, OmniRoute yana amfani da `%APPDATA%\omniroute` lokacin da tarihin `%USERPROFILE%\.omniroute` na gado ba ya nan. Saita `DATA_DIR` don zaɓar wurin daban-daban na bayanai.
+
+<!-- -->
 
 > **Lura:** `npm install` auto-generates `.env` daga `.env.example` a farkon gudu. Abubuwan shigarwa na gaba ba za su sake rubuta wani `.env` na yanzu ba, don haka ana kiyaye abubuwan da aka keɓancewa. Don sake yin iri, share `.env` kafin sake kunnawa.
 
@@ -140,47 +142,48 @@ omniroute providers validate
 
 ---
 
-## Daidaita Kayan Aikin CLI
+## CLI Kanfigareshan Kayan aiki
 
-### 1) Haɗa Masu Bayarwa kuma Ƙirƙiri Maɓallin API
+### 1) Haɗa Masu samarwa da Ƙirƙiri maɓallin API
 
-1. Buɗe Dashboard → `Providers` sannan ka haɗa aƙalla mai bayarwa ɗaya (OAuth ko maɓallin API).
-2. Buɗe Dashboard → `Endpoints` sannan ka ƙirƙiri maɓallin API.
-3. (Na zaɓi) Buɗe Dashboard → `Combos` sannan ka saita jerin madadinka.
+1. Buɗe Dashboard → `Providers` kuma haɗa aƙalla mai bayarwa ɗaya (maɓallin OAuth ko API ).
+2. Buɗe Dashboard → `Endpoints` kuma ƙirƙirar maɓallin API.
+3. (Na zaɓi) Buɗe Dashboard → `Combos` kuma saita sarkar dawo da ku.
 
-### 2) Nuna wa Kayan Aikin Rubuta Lambarka Hanya
-
-```txt
-Tushen URL: http://localhost:20128/v1
-Maɓallin API:  [kwafa daga shafin Endpoint]
-Samfuri:    if/qwen3.8-max-preview (ko kowane prefix na mai bayarwa/samfuri)
-```
-
-Idan editanka ba zai iya aika `Authorization: Bearer ...` ba, yi amfani da tushen da aka saka token don dacewa a maimakonsa:
+### 2) Nuna Kayan Aikin Ka
 
 ```txt
-Tushen URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-URL na Samfura: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-URL na Tattaunawa: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-URL na Alamomin Ollama: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Yana aiki da Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode, da SDKs masu dacewa da OpenAI.
+Idan editan ku ba zai iya aika `Authorization: Bearer ...` ba, yi amfani da tushen dacewa da alamar maimakon:
 
-#### Yi daidaitawa ta atomatik da `setup-*`
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
 
-Maimakon manna tushen URL da maɓallin da hannu, bari OmniRoute ya rubuta saitunan kowane kayan aiki
-daga kundin samfuran da ke aiki. Umurni ɗaya ga kowane kayan aiki:
+Rubutun buƙatun da tarihin amfani suna adana waɗannan hanyoyi tare da `[redacted]` a madadin maɓalli. Reverse proxy ko log log a gaban OmniRoute har yanzu yana ganin cikakken URL, don haka fi son taken `Authorization` a duk lokacin da editan zai iya aika shi.
+
+Yana aiki tare da lambar Claude, Codex CLI, Cursor, Cline, OpenClaw, OpenCode, da SDKs mai jituwa na OpenAI.
+
+#### Saita ta atomatik tare da `setup-*`
+
+Maimakon liƙa tushen URL da maɓalli da hannu, bari OmniRoute ya rubuta tsarin kowane kayan aiki daga kundin tsarin ƙirar rayuwa. Umarni ɗaya akan kowane kayan aiki:
 
 ```bash
-omniroute setup-codex        # bayanan martaba na ~/.codex/<name>.config.toml
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (mai dacewa da openai)
-omniroute setup-cline        # Saitunan Cline CLI + tsawaitawar VS Code
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # yana buga matakan cikin manhajar Cursor
-omniroute setup-roo          # shigar da Roo Code + manunin autoImport
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -188,17 +191,11 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Kowannensu yana karɓar `--remote <url> --api-key <key>` don daidaita kayan aikin gida da
-OmniRoute na **nesa**, tare da `--dry-run` don samfoti. Don ƙaddamar da CLI tare da
-env ɗin da ya dace da aka saka ba tare da rubuta wani saitin ba, yi amfani da mai ƙaddamarwa na gama-gari
-`omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini);
-tsofaffin masu ƙaddamarwa na kowane kayan aiki `omniroute launch` (Claude Code) da
-`omniroute launch-codex` (Codex) suna nan har yanzu.
+Kowannensu yana karɓar `--remote <url> --api-key <key>` don saita kayan aiki na gida akan a** m** OmniRoute, da `--dry-run` don dubawa. Don ƙaddamar da CLI tare da alluran env na dama kuma ba a rubuta saiti kwata-kwata, yi amfani da madaidaicin ƙaddamar da `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); Sauran abubuwan ƙaddamar da kayan aiki na gado `omniroute launch` (Lambar Claude ) da `omniroute launch-codex` (Codex) suna nan.
 
-Don cikakken jadawalin (abin da kowane umurni ke rubutawa, dukkan tutoci, na gida da na nesa, ƙa'idodin tushen URL
-na `/v1`), duba **[Haɗaɗɗun CLI](./CLI-INTEGRATIONS.md)**.
+Don cikakken tebur (abin da kowane umarni ke rubutawa, kowane tuta, gida vs m, tushen-URL `/v1` tarurruka), duba** [CLI Haɗin kai](./CLI-INTEGRATIONS.md)** .
 
-Don cikakken bayani kan daidaita kowane kayan aiki (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot, da sauransu), duba keɓaɓɓen **[Jagoran Kayan Aikin CLI](../reference/CLI-TOOLS.md)**.
+Don cikakkun saitunan kowane kayan aiki (Lambar Claude, Codex CLI, Cursor, Cline, OpenClaw, Lambar Kilo, Copilot, da ƙari), duba sadaukarwa** [Jagoran Kayan Aikin CLI](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -259,9 +256,9 @@ claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream 
 
 Ko, lokacin da `mcpTransport` ke `streamable-http` (saita shi akan `/dashboard/mcp` ko tare da `omniroute mcp enable --transport streamable-http`), nuna shigarwar uwar garken MCP mai nisa a `http://localhost:20128/api/mcp/stream`.
 
-Maɓallin yana tafiya azaman `Authorization: Bearer <api-key>` (duba [MCP Server → Samun nisa](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) don runduna mai nisa; maɓalli mai nisa yana buƙatar `mcp:connect` da read/write ɗin sa).
+Maɓallin yana tafiya kamar `Authorization: Bearer <api-key>` (duba [MCP Server → Samun nisa](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) don runduna mai nisa; maɓalli mai nisa yana buƙatar `mcp:connect` tare da iyakokin read/write ɗinsa).
 
-**Cikakken takardun MCP :** [MCP Server README](../../open-sse/mcp-server/README.md) — 110 kayan aikin, IDE configs, Python/TS/Go abokan ciniki. Maganar mai aiki don matsawa kayan aikin CCR/dedup (alamomi, abubuwan da ake buƙata, ƙayyadaddun kayan aiki, fakitin dawo da, bincike): [Injin matsawa → Abubuwan buƙatu / jagorar mai aiki](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Cikakken takardun MCP :** [MCP Server README](../../open-sse/mcp-server/README.md) — kayan aikin, IDE configs, Python/TS/Go abokan ciniki. Maganar mai aiki don matsawa kayan aikin CCR/dedup (alamomi, abubuwan da ake buƙata, ƙayyadaddun kayan aiki, fakitin dawo da, bincike): [Injin matsawa → Abubuwan buƙatu / jagorar mai aiki](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### Saita A2A (Agent-to-Agent Protocol)
 
@@ -366,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -416,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

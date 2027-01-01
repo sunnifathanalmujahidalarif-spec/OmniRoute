@@ -65,7 +65,7 @@ Reset yang dikonfirmasi tidak menghapus cooldown kuota lokal OmniRoute untuk kon
 
 Kirim `persistent_mode: true` (atau `reasoning.effort: "persistent"`) ke `POST /v1/responses` agar giliran berjalan hingga 24 jam. Server aplikasi harus menjalankan Codex CLI 0.178.0 atau yang lebih baru, masuk, dan mencantumkan `persistent` di antara upaya model yang didukung. Jika tidak, permintaan akan gagal dengan kode kesalahan `persistent_*` sebelum giliran dimulai.
 
-Pada permintaan non-streaming, tambahkan `background: true` untuk mendapatkan kembali id respons saat giliran terus berjalan. Gunakan id itu untuk membaca status, membatalkan belokan atau mengarahkannya. Lihat [Latar Belakang dan Tanggapan yang persisten](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Kirim permintaan dengan `stream: true`. Permintaan non-streaming dengan `background: true` gagal dengan 502 saat giliran terus berjalan, dan giliran yang berjalan belum dapat dibaca, dibatalkan, atau diarahkan oleh id. Lihat [Latar Belakang dan Tanggapan yang persisten](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Skenario penerapan
 

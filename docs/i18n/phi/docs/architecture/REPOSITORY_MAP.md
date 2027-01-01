@@ -116,10 +116,10 @@ Umiiral din ang mga nested na gabay sa tabi ng code na inilalarawan nila: `open-
 | `eslint.complexity.config.mjs`            | Standalone na config na may lamang core `complexity` + `max-lines-per-function` (ginagamit ng mga pagsubok) |
 | `prettier.config.mjs` / `.prettierignore` | mga tuntunin at pagbubukod Prettier                                                                         |
 | `.editorconfig`                           | Mga default ng editor (2-space indentation)                                                                 |
-| `.markdownlint.json`                      | Advisory markdown lint (`npm run lint:md`)                                                                  |
+| `.markdownlint.json`                      | Advisory markdown lint (`npm run lint:md`), mga file na nilalaktawan nito sa `.markdownlint-cli2.jsonc`     |
 | `.vale.ini`                               | Advisory prose lint (`npm run lint:prose`), bokabularyo sa `.vale/`                                         |
 
-### Mga pagsubok, pagsusuri at saklaw
+### Mga pagsusulit, pagsusuri at saklaw
 
 | file                          | Layunin                                                                                              |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -155,7 +155,7 @@ Umiiral din ang mga nested na gabay sa tabi ng code na inilalarawan nila: `open-
 | `.zizmor.yml`                                | zizmor GitHub Actions security-audit config                                                      |
 | `socket.yml`                                 | Socket.dev app config (binabalewala ng path; hindi isang CI gate)                                |
 | `sonar-project.properties`                   | SonarQube/SonarCloud project config                                                              |
-| `knip.json`                                  | Knip hindi nagamit na files/exports/deps config (mga feed `npm run check:dead-code`)             |
+| `knip.json`                                  | I-knip ang hindi nagamit na files/exports/deps config (mga feed `npm run check:dead-code`)       |
 | `.size-limit.json`                           | Mga badyet na laki ng bundle                                                                     |
 | `.mergify.yml`                               | Pagsamahin ang merge-queue config                                                                |
 | `.coderabbit.yaml`                           | CodeRabbit review config                                                                         |
@@ -242,7 +242,7 @@ Humigit-kumulang 90 subfolder at humigit-kumulang 90 top-level na mga module. Pa
 | Mga plugin at serbisyo        | `plugins/`, `services/` (mga installer at superbisor ng naka-embed na serbisyo)                                     | [PLUGINS.md](../frameworks/PLUGINS.md), [EMBEDDED-SERVICES.md](../frameworks/EMBEDDED-SERVICES.md)                                             |
 | Pagruruta at katatagan        | `combos/`, `routing/`, `resilience/`, `reasoningRouting/`, `promptCache/`                                           | [RESILIENCE_GUIDE.md](RESILIENCE_GUIDE.md)                                                                                                     |
 | Mga proxy at networking       | `proxyHealth/`, `proxySubscription/`, `proxyRelay/`, `proxyEvents/`, mga module ng lagusan                          | [PROXY_GUIDE.md](../ops/PROXY_GUIDE.md), [TUNNELS_GUIDE.md](../ops/TUNNELS_GUIDE.md)                                                           |
-| Mga trabaho at pag-iiskedyul  | `jobs/`, `jobRegistry/`, `warmupScheduler/`                                                                         |                                                                                                                                                |
+| Mga trabaho at pag-iskedyul   | `jobs/`, `jobRegistry/`, `warmupScheduler/`                                                                         |                                                                                                                                                |
 | Pagmamasid at pag-export      | `monitoring/`, `logExport/`, `webhooks/`, `audit/`, `events/`                                                       | [LOG-EXPORT.md](../frameworks/LOG-EXPORT.md), [WEBHOOKS.md](../frameworks/WEBHOOKS.md)                                                         |
 | pagsasama CLI at IDE          | `cliTools/`, `cli-helper/`, `vscode/`, `inspector/`, `versionManager/`                                              | [CLI-TOOLS.md](../reference/CLI-TOOLS.md), [VSCODE-COPILOT.md](../guides/VSCODE-COPILOT.md)                                                    |
 | Mga mapagkukunan ng konteksto | `localCorpus/`, `notion/`, `obsidian/`                                                                              | [LOCAL_CORPUS_CONTEXT.md](../frameworks/LOCAL_CORPUS_CONTEXT.md)                                                                               |
@@ -262,14 +262,14 @@ Mga nangungunang antas na module na dapat malaman:
 
 ### `src/lib/db/` — database
 
-| Daan                  | Layunin                                                                                                                                             |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                                        |
-| `db/migrations/`      | May numero, idempotent `.sql` migration (281 na file sa oras ng pagsulat; `check-migration-numbering.mjs` guards numbering)                         |
-| `db/migrationRunner/` | runner ng migration                                                                                                                                 |
-| `db/adapters/`        | SQLite driver adapters (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                                            |
-| `db/repositories/`    | SQLite repository na mga pagpapatupad (combos, playground preset, routing config)                                                                   |
-| `db/<domain>.ts`      | Humigit-kumulang 213 na mga module ng domain (mga provider, combo, apiKeys, mga setting, paggamit, ...) palaging direktang ini-import — ang mga ito |
+| Daan                  | Layunin                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                         |
+| `db/migrations/`      | May numero, idempotent `.sql` migration (281 file sa oras ng pagsulat; `check-migration-numbering.mjs` guards numbering)             |
+| `db/migrationRunner/` | runner ng migration                                                                                                                  |
+| `db/adapters/`        | SQLite driver adapters (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                             |
+| `db/repositories/`    | SQLite repository na mga pagpapatupad (combos, playground preset, routing config)                                                    |
+| `db/<domain>.ts`      | Humigit-kumulang 213 domain modules (provider, combo, apiKeys, mga setting, paggamit, …) — palaging direktang ini-import ang mga ito |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -559,9 +559,10 @@ Buong matrix: `CONTRIBUTING.md` → "Mga Running Test" at [COVERAGE_PLAN.md](../
 
 | Daan                                               | Layunin                                                                                                              |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Helm chart (`Chart.yaml`, `values.yaml`, mga template para sa pag-deploy, serbisyo, pagpasok, PVC, lihim, configmap) |
-| `deploy/kubernetes/base/`                          | Kustomize base (namespace, deployment, serbisyo, PVC, configmap, `secret.example.yaml`)                              |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Mga overlay na partikular sa cluster (ingress, storage class, resources, probe)                                      |
+| `deploy/helm/omniroute/`                           | Helm chart (`Chart.yaml`, `values.yaml`, mga template para sa deployment, serbisyo, pagpasok, PVC, lihim, configmap) |
+| `deploy/kubernetes/base/`                          | Kustomize base (namespace, deployment, serbisyo, PVC, configmap, patakaran sa network, `secret.example.yaml`)        |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Mga overlay na partikular sa cluster (klase ng storage, mapagkukunan, probe)                                         |
+| `deploy/kubernetes/components/`                    | Mag-opt-in sa Ingress para sa ingress-nginx o Traefik, bawat isa ay may NetworkPolicy allow rule nito                |
 
 Tingnan ang [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

@@ -147,7 +147,7 @@ suaktyvinamas grupavimas. Tai struktūrinis `deduplicateThreshold` atitikmuo: du
 o grupavimas — „tą pačią struktūrą su nedideliais skirtumais“. Abi parinktys yra `rtkConfig` JSON dalis,
 saugoma lentelėje `key_value` (žr. aukščiau pateiktą skyrių „Konfigūracija“), todėl nuostata išlieka paleidus sistemą iš naujo.
 
-## Struktūriniai atvaizdavimo įrenginiai (pasirinkite)
+## Struktūriniai atvaizdavimo įrenginiai (pasirenkama)
 
 Įrankio rezultatą galima apibendrinti pagal jo formatą, o ne iškirpti filtrais. Pagal numatytuosius nustatymus tai yra išjungta ir jai reikia visų: funkcijos vėliavėlės `OMNIROUTE_RTK_STRUCTURAL_RENDERERS_ENABLED` (žr. [Funkcijų vėliavėlės](../reference/FEATURE_FLAGS.md) ), `rtkConfig.enableRenderers: true`, `rtkConfig.applyToToolResults: true` ir užklausą, kurios glaudinimo politika leidžia RTK (užklausa `safe` niekada nevykdo RTK, todėl niekada nepasiekia šio kelio). Kai bet kuris iš jų išjungtas, išvestis yra baitais identiška senam konvejeriui. Vėliava nuskaitoma vieną kartą per užklausą glaudinimo įvesties taške ir kartu su užklausa keliauja į atminties raktą ir suspaudimo darbuotoją; jo negalima nustatyti iš `stepConfig`.
 
@@ -155,7 +155,7 @@ Pirmasis formatas yra vieningas `git diff` (`engines/rtk/renderers/gitDiff.ts`, 
 
 - Jis veikia pradinėje išvestyje, prieš bet kokį filtrą, pašalinimą ar sutrumpinimą. Priimta santrauka eina tiesiai į žetonų apskaitą ir neapdorotos produkcijos išsaugojimą.
 - Formatas gaunamas iš koreliacinės apvalkalo komandos (`git diff` / `git show`), kai tokia yra, kitu atveju iš diferencijavimo parašo pirmoje eilutėje. Įrankiai be apvalkalo, pagalbiniai tekstai ir kodo blokai čia niekada nėra nukreipiami, išskyrus vieną išimtį: vietinį `Grep` įrankį (žr. toliau „Paieškos atitiktis“), pasirinktą pagal įrankio pavadinimą; atsakymų turinyje yra tik tinkamas `local_shell_call_output`. Anthropic `tool_result` blokeliai, pažymėti `is_error: true` arba turintys `cache_control` grąžinami nepaliesti, kaip ir anksčiau.
-- Grąžinamas atpažintas skirtumas, kurio negalima tiksliai apibendrinti** nepakitęs** : kombinuoti (sujungti) skirtumai, konfliktų žymekliai, dvejetainės dalys (`Binary files … differ`, `GIT binary patch`), gabalai, kurių deklaruotas eilučių skaičius nesutampa, žodžių skirtumo išvestis (`--word-diff`, `--color-words` arba gabalas be pakeistų eilučių), sutrumpintos sekcijos arba galinis tekstas. Tas pats pasakytina, kai suvestinė viršija `maxLinesPerResult` / `maxCharsPerResult` (po `effectiveMaxLines` intensyvumo mastelio, kuris niekada nenukrenta žemiau vienos eilutės, todėl `0` `maxLinesPerResult` čia yra vienos eilutės biudžetas lygiai taip pat, kaip ir senajame kelyje) arba nėra mažesnis žetonais.
+- Grąžinamas atpažintas skirtumas, kurio negalima tiksliai apibendrinti** nepakitęs** : kombinuoti (sujungti) skirtumai, konfliktų žymekliai, dvejetainės dalys (`Binary files … differ`, `GIT binary patch`), gabalai, kurių deklaruotas eilučių skaičius nesutampa, žodžių skirtumo išvestis (`--word-diff`, `--color-words` arba gabalas be pakeistų eilučių), sutrumpintos sekcijos arba galinis tekstas. Tas pats pasakytina, kai suvestinė viršija `maxLinesPerResult` / `maxCharsPerResult` (po `effectiveMaxLines` intensyvumo mastelio, kuris niekada nenukrenta žemiau vienos eilutės, todėl `0` `maxLinesPerResult` čia yra vienos eilutės biudžetas; senajame kelyje jis sumažina bet kokią išvestį, ilgesnę nei viena eilutę, bet išlaiko visą pagrindą ir uodegą) arba nėra mažesnis žetonais.
 - Analizės riba: įvedama daugiau nei 512 KiB, 8 192 eilučių arba 16 KiB (UTF-8 baitų) vienoje eilutėje praleidžia analizatorių ir naudoja seną RTK; taisyklė `rtk:structural:over-budget` įrašoma, kad būtų galima išmatuoti dažnį.
 - Projektas arba visuotinis filtras, atitinkantis komandą, bet kuris aiškiai įgalintas filtras arba suderintas filtras, kuris yra aiškiai išjungtas, išlaiko seną kelią. Leidžiamų `rtkConfig.renderers` sąrašas suderinamas su formato pavadinimu (`git-diff`, `shell-grep`, `git-status`, `docker-logs`, `json-output`, `aws`, bandomosios išvesties vykdytojo pavadinimas ir toliau nurodyti sąrašo formatai).
 
@@ -182,7 +182,7 @@ Pateikėjas patvirtina visą sąrašą ir atmeta pirmąją netelpančią eilutę
 
 ### Git būsena (`git status --porcelain`, `--short`)
 
-`renderGitStatus` (`renderers/gitStatus.ts`, formatas `git-status`) priima tik tekstinę v1 formą: pasirenkamą `## branch` eilutę, tada `XY path` įrašus. Ji išlaiko šakos liniją pažodžiui ir padalija įrašus į `staged`, `unstaged`, `unmerged`, `untracked` ir `ignored`, kurių kiekvienas turi savo bendrą sumą. Abiejose ašyse pakeistas failas (`MM`) pasirodo po abiem, su kiekvienos ašies raide; pervardina ir kopijuoja abi puses (`R old.ts -> new.ts`). Inscenizuoti, nesurengti ir nesujungti įrašai yra išvardyti visiškai; nesekami ir ignoruojami failai yra sugrupuoti pagal katalogą su bendra suma ir pirmaisiais trimis pavadinimais. Cituojami keliai (pavadinimai su tarpais arba specialiais baitais) pateikiami kaip parašyti, niekada nepergrupuojami.
+`renderGitStatus` (`renderers/gitStatus.ts`, formatas `git-status`) priima tik tekstinę v1 formą: pasirenkamą `## branch` eilutę, tada `XY path` įrašus. Ji išlaiko šakos liniją pažodžiui ir padalija įrašus į `staged`, `unstaged`, `unmerged`, `untracked` ir `ignored`, kurių kiekvienas turi savo bendrą sumą. Abiejose ašyse pakeistas failas (`MM`) pasirodo po abiem, su kiekvienos ašies raide; pervardina ir kopijuoja abi puses (`R old.ts -> new.ts`). Inscenizuoti, nesurengti ir nesujungti įrašai yra išvardyti visiškai; nesekami ir ignoruojami failai yra sugrupuoti pagal katalogą su bendra suma ir pirmaisiais trimis pavadinimais. Cituojami keliai (pavadinimai su tarpais arba specialiais baitais) pateikiami kaip parašyti, niekada negrupuojami.
 
 Komanda turi prašyti šio formato (`--porcelain`, `--porcelain=v1`, `-s`, `--short`); žmogaus skaitomas `git status` lieka palikimo kelyje. `-z` išvestis (NUL atskirta), porcelianinis v2, spalvų kodai, nežinomos būsenos raidės, pervardijimas be abiejų pusių, `##` eilutė po pirmos arba bet kuri išklydusi eilutė grąžinama visa: `-z` ir v2 atpažįstami vien iš komandos, todėl jie niekada nepasiekia trumpinamojo filtro.
 
@@ -206,7 +206,7 @@ Komanda turi prašyti šio formato (`--porcelain`, `--porcelain=v1`, `-s`, `--sh
 - Tekstas, kuris nėra tiksliai vienas galiojantis dokumentas (sutrumpintas, pasibaigiantis kablelis, keli dokumentai, sujungti, žodžiai) grąžinamas nepakeistas.
 - Suspaustas dokumentas, kuris netelpa `maxCharsPerResult` grąžinamas nepakeistas, kaip ir bet kurio kito formato.
 - Įvestis per analizės ribas (512 KiB, 8 192 eilutės, 16 KiB vienoje eilutėje) eina į senąjį RTK neiškviečiant analizatoriaus (`rtk:structural:over-budget`).
-- Kai struktūrinis kelias įjungtas, iškvietimas, nukreiptas į JSON nebepasiekia senojo `structured-table` atvaizduotojo: JSON objektų masyvas suglaudinamas su kiekviena eilute ir stulpeliu arba išsaugomas nepažeistas, o ne iškirptas į lentelę. Lentelės atvaizdavimo priemonė nepakitusi ir vis tiek aptarnauja visais kitais atvejais (išjungta žyma, įvestis per didelis biudžetas, kita komanda).
+- Kai struktūrinis kelias įjungtas, iškvietimas, nukreiptas į JSON nebepasiekia senojo `structured-table` atvaizduotojo: JSON objektų masyvas sutankinamas su kiekviena eilute ir stulpeliu arba išsaugomas nepažeistas, o ne iškirptas į lentelę. Lentelės atvaizdavimo priemonė nepakitusi ir vis tiek aptarnauja visais kitais atvejais (išjungta žyma, įvestis per didelis biudžetas, kita komanda).
 
 ## Kodo komentarų šalinimas (`stripCodeComments` / `preserveDocstrings`)
 
@@ -429,6 +429,8 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 
 Tiek** galva** ir** uodega** išsaugomi kiekvienos sekcijos; Vidurinis turinys atmetamas, kai pradedamas sutrumpinimas. Rimtumo linijos ir eilutės, atitinkančios filtro `preserve.*Patterns` laikomos už tų pjūvių ribų, o `[rtk:truncated N lines]` žymeklis perskaičiuojamas po simbolio perdavimo, todėl skaičius tekste visada atitinka tai, ko trūksta.
 
+Kai `maxLinesPerResult` yra `1` ar daugiau, o sumažintas biudžetas yra per mažas visai galvai ir uodegai, galutinis dangtelis susitraukia proporcingai, kol jie tinka, įskaitant žymeklio liniją. Sunkumo eilutės vis dar pateikiamos viršuje, todėl daugelio jų rezultatas gali būti ilgesnis nei biudžetas. Šis eilutės žingsnis visada palieka pirmą ir paskutinę eilutes, todėl mažiausias rezultatas yra trys eilutės; simbolių limitas vis tiek gali būti sumažintas. `0` išlaiko visą galvą ir uodegą, o paties filtro `headLines` / `tailLines` niekada nesumažėja.
+
 ### Kas lieka ir kas nupjaunama
 
 | Turinys                                  | minimalus     | standartinis  | agresyvus     |
@@ -499,7 +501,7 @@ import { updateEngineConfig } from "@omniroute/open-sse/services/compression/eng
 updateEngineConfig("rtk", { intensity: "aggressive" });
 ```
 
-### Poveikio patikrinimas
+### Efekto patikrinimas
 
 Naudokite** Patvirtinkite vartus** (žr. toliau), kad įsitikintumėte, jog filtras yra saugus pasirinktu intensyvumu:
 

@@ -4,23 +4,22 @@
 
 ---
 
-Indirizza la CLI di **Claude Code** (`claude`) verso OmniRoute — in locale o su un VPS remoto —
-con profili specifici per modello, replicando la configurazione di Codex.
+Punta il** Codice Claude** CLI (`claude`) su OmniRoute — locale o VPS — remoto con profili per modello, rispecchiando la configurazione Codex. Vedi [Effettuare il fork di una chat o avviare un albero di lavoro Git separato](./CLAUDE-WORKTREES.md) per anteprime locali, modifiche selezionate e ripristino.
 
 ---
 
 ## Avvio rapido
 
 ```bash
-# Avvia Claude Code con un'istanza OmniRoute locale (rileva automaticamente il contesto attivo)
+# Launch Claude Code against a local OmniRoute (auto-detects the active context)
 omniroute launch
 
-# Con un'istanza OmniRoute remota (dopo `omniroute connect <host>`, avviene automaticamente)
-omniroute launch --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Against a remote OmniRoute (after `omniroute connect <host>`, this is automatic)
+omniroute launch --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Genera profili specifici per modello, quindi avviane uno
-omniroute setup-claude            # scrive ~/.claude/profiles/<name>/settings.json
-omniroute launch --profile glm52  # Claude Code usa glm/glm-5.2 tramite OmniRoute
+# Generate per-model profiles, then launch one
+omniroute setup-claude            # writes ~/.claude/profiles/<name>/settings.json
+omniroute launch --profile glm52  # Claude Code using glm/glm-5.2 via OmniRoute
 ```
 
 ---
@@ -38,6 +37,7 @@ Claude Code parla di**Anthropic Messaggi API** ed è puntato su un endpoint pers
 | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → il selettore `/model` nativo elenca i modelli `claude*`/`anthropic*` da `/v1/models`     |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | Limita i token di output per risposta (ad esempio `65536`)                                     |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | Soglia token per la compattazione automatica                                                   |
+| `CLAUDE_CODE_MAX_CONTEXT_TOKENS`             | Finestra di contesto reale, in token, di un modello che Claude Code non riconosce              |
 
 > Le variabili di ambiente vengono lette** una volta all'avvio** — riavvia il codice Claude dopo averli modificati.
 
@@ -51,7 +51,7 @@ Ecco come funziona Entra ID SSO : `scripts/cli/omniroute-sso.mjs token` stampa u
 
 ## Attribuzione d'uso: sessioni e progetti
 
-OmniRoute raggruppa le richieste di ciascuna chiave API in** sessioni dell'agente** e registra quali** progetto** su ogni sessione si è lavorato (tabella `agent_sessions` ), quindi è possibile riportare l'utilizzo e i costi per membro del team, per progetto e per sessione.
+OmniRoute raggruppa le richieste di ciascuna chiave API in** sessioni dell'agente** e registra quali** progetto** su ogni sessione si è lavorato (tabella `agent_sessions` ), quindi è possibile riportare l'utilizzo e il costo per membro del team, per progetto e per sessione.
 
 Cosa viene registrato senza alcuna configurazione del client:
 
@@ -98,17 +98,21 @@ x-omniroute-project-repo: ${repo}}" command claude "$@"
 
 L'espressione `sed` rimuove tutte le credenziali, la stringa di query e il frammento incorporati nel remoto URL e le intestazioni già presenti in `ANTHROPIC_CUSTOM_HEADERS` vengono mantenute. Le estensioni IDE avviano Claude Code senza la tua shell, quindi le loro sessioni ricadono nella directory di lavoro.
 
+### Rapporti di squadra
+
+**Report del team Analytics →** (`/dashboard/analytics/team-reports`) raggruppa queste sessioni per chi gestisce le chiavi API del team: costo, token, richieste ed errori per membro (chiave API ), progetto, cliente, fornitore, modello, account e giorno, più l'elenco delle sessioni con le sue ultime richieste. I filtri coprono una finestra data-ora from/to, membro, progetto, cliente, fornitore e account e ogni tabella può essere ordinata ed esportata come CSV.
+
+Team Reports richiede l'accesso, come Teams.
+
+I numeri provengono dalle singole richieste, quindi una sessione che ricade da un provider all'altro viene suddivisa su entrambi e la finestra conta solo le richieste al suo interno. Il costo viene determinato in base al conteggio dei token con la tabella dei prezzi corrente. Gli stessi dati sono disponibili per i chiamanti della direzione presso `GET /api/reports/summary`, `GET /api/reports/sessions`, `GET /api/reports/sessions/{id}` e `GET /api/reports/export?type=…`.
+
 ---
 
-## Alias di discovery — mostrare i modelli non-Claude nel selettore `/model`
+## Discovery dà l'alias — ai modelli non Claude nel selettore `/model`
 
-Il gateway model discovery di Claude Code elenca solo gli id che iniziano con `claude`
-o `anthropic`, quindi con `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` il selettore
-nativo `/model` mostra normalmente **solo** i modelli Claude/Anthropic di OmniRoute — un
-`kimi/kimi-k2.6` o un `glm/glm-5.2` non appare mai, anche se il routing funziona correttamente.
+Il rilevamento del modello gateway di Claude Code elenca solo gli ID che iniziano con `claude` o `anthropic`, quindi con `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` il selettore `/model` nativo normalmente mostra** soltanto** I modelli OmniRoute di Claude/Anthropic — a `kimi/kimi-k2.6` o `glm/glm-5.2` non vengono mai visualizzati, anche se il percorso funziona correttamente.
 
-OmniRoute può creare un mirror di qualsiasi modello abilitato (e combo) sotto un id
-`claude/…` in modo che superi quel filtro e appaia nel selettore:
+OmniRoute può eseguire il mirroring di qualsiasi modello abilitato (e combo) con un ID `claude/…` in modo che passi quel filtro e venga visualizzato nel selettore:
 
 ```
 kimi/kimi-k2.6            →  claude/kimi/kimi-k2.6      "Kimi K2.6 (OmniRoute)"
@@ -116,41 +120,21 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 <combo "custo-otimizado"> →  claude/combo/custo-otimizado
 ```
 
-Quando selezioni uno di questi in Claude Code, OmniRoute rimuove il wrapper `claude/`
-ripristinando l'id reale prima del routing — un autentico id `claude/<real-claude-model>`
-(il vero provider Claude OAuth) viene sempre lasciato invariato.
+Quando si sceglie uno di questi nel codice Claude, OmniRoute rimuove il wrapper `claude/` all'id reale prima di instradare — un ID `claude/<real-claude-model>` autentico (l'effettivo provider Claude OAuth ) rimane sempre intatto.
 
-Per impostazione predefinita vengono sottoposti a mirror solo gli id base. Con il feature
-flag opzionale `CATALOG_MIRROR_REFINEMENTS_ENABLED` attivo, anche le varianti
-reasoning-effort già elencate nel catalogo (ad es. `codex/gpt-6-sol-high`) vengono
-sottoposte a mirror come qualsiasi altro id, così Claude Code può selezionare un livello
-di effort esplicito, mentre gli id integrati `auto/*` che il percorso di richiesta non può
-materializzare non vengono sottoposti a mirror. La presenza o meno delle varianti di effort
-nell'elenco resta comunque governata da `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` — il
-mirror non aggiunge mai una variante assente dal catalogo base.
+Per impostazione predefinita, viene eseguito il mirroring solo degli ID di base. Con il flag di funzionalità `CATALOG_MIRROR_REFINEMENTS_ENABLED` di attivazione attivato, le varianti di sforzo di ragionamento già elencate nel catalogo (ad esempio `codex/gpt-6-sol-high`) vengono rispecchiate come qualsiasi altro ID, quindi Claude Code può scegliere un livello di sforzo esplicito e gli ID `auto/*` integrati che il percorso della richiesta non può materializzare non vengono rispecchiati. Il fatto che le varianti di sforzo siano elencate è comunque regolato da `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` — il mirror non aggiunge mai una variante che il catalogo di base non ha.
 
-**Questa funzione è disattivata per impostazione predefinita** ed è controllata da un gate
-a tre livelli (vince il più specifico), così un OmniRoute standard non raddoppia mai il
-proprio catalogo per i client che non usano Claude Code:
+**Questo è disattivato per impostazione predefinita** e controllato da un cancello a tre livelli (vince la maggior parte specifica), quindi un semplice OmniRoute non raddoppia mai il suo catalogo per i clienti che non utilizzano il codice Claude :
 
-| Livello  | Dove                                                                                                   |
-| -------- | ------------------------------------------------------------------------------------------------------ |
-| Modello  | Pagina di dettaglio del provider → toggle "Esponi in Claude Code" per singolo modello                  |
-| Provider | Pagina di dettaglio del provider → toggle a livello di provider (copre tutti i suoi modelli)           |
-| Globale  | Impostazioni → Feature Flag → `EXPOSE_CC_DISCOVERY_ALIASES` (disattivato per impostazione predefinita) |
+| Livello   | Dove                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------ |
+| Modello   | Pagina dei dettagli del fornitore → per modello Attiva/disattiva "Esponi nel codice Claude ".                      |
+| Fornitore | Pagina dei dettagli del fornitore → attivazione/disattivazione a livello di fornitore (copre tutti i suoi modelli) |
+| Globale   | Impostazioni → Flag funzionalità → `EXPOSE_CC_DISCOVERY_ALIASES` (disattivato per impostazione predefinita)        |
 
-La variabile d'ambiente `EXPOSE_CC_DISCOVERY_ALIASES` forza l'attivazione del livello
-globale e ha la precedenza sull'override della dashboard (la schermata Feature Flag mostra
-una nota "attivo tramite variabile d'ambiente" in tal caso). I toggle per provider e per
-modello permettono di affinare la configurazione a partire da lì — ad es. globale
-disattivato + provider Kimi attivato espone solo i modelli di Kimi.
+La variabile di ambiente `EXPOSE_CC_DISCOVERY_ALIASES` forza l'attivazione del livello globale e ha la precedenza sull'override del dashboard (la schermata Flag funzionalità mostra una nota "attivo tramite variabile di ambiente" quando lo fa). I pulsanti per provider e per modello consentono di perfezionare da lì — ad esempio, global off + Kimi provider on espone solo i modelli di Kimi.
 
-> ⚠️ **Disallineamento della finestra sui modelli non-Claude.** Claude Code presume una
-> finestra di contesto di 200K per qualsiasi id che non riconosce (non può leggere una
-> finestra reale da `/v1/models`). Per un modello con una finestra più grande (ad es. i
-> 256K di Kimi K2), imposta `CLAUDE_CODE_AUTO_COMPACT_WINDOW` su un valore inferiore alla
-> finestra reale del modello, in modo che l'auto-compattazione non scatti prematuramente.
-> I profili generati sopra lo fanno già per ogni modello.
+> ⚠️** Mancata corrispondenza delle finestre sui modelli non Claude.** Dalla versione 2.1.323, Claude Code presuppone una finestra di contesto di 1 milione per qualsiasi ID non riconosciuto. Le versioni precedenti presupponevano 200K. Se la finestra reale del modello è più piccola, la conversazione può superarla prima che venga avviata la compattazione automatica. Imposta `CLAUDE_CODE_MAX_CONTEXT_TOKENS` sulla finestra reale (ad esempio `128000`) nel blocco `env` di `settings.json`: `omniroute launch` rilascia un valore esportato nella shell. Quando OmniRoute riconosce la finestra, `/v1/models` la elenca come `context_length`. Per gli ID che iniziano con `claude-`, è necessaria la versione 2.1.324 o successiva. Per gli ID che contengono `[1m]`, questa variabile da sola non è sufficiente: guarda [a quali ID si applica](https://code.claude.com/docs/en/model-config#which-ids-claude_code_max_context_tokens-applies-to). I profili scritti da `omniroute setup-claude` prendono la finestra dal catalogo o, se non ne elenca nessuno, da un elenco integrato di alcuni modelli. Impostano questa variabile quando la finestra è inferiore a 200K. In ogni altro caso si compattano a 190.000 token e lo lasciano non impostato, quindi impostalo tu stesso se la finestra del modello è più piccola di quella. Generare nuovamente i profili, con il comando o tramite la sincronizzazione automatica, riscrive il file e elimina un valore aggiunto.
 
 ---
 
@@ -170,7 +154,7 @@ La scheda degli strumenti Claude (** Codice → CLI del cruscotto** ) restituisc
 
 La base URL è quella risolta dalla carta (inclusa una sostituzione personalizzata digitata), già normalizzata — senza suffisso `/v1`, senza barra finale.** La chiave non viene mai renderizzata** : il blocco invia un segnaposto, quindi uno screenshot o uno snippet incollato non possono perderne uno. Incolla la tua chiave sopra.
 
-Aggiungi `CLAUDE_CODE_AUTO_COMPACT_WINDOW` sotto lo stesso blocco `env` per qualsiasi modello la cui finestra di contesto reale non sia 200K. — Claude Il codice presuppone 200K per ogni ID che non riconosce, quindi la compattazione automatica altrimenti si attiva nel punto sbagliato (vedere l'avviso nella sezione precedente). Per far sì che il blocco lo scriva per te, compila** Finestra autocompatta (gettoni, opzionale)** con un numero intero superiore a 0; lo snippet copiato include quindi la variabile. Il campo inizia vuoto e richiede solo cifre; 0 viene contrassegnato e lasciato fuori dallo snippet.
+Se la finestra di contesto reale del modello è inferiore a 1M, aggiungi `CLAUDE_CODE_MAX_CONTEXT_TOKENS` con quella finestra sotto lo stesso blocco `env`. Claude Code presuppone 1M per ogni id non riconosciuto (vedere l'avviso nella sezione precedente). Per scegliere quando avviare la compattazione automatica, impostare `CLAUDE_CODE_AUTO_COMPACT_WINDOW`. Per fare in modo che il blocco lo scriva per te, compila** Finestra autocompatta (gettoni, opzionale)** con un numero intero superiore a 0; lo snippet copiato include quindi la variabile. Il campo inizia vuoto e richiede solo cifre; 0 viene contrassegnato e lasciato fuori dallo snippet.
 
 Fonte: `src/shared/services/claudeCliConfig.ts::buildClaudeDiscoverySettingsSnippet` (pure builder, unit-tested) reso da `ClaudeGatewayOnboardingBlock`.
 
@@ -188,13 +172,9 @@ Copia l'ID dal chip `xxxxxxxx…` nella riga di connessione della pagina del pro
 
 ## Profili (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **non dispone di file di profilo nativi** (a differenza di `~/.codex/<name>.config.toml` di Codex).
-Il meccanismo idiomatico è `CLAUDE_CONFIG_DIR`: una directory di configurazione separata per
-ogni profilo, ciascuna con i propri `settings.json`, credenziali, cronologia e cache.
+Il codice Claude ha** nessun file di profilo nativo** (a differenza di Codex di `~/.codex/<name>.config.toml`). Il meccanismo idiomatico è `CLAUDE_CONFIG_DIR` — una directory di configurazione separata per profilo, ciascuna con il proprio `settings.json`, credenziali, cronologia e cache.
 
-`omniroute setup-claude` recupera il catalogo `/v1/models` attivo e scrive un
-profilo per ogni modello in `~/.claude/profiles/<name>/settings.json`, riutilizzando
-**gli stessi nomi di `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` recupera il catalogo `/v1/models` live e scrive un profilo per modello su `~/.claude/profiles/<name>/settings.json`, riutilizzando il file** stessi nomi di `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -211,39 +191,30 @@ profilo per ogni modello in `~/.claude/profiles/<name>/settings.json`, riutilizz
 }
 ```
 
-> **Il token di autenticazione non viene mai scritto nel profilo.** Avvia con
-> `omniroute launch --profile <name>` (inietta `ANTHROPIC_AUTH_TOKEN` dal
-> contesto attivo), oppure esporta autonomamente `ANTHROPIC_AUTH_TOKEN` ed esegui
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Il token di autenticazione non viene mai scritto nel profilo.** Avvia con `omniroute launch --profile <name>` (inietta `ANTHROPIC_AUTH_TOKEN` dal contesto attivo) oppure esporta `ANTHROPIC_AUTH_TOKEN` tu stesso ed esegui `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Sincronizzazione automatica dopo il rilevamento dei modelli (facoltativa).** OmniRoute può rigenerare automaticamente gli stessi
-file `~/.claude/profiles/<name>/settings.json` ogni volta che la sincronizzazione dei modelli di un provider
-modifica il catalogo attivo, in modo che i modelli nuovi o rinominati ottengano profili senza dover rieseguire il
-comando. È **disattivata per impostazione predefinita**: attivala dalla **dashboard CLI Code** ("Sincronizzazione
-automatica dei profili CLI" → Claude Code), oppure imposta `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (rispetta anche
-`CLI_ALLOW_CONFIG_WRITES`, attivo per impostazione predefinita). Quando è abilitata, scrive soltanto i file di profilo; non
-modifica mai la configurazione Claude attiva/predefinita, l'autenticazione o `~/.claude/settings.json`.
+**Sincronizzazione automatica dopo il rilevamento del modello (attivazione).** OmniRoute può rigenerare automaticamente questi stessi file `~/.claude/profiles/<name>/settings.json` ogni volta che la sincronizzazione di un modello del provider modifica il catalogo live — in modo che i modelli new/renamed ottengano i profili senza rieseguire il comando. È** disattivato per impostazione predefinita** : cambialo da**CLI Pannello di controllo del codice** ("CLI profile auto-sync" → Claude Code), oppure imposta `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (rispetta anche `CLI_ALLOW_CONFIG_WRITES`, attivo per impostazione predefinita). Quando abilitato scrive solo file di profilo; non cambia mai la configurazione active/default Claude, l'autenticazione o `~/.claude/settings.json`.
 
-### Generazione e utilizzo dei profili
+### Generazione + utilizzando i profili
 
 ```bash
-# OmniRoute locale
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS remoto (incorpora l'URL del VPS in ogni profilo)
-omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Remote VPS (bakes the VPS URL into every profile)
+omniroute setup-claude --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Solo alcuni provider
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Scrive anche i profili per i provider CLI locali (zcode, auggie, devin-cli-agentic,
-# codex-app-server) non rilevati su questo host (ignorati per impostazione predefinita per una destinazione locale)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Anteprima senza scrivere
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Avvia un profilo
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 
@@ -277,13 +248,15 @@ richiedere flag aggiuntivi. Puoi sovrascrivere questa configurazione per una sin
 
 ### Definizioni di strumenti differiti rifiutate da Anthropic
 
-Uno `tool_addition` a metà conversazione che contiene una definizione completa dello strumento richiede `inline-tools-2026-09-15` Anthropic Quando OmniRoute invia quel blocco all'endpoint ufficiale Anthropic Messages, mantiene la beta richiesta sulla richiesta finale anche quando un operatore configura altri token beta. Questo vale anche per le connessioni compatibili che puntano direttamente all'endpoint ufficiale di Anthropic. Un riferimento a uno strumento già dichiarato nella richiesta può invece mantenere la `mid-conversation-tool-changes-2026-07-01` beta negoziata dal client, che OmniRoute inoltra solo all'endpoint ufficiale Anthropic Messages.
+Uno `tool_addition` a metà conversazione che contiene una definizione completa dello strumento richiede `inline-tools-2026-09-15` beta di Anthropic. Quando OmniRoute invia quel blocco all'endpoint ufficiale Anthropic Messages, mantiene la beta richiesta sulla richiesta finale anche quando un operatore configura altri token beta. Questo vale anche per le connessioni compatibili che puntano direttamente all'endpoint ufficiale di Anthropic. Un riferimento a uno strumento già dichiarato nella richiesta può invece mantenere la `mid-conversation-tool-changes-2026-07-01` beta negoziata dal client, che OmniRoute inoltra solo all'endpoint ufficiale Anthropic Messages.
 
 Per gli endpoint compatibili con Anthropic di terze parti, OmniRoute inoltra le beta supportate negoziate dal client tranne `mid-conversation-tool-changes-2026-07-01` e non deduce il supporto degli strumenti inline dalla richiesta. Consulta [la guida alle modifiche dello strumento a metà conversazione di Anthropic](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages) per la disponibilità e i formati supportati.
 
 **Claude Code ignora il gateway** — conferma `ANTHROPIC_BASE_URL` ha** no `/v1`** e riavviare `claude` (env viene letto una volta all'avvio). `omniroute launch` se ne occupa per te.
 
 **Il selettore `/model` è vuoto/modelli gateway mancanti** — necessita del codice Claude v2.1.219 + e `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`. Nel selettore vengono visualizzati solo i modelli `claude*` / `anthropic*` IDs ; forzare qualsiasi altro modello con `ANTHROPIC_MODEL=<id>` (questo è ciò che fanno i profili).
+
+**`⚠ Model "…" isn't recognized · context assumed to be 1m tokens`** — un avviso da Claude Code, non un errore da OmniRoute. Appare per combo e altri ID che Claude Code non conosce e la richiesta viene comunque inviata con quell'ID. Se la finestra reale del modello è inferiore a 1M, imposta `CLAUDE_CODE_MAX_CONTEXT_TOKENS` su di essa nel blocco `env` di `settings.json` e l'avviso scompare. Gli ID che iniziano con `claude-` o contengono `[1m]` hanno condizioni aggiuntive: vedere il file** Mancata corrispondenza della finestra** avvertenza sopra.
 
 **`400 Ambiguous model 'claude-…'`** — Claude Il codice invia sempre** senza prefisso** modello IDs (ad esempio `claude-opus-4-8`), quindi quando entrambi i provider Claude Code (`cc/…`) e Claude (`claude/…`) sono collegati, il bare id corrisponde a due percorsi e OmniRoute si rifiuta di indovinare. Risolvi il problema in entrambi i modi: aggiungi un ID con prefisso `ANTHROPIC_MODEL=cc/claude-opus-4-8` o attiva** Codice Claude predefinito** — l'interruttore nella pagina del provider del codice Claude oppure `OMNIROUTE_PREFER_CLAUDE_CODE_FOR_UNPREFIXED_CLAUDE_MODELS=true` (disattivato per impostazione predefinita; vedere [Ambiente](../reference/ENVIRONMENT.md) ) — che instrada invece il semplice `claude-*` IDs al codice Claude. I prefissi espliciti del provider vincono sempre. Senza nessuno dei due connessi, un ID con trattino come `claude-sonnet-4-6` corrisponde anche all'elenco di altri fornitori in forma tratteggiata (`claude-sonnet-4.6`): un fornitore attivo che lo serve riceve la richiesta. Quando diversi lo fanno, Anthropic lo ottiene se è uno di loro, altrimenti il provider che hai connesso per primo lo ottiene, con gli altri come obiettivi di failover ( [come un ID modello nudo sceglie il suo provider](../OMNIROUTE_PROVIDER_FAILOVER.md#how-a-bare-model-id-picks-its-provider) ). Le connessioni create nello stesso millisecondo mantengono l'ordine del catalogo.
 

@@ -101,7 +101,7 @@ go huathoibríoch, gan aon lipéad.
 ### Réamh-scaoileadh
 
 - [ ] Déantar gach PRs atá dírithe ar an scaoileadh seo a chumasc le `release/vX.Y.0`
-- [ ] Dúntar gach mír oscailte Linear/issue don leagan seo nó brútar chuig an gcéad chloch mhíle eile iad
+- [ ] Dúntar gach mír oscailte Linear/issue don leagan seo nó brú chuig an gcéad chloch mhíle eile
 - [ ] glas CI ar bhrainse `release/vX.Y.0`
 - [ ] Níl marcóirí `TODO(release)` sa chód: `grep -r "TODO(release)" src/ open-sse/`
 - [ ] buníomhá Docker `runtime-os` cothrom le dáta ( `cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd` faoi láthair )
@@ -158,12 +158,12 @@ Ní mór formáid `type(scope): subject` a leanúint le gach gealltanas atá fao
 
 **Scóip bhailí:** `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker` `authz` `ci`, `mcp`, `a2a`, `memory`, `skills`, `cloud-agent`, `guardrails`, `compression`, `auto-combo`, `resilience`, `providers`, `translator`, `domain` `executors`
 
-Athruithe briste: cuir buntásc `BREAKING CHANGE:` nó `!` tar éis an scóip (m.sh. `feat(api)!: drop /v0`).
+Athruithe briste: cuir buntásc `BREAKING CHANGE:` nó `!` tar éis an raon feidhme (m.sh. `feat(api)!: drop /v0`).
 
 ### Doiciméadúchán
 
 - [ ] pasanna `npm run check:docs-sync` (uathoibríoch trí réamhthiomantas)
-- [ ] Gabhann `npm run check:docs-all`. Leagann a bratacha `check:deprecated-versions` comhairleacha go sainráite le OmniRoute (3.6.x agus níos luaithe) agus déanann neamhaird ar dhátaí.
+- [ ] Gabhann `npm run check:docs-all`. Leagann a bratacha `check:deprecated-versions` comhairleacha go sainráite le OmniRoute (3.6.x agus níos luaithe) agus déantar neamhaird ar dhátaí.
 - [ ] `npm run check:env-doc-sync` 0 cód — ↔ `.env.example` ↔ `docs/reference/ENVIRONMENT.md` env conradh slán
 - [ ] fágann `npm run check:doc-links` 0 — gan aon tagairtí marcála síos inmheánacha briste tar éis an athstruchtúraithe
 - [ ] `docs/architecture/ARCHITECTURE.md` athbhreithnithe le haghaidh storage/runtime drift
@@ -176,7 +176,7 @@ Athruithe briste: cuir buntásc `BREAKING CHANGE:` nó `!` tar éis an scóip (m
 
 ### i18n
 
-- [ ] scoireann `npm run i18n:check` 0 staid aistriúcháin — (`.i18n-state.json`) i gcomhshioncronú leis na doiciméid foinseacha (gan aon fhoinsí sruthaithe sa mhód dian; tá comhairle ar an modh rabhaidh inghlactha le haghaidh teagmhálaithe doc an nóiméad deireanach, ach ba cheart go mbeadh sé 0 roimh chlibeáil)
+- [ ] scoireann `npm run i18n:check` 0 staid aistriúcháin — (`.i18n-state.json`) i gcomhshioncronú leis na doiciméid foinseacha (gan aon fhoinsí sruthaithe i mód dian; tá comhairle ar mhodh rabhaidh inghlactha le haghaidh teagmhálaithe doc an nóiméad deireanach, ach ba cheart go mbeadh sé 0 roimh chlibeáil)
 - [ ] Fágann `npm run i18n:check-ui-coverage` amach 0 — gach locale UI ag an urlár clúdaigh 80% nó os a chionn
 - [ ] Tuairiscíonn `npm run i18n:sync-ui:dry` 0 eochair in easnamh ar fud na 66 sprioc-ionad (gach logán seachas an fhoinse `en` )
 - [ ] Má d’athraigh foinse na ndoiciméad Béarla, rith `npm run i18n:run` (gá `OMNIROUTE_TRANSLATION_API_KEY` in `.env`) roimh chlibeáil
@@ -252,6 +252,7 @@ Déan NOT rith `npm run build` agus `npm run build:cli` ar leith ina dhiaidh sin
   - Osclaíonn GitHub Release le comhlacht changelog
   - Ceangail suiteálaithe Electron (má tógadh é)
 - [ ] Nó de láimh:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -336,34 +337,25 @@ Sula seoltar aon eisiúint ina bhfuil athruithe ar sheirbhísí leabaithe, deimh
 - [ ] Tugann `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` `403 LOCAL_ONLY` ar ais
 - [ ] Ní bhíonn `err.stack` ná conairí comhaid absalóideacha i bhfreagraí earráide ó `/api/services/*`
 
-## Seiceálacha v3.8.0+
+## v3.8.0 seiceálacha +
 
-Sula seoltar aon eisiúint v3.8.x, deimhnigh na míreanna breise seo:
+Sula seoltar aon eisiúint v3.8.x, fíoraigh na míreanna breise seo:
 
-- [ ] Tosaíonn `omniroute --tray` ar macOS (systray2 suiteáilte in `~/.omniroute/runtime/`)
-- [ ] Tosaíonn `omniroute --tray` ar Linux (teastaíonn DISPLAY; earráid shoiléir mura bhfuil sé socraithe)
-- [ ] Tosaíonn `omniroute --tray` ar Windows (PowerShell NotifyIcon, gan dénártha breise)
-- [ ] Cruthaíonn `omniroute config tray enable` iontráil uath-thosaithe; baineann díchumasú í
-- [ ] Ritheann `npm install -g omniroute@<this-version>` postinstall gan scor marfach
-- [ ] Coinníonn conair an nuashonraithe spleáchais roghnacha: ritheann `omniroute update --apply` agus an t-uath-nuashonraitheoir
-      `npm install -g … --include=optional` ionas go maireann `optionalDependencies` (better-sqlite3,
-      keytar, tls-client, agus cruach SLM llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) tar éis nuashonraithe. Teastaíonn an tsamhail tinybert ó shraith SLM ultra `modelPath` freisin,
-      a íoslódáiltear go huathoibríoch chuig `${DATA_DIR}/models/llmlingua` ar an gcéad úsáid. Ansin, déanann postinstall
-      (`scripts/build/colocateOptionals.mjs`) an t-imfhálú roghnach SLM a chomhshuí in
-      `dist/node_modules` ionas go réitíonn an t-oibrí ásc AMHÁIN de `@huggingface/transformers` ^4.2.0
-      — ní chuimsíonn an rian neamhspleách ach transformers, ní na roghanna a iompórtáiltear go dinimiciúil,
-      mar sin murach seo lódálfadh an t-oibrí llmlingua-2 in aghaidh transformers na fréimhe
-      agus theipfeadh an tsraith SLM go hoscailte gan fógra.
-- [ ] Oibríonn `omniroute status` gan `.env` (conair chomhartha CLI, aisfhillteach amháin)
-- [ ] Tugann `curl http://localhost:20128/api/shutdown` 401 ar ais (bealach atá cosanta i gcónaí)
-- [ ] Tugann `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` 401 ar ais (cosaint aisfhillteach)
-- [ ] Réitíonn am rite SQLite go `bundled` ar an gcéad rith (dénártha cuachta bailí don ardán)
-- [ ] Titeann am rite SQLite siar go `runtime` nuair a scriostar `node_modules/better-sqlite3`
-- [ ] Comhbhrúann scagaire cliste MCP fíor-aschur `playwright-mcp browser_snapshot` (laghdú ≥50%)
-- [ ] Is féidir gach ceann de na 10 gcomhad `skills/omniroute*/SKILL.md` a fháil go poiblí trí URL amh GitHub
-- [ ] Taispeánann an draoi ionduchtaithe céim turais na sraithe "Conas a Oibríonn Sé" ar shocrú úr
-- [ ] Taispeánann giuirléid chumhdaigh na sraithe ar an deais bhaile comhairimh chumraithe/ghníomhacha
+- [ ] buataisí `omniroute --tray` ar macOS (systray2 suiteáilte i `~/.omniroute/runtime/`)
+- [ ] buataisí `omniroute --tray` ar Linux (gá DISPLAY; earráid galánta mura bhfuil sé socraithe)
+- [ ] `omniroute --tray` ar Windows (PowerShell NotifyIcon, gan aon dénártha breise)
+- [ ] cruthaíonn `omniroute config tray enable` iontráil autostart; díchumasaigh baintear é
+- [ ] Ritheann `npm install -g omniroute@<this-version>` postinstall gan scoir marfach
+- [ ] Coinníonn cosán nuashonraithe deps roghnacha: ritheann `omniroute update --apply` agus an t-uath-nuashonraí `npm install -g … --include=optional` ionas go maireann `optionalDependencies` (better-sqlite3, keytar, agus an llmllingua SLM stack: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) nuashonrú. Teastaíonn an tsamhail tinybert freisin don tsraith ultra `modelPath` SLM, a íoslódálann go huathoibríoch go `${DATA_DIR}/models/llmlingua` ar an gcéad úsáid. Ansin déanann Postinstall (`scripts/build/colocateOptionals.mjs`) an dúnadh roghnach SLM a chomhlonnú isteach i `dist/node_modules` agus mar sin réitíonn an t-oibrí cás SINGLE `@huggingface/transformers` ^4.3.2 — na cuachtaí rian aonair ach claochladáin, ní na roghanna a allmhairítear go dinimiciúil, mar sin gan é seo lódálfadh an t-oibrí llmlingua-2 i gcoinne claochladáin an fhréamhaigh agus theipfeadh ar an tsraith SLM go ciúin.
+- [ ] oibríonn `omniroute status` gan `.env` (conair chomhartha CLI, loopback amháin)
+- [ ] Filleann `curl http://localhost:20128/api/shutdown` 401 (bealach cosanta i gcónaí)
+- [ ] Filleann `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` 401 (garda lúb siar)
+- [ ] Réitíonn SQLite runtime go `bundled` ar an gcéad rith (dénártha cuachta bailí don ardán)
+- [ ] Titeann am rite SQLite ar ais go `runtime` nuair a scriostar `node_modules/better-sqlite3`
+- [ ] Comhbhrúíonn scagaire cliste MCP aschur fíor `playwright-mcp browser_snapshot` (laghdú ≥ 50%)
+- [ ] Is féidir na 10 gcomhad `skills/omniroute*/SKILL.md` go léir a fháil go poiblí trí amh GitHub URL
+- [ ] Taispeánann an draoi bordála céim turas sraithe "Conas a Oibríonn sé" ar shocrú úr
+- [ ] Taispeánann giuirléid clúdaigh sraithe an phainéil baile comhaireamh configured/active
 
 ---
 

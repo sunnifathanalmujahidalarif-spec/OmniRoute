@@ -14,12 +14,12 @@ Popüler açık kaynaklı AI yönlendiricileriyle nesnel özellik karşılaştı
 | **Ücretsiz erişime sahip sağlayıcılar**                   |           **78 ücretsiz erişimle**           |      n/a      |       geçiş       |    n/a    |
 | **Kendi kendine barındırılabilir**                        |                      ✅                      |      ✅       |        ❌         | ⚠ ödendi  |
 | **OAuth katalog girişleri**                               |                    **23**                    |     kısmi     |        ❌         |    ❌     |
-| **Otomatik geri dönüş kombinasyonları**                   |               **22 strateji**                | öncelik bazlı |  katman tabanlı   | ağırlıklı |
+| **Otomatik geri dönüş kombinasyonları**                   |               **22 strateji**                | öncelik bazlı |   katman bazlı    | ağırlıklı |
 | **Füzyon (paralel panel + yargıç sentezi)**               |                      ✅                      |      ❌       |        ❌         |    ❌     |
 | **Katman 1/2/3 geri dönüşü (abonelik → ucuz → ücretsiz)** |                   ✅ + UI                    |    manuel     |        n/a        |  manuel   |
 | **Jeton sıkıştırması**                                    | 12 motorlu yığın (RTK + Caveman + LLMLingua) |    hiçbiri    |      hiçbiri      |  hiçbiri  |
 | **Çok modlu nesil (speech/music/video)**                  |                      ✅                      |      ❌       |       geçiş       |    ❌     |
-| **Yerleşik MCP sunucusu**                                 |            ✅ 110 araç, 33 kapsam            |      ❌       |        ❌         |    ❌     |
+| **Yerleşik MCP sunucusu**                                 |      Anahtar başına kapsamlara sahip ✅      |      ❌       |        ❌         |    ❌     |
 | **A2A protokolü**                                         |               ✅ 6 becerileri                |      ❌       |        ❌         |    ❌     |
 | **Bellek (FTS5 + vektörü)**                               |                      ✅                      |      ❌       |        ❌         |    ❌     |
 | **Korkuluklar (PII, enjeksiyon, görüş)**                  |                      ✅                      |     kısmi     |        ❌         | ✅ ödendi |

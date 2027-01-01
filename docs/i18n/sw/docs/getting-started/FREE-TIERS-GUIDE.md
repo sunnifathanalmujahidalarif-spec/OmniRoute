@@ -45,8 +45,8 @@ Watoa huduma hawa hutoa ruzuku za kujisajili au mikopo ya ofa, kulingana na sher
 
 Watoa huduma hawa wana** viwango vya bure** na mipaka maalum:
 
-| Mtoa huduma                   | Kikomo cha Bure                                                                             | Mifano                                | Bora Kwa |
-| ----------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------- | -------- |
+| Mtoa huduma                   | Kikomo cha Bure                                                                             | Bora Kwa                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------- |
 | **GitHub Mifano**             | Makadirio ya bwawa lililoshirikiwa yaliyokaguliwa ~ 18M tokens/month                        | Tathmini pana ya mfano                |
 | **Uso wa Kukumbatiana**       | Dimbwi ndogo linalorudiwa kila mwezi                                                        | Majaribio na aina mbalimbali za mfano |
 | **OpenRouter mifano ya bure** | Dimbwi la ombi lililoshirikiwa; hiari ya kuongeza mara moja huongeza posho ya mara kwa mara | Katalogi pana ya kurudi nyuma         |

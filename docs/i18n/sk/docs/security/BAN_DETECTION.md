@@ -59,7 +59,9 @@ Poznámka: bežné prechodné frázy ako**`rate limit`** / `429` sú spracované
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,27 +72,19 @@ upstream error response
 ```
 
 - Zápas je a** podreťazec bez rozlišovania malých a veľkých písmen** hľadať v odpovedi** telo** (`isAccountDeactivated`, `accountFallback.ts`).
-- Trvalá terminácia `banned` sa spustí na tele zakázaného signálu pri akomkoľvek stave HTTP** okrem 408, 429 a 5xx** (prechodný stav, ktorý uvádza iba zákazovú frázu, nie je zákazom), cez `markAccountUnavailable` → `checkFallbackError`. Tým užším**`deactivated`** štítok (`isActive=false` keď pripojenie nemá žiadne náhradné kľúče API ) je zapísaný vloženou cestou `chatCore.ts`**HTTP 401/403** (klasifikované cez `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Všimnite si, že cesta `markAccountUnavailable()` zapisuje _iný_ stav terminálu —**`expired`** — pre rovnaký signál `ACCOUNT_DEACTIVATED` (cez `resolveTerminalConnectionStatus`), takže rovnaký zákaz sa môže objaviť ako `deactivated` alebo `expired` v závislosti od toho, ktorá cesta spracovala odpoveď. (Starší komentár kódu hovorí „keď telo 401 obsahuje tieto reťazce“ — čo podhodnocuje aktuálne správanie.)
+- A** vstavaný** kľúčové slovo sa počíta iba vo vlastných slovách poskytovateľa. Stránka HTML pochádza zo servera proxy alebo CDN pred poskytovateľom, takže nejde o verdikt. Kľúčové slovo, ktoré sa chyba opakuje iba medzi úvodzovkami (`Unknown value: '...'`), tiež nie je jedno.** Vlastné** kľúčové slová nemajú žiadnu výnimku.
+- Trvalá terminácia `banned` sa spustí na tele zakázaného signálu pri akomkoľvek stave HTTP** okrem 408, 429 a 5xx** (prechodný stav, ktorý uvádza iba zákazovú frázu, nie je zákazom), cez `markAccountUnavailable` → `checkFallbackError`. Tým užším**`deactivated`** štítok je napísaný vloženou cestou `chatCore.ts`**HTTP 401/403** (klasifikované cez `classifyProviderError` → `ACCOUNT_DEACTIVATED`), keď pripojenie nemá žiadne náhradné klávesy API a nastavenie vyššie ho vypne. Keď je nastavenie vypnuté alebo mimo jeho rozsahu, táto cesta zapíše `banned` a ponechá `isActive` tak, ako je. Všimnite si, že cesta `markAccountUnavailable()` zapisuje _iný_ stav terminálu —**`expired`** — pre rovnaký signál `ACCOUNT_DEACTIVATED` (cez `resolveTerminalConnectionStatus`), takže rovnaký zákaz sa môže objaviť ako `deactivated` alebo `expired` v závislosti od toho, ktorá cesta spracovala odpoveď. (Starší komentár kódu hovorí, že „keď telo 401 obsahuje tieto reťazce“ —, čo podhodnocuje aktuálne správanie.)
 - Pripojenie `banned` je vylúčené z výberu všade, kde sú filtrované terminálové stavy (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Rozsah — ktorí poskytovatelia sa kontrolujú
+## Rozsah —, ktorí poskytovatelia sú kontrolovaní
 
-**Všetci poskytovatelia.** Kontrola prebieha vo všeobecnom mechanizme spracovania
-chýb, ktorým prechádza každá neúspešná požiadavka na upstream — **nie je**
-obmedzená na scrapery OAuth/predplatného. Výsledný koncový stav sa vzťahuje na
-**pripojenie**, nie na poskytovateľa.
+**Všetci poskytovatelia.** Kontrola prebieha vo všeobecnom kanáli na spracovanie chýb, že každá neúspešná požiadavka proti prúdu prechádza cez —.** nie** gate to OAuth/subscription scrapers. Výsledný koncový stav je per** spojenie** , nie na poskytovateľa.
 
-Vstavané _reťazce_ sú však zamerané na poskytovateľov predplatného/OAuth, pri
-ktorých existuje reálne riziko zablokovania (ChatGPT Web Codex, Claude Web, Codex,
-Muse Spark, Antigravity). Poskytovateľ s API kľúčom aktivuje detektor iba vtedy,
-ak telo jeho chyby doslova obsahuje jeden z podreťazcov.
+To znamená, že vstavané _strings_ sú orientované na poskytovateľov subscription/OAuth so skutočným rizikom zákazu (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). Poskytovateľ kľúča API spustí detektor iba vtedy, ak jeho chybové telo doslova obsahuje jeden z podreťazcov.
 
-`autoDisableBannedScope` (`all` | `subscription`, predvolené `all`) určuje, či
-zhoda zároveň nastaví `isActive=false`. `subscription` znamená prístupy založené
-na prihlásení (platené predplatné a bezplatné účty vrátane relácií s webovými
-cookies). Pre predplatené API kľúče sa naďalej zaznamená `testStatus=banned`, ale
-zostanú v smerovacom poole. Trvalým riešením je prepis na úrovni jednotlivých
-poskytovateľov a účtov; globálny enum je prvá verzia.
+`autoDisableBannedScope` (`all` | `subscription`, predvolené `all`) riadi, či zhoda prevráti aj `isActive=false`. `subscription` znamená miesta v štýle prihlásenia (platené predplatné a bezplatné účty vrátane relácií webových súborov cookie). Stále zaznamenáva `testStatus=banned` pre predplatené kľúče API, ale ponecháva ich v smerovacej oblasti. Odolný dizajn je nahradený podľa jednotlivých poskytovateľov a účtov; globálny enum je prvým rezom.
+
+Pri vypnutom `autoDisableBannedAccounts` (predvolené nastavenie) alebo mimo rozsahu si odmietnutý účet ponecháva `isActive=true`. Stále nezaznamenáva žiadnu návštevnosť, pretože samotný stav `banned` ho vylučuje z výberu a pravidelný test poverenia ho preskočí: úspešný test poverení nepreukáže, že nadradený podnik zrušil odmietnutie. Úlohy na pozadí, ktoré samy o sebe volajú upstream (synchronizácia modelu, kontrola stavu modelu, pingy a prebudenia kvóty, resetovanie kreditov, denné prihlásenie) tiež preskočia účet `banned`. Obnovenie tokenu, neúspešný test pripojenia alebo nový cooldown nenahradia stav `banned` účtu, ktorý zostal zapnutý.
 
 ## Vlastné kľúčové slová zablokovania
 
@@ -116,24 +110,13 @@ pridajte presné znenie.
 
 ## Obnovenie označeného pripojenia
 
-Koncové stavy `banned` / `deactivated` sa **nikdy automaticky neobnovia** (sú
-vylúčené z cyklu proaktívneho obnovenia — samostatne sa obnovia iba lehoty
-ochladenia stavu `unavailable`). Operátor ich musí explicitne vymazať:
+Stavy terminálu `banned` / `deactivated`** nikdy automatické obnovenie** (sú vylúčení z proaktívneho obnovenia — iba `unavailable` cooldowny sa obnovia samé). Operátor ich musí explicitne vymazať:
 
-1. **Znova otestujte pripojenie** — akcia **Test** na ovládacom paneli
-   (`POST /api/providers/{id}/test`); úspešná kontrola nastaví `testStatus` späť
-   na `active` a vymaže chybové polia.
-2. **Znova sa autentifikujte/upravte prihlasovacie údaje** — pri poskytovateľoch
-   OAuth zopakujte proces prihlásenia/obnovenia; trasy na vytvorenie/import
-   poskytovateľa nastavia `isActive = true`.
-3. **Znova povoľte pripojenie** — ak automatické zakázanie nastavilo
-   `isActive = false` (rozsah `all` alebo `subscription` pri pripojení typu
-   OAuth/cookie/session), po oprave účtu ho znova zapnite.
+1. **Znovu otestujte pripojenie** — prístrojovú dosku** Test** akcia (`POST /api/providers/{id}/test`); úspešná sonda resetuje `testStatus` na `active` a vymaže chybové polia.
+2. **Znova overte/upravte poverenia** — pre poskytovateľov OAuth, prihláste sa znova; pre poskytovateľov kľúčov API uložte nový kľúč. create/import trasy poskytovateľa sú nastavené `isActive = true`. Samotné obnovenie tokenu nevymaže účet, ktorý zostal zapnutý.
+3. **Znovu povoľte pripojenie** — ak automaticky deaktivujete nastavenie `isActive = false` (rozsah `all` alebo `subscription` pre pripojenie OAuth/cookie/session ), po oprave účtu ho znova zapnite. Ak účet zostal zapnutý, vypnite ho a znova zapnite. V každom prípade môže nasledujúci pravidelný test poverení vymazať stav, s výnimkou účtov Kimi Coding, ktorých odmietnutia nevymaže žiadny test pripojenia.
 
-Samostatné tlačidlo „vymazať príznak zablokovania“ neexistuje — obnovenie sa
-vykonáva opätovným testovaním, autentifikáciou alebo povolením, v súlade so
-všeobecným pravidlom koncového stavu v dokumente
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Neexistuje žiadne samostatné tlačidlo „vymazať príznak zákazu“ — obnova je re-test, re-auth, alebo re-povoliť, čo zodpovedá všeobecnému pravidlu terminálového stavu v [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
 
 ## Izolácia kontrol (test všetkých modelov)
 

@@ -81,7 +81,7 @@ Fihirisa: `expires_at`, `provider`, `model`, `created_at`. ana adana `expires_at
 
 Ana kunna sake kunnawa lokacin da `requiresReasoningReplay(provider, model)` ta dawo `true`. Aikin yana duba lissafin biyu a cikin `open-sse/services/reasoningCache.ts`.
 
-**Mai ba da IDs (daidai daidai, yanayin rashin fahimta):**
+**Mai ba da IDs (daidai daidai, yanayin rashin jin daɗi):**
 
 - `deepseek`
 - `opencode-go`
@@ -104,7 +104,8 @@ Ana kunna sake kunnawa lokacin da `requiresReasoningReplay(provider, model)` ta 
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 keep_thinking; `-nothink` bambance-bambancen zama ware)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -162,6 +163,7 @@ Cache yana fallasa maki biyu na ƙarshe a ƙarƙashin `src/app/api/cache/reasoni
 - **Babu dalili, babu cache:** `cacheReasoningFromAssistantMessage` yana dawo da `0` lokacin da saƙon mataimakin ba shi da filin `reasoning_content` / `reasoning`, don haka martanin da ba a yi tunani ba bai biya komai ba.
 - **Rubutun kuma an gated:** duka wuraren kira a cikin `chatCore.ts` (marasa yawo da yawo) suna kiran `cacheReasoningFromAssistantMessage()` kawai lokacin da `requiresReasoningReplay(provider, model)` yake `true` — iri ɗaya ne ke tantance bayanan gefen karantawa. Shigar da ba ta taɓa mai ba da maimaitawa ba ta daina biyan kuɗi don rubutawa, sabuntawar fihirisa, da try/catch akan kowane martani mai ɗaukar hankali.
 - **Masu ba da ƙayyadaddun ayyuka:** Lokacin da `requiresReasoningReplay` shine `false` kuma tsarin manufa shine OpenAI, mai fassara** tsiri** Duk wani filin `reasoning_content` daga saƙonnin masu fita — OpenAI Ƙarshen Taɗi baya karɓa.
+- **Qwen4 tanadin damammaki:** Tsohuwar `preserve_thinking` ta Qwen4 tana kunne, kuma NVIDIA/Inferway ta karɓi `reasoning_content` da aka mayar da martani akan jujjuyawar kayan aikin biyo baya. Waɗannan samfuran suna kiyaye client/translated na gaske ko ƙwaƙƙwaran tunani akan tarihin kayan aiki na OpenAI-format kuma suna sake kunna tunanin cache akan tarihin kayan aikin Claude-manufa, yayin da bambance-bambancen `-nothink` ke kasancewa ba tare da tsauraran runduna ba suna karɓar madaidaicin madaidaicin wuri akan ɓoyayyen ɓoye don kowane tsarin manufa.
 
 ## Muse Opaque-Mallakar Dalili
 

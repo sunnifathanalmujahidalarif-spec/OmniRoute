@@ -8,7 +8,7 @@ OmniRoute integroituu kolmeen CLI työkaluluokkaan, jotka on jaettu kolmelle omi
 
 | Sivu            | Reitti                  | Käsite                                                                              | Laskea          |
 | --------------- | ----------------------- | ----------------------------------------------------------------------------------- | --------------- |
-| **CLI -koodit** | `/dashboard/cli-code`   | Koodaustyökalut, joita osoitat OmniRoute (asiakas → CLI → OmniRoute → Provider)     | 26              |
+| **CLI -koodit** | `/dashboard/cli-code`   | Koodaustyökalut, joita osoitat OmniRoute (asiakas → CLI → OmniRoute → Provider)     | 25              |
 | **CLI Agentit** | `/dashboard/cli-agents` | Autonomiset agentit, joita osoitat OmniRoute (sama virtaus, laajempi soveltamisala) | 11              |
 | **ACP Agentit** | `/dashboard/acp-agents` | CLIs että OmniRoute syntyy taustaohjelmaksi stdio/ACP kautta (käänteinen virtaus)   | katso rekisteri |
 
@@ -105,14 +105,14 @@ rajapinnalle ilman muita lisätty kohde aiheuttaa testikokonaisuuden epäonnistu
 
 ---
 
-## 1. CLI Coden katalogi (28 työkalua)
+## 1. CLI Coden katalogi (30 työkalua)
 
 Kaikki työkalut, jotka näkyvät `/dashboard/cli-code`. Ne, joissa on `baseUrlSupport: none` on kytketty MITM tai manuaalisen oppaan kautta mukautetun URL sijasta:
 
 | id              | nimi                            | myyjä                    | baseUrlSupport | configType           | acpSpawnable |
 | --------------- | ------------------------------- | ------------------------ | -------------- | -------------------- | ------------ |
 | claude          | Claude koodi                    | Anthropic                | koko           | env                  | totta        |
-| koodeksi        | OpenAI Codex CLI                | OpenAI                   | koko           | mukautettu           | totta        |
+| Codex           | OpenAI Codex CLI                | OpenAI                   | koko           | mukautettu           | totta        |
 | zcode           | ZCode (GLM -koodaussuunnitelma) | Z.ai                     | ei yhtään      | mukautettu           | väärä        |
 | cline           | Cline                           | OSS (entinen Claude Dev) | koko           | mukautettu           | totta        |
 | kilo            | Kilo koodi                      | Kilo-Org                 | koko           | mukautettu           | väärä        |
@@ -133,6 +133,8 @@ Kaikki työkalut, jotka näkyvät `/dashboard/cli-code`. Ne, joissa on `baseUrlS
 | murskata        | Murskata                        | OSS (viehätys)           | koko           | mukautettu           | väärä        |
 | qwen            | Qwen koodi                      | Alibaba                  | koko           | opas                 | totta        |
 | openclaude      | OpenClaude                      | Gitlawb (OSS)            | koko           | opas                 | väärä        |
+| atomikoodi      | AtomCode                        | AtomGit (OSS)            | koko           | opas                 | väärä        |
+| mistral-vibe    | Mistral Vibe CLI                | Mistral AI               | koko           | mukautettu           | totta        |
 | zed             | Zed                             | Zed Industries           | koko           | opas                 | väärä        |
 | kohdistin       | Cursor                          | Mikä tahansa pallo       | ei yhtään      | opas                 | väärä        |
 | antigravitaatio | Antigravity                     | Google                   | ei yhtään      | mitm                 | väärä        |
@@ -141,6 +143,7 @@ Kaikki työkalut, jotka näkyvät `/dashboard/cli-code`. Ne, joissa on `baseUrlS
 | mukautettu      | Mukautettu CLI                  | —                        | koko           | räätälöity rakentaja | väärä        |
 
 Työkaluissa, joissa on `baseUrlSupport: "partial"` kojelautakortissa on merkki "⚠ Base URL parcial".
+
 ---
 
 ## 2. CLI Agents Catalog (11 työkalua)
@@ -724,7 +727,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` ovat API-ensimmäisiä ja toimivat siksi aktiivista paikallista tai etäkontekstia vastaan. Tunnistetietojen syötteen tulee käyttää `--credential-stdin` tai `--credential-env`; `--dry-run --json` raportoi vain redaktoidut presence/shape. `providers available` lukee OmniRoute -luettelon; `providers list/test/test-all/validate` säilyttää paikallisen SQLite käyttäytymisensä eivätkä vaadi palvelimen olevan käynnissä.
+`providers add/import/auth/edit/remove` ovat API-ensimmäisiä ja toimivat siksi aktiivista paikallista tai etäkontekstia vastaan. Tunnistetietojen syötteen tulee käyttää `--credential-stdin` tai `--credential-env`; `--dry-run --json` raportoi vain redaktoidut presence/shape. `providers available` lukee OmniRoute -luettelon; `providers list/test/test-all/validate` lukee tämän koneen tietokantaa eivätkä vaadi palvelimen olevan käynnissä. Etäpalvelimen osalta katso [Komennot, jotka jäävät koneellesi](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Jos haluat mukautetun OpenAI- tai Anthropic-yhteensopivan solmun, liitä valtuustiedot solmuun ID, jonka `omniroute nodes add` palauttaa käyttämällä `omniroute keys add "$NODE_ID" --stdin`. Tämä vaatii käynnissä olevan palvelimen ja hallinnan todennuksen aktiiviselle kontekstille. CLI käyttää `POST /api/providers`, joka vahvistaa solmun ja kopioi sen päätepisteen asetukset yhteyteen. Puuttuva solmu, valtuutusvirhe tai palvelin ei ole käytettävissä, palauttaa virheilmoituksen luomatta paikallista varatunnistetietoa.
 

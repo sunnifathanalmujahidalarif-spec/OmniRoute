@@ -57,15 +57,15 @@ Kojelauta ei koskaan peitä tervettä olemassa olevaa `~/.codex/auth.json` —, 
 
 ### Tilin käyttö ja hyvitykset
 
-Avata** Käyttö → Provider Limits** nähdäksesi kirjautuneen Codex App Server -tilin käyttöikkunat, maksetun luottosaldon ja pankin palautushyvitykset, kun Codex tarjoaa ne. Tämä toimii myös Codex yhteyksissä, jotka on erikseen määritetty käyttämään App Server -siirtoa. Nollaa App Server -tilin käyttörajat kirjautumalla sisään kojelautaan ja valitsemalla ja vahvistamalla talletettu luotto luottovalitsimessa. API asiakkaat tarvitsevat hallintatiedot pankkilainojen luetteloimiseksi tai lunastamiseksi. App Server -versiot tai tilit, jotka jättävät pois nollausluottotiedot, voivat näyttää määrän ilman nollausta.
+Avata** Käyttö → Provider Limits** nähdäksesi kirjautuneen Codex App Server -tilin käyttöikkunat, maksetun luottosaldon ja pankin palautushyvitykset, kun Codex tarjoaa ne. Tämä toimii myös Codex yhteyksissä, jotka on erikseen määritetty käyttämään App Server -siirtoa. Nollaa App Server -tilin käyttörajat kirjautumalla sisään hallintapaneeliin ja valitsemalla ja vahvistamalla talletettu luotto luottovalitsimessa. API asiakkaat tarvitsevat hallintatunnuksen pankkilainojen listaamiseen tai lunastamiseen. Sovelluspalvelinversiot tai tilit, jotka jättävät pois nollausluottotiedot, voivat näyttää määrän ilman nollausta.
 
-Vahvistettu nollaus ei tyhjennä oletusarvoisesti OmniRoute paikallista kiintiön jäähtymistä yhteydelle: jäähdytys päättyy. Ota `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` -ominaisuuslippu käyttöön sen tyhjentämiseksi ja yhteyden Codex -kiintiöperhemallin lukitus heti, kun uusi lukema samasta demonista ja tilistä ilmoittaa, että tavallinen käyttö on jälleen sallittua.
+Vahvistettu nollaus ei tyhjennä oletusarvoisesti OmniRoute paikallista kiintiön jäähtymistä yhteyteen: jäähdytys päättyy. Ota `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` -ominaisuuslippu käyttöön sen tyhjentämiseksi ja yhteyden Codex -kiintiöperhemallin lukitus heti, kun uusi lukema samasta demonista ja tilistä ilmoittaa, että tavallinen käyttö on jälleen sallittua.
 
 ### Pysyvä tila
 
 Lähetä `persistent_mode: true` (tai `reasoning.effort: "persistent"`) osoitteeseen `POST /v1/responses`, jotta käännös kestää jopa 24 tuntia. Sovelluspalvelimessa on oltava Codex CLI 0.178.0 tai uudempi, sen on oltava kirjautuneena sisään ja lueteltava `persistent` mallin tukemien toimintojen joukossa. Muutoin pyyntö epäonnistuu `persistent_*` virhekoodilla ennen vuoron alkamista.
 
-Jos pyyntö ei ole suoratoistopyyntö, lisää `background: true` saadaksesi vastaustunnuksen takaisin turnin jatkuessa. Käytä tätä tunnusta lukeaksesi tilan, peruuttaaksesi käännöksen tai ohjataksesi sitä. Katso [Tausta ja Pysyvät vastaukset](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Lähetä pyyntö `stream: true`:lla. Ei-suoratoistopyyntö `background: true` llä epäonnistuu 502:lla käännöksen jatkuessa, eikä käynnissä olevaa käännettä voida vielä lukea, peruuttaa tai ohjata id:llä. Katso [Tausta ja Pysyvät vastaukset](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Käyttöönottoskenaariot
 

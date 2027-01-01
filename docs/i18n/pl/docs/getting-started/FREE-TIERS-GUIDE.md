@@ -45,8 +45,8 @@ Dostawcy ci oferują dotacje rejestracyjne lub kredyty promocyjne, z zastrzeżen
 
 Ci dostawcy mają** darmowe poziomy** z określonymi limitami:
 
-| Dostawca                      | Bezpłatny limit                                                                                       | Modele                                   | Najlepsze dla |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- | ------------- |
+| Dostawca                      | Bezpłatny limit                                                                                       | Najlepsze dla                            |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | **modele GitHub**             | Zbadane szacunki wspólnej puli ~ 18M tokens/month                                                     | Szeroka ocena modelu                     |
 | **Przytulanie Twarzy**        | Mała, cykliczna miesięczna pula                                                                       | Eksperymenty i różnorodność modeli       |
 | **darmowe modele OpenRouter** | Wspólna pula ograniczona żądaniami; opcjonalne jednorazowe doładowanie zwiększa świadczenie cykliczne | Szeroki katalog zastępczy                |

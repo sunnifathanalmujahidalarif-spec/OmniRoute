@@ -251,6 +251,7 @@ Fanya NOT endesha `npm run build` ikifuatiwa na `npm run build:cli` tofauti ya k
   - Hufungua Toleo GitHub kwa kubadilisha logi
   - Huambatisha visakinishi vya Electron (ikiwa vimejengwa)
 - [ ] Au kwa mikono:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ Kabla ya kutoa toleo lolote linalojumuisha mabadiliko ya huduma zilizopachikwa, 
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` inarudisha `403 LOCAL_ONLY`
 - [ ] Majibu ya hitilafu kutoka `/api/services/*` hayana `err.stack` wala njia kamili za faili
 
-## Ukaguzi wa v3.8.0+
+## v3.8.0 hundi +
 
-Kabla ya kutoa toleo lolote la v3.8.x, thibitisha vipengele hivi vya ziada:
+Kabla ya kusafirisha toleo lolote la v3.8.x, thibitisha vipengee hivi vya ziada:
 
-- [ ] `omniroute --tray` inaanza kwenye macOS (systray2 imesakinishwa ndani ya `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` inaanza kwenye Linux (inahitaji DISPLAY; hitilafu inayoshughulikiwa vizuri ikiwa haijawekwa)
-- [ ] `omniroute --tray` inaanza kwenye Windows (PowerShell NotifyIcon, bila faili-tekelezi za ziada)
-- [ ] `omniroute config tray enable` inaunda ingizo la kuanza kiotomatiki; kuzima kunaliondoa
-- [ ] `npm install -g omniroute@<this-version>` inaendesha postinstall bila kutoka kwa hitilafu mbaya
-- [ ] Njia ya kusasisha huhifadhi vitegemezi vya hiari: `omniroute update --apply` na kisasishaji kiotomatiki
-      huendesha `npm install -g … --include=optional` ili `optionalDependencies` (better-sqlite3,
-      keytar, tls-client, na mkusanyiko wa SLM wa llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) vibaki baada ya sasisho. Kiwango cha SLM cha ultra `modelPath` pia kinahitaji
-      modeli ya tinybert, inayopakuliwa kiotomatiki hadi `${DATA_DIR}/models/llmlingua` inapotumiwa kwa mara ya kwanza. Kisha postinstall
-      (`scripts/build/colocateOptionals.mjs`) huweka pamoja mnyororo wa vitegemezi vya hiari vya SLM ndani ya
-      `dist/node_modules` ili worker itatue mfano MMOJA wa `@huggingface/transformers` ^4.2.0
-      — trace ya pekee hufungasha transformers pekee, wala si vitegemezi vya hiari vinavyoingizwa kwa njia inayobadilika,
-      kwa hivyo bila hili worker ingepakia llmlingua-2 dhidi ya transformers ya mzizi
-      na kiwango cha SLM kingeshindwa kimyakimya huku kikiruhusu mwendelezo.
-- [ ] `omniroute status` inafanya kazi bila `.env` (njia ya tokeni ya CLI, loopback pekee)
-- [ ] `curl http://localhost:20128/api/shutdown` inarudisha 401 (njia inayolindwa kila wakati)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` inarudisha 401 (ulinzi wa loopback)
-- [ ] Muda-tekelezi wa SQLite unatambuliwa kuwa `bundled` wakati wa uendeshaji wa kwanza (faili-tekelezi iliyofungashwa ni halali kwa jukwaa)
-- [ ] Muda-tekelezi wa SQLite unarudi kutumia `runtime` wakati `node_modules/better-sqlite3` inapofutwa
-- [ ] Kichujio mahiri cha MCP kinabana matokeo halisi ya `playwright-mcp browser_snapshot` (upunguzaji wa ≥50%)
-- [ ] Faili zote 10 za `skills/omniroute*/SKILL.md` zinaweza kufikiwa na umma kupitia URL ghafi ya GitHub
-- [ ] Mchawi wa utambulishaji unaonyesha hatua ya ziara ya viwango ya "Jinsi Inavyofanya Kazi" wakati wa usanidi mpya
-- [ ] Wijeti ya ufikiaji wa viwango kwenye dashibodi kuu inaonyesha idadi iliyosanidiwa/inayotumika
+- [ ] `omniroute --tray` buti kwenye macOS (systray2 imewekwa kwenye `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` buti kwenye Linux (inahitaji DISPLAY; hitilafu nzuri ikiwa haijawekwa)
+- [ ] `omniroute --tray` buti kwenye Windows (PowerShell NotifyIcon, hakuna jozi za ziada)
+- [ ] `omniroute config tray enable` inaunda kiingilio cha kuanza kiotomatiki; Disable huiondoa
+- [ ] `npm install -g omniroute@<this-version>` huendesha kusakinisha bila kutoka kwa njia mbaya
+- [ ] Njia ya kusasisha huweka deps za hiari: `omniroute update --apply` na kiboreshaji kiotomatiki huendesha `npm install -g … --include=optional` hivyo `optionalDependencies` (better-sqlite3, keytar, na safu ya llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) kunusurika kwenye sasisho. Kiwango cha juu `modelPath` SLM pia kinahitaji muundo wa tinybert, kupakuliwa kiotomatiki hadi `${DATA_DIR}/models/llmlingua` kwa matumizi ya kwanza. Baada ya kusakinisha (`scripts/build/colocateOptionals.mjs`) kisha inaweka pamoja kufungwa kwa SLM kwa hiari katika `dist/node_modules` ili mfanyakazi asuluhishe SINGLE `@huggingface/transformers` ^4.3.2 mfano — ufuatiliaji unaojitegemea hukusanya vibadilishaji vibadilishaji pekee, si hiari zilizoletwa kwa nguvu, kwa hivyo bila hii mfanyakazi angepakia llmlingua-2 dhidi ya SLM kizito.
+- [ ] `omniroute status` inafanya kazi bila `.env` (CLI token njia, loopback tu)
+- [ ] `curl http://localhost:20128/api/shutdown` inarudisha 401 (njia iliyolindwa kila wakati)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` inarudisha 401 (mlinzi wa kitanzi)
+- [ ] SQLite runtime inatatua kuwa `bundled` inapoendeshwa kwanza (bundled binary halali kwa jukwaa)
+- [ ] SQLite runtime inarudi kwa `runtime` `node_modules/better-sqlite3` inapofutwa
+- [ ] Kichujio cha Smart MCP kinabana pato halisi la `playwright-mcp browser_snapshot` (≥ 50% kupunguza)
+- [ ] Faili zote 10 `skills/omniroute*/SKILL.md` zinaweza kupatikana kwa umma kupitia URLGitHub ghafi
+- [ ] Mchawi wa kuabiri huonyesha hatua ya ziara ya "Jinsi Inavyofanya Kazi" kwenye usanidi mpya
+- [ ] Wijeti ya chanjo ya kiwango cha dashibodi ya nyumbani inaonyesha hesabu za configured/active
 
 ---
 

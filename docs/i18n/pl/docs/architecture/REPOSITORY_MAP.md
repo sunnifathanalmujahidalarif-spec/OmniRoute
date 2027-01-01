@@ -75,7 +75,7 @@ Wszystkie śledzone pliki w katalogu głównym repozytorium (`git ls-files | gre
 | Plik        | Zamiar                                                                                 |
 | ----------- | -------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Jedno źródło prawdy dla każdego asystenta AI : konwencje, bramy jakości, twarde zasady |
-| `CLAUDE.md` | Delty specyficzne dla Claude Code; importuje `AGENTS.md`                               |
+| `CLAUDE.md` | Claude Delty specyficzne dla kodu; importuje `AGENTS.md`                               |
 | `GEMINI.md` | Delty specyficzne dla Bliźniąt; wskazuje z powrotem na `AGENTS.md`                     |
 
 Zagnieżdżone prowadnice istnieją również obok kodu, który opisują: `open-sse/services/AGENTS.md` i `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Zagnieżdżone prowadnice istnieją również obok kodu, który opisują: `open-
 | `eslint.complexity.config.mjs`            | Samodzielna konfiguracja zawierająca tylko rdzeń `complexity` + `max-lines-per-function` (używana w testach)             |
 | `prettier.config.mjs` / `.prettierignore` | zasady i wyjątki Prettier                                                                                                |
 | `.editorconfig`                           | Domyślne ustawienia edytora (wcięcie 2 spacje)                                                                           |
-| `.markdownlint.json`                      | Doradcze przeceny lint (`npm run lint:md`)                                                                               |
+| `.markdownlint.json`                      | Doradczy lint (`npm run lint:md`), pliki pomijane w `.markdownlint-cli2.jsonc`                                           |
 | `.vale.ini`                               | Proza doradcza lint (`npm run lint:prose`), słownictwo w `.vale/`                                                        |
 
 ### Testy, ocena i pokrycie
@@ -151,7 +151,7 @@ Zagnieżdżone prowadnice istnieją również obok kodu, który opisują: `open-
 | Plik                                         | Zamiar                                                                             |
 | -------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `.gitleaks.toml`                             | gitleaks reguły skanowania tajnego i listy dozwolonych                             |
-| `.trivyignore`                               | Akceptowane ograniczenia ryzyka dla skanowania obrazu kontenera                    |
+| `.trivyignore`                               | Akceptowane ograniczenia ryzyka w przypadku skanowania obrazu kontenera            |
 | `.zizmor.yml`                                | zizmor GitHub Akcje konfiguracja audytu bezpieczeństwa                             |
 | `socket.yml`                                 | Konfiguracja aplikacji Socket.dev (ścieżka ignoruje; nie brama CI )                |
 | `sonar-project.properties`                   | konfiguracja projektu SonarQube/SonarCloud                                         |
@@ -557,11 +557,12 @@ Pełna macierz: `CONTRIBUTING.md` → „Testy uruchomieniowe” i [COVERAGE_PLA
 
 ## `deploy/` — Kubernetes
 
-| Ścieżka                                            | Zamiar                                                                                                         |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Wykres Helm (`Chart.yaml`, `values.yaml`, szablony wdrożenia, usługi, ingresu, PVC, sekret, mapa konfiguracji) |
-| `deploy/kubernetes/base/`                          | Dostosuj bazę (przestrzeń nazw, wdrożenie, usługa, PVC, configmap, `secret.example.yaml`)                      |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Nakładki specyficzne dla klastra (wejście, klasa pamięci, zasoby, sondy)                                       |
+| Ścieżka                                            | Zamiar                                                                                                               |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `deploy/helm/omniroute/`                           | Wykres Helm (`Chart.yaml`, `values.yaml`, szablony wdrożenia, usługi, ingresu, PVC, sekret, mapa konfiguracji)       |
+| `deploy/kubernetes/base/`                          | Dostosuj bazę (przestrzeń nazw, wdrożenie, usługa, PVC, mapa konfiguracji, polityka sieciowa, `secret.example.yaml`) |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Nakładki specyficzne dla klastra (klasa pamięci, zasoby, sondy)                                                      |
+| `deploy/kubernetes/components/`                    | Opt-in Ingress dla ingress-nginx lub Traefik, każdy z własną regułą zezwalającą NetworkPolicy                        |
 
 Zobacz [KUBERNETES_DEPLOYMENT_GUIDE](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md)
 

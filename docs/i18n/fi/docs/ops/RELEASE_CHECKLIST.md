@@ -181,7 +181,7 @@ Rikolliset muutokset: lisää `BREAKING CHANGE:` -alatunniste tai `!` laajuuden 
 - [ ] Jos lähde-englanninkielisiä asiakirjoja on muutettu, suorita `npm run i18n:run` (vaatii `OMNIROUTE_TRANSLATION_API_KEY` n `.env` ssä) ennen taggaamista
 - [ ] Käännöspanokset voidaan siirtää seuraavaan julkaisuun, jos ne ovat vähäisiä (raita CHANGELOG)
 
-### Tietokantojen siirrot
+### Tietokannan siirrot
 
 - [ ] Jos `src/lib/db/migrations/` on uusia tiedostoja:
   - [ ] Jokainen siirto on idempotentti (`CREATE TABLE IF NOT EXISTS` jne.)
@@ -251,6 +251,7 @@ Suorita NOT `npm run build` ja sen jälkeen erillinen `npm run build:cli` — k�
   - Avaa GitHub julkaisun muutoslokin rungolla
   - Kiinnittää Electron -asentimet (jos rakennettu)
 - [ ] Tai manuaalisesti:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -266,7 +267,7 @@ Ota käyttöön taidot käyttämällä kevyttä rsync-virtausta — no `npm pack
   - `/deploy-vps-akamai-cc` — Akamai VPS (69.164.221.35)
   - `/deploy-vps-both-cc` — molemmat
 - [ ] Vahvista `dist/BUILD_SHA` == `git rev-parse --short HEAD` ennen käyttöönottoa
-- [ ] Rakennuksen on suoritettava siellä, missä `node_modules` on todellinen (pääkassa tai `npm ci`'d -työpuu — NOT symlinkitetty työpuu)
+- [ ] Koonnoksen on suoritettava siellä, missä `node_modules` on todellinen (pääkassa tai `npm ci`'d -työpuu — NOT symbolinen työpuu)
 - [ ] Savutestin käyttöön otettu esiintymä:
   - Avaa `/dashboard/health` → tarkista versiomerkkijono, joka vastaa julkaisua
   - Suorita `/v1/chat/completions` pyyntö tunnettua palveluntarjoajaa vastaan
@@ -286,8 +287,8 @@ Ota käyttöön taidot käyttämällä kevyttä rsync-virtausta — no `npm pack
 
 Tutka-ilmoitus on tarkoituksella sitoutunut `active: false`. Aktivointi on erillinen muutos sen jälkeen, kun jokainen alla oleva kohta on todistettu:
 
-- [ ] Kaikki pinotut tutka PRs on yhdistetty ja vapautuskärjen CI on vihreä
-- [ ] Ota käyttöön ja varmista, että tutkanäytöt ovat näkyvissä oletuksena ja syötteiden synkronointi pysyy käyttämättömänä, kunnes otat käyttöön
+- [ ] Kaikki pinottu Radar PRs on yhdistetty ja vapautuskärjen CI on vihreä
+- [ ] Ota käyttöön ja varmista, että tutkanäytöt ovat oletuksena näkyvissä ja että syötteiden synkronointi pysyy käyttämättömänä, kunnes otat käyttöön
 - [ ] Smoke `GET /planos`, `/termos`, `/privacidade` ja `/reembolso` nimetyllä tutka-isännällä
 - [ ] Levyoperaattori identity/contact/address ja omistajan hyväksymä oikeudellinen tarkistus yksityisessä palvelussa
 - [ ] Harjoitus Stripe Checkout ja allekirjoitettu webhook vain testitilassa
@@ -335,34 +336,25 @@ Ennen minkään upotettujen palveluiden muutoksia sisältävän julkaisun toimit
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` palauttaa `403 LOCAL_ONLY`
 - [ ] Polun `/api/services/*` virhevastaukset eivät sisällä `err.stack`-arvoa tai absoluuttisia tiedostopolkuja
 
-## v3.8.0+:n tarkistukset
+## v3.8.0 + tarkistaa
 
-Ennen minkään v3.8.x-julkaisun toimittamista varmista lisäksi seuraavat asiat:
+Ennen kuin lähetät minkä tahansa v3.8.x-julkaisun, tarkista nämä lisäkohdat:
 
-- [ ] `omniroute --tray` käynnistyy macOS:ssä (systray2 asennettuna hakemistoon `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` käynnistyy Linuxissa (vaatii DISPLAY-muuttujan; hallittu virhe, jos sitä ei ole asetettu)
-- [ ] `omniroute --tray` käynnistyy Windowsissa (PowerShell NotifyIcon, ei ylimääräisiä binääritiedostoja)
-- [ ] `omniroute config tray enable` luo automaattisen käynnistyksen merkinnän; käytöstä poistaminen poistaa sen
-- [ ] `npm install -g omniroute@<this-version>` suorittaa asennuksen jälkeisen vaiheen ilman kohtalokasta poistumista
-- [ ] Päivityspolku säilyttää valinnaiset riippuvuudet: `omniroute update --apply` ja automaattinen päivitystoiminto
-      suorittavat komennon `npm install -g … --include=optional`, jotta `optionalDependencies`-riippuvuudet (better-sqlite3,
-      keytar, tls-client sekä llmlingua SLM -pino: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) säilyvät päivityksen jälkeen. Ultra-tason `modelPath` SLM tarvitsee myös
-      tinybert-mallin, joka ladataan automaattisesti hakemistoon `${DATA_DIR}/models/llmlingua` ensimmäisellä käyttökerralla. Asennuksen jälkeinen vaihe
-      (`scripts/build/colocateOptionals.mjs`) sijoittaa sitten SLM:n valinnaisten riippuvuuksien sulkeuman rinnakkain hakemistoon
-      `dist/node_modules`, jotta työntekijäprosessi löytää YHDEN `@huggingface/transformers` ^4.2.0
-      -instanssin — erillinen jäljitys niputtaa vain transformers-paketin, ei dynaamisesti tuotuja
-      valinnaisia riippuvuuksia, joten ilman tätä työntekijäprosessi lataisi llmlingua-2:n juuritason transformers-pakettia vasten
-      ja SLM-taso epäonnistuisi huomaamattomasti avoimeen tilaan.
-- [ ] `omniroute status` toimii ilman `.env`-tiedostoa (CLI-tunnuksen polku, vain loopback)
+- [ ] `omniroute --tray` käynnistyy macOS ssä (systray2 asennettuna `~/.omniroute/runtime/`:hen)
+- [ ] `omniroute --tray` käynnistyy Linux ssä (vaatii DISPLAY; hieno virhe, jos sitä ei ole asetettu)
+- [ ] `omniroute --tray` saappaat Windows ssä (PowerShell NotifyIcon, ei ylimääräisiä binaareja)
+- [ ] `omniroute config tray enable` luo automaattisen käynnistyksen merkinnän; Poista käytöstä poistaa sen
+- [ ] `npm install -g omniroute@<this-version>` suorittaa asennuksen jälkeen ilman kohtalokasta poistumista
+- [ ] Päivityspolku pitää valinnaiset deps:t: `omniroute update --apply` ja automaattinen päivitysohjelma suorittavat `npm install -g … --include=optional`, joten `optionalDependencies` (better-sqlite3, keytar ja llmlingua SLM -pino: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) selviävät päivityksestä. Ultra `modelPath` SLM -taso tarvitsee myös Tinybert-mallin, joka ladataan automaattisesti `${DATA_DIR}/models/llmlingua` ensimmäisellä käyttökerralla. Postinstall (`scripts/build/colocateOptionals.mjs`) paikantaa sitten valinnaisen SLM -sulkemisen `dist/node_modules` ään, jotta työntekijä ratkaisee SINGLE `@huggingface/transformers` ^4.3.2 -esiintymän — itsenäinen jäljitys niputtaa vain muuntajia, ei dynaamisesti tuotuja valinnaisia, joten ilman tätä työntekijä lataa llmlingua-2 SLM tie
+- [ ] `omniroute status` toimii ilman `.env` (CLI -merkkipolku, vain silmukka)
 - [ ] `curl http://localhost:20128/api/shutdown` palauttaa 401 (aina suojattu reitti)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` palauttaa 401 (loopback-suojaus)
-- [ ] SQLite-ajonaikainen ympäristö käyttää arvoa `bundled` ensimmäisellä suorituskerralla (niputettu binääritiedosto kelpaa alustalle)
-- [ ] SQLite-ajonaikainen ympäristö vaihtaa arvoon `runtime`, kun `node_modules/better-sqlite3` poistetaan
-- [ ] Älykäs MCP-suodatin pakkaa todellisen `playwright-mcp browser_snapshot` -tulosteen (vähintään 50 %:n pienennys)
-- [ ] Kaikki 10 `skills/omniroute*/SKILL.md`-tiedostoa ovat julkisesti haettavissa GitHubin raw-URL-osoitteen kautta
-- [ ] Käyttöönottoavustaja näyttää tuoreessa määrityksessä "Näin se toimii" -tasoesittelyvaiheen
-- [ ] Aloitusnäkymän tasokattavuuden pienoisohjelma näyttää määritettyjen ja aktiivisten määrät
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` palauttaa 401 (loopback-suoja)
+- [ ] SQLite -ajoaika muuttuu `bundled` :ksi ensimmäisellä kerralla (paketti binaari, joka on voimassa alustalle)
+- [ ] SQLite ajoaika laskee takaisin `runtime` ksi, kun `node_modules/better-sqlite3` poistetaan
+- [ ] Älykäs MCP suodatin pakkaa todellisen `playwright-mcp browser_snapshot` -lähdön (≥ 50 % alennus)
+- [ ] Kaikki 10 `skills/omniroute*/SKILL.md` -tiedostoa ovat julkisesti haettavissa raaka GitHub URL kautta
+- [ ] Ohjattu käyttöönottotoiminto näyttää How It Works -tasokierroksen vaiheen uudessa asennuksessa
+- [ ] Etusivun kojelaudan kattavuuswidget näyttää configured/active -määrät
 
 ---
 

@@ -75,7 +75,7 @@ Sve praćene datoteke u korijenu spremišta (`git ls-files | grep -v /`), grupis
 | File        | Svrha                                                                                          |
 | ----------- | ---------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Jedinstveni izvor istine za svakog AI asistenta: konvencije, kvalitetne kapije, čvrsta pravila |
-| `CLAUDE.md` | Claude Code – specifične delte; uvozi `AGENTS.md`                                              |
+| `CLAUDE.md` | Claude kod – specifične delte; uvozi `AGENTS.md`                                               |
 | `GEMINI.md` | Delte specifične za Blizance; ukazuje na `AGENTS.md`                                           |
 
 Ugniježđeni vodiči također postoje pored koda koji opisuju: `open-sse/services/AGENTS.md` i `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Ugniježđeni vodiči također postoje pored koda koji opisuju: `open-sse/servic
 | `eslint.complexity.config.mjs`            | Samostalna konfiguracija sa samo jezgrom `complexity` + `max-lines-per-function` (koristi se od strane testova) |
 | `prettier.config.mjs` / `.prettierignore` | Prettier pravila i isključenja                                                                                  |
 | `.editorconfig`                           | Zadane postavke uređivača (uvlačenje s 2 razmaka)                                                               |
-| `.markdownlint.json`                      | Savjetodavna markdown lint (`npm run lint:md`)                                                                  |
+| `.markdownlint.json`                      | Savjetodavni markdown lint (`npm run lint:md`), datoteke koje preskače u `.markdownlint-cli2.jsonc`             |
 | `.vale.ini`                               | Savjetodavni prozni lint (`npm run lint:prose`), vokabular u `.vale/`                                           |
 
 ### Testovi, evaluacija i pokrivenost
@@ -135,16 +135,16 @@ Ugniježđeni vodiči također postoje pored koda koji opisuju: `open-sse/servic
 
 ### Docker i raspoređivanje
 
-| File                              | Svrha                                                                            |
-| --------------------------------- | -------------------------------------------------------------------------------- |
-| `Dockerfile`                      | Višestepena slika (`builder` → `runner-base` → `runner-web` / `runner-cli*`)     |
-| `Dockerfile.bun`                  | Alternativna slika na Bun runtime-u (napravio `docker-publish.yml`)              |
-| `docker-compose.yml`              | Zadano sastavljanje sa profilima (baza, web, cli, host, memorija, cliproxyapi,…) |
-| `docker-compose.prod.yml`         | Odvojena instanca snimka proizvodnje na portu 20130                              |
-| `docker-compose.selfhost.yml`     | Self-host s jednom naredbom (uparuje se sa `.env.selfhost.example`)              |
-| `docker-compose.ollama-local.yml` | Docker OmniRoute razgovara sa Ollama izvornim domaćinom                          |
-| `.dockerignore`                   | Docker build-kontekst izuzimanja                                                 |
-| `fly.toml`                        | Konfiguracija aplikacije Fly.io (port 20128, volumen `/data` )                   |
+| File                              | Svrha                                                                                         |
+| --------------------------------- | --------------------------------------------------------------------------------------------- |
+| `Dockerfile`                      | Višestepena slika (`builder` → `runner-base` → `runner-web` / `runner-cli*`)                  |
+| `Dockerfile.bun`                  | Alternativna slika na Bun runtime-u (napravio `docker-publish.yml`)                           |
+| `docker-compose.yml`              | Zadano sastavljanje sa profilima (baza, web, cli, host, memorija, cliproxyapi,…)              |
+| `docker-compose.prod.yml`         | Odvojena instanca snimka proizvodnje na portu 20130                                           |
+| `docker-compose.selfhost.yml`     | Samostalni host s povratnom petljom s jednom naredbom (uparuje se sa `.env.selfhost.example`) |
+| `docker-compose.ollama-local.yml` | Docker OmniRoute razgovara sa Ollama izvornim domaćinom                                       |
+| `.dockerignore`                   | Docker build-kontekst izuzimanja                                                              |
+| `fly.toml`                        | Konfiguracija aplikacije Fly.io (port 20128, volumen `/data` )                                |
 
 ### Botovi sigurnosti, lanca nabavke i spremišta
 
@@ -221,7 +221,7 @@ src/
 | `app/(dashboard)/home/`                                             | Početni ekran i njegovi widgeti                                                                                                                                                                  |
 | `app/docs/`                                                         | Pregledač dokumenata koji prikazuje Fumadocs sekcije navedene u `source.config.ts`                                                                                                               |
 | `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | Root izgled, root unos (preusmjeravanja), PWA manifest, globalni CSS                                                                                                                             |
-| `app/error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` | Granice grešaka i zamjenske greške                                                                                                                                                               |
+| `app/error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` | Granice grešaka i rezerve                                                                                                                                                                        |
 
 API rute prate `Route → CORS → Zod validation → optional auth → policy → handler`; vidi [ARCHITECTURE.md](ARCHITECTURE.md) i [API_REFERENCE.md](../reference/API_REFERENCE.md).
 
@@ -262,14 +262,14 @@ Moduli najvišeg nivoa koje vrijedi znati:
 
 ### `src/lib/db/` — baza podataka
 
-| Put                   | Svrha                                                                                                                       |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `db/core.ts`          | `getDbInstance()` singleton (WAL dnevnik)                                                                                   |
-| `db/migrations/`      | Numerisane, idempotentne `.sql` migracije (281 fajlova u vreme pisanja; `check-migration-numbering.mjs` čuvari numerisanje) |
-| `db/migrationRunner/` | Migration runner                                                                                                            |
-| `db/adapters/`        | SQLite adapteri za drajver (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                |
-| `db/repositories/`    | implementacije SQLite repozitorija (kombo, unaprijed postavljena igrališta, konfiguracija rutiranja)                        |
-| `db/<domain>.ts`      | Oko 213 modula domena (provajderi, kombinacije, apiKeys, postavke, upotreba,…) — ih uvijek uvozi direktno                   |
+| Put                   | Svrha                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `db/core.ts`          | `getDbInstance()` singleton (WAL dnevnik)                                                                                |
+| `db/migrations/`      | Numerisane, idempotentne `.sql` migracije (281 fajl u vreme pisanja; `check-migration-numbering.mjs` čuvari numerisanje) |
+| `db/migrationRunner/` | Migration runner                                                                                                         |
+| `db/adapters/`        | SQLite adapteri za drajver (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                             |
+| `db/repositories/`    | implementacije SQLite repozitorija (kombo, unaprijed postavljena igrališta, konfiguracija rutiranja)                     |
+| `db/<domain>.ts`      | Oko 213 domenskih modula (provajderi, kombinacije, apiKeys, postavke, upotreba,…) — ih uvijek uvozi direktno             |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -557,11 +557,12 @@ Puna matrica: `CONTRIBUTING.md` → "Testovi u radu" i [COVERAGE_PLAN.md](../ops
 
 ## `deploy/` — Kubernetes
 
-| Put                                                | Svrha                                                                                                      |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Helm chart (`Chart.yaml`, `values.yaml`, predlošci za implementaciju, servis, ulaz, PVC, tajna, configmap) |
-| `deploy/kubernetes/base/`                          | Prilagodite bazu (imenski prostor, implementacija, usluga, PVC, configmap, `secret.example.yaml`)          |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Prekrivači specifični za klaster (ulaz, klasa skladištenja, resursi, sonde)                                |
+| Put                                                | Svrha                                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `deploy/helm/omniroute/`                           | Helm chart (`Chart.yaml`, `values.yaml`, predlošci za implementaciju, servis, ulaz, PVC, tajna, configmap)         |
+| `deploy/kubernetes/base/`                          | Prilagodite bazu (imenski prostor, implementacija, usluga, PVC, configmap, mrežna politika, `secret.example.yaml`) |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Prekrivači specifični za klaster (klasa pohrane, resursi, sonde)                                                   |
+| `deploy/kubernetes/components/`                    | Opt-in Ingress za ingress-nginx ili Traefik, svaki sa svojim NetworkPolicy dopuštenim pravilom                     |
 
 Vidi [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

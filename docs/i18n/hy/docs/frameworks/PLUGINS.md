@@ -24,7 +24,7 @@ cd omniroute-cmd-myplugin
 omniroute plugin install .
 ```
 
-## Plugin-ի անատոմիա
+## Plugin անատոմիա
 
 Փլագինը npm փաթեթ է, որը կոչվում է `omniroute-cmd-<name>` (կամ `@scope/omniroute-cmd-<name>`):
 
@@ -74,6 +74,8 @@ export function register(program, ctx) {
     });
 }
 ```
+
+`--base-url`, `--context` և `--api-key` `omniroute` ի տարբերակներն են: Այլևս չհայտարարեք դրանք ձեր հրամանով. կարդացեք դրանք `cmd.optsWithGlobals()` ից, ինչպես վերևում:
 
 ## Փլագինի համատեքստի API
 

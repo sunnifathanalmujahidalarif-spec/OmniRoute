@@ -166,7 +166,7 @@ Scopes (v3.8): `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker`, `ci`, 
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -224,7 +224,7 @@ Hinweise zur Deckung:
 
 Before opening a PR, use the [Contribution Golden Path](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) to run the focused loop for what you changed. The full unit suite (sharded in CI, see [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md)), Vitest, the coverage floor and ratchet (see "Coverage notes" above), and the production build are CI's responsibility — running them locally adds no signal the PR checks will not already give you, and on smaller machines it can saturate the host (#8084):
 
-- Führen Sie die Testdateien aus, die Ihre Änderung abdecken: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- Führen Sie die Testdateien aus, die Ihre Änderung abdecken: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - Führen Sie `npm run lint` aus
 - Fügen Sie automatisierte Tests in denselben PR ein oder aktualisieren Sie sie, wenn sich der Produktionscode ändert
 - Platzieren Sie in `node:test` Dateien jedes `await` der obersten Ebene (z. B. `await import(...)`) vor dem ersten `test()` / `describe()`: Unter `--test-force-exit` können danach registrierte Tests niemals stillschweigend ausgeführt werden (#18045; erzwungen durch `npm run check:test-tla-order`).
@@ -236,7 +236,7 @@ Aktueller Teststatus:** 122 Unit-Testdateien** Abdeckung:
 - Anbieter von Übersetzern und Formatkonvertierungen
 - Ratenbegrenzung, Leistungsschalter und Belastbarkeit
 - Semantischer Cache, Idempotenz, Fortschrittsverfolgung
-- Datenbankoperationen und Schema (21 DB Module)
+- Datenbankoperationen und Schema
 - OAuth Flows und Authentifizierung
 - API -Endpunktvalidierung (Zod V4)
 - MCP Server-Tools und Bereichsdurchsetzung
@@ -293,7 +293,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -311,7 +311,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -403,7 +403,7 @@ Unit-Tests in `tests/unit/` schreiben, die mindestens Folgendes abdecken:
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. Öffnen Sie das PR und fügen Sie `Closes #<issue>` zu seiner Beschreibung hinzu.

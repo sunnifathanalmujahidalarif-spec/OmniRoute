@@ -251,11 +251,11 @@ Request ──▶ quotaCheck()
 
 ## SenseNova Token ዕቅድ ኮታ
 
-የ SenseNova Token ፕላን ቀሪ ሒሳብ በ SenseNova ኮንሶል ብቻ የተጋለጠ ነው፣ ይህም የማመዛዘን API ቁልፍን አይቀበልም። እሱን ለማንበብ OmniRoute በግንኙነቱ ላይ ከተከማቸው የኮንሶል መግቢያ (`signin.sensecore.cn`) የማደስ ማስመሰያ ይፈልጋል። አንድ ከሌለ ለግንኙነቱ ምንም ኮታ አይታይም።
+የ SenseNova Token ፕላን ቀሪ ሒሳብ በ SenseNova ኮንሶል ብቻ የተጋለጠ ነው፣ ይህም API ቁልፍን ውድቅ ያደርጋል። እሱን ለማንበብ OmniRoute በግንኙነቱ ላይ ከተከማቸው የኮንሶል መግቢያ (`signin.sensecore.cn`) የማደስ ማስመሰያ ያስፈልገዋል። አንድ ከሌለ ለግንኙነቱ ምንም ኮታ አይታይም።
 
 **የትኞቹ ግንኙነቶች:** አብሮ የተሰራውን `sensenova` አቅራቢ እና OpenAI- ወይም Anthropic-ተኳሃኝ ብጁ ግንኙነቶች `providerSpecificData.baseUrl` አስተናጋጅ `token.sensenova.cn` (`open-sse/services/usage/sensenovaTokenPlan.ts`) ነው።
 
-**ማስመሰያውን በማስቀመጥ ላይ፡-** ለእሱ ምንም ዳሽቦርድ መስክ የለም. በአቅራቢው ግንኙነት API በኩል ይፃፉ፣ ይህም የአስተዳደር ማረጋገጫ ( [MANAGEMENT-AUTH.md](./MANAGEMENT-AUTH.md) ) የሚፈልግ እና `providerSpecificData` አስቀድሞ ከተከማቹ ቁልፎች ጋር ያዋህዳል
+**ማስመሰያውን በማስቀመጥ ላይ፡-** ለእሱ ምንም ዳሽቦርድ መስክ የለም. በአቅራቢው ግንኙነት API በኩል ይፃፉት፣ ይህም የአስተዳደር ማረጋገጫ ( [MANAGEMENT-AUTH.md](./MANAGEMENT-AUTH.md) ) ያስፈልገዋል እና `providerSpecificData` አስቀድሞ ከተከማቹ ቁልፎች ጋር ያዋህዳል
 
 ```bash
 curl -X PUT http://localhost:20128/api/providers/<connection-id> \
@@ -276,7 +276,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 ## OpenAdapter ዕቅድ ኮታ
 
-OpenAdapter ግንኙነቶች የእቅዳቸውን ኮታ በ ውስጥ ያሳያሉ** የአጠቃቀም → አቅራቢ ገደቦች** ፣ ከ `https://api.openadapter.in/v1/usage` እንደ ቻት (`open-sse/services/usage/openadapter.ts`) በተመሳሳይ API ቁልፍ ያንብቡ። OpenAdapter ለአራት መስኮቶች የጥያቄ ብዛት ሳይሆን መቶኛ ሪፖርት ያደርጋል፡ 5-ሰዓት፣ ዕለታዊ፣ ሳምንታዊ እና ወር። የእለታዊ መስኮቱ ማሳያ ብቻ ነው እና መቼም መለያ ከመስመሩ አያወጣም። በሌላ አስተናጋጅ ላይ ካለው ብጁ ቤዝ URL ጋር ያለው ግንኙነት ምንም ኮታ አያሳይም፣ ምክንያቱም ቁልፉ በጭራሽ ወደ OpenAdapter አይላክም።
+OpenAdapter ግንኙነቶች የእቅዳቸውን ኮታ በ ውስጥ ያሳያሉ** የአጠቃቀም → አቅራቢ ገደቦች** ፣ ከዚክ አንብብ `https://api.openadapter.in/v1/usage` ጋር በተመሳሳዩ API ቁልፍ (`open-sse/services/usage/openadapter.ts`)። OpenAdapter ለአራት መስኮቶች የጥያቄ ብዛት ሳይሆን መቶኛ ሪፖርት ያደርጋል፡ 5-ሰዓት፣ ዕለታዊ፣ ሳምንታዊ እና ወር። ዕለታዊ መስኮቱ የሚታየው ብቻ ነው እና መቼም መለያ ከመስመሩ አያወጣም። በሌላ አስተናጋጅ ላይ ካለው ብጁ ቤዝ URL ጋር ያለው ግንኙነት ምንም ኮታ አያሳይም፣ ምክንያቱም ቁልፉ በጭራሽ ወደ OpenAdapter አይላክም።
 
 ---
 
@@ -344,7 +344,7 @@ GET /api/usage/analytics?range=7d&groupBy=model
 
 ### የጥያቄ አጠቃቀም ትንታኔ
 
-የአጠቃቀም ዳታ የሚገኘው በዳሽቦርዱ ወይም MCP መሳሪያዎች ነው እንጂ ቀጥተኛ REST ኤክስፖርት የመጨረሻ ነጥብ አይደለም። የሚገኝ ትንታኔ፡-
+የአጠቃቀም መረጃ የሚገኘው በዳሽቦርዱ ወይም MCP መሳሪያዎች ነው እንጂ ቀጥታ REST ኤክስፖርት የመጨረሻ ነጥብ አይደለም። የሚገኝ ትንታኔ፡-
 
 - **`/api/usage/analytics`** — የተዋሃደ የአጠቃቀም መለኪያዎች (ቡድን በሞዴል፣ አቅራቢ፣ ቁልፍ)
 - **`/api/usage/quota`** — የአሁኑ የኮታ ሁኔታ በ API ቁልፍ
@@ -356,10 +356,10 @@ GET /api/usage/analytics?range=7d&groupBy=model
 
 ሁለት MCP መሳሪያዎች የአጠቃቀም መረጃን ለወኪሎች ያጋልጣሉ ( `open-sse/mcp-server/tools/` ይመልከቱ)፡-
 
-| መሳሪያ                    | መግለጫ                          |
-| ----------------------- | ----------------------------- |
-| `omniroute_cost_report` | ለተወሰነ ጊዜ የየቁልፍ ወጪ ሪፖርት ያመነጫል። |
-| `omniroute_check_quota` | ለ API ቁልፍ የአሁኑን የኮታ ሁኔታ ይመልሳል |
+| መሳሪያ                    | መግለጫ                              |
+| ----------------------- | --------------------------------- |
+| `omniroute_cost_report` | ለተወሰነ ክፍለ ጊዜ የየቁልፍ ወጪ ሪፖርት ያመነጫል። |
+| `omniroute_check_quota` | ለ API ቁልፍ የአሁኑን የኮታ ሁኔታ ይመልሳል     |
 
 የምሳሌ ወኪል ጥሪ፡-
 
@@ -382,7 +382,7 @@ GET /api/usage/analytics?range=7d&groupBy=model
 
 በነባሪነት የአጠቃቀም ታሪክ ለዚያ ተይዟል።** 90 ቀናት** .
 
-የአቅራቢዎች ኮታ ቅጽበታዊ ገጽ እይታዎች ተለይተው ይታረማሉ፣ አብሮ በተሰራው የ90 ቀናት ቆይታ። የተቀመጠ እሴት ይተካዋል፡-** የኮታ ቅጽበተ-ፎቶዎች (ቀናት)** በዳታ ቤዝ ሴቲንግ ከ1 እስከ 365 ይቀበላል እና `retention.quotaSnapshots` በ API ከ1 እስከ 3650 ይቀበላል።በዚያ ዳሽቦርድ ገፅ ላይ ያለ ማንኛውም ቁጠባ በመስክ ላይ የሚታየውን ዋጋ ያከማቻል።
+የአቅራቢ ኮታ ቅጽበታዊ ገጽ እይታዎች ተለይተው ይታረማሉ፣ አብሮ በተሰራው የ90 ቀናት ቆይታ። የተቀመጠ እሴት ይተካዋል፡-** የኮታ ቅጽበተ-ፎቶዎች (ቀናት)** በዳታ ቤዝ ሴቲንግ ከ1 እስከ 365 ይቀበላል፣ እና `retention.quotaSnapshots` በ API ከ1 እስከ 3650 ይቀበላል። ዳሽቦርድ ውስጥ ያለውን ዳታቤዝ ሴቲንግ ማስቀመጥም በዚያ መስክ ላይ የሚታየውን እሴት ያከማቻል።
 
 ### ማጽዳት
 
@@ -403,7 +403,7 @@ GET /api/usage/analytics?range=7d&groupBy=model
 
 በጣም ከፍተኛ ትራፊክ ለማግኘት፣ የሚከተለውን አስቡበት፦
 
-- በመረጃ ቋት ቅንብሮች በኩል የማቆያ ጊዜን በመቀነስ ላይ
+- በመረጃ ቋት ቅንብሮች በኩል የማቆየት ጊዜን በመቀነስ ላይ
 - ከጥሬ መዝገቦች ይልቅ `aggregated_metrics` መጠቀም (ለመተንተን ብቻ)
 
 ---
@@ -474,7 +474,7 @@ GET /api/usage/analytics?groupBy=apiKey
 
 ### "መዝገቦች ጠፍተዋል"
 
-- DB ማቆያ መቼቶችን በዳሽቦርድ → ዳታቤዝ → ማፅዳት — የድሮ መዝገቦች በየወቅቱ የማጽዳት ተግባር ይሰረዛሉ (`src/lib/db/cleanup.ts`)
+- DB ማቆያ ቅንብሮችን በዳሽቦርድ → ዳታቤዝ → ማፅዳት — የድሮ መዝገቦች በየወቅቱ የማጽዳት ተግባር ይሰረዛሉ (`src/lib/db/cleanup.ts`)
 - በ `src/lib/db/usage*.ts` — DB ውስጥ ያሉ ስህተቶችን ያረጋግጡ የመፃፍ አለመሳካቶች ገብተዋል ነገር ግን አልታዩም።
 - ጥያቄው በትክክል `chatCore` — መድረሱን ያረጋግጡ ጥምር ማዘዋወርን ያረጋግጡ
 

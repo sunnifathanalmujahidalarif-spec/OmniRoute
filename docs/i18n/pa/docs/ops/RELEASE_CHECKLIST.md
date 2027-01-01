@@ -100,7 +100,7 @@ E2E ਮੈਟ੍ਰਿਕਸ ਨੂੰ ਆਪਣੇ-ਆਪ ਛੱਡ ਦਿੰ�
 ### ਪ੍ਰੀ-ਰਿਲੀਜ਼
 
 - [ ] ਇਸ ਰੀਲੀਜ਼ ਲਈ ਨਿਸ਼ਾਨਾ ਬਣਾਏ ਗਏ ਸਾਰੇ PRs ਨੂੰ `release/vX.Y.0` ਵਿੱਚ ਮਿਲਾ ਦਿੱਤਾ ਗਿਆ ਹੈ
-- [ ] ਇਸ ਸੰਸਕਰਣ ਲਈ ਸਾਰੀਆਂ ਖੁੱਲ੍ਹੀਆਂ Linear/issue ਆਈਟਮਾਂ ਨੂੰ ਬੰਦ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ ਜਾਂ ਅਗਲੇ ਮੀਲ ਪੱਥਰ 'ਤੇ ਧੱਕ ਦਿੱਤਾ ਗਿਆ ਹੈ
+- [ ] ਇਸ ਸੰਸਕਰਣ ਲਈ ਸਾਰੀਆਂ ਖੁੱਲ੍ਹੀਆਂ Linear/issue ਆਈਟਮਾਂ ਬੰਦ ਹਨ ਜਾਂ ਅਗਲੇ ਮੀਲਪੱਥਰ 'ਤੇ ਧੱਕ ਦਿੱਤੀਆਂ ਗਈਆਂ ਹਨ
 - [ ] `release/vX.Y.0` ਸ਼ਾਖਾ 'ਤੇCI ਹਰਾ
 - [ ] ਕੋਡ ਵਿੱਚ ਕੋਈ `TODO(release)` ਮਾਰਕਰ ਨਹੀਂ: `grep -r "TODO(release)" src/ open-sse/`
 - [ ] Docker `runtime-os` ਆਧਾਰ ਚਿੱਤਰ ਅੱਪ ਟੂ ਡੇਟ (ਵਰਤਮਾਨ ਵਿੱਚ `cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd`)
@@ -155,9 +155,9 @@ E2E ਮੈਟ੍ਰਿਕਸ ਨੂੰ ਆਪਣੇ-ਆਪ ਛੱਡ ਦਿੰ�
 
 **ਵੈਧ ਕਿਸਮਾਂ:** `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `style`, `ci`
 
-**ਵੈਧ ਦਾਇਰੇ:** `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker` `authz` `ci`, `mcp`, `a2a`, `memory`, `skills`, `cloud-agent`, `guardrails`, `compression`, `auto-combo`, `resilience`, `providers`, `executors`, `translator`, `domain`
+**ਵੈਧ ਦਾਇਰੇ:** `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker`, `ci`, `mcp`, `a2a`, `memory`, `skills`, `cloud-agent`, `guardrails`, `compression`, `auto-combo`, `resilience`, `providers`, `executors`, `translator` `authz` `domain`
 
-ਬ੍ਰੇਕਿੰਗ ਬਦਲਾਅ: ਸਕੋਪ (ਜਿਵੇਂ ਕਿ `feat(api)!: drop /v0`) ਦੇ ਬਾਅਦ `BREAKING CHANGE:` ਫੁੱਟਰ ਜਾਂ `!` ਸ਼ਾਮਲ ਕਰੋ।
+ਤੋੜਨ ਵਾਲੀਆਂ ਤਬਦੀਲੀਆਂ: ਸਕੋਪ (ਜਿਵੇਂ ਕਿ `feat(api)!: drop /v0`) ਦੇ ਬਾਅਦ `BREAKING CHANGE:` ਫੁੱਟਰ ਜਾਂ `!` ਸ਼ਾਮਲ ਕਰੋ।
 
 ### ਦਸਤਾਵੇਜ਼ੀਕਰਨ
 
@@ -189,7 +189,7 @@ E2E ਮੈਟ੍ਰਿਕਸ ਨੂੰ ਆਪਣੇ-ਆਪ ਛੱਡ ਦਿੰ�
   - [ ] ਸਹੀ ਢੰਗ ਨਾਲ ਗਿਣਿਆ ਗਿਆ (ਕ੍ਰਮ ਵਿੱਚ ਕੋਈ ਅੰਤਰ ਨਹੀਂ)
 - [ ] ਤਾਜ਼ਾ ਇੰਸਟਾਲ 'ਤੇ ਟੈਸਟ ਕਰੋ: `~/.omniroute/omniroute.db` ਮਿਟਾਓ ਅਤੇ `npm run dev` ਚਲਾਓ
 - [ ] ਮੌਜੂਦਾ ਸਥਾਪਨਾ 'ਤੇ ਟੈਸਟ ਕਰੋ: ਬੈਕਅੱਪ DB, ਮਾਈਗ੍ਰੇਸ਼ਨ ਚਲਾਓ, ਸਕੀਮਾ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ
-- [ ] WAL ਫਾਈਲਾਂ (`-wal`, `-shm`) ਸਹੀ ਢੰਗ ਨਾਲ ਹੈਂਡਲ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ ਜੇਕਰ ਮਾਈਗ੍ਰੇਸ਼ਨ ਟੇਬਲ ਨੂੰ ਮੁੜ ਲਿਖਦਾ ਹੈ
+- [ ] WAL ਫਾਈਲਾਂ (`-wal`, `-shm`) ਨੂੰ ਸਹੀ ਢੰਗ ਨਾਲ ਹੈਂਡਲ ਕੀਤਾ ਗਿਆ ਹੈ ਜੇਕਰ ਮਾਈਗਰੇਸ਼ਨ ਟੇਬਲ ਨੂੰ ਮੁੜ ਲਿਖਦਾ ਹੈ
 
 ### ਪ੍ਰਦਾਤਾ ਕੈਟਾਲਾਗ (Zod-ਪ੍ਰਮਾਣਿਤ)
 
@@ -197,7 +197,7 @@ E2E ਮੈਟ੍ਰਿਕਸ ਨੂੰ ਆਪਣੇ-ਆਪ ਛੱਡ ਦਿੰ�
   - [ ] ਸਾਰੇ ਪ੍ਰਦਾਤਾਵਾਂ ਕੋਲ ਲੋੜੀਂਦੇ ਖੇਤਰ ਹਨ (`id`, `label`, `kind`, ਆਦਿ)
   - [ ] `freeNote` ਨਵੇਂ ਮੁਫਤ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ ਪ੍ਰਦਾਨ ਕੀਤਾ ਗਿਆ ਹੈ
   - [ ] OAuth ਪ੍ਰਦਾਤਾਵਾਂ ਕੋਲ `src/lib/oauth/constants/oauth.ts` ਵਿੱਚ `oauthConfig` ਰਜਿਸਟਰਡ ਹੈ
-- [ ] ਜੇਕਰ ਨਵਾਂ ਪ੍ਰਦਾਤਾ ਜੋੜਿਆ ਗਿਆ ਹੈ: `open-sse/executors/` ਵਿੱਚ ਸੰਬੰਧਿਤ ਐਗਜ਼ੀਕਿਊਟਰ
+- [ ] ਜੇਕਰ ਨਵਾਂ ਪ੍ਰਦਾਤਾ ਜੋੜਿਆ ਗਿਆ ਹੈ: `open-sse/executors/` ਵਿੱਚ ਅਨੁਸਾਰੀ ਐਗਜ਼ੀਕਿਊਟਰ
 - [ ] ਜੇਕਰ ਗੈਰ-ਓਪਨਏਆਈ ਫਾਰਮੈਟ: `open-sse/translator/` ਵਿੱਚ ਅਨੁਵਾਦਕ
 - [ ] `open-sse/config/providerRegistry.ts` ਵਿੱਚ ਰਜਿਸਟਰਡ ਮਾਡਲ
 - [ ] `tests/unit/` ਕਵਰ ਪ੍ਰਦਾਤਾ ਵਰਗੀਕਰਣ ਅਤੇ ਰੂਟਿੰਗ ਵਿੱਚ ਯੂਨਿਟ ਟੈਸਟ
@@ -206,21 +206,21 @@ E2E ਮੈਟ੍ਰਿਕਸ ਨੂੰ ਆਪਣੇ-ਆਪ ਛੱਡ ਦਿੰ�
 
 ਜੇਕਰ `electron/` ਬਦਲ ਗਿਆ ਹੈ:
 
-- [ ] `npm run electron:smoke:packaged` ਪਾਸ ਕਰਦਾ ਹੈ
+- [ ] `npm run electron:smoke:packaged` ਪਾਸ
 - [ ] `:win`, `:mac`, `:linux` ਵਿੱਚੋਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਲਈ ਜਾਂਚ ਕੀਤੀ ਗਈ ਬਿਲਡ
 - [ ] ਕੋਡ ਸਾਈਨਿੰਗ ਸਰਟੀਫਿਕੇਟ ਦੀ ਮਿਆਦ ਖਤਮ ਨਹੀਂ ਹੋਈ (ਜੇਕਰ ਹਸਤਾਖਰ ਕਰ ਰਹੇ ਹੋ)
 - [ ] `electron/package.json` ਸੰਸਕਰਣ ਰੂਟ `package.json` ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ
-- [ ] ਜੇਕਰ `stable` ਨੂੰ ਜਾਰੀ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ ਤਾਂ ਸਵੈ-ਅੱਪਡੇਟ ਚੈਨਲ ਪੁਆਇੰਟਰ ਨੂੰ ਅੱਪਡੇਟ ਕੀਤਾ ਗਿਆ
+- [ ] ਸਵੈ-ਅੱਪਡੇਟ ਚੈਨਲ ਪੁਆਇੰਟਰ ਨੂੰ ਅੱਪਡੇਟ ਕੀਤਾ ਗਿਆ ਹੈ ਜੇਕਰ `stable` ਨੂੰ ਜਾਰੀ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ
 
 ### ਲੇਆਉਟ ਬਣਾਓ
 
 ਰਿਪੋਜ਼ਟਰੀ ਤਿੰਨ ਵੱਖਰੀਆਂ ਆਉਟਪੁੱਟ ਡਾਇਰੈਕਟਰੀਆਂ ਦੀ ਵਰਤੋਂ ਕਰਦੀ ਹੈ — ਉਹਨਾਂ ਨੂੰ ਕਦੇ ਨਹੀਂ ਮਿਲਾਉਂਦਾ:
 
-| ਡਾਇਰੈਕਟਰੀ | ਮਕਸਦ                                              | ਟਰੈਕ ਕੀਤਾ?     |
-| --------- | ------------------------------------------------- | -------------- |
-| `src/`    | ਐਪਲੀਕੇਸ਼ਨ ਸਰੋਤ (TypeScript / TSX)                 | ਹਾਂ            |
-| `.build/` | ਵਿਚਕਾਰਲੇ — `next build` ਆਉਟਪੁੱਟ (`distDir`) ਬਣਾਓ  | ਨਹੀਂ (ਅਣਡਿੱਠਾ) |
-| `dist/`   | `assembleStandalone` ਦੁਆਰਾ ਅਸੈਂਬਲ ਕੀਤੇ npm ਬੰਡਲ — | ਨਹੀਂ (ਅਣਡਿੱਠਾ) |
+| ਡਾਇਰੈਕਟਰੀ  | ਮਕਸਦ                                          | ਟਰੈਕ ਕੀਤਾ?    |
+| --------- | --------------------------------------------- | ------------ |
+| `src/`    | ਐਪਲੀਕੇਸ਼ਨ ਸਰੋਤ (TypeScript / TSX)                | ਹਾਂ           |
+| `.build/` | ਵਿਚਕਾਰਲੇ — `next build` ਆਉਟਪੁੱਟ (`distDir`) ਬਣਾਓ | ਨਹੀਂ (ਅਣਡਿੱਠਾ) |
+| `dist/`   | `assembleStandalone` ਦੁਆਰਾ ਅਸੈਂਬਲ ਕੀਤੇ npm ਬੰਡਲ —  | ਨਹੀਂ (ਅਣਡਿੱਠਾ) |
 
 > **ਆਪਰੇਟਰ ਨੋਟ:** ਰਿਮੋਟ VPS ਚਿੱਤਰ ਡਾਇਰੈਕਟਰੀ `/usr/lib/node_modules/omniroute/app/` ਰਹਿੰਦੀ ਹੈ। ਸਿਰਫ** ਇਨ-ਰੇਪੋ** ਬਿਲਡ ਆਉਟਪੁੱਟ ਮੂਵ (`app/` → `dist/`)। ਰਿਮੋਟ `app/` dir — ਵਿੱਚ `dist/` ਸਮੱਗਰੀ ਨੂੰ rsync ਕਰਨ ਦੇ ਹੁਨਰਾਂ ਨੂੰ VPS ਮਾਰਗ ਵਿੱਚ ਤਬਦੀਲੀਆਂ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ।
 
@@ -251,6 +251,7 @@ npm run build:release
   - ਚੇਂਜਲੌਗ ਬਾਡੀ ਨਾਲ GitHub ਰੀਲੀਜ਼ ਖੋਲ੍ਹਦਾ ਹੈ
   - Electron ਸਥਾਪਕਾਂ ਨੂੰ ਨੱਥੀ ਕਰਦਾ ਹੈ (ਜੇ ਬਣਾਇਆ ਗਿਆ ਹੈ)
 - [ ] ਜਾਂ ਹੱਥੀਂ:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -290,7 +291,7 @@ npm run build:release
 - [ ] ਤੈਨਾਤ ਕਰੋ ਅਤੇ ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਰਾਡਾਰ ਸਕ੍ਰੀਨਾਂ ਪੂਰਵ-ਨਿਰਧਾਰਤ ਤੌਰ 'ਤੇ ਦਿਖਾਈ ਦਿੰਦੀਆਂ ਹਨ ਅਤੇ ਫੀਡ ਸਿੰਕ ਔਪਟ-ਇਨ ਹੋਣ ਤੱਕ ਨਿਸ਼ਕਿਰਿਆ ਰਹਿੰਦੀ ਹੈ
 - [ ] ਨਾਮਕ ਰਾਡਾਰ ਹੋਸਟ 'ਤੇ `GET /planos`, `/termos`, `/privacidade`, ਅਤੇ `/reembolso` ਦਾ ਧੂੰਆਂ
 - [ ] ਨਿੱਜੀ ਸੇਵਾ ਵਿੱਚ ਰਿਕਾਰਡ ਆਪਰੇਟਰ identity/contact/address ਅਤੇ ਮਾਲਕ ਦੁਆਰਾ ਪ੍ਰਵਾਨਿਤ ਕਾਨੂੰਨੀ ਸਮੀਖਿਆ
-- [ ] ਸਿਰਫ਼ ਟੈਸਟ ਮੋਡ ਵਿੱਚ ਸਟ੍ਰਾਈਪ ਚੈੱਕਆਉਟ ਅਤੇ ਹਸਤਾਖਰ ਕੀਤੇ ਵੈਬਹੁੱਕ ਦੀ ਕਸਰਤ ਕਰੋ
+- [ ] ਸਿਰਫ਼ ਟੈਸਟ ਮੋਡ ਵਿੱਚ ਸਟ੍ਰਾਈਪ ਚੈਕਆਉਟ ਅਤੇ ਹਸਤਾਖਰਿਤ ਵੈਬਹੁੱਕ ਦਾ ਅਭਿਆਸ ਕਰੋ
 - [ ] ਪ੍ਰਵਾਨਿਤ sender/domain ਨਾਲ ਇੱਕ ਏਨਕ੍ਰਿਪਟਡ ਟ੍ਰਾਂਜੈਕਸ਼ਨਲ-ਈਮੇਲ ਡਿਲੀਵਰੀ ਦਾ ਅਭਿਆਸ ਕਰੋ
 - [ ] ਬੈਕਅੱਪ ਰੀਸਟੋਰ ਅਤੇ ਇੱਕ ਨਿਰੀਖਣ ਕੀਤਾ, ਬਜਟ-ਕੈਪਡ ਖੋਜ ਰਨ ਸਾਬਤ ਕਰੋ
 - [ ] ਦਾਨ ਸਬੂਤ ਸਵੀਕਾਰ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ BRL/PIX ਸਮੀਖਿਆ ਨੀਤੀ ਨੂੰ ਮਨਜ਼ੂਰੀ ਦਿਓ
@@ -335,34 +336,25 @@ embedded services ਨਾਲ ਸੰਬੰਧਿਤ ਤਬਦੀਲੀਆਂ ਵ�
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` ਤੋਂ `403 LOCAL_ONLY` ਵਾਪਸ ਮਿਲਦਾ ਹੈ
 - [ ] `/api/services/*` ਤੋਂ error responses ਵਿੱਚ `err.stack` ਜਾਂ absolute file paths ਸ਼ਾਮਲ ਨਹੀਂ ਹੁੰਦੇ
 
-## v3.8.0+ ਜਾਂਚਾਂ
+## v3.8.0 + ਜਾਂਚਾਂ
 
-ਕੋਈ ਵੀ v3.8.x ਰਿਲੀਜ਼ ਜਾਰੀ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ, ਇਨ੍ਹਾਂ ਵਾਧੂ items ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ:
+ਕਿਸੇ ਵੀ v3.8.x ਰੀਲੀਜ਼ ਨੂੰ ਭੇਜਣ ਤੋਂ ਪਹਿਲਾਂ, ਇਹਨਾਂ ਵਾਧੂ ਆਈਟਮਾਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ:
 
-- [ ] `omniroute --tray` macOS ਉੱਤੇ ਬੂਟ ਹੁੰਦਾ ਹੈ (systray2 `~/.omniroute/runtime/` ਵਿੱਚ install ਹੋਇਆ ਹੈ)
-- [ ] `omniroute --tray` Linux ਉੱਤੇ ਬੂਟ ਹੁੰਦਾ ਹੈ (DISPLAY ਲੋੜੀਂਦਾ ਹੈ; ਜੇ set ਨਾ ਹੋਵੇ ਤਾਂ ਸੁਚੱਜਾ error)
-- [ ] `omniroute --tray` Windows ਉੱਤੇ ਬੂਟ ਹੁੰਦਾ ਹੈ (PowerShell NotifyIcon, ਕੋਈ ਵਾਧੂ binaries ਨਹੀਂ)
-- [ ] `omniroute config tray enable` autostart entry ਬਣਾਉਂਦਾ ਹੈ; disable ਇਸਨੂੰ ਹਟਾਉਂਦਾ ਹੈ
-- [ ] `npm install -g omniroute@<this-version>` fatal exit ਤੋਂ ਬਿਨਾਂ postinstall ਚਲਾਉਂਦਾ ਹੈ
-- [ ] Update path optional deps ਨੂੰ ਬਰਕਰਾਰ ਰੱਖਦਾ ਹੈ: `omniroute update --apply` ਅਤੇ auto-updater
-      `npm install -g … --include=optional` ਚਲਾਉਂਦੇ ਹਨ ਤਾਂ ਜੋ `optionalDependencies` (better-sqlite3,
-      keytar, tls-client, ਅਤੇ llmlingua SLM stack: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) update ਤੋਂ ਬਾਅਦ ਵੀ ਕਾਇਮ ਰਹਿਣ। ultra `modelPath` SLM tier ਨੂੰ
-      tinybert model ਦੀ ਵੀ ਲੋੜ ਹੁੰਦੀ ਹੈ, ਜੋ ਪਹਿਲੀ ਵਰਤੋਂ 'ਤੇ `${DATA_DIR}/models/llmlingua` ਵਿੱਚ ਆਪਣੇ-ਆਪ download ਹੁੰਦਾ ਹੈ। Postinstall
-      (`scripts/build/colocateOptionals.mjs`) ਫਿਰ SLM optional closure ਨੂੰ `dist/node_modules`
-      ਵਿੱਚ ਇਕੱਠਾ ਰੱਖਦਾ ਹੈ ਤਾਂ ਜੋ worker ਸਿਰਫ਼ ਇੱਕ `@huggingface/transformers` ^4.2.0
-      instance resolve ਕਰੇ — standalone trace ਸਿਰਫ਼ transformers ਨੂੰ bundle ਕਰਦਾ ਹੈ, dynamically-import ਕੀਤੇ
-      optionals ਨੂੰ ਨਹੀਂ, ਇਸ ਲਈ ਇਸ ਤੋਂ ਬਿਨਾਂ worker root ਦੇ transformers ਨਾਲ llmlingua-2 ਨੂੰ load ਕਰੇਗਾ
-      ਅਤੇ SLM tier ਚੁੱਪਚਾਪ fail-open ਹੋ ਜਾਵੇਗਾ।
-- [ ] `omniroute status` ਬਿਨਾਂ `.env` ਦੇ ਕੰਮ ਕਰਦਾ ਹੈ (CLI token path, ਸਿਰਫ਼ loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` 401 ਵਾਪਸ ਕਰਦਾ ਹੈ (ਹਮੇਸ਼ਾ-ਸੁਰੱਖਿਅਤ route)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` 401 ਵਾਪਸ ਕਰਦਾ ਹੈ (loopback guard)
-- [ ] ਪਹਿਲੀ ਵਾਰ ਚਲਾਉਣ 'ਤੇ SQLite runtime `bundled` ਵਜੋਂ resolve ਹੁੰਦਾ ਹੈ (bundled binary platform ਲਈ ਵੈਧ ਹੈ)
-- [ ] ਜਦੋਂ `node_modules/better-sqlite3` delete ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਤਾਂ SQLite runtime `runtime` ਉੱਤੇ fallback ਕਰਦਾ ਹੈ
-- [ ] Smart MCP filter ਅਸਲ `playwright-mcp browser_snapshot` output ਨੂੰ compress ਕਰਦਾ ਹੈ (≥50% ਕਮੀ)
-- [ ] ਸਾਰੀਆਂ 10 `skills/omniroute*/SKILL.md` files raw GitHub URL ਰਾਹੀਂ ਜਨਤਕ ਤੌਰ 'ਤੇ ਪ੍ਰਾਪਤ ਕੀਤੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ
-- [ ] ਨਵੇਂ setup ਉੱਤੇ onboarding wizard "ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ" tier tour step ਦਿਖਾਉਂਦਾ ਹੈ
-- [ ] Home dashboard tier coverage widget configured/active ਗਿਣਤੀਆਂ ਦਿਖਾਉਂਦਾ ਹੈ
+- [ ] macOS ਤੇ`omniroute --tray` ਬੂਟ (systray2 `~/.omniroute/runtime/` ਵਿੱਚ ਸਥਾਪਿਤ)
+- [ ] Linux 'ਤੇ`omniroute --tray` ਬੂਟ ਹੁੰਦਾ ਹੈ ( DISPLAY ਦੀ ਲੋੜ ਹੈ; ਜੇ ਸੈੱਟ ਨਹੀਂ ਕੀਤੀ ਗਈ ਤਾਂ ਸ਼ਾਨਦਾਰ ਗਲਤੀ)
+- [ ] Windows ਤੇ`omniroute --tray` ਬੂਟ (PowerShell NotifyIcon, ਕੋਈ ਵਾਧੂ ਬਾਈਨਰੀ ਨਹੀਂ)
+- [ ] `omniroute config tray enable` ਆਟੋਸਟਾਰਟ ਐਂਟਰੀ ਬਣਾਉਂਦਾ ਹੈ; ਅਸਮਰੱਥ ਇਸ ਨੂੰ ਹਟਾ ਦਿੰਦਾ ਹੈ
+- [ ] `npm install -g omniroute@<this-version>` ਘਾਤਕ ਐਗਜ਼ਿਟ ਤੋਂ ਬਿਨਾਂ ਪੋਸਟ-ਇੰਸਟਾਲ ਚਲਾਉਂਦਾ ਹੈ
+- [ ] ਅੱਪਡੇਟ ਮਾਰਗ ਵਿਕਲਪਿਕ deps ਰੱਖਦਾ ਹੈ: `omniroute update --apply` ਅਤੇ ਆਟੋ-ਅੱਪਡੇਟਰ `npm install -g … --include=optional` ਚਲਾਉਂਦੇ ਹਨ ਤਾਂ `optionalDependencies` (better-sqlite3, keytar, ਅਤੇ llmlingua SLM ਸਟੈਕ: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) ਇੱਕ ਅੱਪਡੇਟ ਤੋਂ ਬਚਦੇ ਹਨ। ਅਲਟਰਾ `modelPath` SLM ਟੀਅਰ ਨੂੰ ਵੀ ਟਿੰਨੀਬਰਟ ਮਾਡਲ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ, ਪਹਿਲੀ ਵਰਤੋਂ 'ਤੇ `${DATA_DIR}/models/llmlingua` 'ਤੇ ਆਟੋ-ਡਾਊਨਲੋਡ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਪੋਸਟ-ਇੰਸਟਾਲ (`scripts/build/colocateOptionals.mjs`) ਫਿਰ `dist/node_modules` ਵਿੱਚ SLM ਵਿਕਲਪਿਕ ਬੰਦ ਹੋਣ ਦਾ ਸਹਿ-ਸਥਾਪਿਤ ਕਰਦਾ ਹੈ ਤਾਂ ਕਿ ਵਰਕਰ ਇੱਕ SINGLE `@huggingface/transformers` ^4.3.2 ਉਦਾਹਰਨ — ਹੱਲ ਕਰੇ, ਸਟੈਂਡਅਲੋਨ ਟਰੇਸ ਬੰਡਲ ਕੇਵਲ ਟ੍ਰਾਂਸਫਾਰਮਰਾਂ ਨੂੰ, ਨਾ ਕਿ ਗਤੀਸ਼ੀਲ ਤੌਰ 'ਤੇ-ਆਯਾਤ ਕੀਤੇ ਵਿਕਲਪਾਂ ਨੂੰ, ਇਸਲਈ ਇਸ ਤੋਂ ਬਿਨਾਂ ਵਰਕਰਜ਼ llmlingua-2 ਦੇ ਵਿਰੁੱਧ ਟਰਾਂਸਫਾਰਮਰ ਲੋਡ ਕਰੇਗਾ। ਟੀਅਰ SLM -ਚਾਪ ਫੇਲ-ਖੁੱਲ ਜਾਵੇਗਾ।
+- [ ] `omniroute status` ਬਿਨਾਂ `.env` ਨਾਲ ਕੰਮ ਕਰਦਾ ਹੈ (CLI ਟੋਕਨ ਮਾਰਗ, ਸਿਰਫ ਲੂਪਬੈਕ)
+- [ ] `curl http://localhost:20128/api/shutdown` ਰਿਟਰਨ 401 (ਹਮੇਸ਼ਾ-ਸੁਰੱਖਿਅਤ ਰਸਤਾ)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` ਰਿਟਰਨ 401 (ਲੂਪਬੈਕ ਗਾਰਡ)
+- [ ] SQLite ਰਨਟਾਈਮ ਪਹਿਲੇ ਰਨ 'ਤੇ `bundled` ਨੂੰ ਹੱਲ ਕਰਦਾ ਹੈ (ਪਲੇਟਫਾਰਮ ਲਈ ਬੈਂਡਲ ਬਾਈਨਰੀ ਵੈਧ)
+- [ ] SQLite ਰਨਟਾਈਮ `runtime` ਤੇ ਵਾਪਸ ਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ `node_modules/better-sqlite3` ਮਿਟਾਇਆ ਜਾਂਦਾ ਹੈ
+- [ ] ਸਮਾਰਟ MCP ਫਿਲਟਰ ਅਸਲ `playwright-mcp browser_snapshot` ਆਉਟਪੁੱਟ ਨੂੰ ਸੰਕੁਚਿਤ ਕਰਦਾ ਹੈ (≥ 50% ਕਟੌਤੀ)
+- [ ] ਸਾਰੀਆਂ 10 `skills/omniroute*/SKILL.md` ਫਾਈਲਾਂ raw GitHub URL ਦੁਆਰਾ ਜਨਤਕ ਤੌਰ 'ਤੇ ਪ੍ਰਾਪਤ ਕਰਨ ਯੋਗ ਹਨ
+- [ ] ਆਨਬੋਰਡਿੰਗ ਵਿਜ਼ਾਰਡ ਤਾਜ਼ਾ ਸੈੱਟਅੱਪ 'ਤੇ "ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ" ਟੀਅਰ ਟੂਰ ਪੜਾਅ ਦਿਖਾਉਂਦਾ ਹੈ
+- [ ] ਹੋਮ ਡੈਸ਼ਬੋਰਡ ਟੀਅਰ ਕਵਰੇਜ ਵਿਜੇਟ configured/active ਗਿਣਤੀ ਦਿਖਾਉਂਦਾ ਹੈ
 
 ---
 

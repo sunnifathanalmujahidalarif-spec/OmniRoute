@@ -65,7 +65,7 @@ Potwierdzony reset domyślnie nie usuwa lokalnego limitu przydziału OmniRoute d
 
 Wyślij `persistent_mode: true` (lub `reasoning.effort: "persistent"`) do `POST /v1/responses`, aby tura trwała do 24 godzin. Serwer aplikacji musi działać Codex CLI 0.178.0 lub nowszy, być zalogowany i wyświetlać `persistent` wśród obsługiwanych wysiłków modelu. W przeciwnym razie żądanie zakończy się niepowodzeniem i wyświetli się kod błędu `persistent_*` przed rozpoczęciem tury.
 
-W przypadku żądania innego niż przesyłanie strumieniowe dodaj `background: true`, aby uzyskać identyfikator odpowiedzi podczas trwania tury. Użyj tego identyfikatora, aby odczytać status, anulować skręt lub sterować nim. Zobacz [Odpowiedzi podstawowe i trwałe](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Wyślij żądanie za pomocą `stream: true`. Żądanie bez przesyłania strumieniowego za pomocą `background: true` kończy się niepowodzeniem z kodem 502, podczas gdy zakręt nadal trwa, a trwającego zakrętu nie można jeszcze odczytać, anulować ani sterować za pomocą identyfikatora. Zobacz [Odpowiedzi kontekstowe i trwałe](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Scenariusze wdrożeń
 

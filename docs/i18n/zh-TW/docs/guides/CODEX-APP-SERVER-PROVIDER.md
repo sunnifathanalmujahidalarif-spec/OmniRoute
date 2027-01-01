@@ -59,13 +59,13 @@ sidecar 會在首次啟動時建立其 WS 能力權杖（存入共用的
 
 打開**使用→提供者限制**查看已登入Codex應用程式伺服器帳戶的使用視窗、已支付信用餘額以及Codex提供的銀行重置信用。這也適用於明確配置為使用應用程式伺服器傳輸的Codex連線。登入儀表板，然後在信用選擇器中選擇並確認銀行信用以重設應用程式伺服器帳戶的使用限制。 API客戶需要管理憑證才能列出或兌換銀行信用。忽略重置信用詳細資料的應用程式伺服器版本或帳戶可能會顯示計數而不提供重置。
 
-預設情況下，確認的重置不會清除OmniRoute連接的本地配額冷卻時間：冷卻時間將持續到結束。一旦來自相同守護程序的新讀取和帳戶報告再次允許普通使用，請開啟`CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN`功能標誌以清除它，以及連接的Codex配額系列模型鎖定。
+預設情況下，確認的重置不會清除OmniRoute連接的本地配額冷卻時間：冷卻時間將持續到結束。一旦來自同一守護程序的新讀取和帳戶報告再次允許普通使用，請開啟`CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN`功能標誌以清除它，以及連接的Codex配額系列模型鎖定。
 
 ### 持久模式
 
 將`persistent_mode: true` （或`reasoning.effort: "persistent"`）發送到`POST /v1/responses`以使輪次運行長達 24 小時。應用程式伺服器必須執行Codex CLI 0.178.0 或更高版本，登入並在模型支援的工作中列出`persistent` 。否則，請求會在回合開始前失敗並顯示`persistent_*`錯誤代碼。
 
-對於非串流請求，請新增`background: true`以在回合繼續運行時取得回應 ID。使用該 ID 讀取狀態、取消轉彎或轉向。請參閱[背景和持續回應](../reference/API_REFERENCE.md#background-and-persistent-responses)。
+使用`stream: true`發送請求。當輪次繼續運作時，使用`background: true`的非串流請求會失敗並傳回 502，且尚無法讀取、取消或透過 id 引導正在執行的輪次。請參閱[背景和持續回應](../reference/API_REFERENCE.md#background-and-persistent-responses)。
 
 ## 4. 部署場景
 

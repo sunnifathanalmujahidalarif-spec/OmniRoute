@@ -13,8 +13,9 @@
 - [Docker Komponera](#docker-compose)
 - [Tillgängliga profiler](#available-profiles)
 - [Behållarhärdning](#container-hardening)
-- [Konfigurera värd- CLI verktyg när OmniRoute körs i Docker](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
+- [Konfigurera värd CLI -verktyg när OmniRoute körs i Docker](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
 - [Redis sidovagn](#redis-sidecar)
+- [Qdrant sidovagn](#qdrant-sidecar)
 - [Produktion Skriv](#production-compose)
 - [Dockerfile-stadier](#dockerfile-stages)
 - [Kritiska miljövariabler](#critical-environment-variables)
@@ -115,39 +116,29 @@ docker compose --profile base up -d
 
 Det befintliga `/app/data` fästet förblir skrivbart. Testa din arbetsbelastning innan du använder denna åsidosättning i produktionen, eftersom den kan behöva skriva till andra sökvägar.
 
-## Konfigurera värdens CLI-verktyg när OmniRoute körs i Docker
+## Konfigurera värd CLI -verktyg när OmniRoute körs i Docker
 
-`omniroute setup-codex`, `setup-claude`, `config set <tool>` och knappen
-**Spara konfiguration** på kontrollpanelen skriver alla filer som `~/.codex/*.config.toml`. Dessa sökvägar
-har endast betydelse på den dator där CLI:t faktiskt körs. Om du kör dem inuti
-containern hamnar skrivningen i containerns egen hemkatalog (`/home/node` —
-avbildningen kör `USER node`), där inget CLI på värden någonsin kommer att läsa den och där den
-försvinner så fort containern återskapas.
+`omniroute setup-codex`, `setup-claude`, `config set <tool>` och instrumentpanelens** Spara konfiguration** knapp alla skrivfiler som `~/.codex/*.config.toml`. Dessa vägar betyder bara något på maskinen där CLI faktiskt körs. Kör dem inuti behållaren och skrivningen landar i behållarens eget hem (`/home/node` — bilden körs `USER node`), där ingen värd CLI någonsin kommer att läsa den och där den kasseras i det ögonblick då behållaren återskapas.
 
-OmniRoute upptäcker detta och nekar skrivningen med instruktioner i stället för att
-rapportera en lyckad åtgärd som du inte kan använda: CLI:t avslutas med `2` och API:t svarar `422`
-med `containerEphemeralTarget: true`.
+OmniRoute upptäcker detta och vägrar skriva med instruktioner istället för att rapportera en framgång som du inte kan använda: CLI avslutar `2` och API svarar `422` med `containerEphemeralTarget: true`.
 
-### Rekommenderat: kör CLI:t på värden och OmniRoute i Docker
+### Rekommenderas: kör CLI på värden, OmniRoute i Docker
 
-Containern tillhandahåller API:t, medan CLI:t konfigurerar dina verktyg på värden.
+Behållaren tjänar API; CLI konfigurerar dina värdverktyg.
 
 ```bash
 docker compose --profile base up -d
 
-npm install -g omniroute
-omniroute connect http://localhost:20128   # rikta CLI:t mot containern
-omniroute setup-codex                      # skriver till den faktiska ~/.codex på din värd
+npm install -g --ignore-scripts --include=optional omniroute
+omniroute connect http://localhost:20128   # point the CLI at the container
+omniroute setup-codex                      # writes the real ~/.codex on your host
 ```
 
-Det här är rätt val när Codex, Claude Code, Cursor eller liknande körs på din
-bärbara dator — vilket är den vanligaste konfigurationen.
+Detta är rätt val när Codex, Claude Code, Cursor eller liknande körs på din bärbara dator — vilket är den vanliga inställningen.
 
-### Alternativ: bind-montera värdens konfigurationskataloger (`host`-profilen)
+### Alternativ: bind-montera värdkonfigurationen dirs (`host` profil)
 
-Om du vill att containern själv ska skriva värdens konfiguration monterar du
-katalogerna och ställer in `CLI_CONFIG_HOME` på monteringens rotkatalog. `host`-profilen
-gör redan detta:
+Om du vill att själva behållaren ska skriva din värdkonfiguration, montera katalogerna i och peka `CLI_CONFIG_HOME` på monteringsroten. `host` profilen gör redan detta:
 
 ```yaml
 environment:
@@ -158,44 +149,19 @@ volumes:
   - ~/.claude:/host-home/.claude:rw
 ```
 
-Det är bind-monteringen som gör sökvägen tillförlitlig: OmniRoute läser
-`/proc/self/mountinfo` och tillåter skrivningar till monterade sökvägar (och till kataloger
-vars underkataloger är monteringar, vilket är exakt strukturen för `/host-home` ovan), samtidigt som
-skrivningar till omonterade sökvägar fortfarande nekas.
+En bind-montering är det som gör sökvägen pålitlig: OmniRoute läser `/proc/self/mountinfo` och tillåter skrivningar till monterade sökvägar (och till kataloger vars underordnade är monterade, vilket är exakt `/host-home` formen ovan) samtidigt som de vägrar omonterade.
 
-### Nödlösning: konfigurera containerns egna CLI:er (använd sparsamt)
+### Utrymningslucka: konfigurera containerns egen CLIs (använd sparsamt)
 
-När CLI:erna faktiskt finns inuti containern (`cli`-profilen) är skrivningen
-avsiktlig. Ange `--allow-container-write` för valfritt `setup-*`-kommando eller ställ in
-`OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` för servern. Skrivningen genomförs
-med en varning om att den inte kommer att finnas kvar efter att containern har återskapats.
+När CLIs verkligen bor inuti behållaren ( `cli` profilen), är skrivningen avsiktlig. Skicka `--allow-container-write` till valfritt `setup-*` -kommando, eller ställ in `OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` för servern. Skrivningen fortsätter med en varning om att den inte kommer att överleva behållaren.
 
-> **Säkerhetsvarning — `cli`-profilen + montering av `docker.sock`.**
-> `cli`-profilen bind-monterar `/var/run/docker.sock` så att den automatiska
-> uppdateraren i containern kan återskapa stacken via värdens demon
-> (`src/lib/system/autoUpdate.ts` söker efter denna socket och hoppar över
-> Docker-sökvägen när den saknas). Denna socket är **en förtroendegräns med
-> root-behörighet på värden**: allt som kan nå den styr värdens Docker-demon som
-> root — det kan skapa, inspektera, stoppa och ta bort valfri container på värden.
-> Konsekvenser:
+> **Säkerhetsvarning — `cli` profil + `docker.sock` fäste.** `cli` profilen bind-mounts `/var/run/docker.sock` så att den automatiska uppdateringsprogrammet i behållaren kan återskapa stacken från värddemonen (`src/lib/system/autoUpdate.ts` söker efter den socket och hoppar över Docker sökvägen när den saknas). Det uttaget är** en värdrotsförtroendegräns** : allt som kan nå den driver värdens Docker -demon som root — den kan skapa, inspektera, stoppa och ta bort alla behållare på värden. Implikationer:
 >
-> 1. **Exponera aldrig `cli`-profilens port mot nätverket.** Publicera
->    den på `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`)
->    — en `cli`-profil som kan nås via LAN förvandlar all RCE på kontrollpanelsnivå till
->    fullständig kompromettering av värden.
-> 2. **Bind-montera inga ytterligare kataloger från värden i `cli`-profilen.**
->    Docker-socketen tillsammans med ytterligare en montering ger containern fullständig
->    läs- och skrivåtkomst till ditt filsystem och värdens konfiguration. Om ett verktyg behöver
->    komma åt ett projekt ska du köra det lokalt med CLI-binärfilen — montera inte in det
->    i `cli`-containern.
+> 1. **Utsätt aldrig `cli` -profilens port för nätverket.** Publicera den på `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`) — en `cli` -profil som kan nås via LAN förvandlar vilken RCE som helst på instrumentpanelsnivå till fullständig värdkompromiss. 2.** Bind inte några extra värdkataloger till `cli` profilen.** Docker socket plus eventuell ytterligare montering ger behållaren full read/write till ditt filsystem och värdkonfiguration. Om du behöver ett verktyg för att se ett projekt, kör det lokalt med CLI binära — montera det inte i `cli` behållaren.
 >
-> Om du inte behöver automatisk uppdatering inifrån containern ska du låta `cli`-profilen vara avstängd
-> (`COMPOSE_PROFILES=core,redis` eller kortare). De andra profilerna monterar inte
-> Docker-socketen.
+> Om du inte behöver automatisk uppdatering i behållaren, lämna `cli` -profilen avstängd (`COMPOSE_PROFILES=core,redis` eller kortare). De andra profilerna monterar inte Docker uttaget.
 >
-> Se `docs/security/MITM-TPROXY-DECRYPT.md` (git; kompileras inte till `/docs`) för den relaterade hotmodellen
-> kring MITM och `docs/security/SUPPLY_CHAIN.md` för
-> ursprungskedjan för binärfilerna `codex`/`claude-code`/`droid`/`openclaw`.
+> Se `docs/security/MITM-TPROXY-DECRYPT.md` (git; inte kompilerad till `/docs`) för den relaterade hotmodellen kring MITM, och `docs/security/SUPPLY_CHAIN.md` för den binära härkomstkedjan `codex`/`claude-code`/`droid`/`openclaw`.
 
 ## Redis-sidecar
 
@@ -229,6 +195,49 @@ Relaterade miljövariabler:
 docker compose up -d --scale redis=0
 ```
 
+## Qdrant sidovagn
+
+`memory` profilen kör Qdrant som ett valfritt vektorlager. Se [Minnessystem](../frameworks/MEMORY.md) för när du ska använda det.
+
+En ny installation behöver inget extra steg: `docker compose --profile memory up -d` skapar en tom volym.
+
+### Uppgradering av en befintlig Qdrant volym
+
+Qdrant stöder inte att hoppa över mindre versioner på en enda nod: varje start migrerar lagringen från den tidigare mindre. Att starta den aktuella bilden på en äldre volym kan stoppas vid start med `Failed to read segment state`. Stega `omniroute-qdrant-data` volymen genom den senaste patchen för varje moll innan du startar den nya kompositionsfilen.
+
+1. Stoppa sidovagnen och spara en kopia av volymen i den aktuella katalogen:
+
+   ```bash
+   docker compose --profile memory rm --stop --force qdrant
+   docker run --rm --entrypoint tar \
+     -v omniroute-qdrant-data:/qdrant/storage:ro -v "$PWD:/backup" \
+     docker.io/qdrant/qdrant:v1.17.1 czf /backup/qdrant-storage.tgz -C /qdrant/storage .
+   ```
+
+2. Starta varje version en gång, i ordning. Slingan stannar vid den första versionen som inte startar eller inte blir klar:
+
+   ```bash
+   for version in v1.17.1 v1.18.3 v1.19.2 v1.20.4; do
+     if ! docker run -d --name qdrant-upgrade -p 127.0.0.1:6333:6333 \
+       -v omniroute-qdrant-data:/qdrant/storage "docker.io/qdrant/qdrant:$version"; then
+       echo "Qdrant $version did not start. Free port 6333 and remove any leftover qdrant-upgrade container."
+       break
+     fi
+     if ! timeout 300 bash -c 'until curl -fs -o /dev/null http://127.0.0.1:6333/readyz; do sleep 2; done'; then
+       docker logs --tail 50 qdrant-upgrade
+       echo "Qdrant $version did not become ready"
+       break
+     fi
+     docker stop qdrant-upgrade && docker rm qdrant-upgrade
+   done
+   ```
+
+3. Starta sidovagnen igen: `docker compose --profile memory up -d`.
+
+Hoppa över de versioner som din volym redan har körts på. OmniRoute v3.8.55 och tidigare skickade Qdrant v1.12.4 och v3.8.56 skickade v1.17.1; loopen börjar vid v1.17.1 eftersom den öppnar lagring skriven av v1.12.4.
+
+Om ett steg misslyckas, ta bort `qdrant-upgrade` behållaren och återställ `qdrant-storage.tgz` till volymen innan du försöker igen. OmniRoute fortsätter att fungera under tiden: hämtning faller tillbaka till den lokala butiken när Qdrant inte går att nå.
+
 ## Produktion Skriv
 
 För en isolerad produktionsögonblicksbild som körs tillsammans med dev, använd `docker-compose.prod.yml`.
@@ -239,7 +248,7 @@ För en isolerad produktionsögonblicksbild som körs tillsammans med dev, anvä
 | Standard port på instrumentpanelen | `PROD_DASHBOARD_PORT=20130` (mappad till intern `${DASHBOARD_PORT:-20128}`)      |
 | Standard API port                  | `PROD_API_PORT=20131`                                                            |
 | Bild                               | `omniroute:prod` (byggd från `runner-cli` mål)                                   |
-| Redis behållare                    | `omniroute-redis-prod` (`redis:8.8.5`, dedikerad `redis-prod-data` -volym)       |
+| Redis behållare                    | `omniroute-redis-prod` (`redis:8.8.6`, dedikerad `redis-prod-data` -volym)       |
 | Datavolym                          | `omniroute-prod-data` (namngiven, kvarstod över ombyggnader)                     |
 | Hälsokontroller                    | `node healthcheck.mjs` + `redis-cli ping`, med `depends_on` gated på Redis hälsa |
 
@@ -276,6 +285,19 @@ docker build --target runner-base -t omniroute:base .
 docker build --target runner-cli  -t omniroute:cli  .
 docker build --target runner-web  -t omniroute:web  .
 ```
+
+### Härdad (DHI) variant
+
+`Dockerfile.hardened` är en opt-in-bild för implementeringar av endast proxy. Den kopierar OmniRoute applikationen från en `runner-base` bild till en sammanfattningsstiftad Docker Hardened Images (DHI) Node runtime och körs som UID/GID `1000:1000`. Varianten har ingen publicerad tagg ännu. Bygg den lokalt efter att ha loggat in på `dhi.io`.
+
+```bash
+docker login dhi.io
+docker build -f Dockerfile.hardened \
+  --build-arg OMNIROUTE_IMAGE=ghcr.io/cheaper-inference/omniroute:next \
+  -t omniroute:hardened .
+```
+
+Körtiden skickas utan skal, npm, libsecret eller medföljande leverantör CLIs. Funktioner som startar dessa CLIs, installerar inbäddade tjänster via npm, läser Linux -nyckelringen via libsecret eller kör kommandon genom `sh` är inte tillgängliga. Bygg om och distribuera om från värden för att uppdatera bilden. Instrumentpanelen kan inte uppdatera den på plats. Bilden hoppar över `check-permissions.sh`, så den varnar inte om en oskrivbar datavolym eller tillämpar runtime-basvägändringar.
 
 ### Byggtidsresurser
 

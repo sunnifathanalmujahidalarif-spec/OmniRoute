@@ -84,7 +84,7 @@ const redis = new Redis(REDIS_URL, {
 
 **Isi azụmaahịa:**
 
-- `maxRetriesPerRequest: null` + `retryStrategy` — họọrọ maka mmepụta ya mere Redis malitegharịa anaghị ada ngwa ngwa ọ bụla arịrịọ. Ndaghachi azụ na ebe nchekwa na `checkRateLimit()` na-amịkọrọ ụzọ ọdịda.
+- `maxRetriesPerRequest: null` + `retryStrategy` — họọrọ maka mmepụta ya mere Redis malitegharịa anaghị ada ngwa ngwa ọ bụla arịrịọ. Ndaghachi azụ nke ebe nchekwa na `checkRateLimit()` na-amịkọrọ ụzọ ọdịda.
 - `lazyConnect: true` — na-ezere ndabere mmalite na Redis ịdị elu tupu sava amalite ịnakwere njikọ.
 - `enableAutoPipelining: true` — na-ebelata njem nlegharị anya maka nlele oke ọnụ ahịa n'otu oge; bara uru na > 50 RPS n'otu njikọ.
 
@@ -114,11 +114,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker Dee Ntọala
 
-The prod dere (`docker-compose.prod.yml`) na-eji `redis:8.8.5-alpine`. Tinye:
+The prod dere (`docker-compose.prod.yml`) na-eji `redis:8.8.6-alpine`. Tinye:
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -197,7 +197,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | cache nyocha — Redis→SQLite ọdịda azụ                                   |
 | `src/lib/quota/redisQuotaStore.ts` | Kewapụ onye ahịa Redis maka ụlọ ahịa oke nhọrọ                          |
 | `src/lib/quota/storeFactory.ts`    | Ọ na-agbanwe n'etiti ndị ọkwọ ụgbọ ala `sqlite` na `redis`              |
-| `docker-compose.prod.yml`          | Prod Redis akpa (onyinyo `redis:8.8.5-alpine`)                          |
+| `docker-compose.prod.yml`          | Prod Redis akpa (onyinyo `redis:8.8.6-alpine`)                          |
 | `.env.example`                     | Redis env vars akwụkwọ                                                  |
 | `src/app/api/local/redis/`         | API ụzọ maka dev container orchestration                                |
 | `bin/cli/commands/redis.mjs`       | CLI iwu maka dev container orchestration                                |

@@ -167,7 +167,7 @@ Usoro nke mbụ bụ `git diff` dị n'otu (`engines/rtk/renderers/gitDiff.ts`, 
 
 - Ọ na-arụ ọrụ na mmepụta mbụ, tupu nzacha ọ bụla, ewepu ma ọ bụ mkpọpu. Nchịkọta anabatara na-aga ozugbo na ndekọ ndekọ ego na njigide mmepụta ihe.
 - Usoro a sitere na iwu shei jikọtara ya (`git diff` / `git show`) mgbe enwere otu, ma ọ bụghị site na mbinye aka dị iche na ahịrị mbụ. Ngwa ndị na-abụghị nke shei, ederede inyeaka na ngọngọ koodu anaghị emebi ebe a, na otu ewepu: ngwa `Grep` nke ala (lee "Search matches" n'okpuru), nke aha ngwá ọrụ ahọpụtara; n'ime ahụ nzaghachi naanị `local_shell_call_output` tozuru oke bụ. Anthropic `tool_result` blocks akara `is_error: true` ma ọ bụ bu `cache_control` na-eweghachiteghị aka, dị ka ọ dị na mbụ.
-- A na-eweghachite ọdịiche amaara nke enweghị ike ichikota** agbanweghi agbanwe** : ngwakọta (jikọtara) diffs, ihe nrịbama esemokwu, ngalaba ọnụọgụ abụọ (`Binary files … differ`, `GIT binary patch`), hunks ndị ọnụ ọgụgụ ahịrị kpọsara adabaghị, mmepụta okwu dị iche (`--word-diff`, `--color-words`, ma ọ bụ hunk na-enweghị ahịrị gbanwere), akụkụ ndị gbajiri agbaji ma ọ bụ ederede trailing. Otu a na-emetụta mgbe nchịkọta ahụ gafere `maxLinesPerResult` / `maxCharsPerResult` (mgbe mbelata ike nke `effectiveMaxLines`, nke na-adịghị aga n'okpuru otu ahịrị, ya mere, `maxLinesPerResult` nke `0` bụ otu usoro mmefu ego ebe a kpọmkwem dị ka n'ụzọ nketa) ma ọ bụ na ọ bụghị obere na tokens.
+- A na-eweghachite ọdịiche amaara nke enweghị ike ichikota** agbanweghi agbanwe** : ngwakọta (jikọtara) diffs, ihe nrịbama esemokwu, ngalaba ọnụọgụ abụọ (`Binary files … differ`, `GIT binary patch`), hunks ndị ọnụ ọgụgụ ahịrị kpọsara adabaghị, mmepụta okwu dị iche (`--word-diff`, `--color-words`, ma ọ bụ hunk na-enweghị ahịrị gbanwere), akụkụ ndị gbajiri agbaji ma ọ bụ ederede trailing. Otu ihe ahụ na-emetụta mgbe nchịkọta ahụ gafere `maxLinesPerResult` / `maxCharsPerResult` (mgbe mkpesa ike nke `effectiveMaxLines` gasịrị, nke na-adịghị aga n'okpuru otu ahịrị, ya mere, `maxLinesPerResult` nke `0` bụ otu usoro mmefu ego ebe a; na ụzọ nketa ọ na-ebelata mmepụta ọ bụla karịa otu ahịrị ma na-edebe isi na ọdụ zuru ezu) ma ọ bụ na ọ bụghị obere na token.
 - Ụlọ nyocha: ntinye n'elu 512 KiB, 8,192 ahịrị ma ọ bụ 16 KiB (UTF-8 bytes) n'otu ahịrị na-awụpụ ihe nzacha ahụ wee jiri RTK nketa; a na-edekọ iwu `rtk:structural:over-budget` ka enwere ike tụọ ihe omume ahụ.
 - Ihe oru ngo ma ọ bụ ihe nzacha zuru ụwa ọnụ nke dabara n'iwu ahụ, nzacha enyere aka nke ọma, ma ọ bụ ihe nzacha dabara adaba nke nwere nkwarụ na-edobe ụzọ ihe nketa. Ndekọ ikike `rtkConfig.renderers` dabara na aha usoro (`git-diff`, `shell-grep`, `git-status`, `docker-logs`, `json-output`, `aws`, aha onye na-agba ọsọ maka mmepụta ule, na ụdị ndepụta dị n'okpuru).
 
@@ -441,6 +441,8 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 
 Abụọ ndị** isi** na** ọdụ** A na-echekwa akụkụ nke ọ bụla; A na-edobe ọdịnaya etiti mgbe mkpọpu na-abata. A na-edobe oke ahịrị na ahịrị dabara `preserve.*Patterns` nzacha n'èzí mpekere ndị ahụ, a na-agụkwa akara `[rtk:truncated N lines]` mgbe chara gafere, ya mere ọnụọgụgụ dị na ederede na-adakọkarị ihe na-efu.
 
+Mgbe `maxLinesPerResult` bụ `1` ma ọ bụ karịa na mmefu ego a na-eme ka ọ dị ntakịrị maka isi na ọdụ zuru ezu, okpu ikpeazụ na-ebelata ma n'ogo ruo mgbe ha dabara, akara akara gụnyere. Ahịrị siri ike ka na-abịa n'elu, yabụ mmepụta na ọtụtụ n'ime ha nwere ike ịdị ogologo karịa mmefu ego. Usoro ahịrị a na-ahapụ mgbe niile nke mbụ na nke ikpeazụ, yabụ nsonaazụ ya kacha nta bụ ahịrị atọ; oke agwa ka nwere ike ibelata ọzọ. `0` na-edobe isi na ọdụ zuru oke, yana `headLines` / `tailLines` nke nzacha anaghị ada ada.
+
 ### Gịnị na-anọ vs. Gịnị ga-ebipụ
 
 | Ọdịnaya                        | kacha nta      | ọkọlọtọ        | ike ike        |
@@ -513,7 +515,7 @@ updateEngineConfig("rtk", { intensity: "aggressive" });
 
 ### Ịkwado Mmetụta
 
-Jiri ya** Nyochaa ọnụ ụzọ ámá** (lee n'okpuru) iji gosi na nzacha gị adịghị mma na ike ị họọrọ:
+Jiri ihe** Nyochaa ọnụ ụzọ ámá** (lee n'okpuru) iji gosi na nzacha gị adịghị mma na ike ị họọrọ:
 
 ```ts
 import { runRtkFilterTests } from "omniroute/compression/engines/rtk/verify";

@@ -4,23 +4,22 @@
 
 ---
 
-Saita **Claude Code** CLI (`claude`) zuwa OmniRoute — na gida ko VPS mai nisa —
-tare da bayanan martaba na kowane samfuri, daidai da tsarin Codex.
+Nuna da**Claude Code** CLI (`claude`) a OmniRoute — na gida ko VPS — mai nisa tare da bayanan martaba na kowane-iri, mai nuna saitin Codex. Dubi [cokali mai yatsu taɗi ko fara wani bishiyar Git daban](./CLAUDE-WORKTREES.md) don samfoti na gida, zaɓaɓɓun canje-canje da murmurewa.
 
 ---
 
-## Farawa cikin sauri
+## Da sauri farawa
 
 ```bash
-# Kaddamar da Claude Code ta hanyar OmniRoute na gida (yana gano mahallin da ke aiki ta atomatik)
+# Launch Claude Code against a local OmniRoute (auto-detects the active context)
 omniroute launch
 
-# Ta hanyar OmniRoute mai nisa (bayan `omniroute connect <host>`, wannan yana faruwa ta atomatik)
-omniroute launch --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Against a remote OmniRoute (after `omniroute connect <host>`, this is automatic)
+omniroute launch --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Ƙirƙiri bayanan martaba na kowane samfuri, sannan ka kaddamar da ɗaya
-omniroute setup-claude            # yana rubuta ~/.claude/profiles/<name>/settings.json
-omniroute launch --profile glm52  # Claude Code yana amfani da glm/glm-5.2 ta hanyar OmniRoute
+# Generate per-model profiles, then launch one
+omniroute setup-claude            # writes ~/.claude/profiles/<name>/settings.json
+omniroute launch --profile glm52  # Claude Code using glm/glm-5.2 via OmniRoute
 ```
 
 ---
@@ -38,6 +37,7 @@ Claude Code yayi magana da**Anthropic Saƙonni API** kuma an nuna shi a ƙarshen
 | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → ɗan asalin `/model` picker ya lissafa `claude*`/`anthropic*` samfuri daga `/v1/models`     |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | Alamar fitarwa ta kowace amsa (misali `65536`)                                                   |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | Matsakaicin alamar don haɗawa ta atomatik                                                        |
+| `CLAUDE_CODE_MAX_CONTEXT_TOKENS`             | Tagar mahallin na ainihi, a cikin alamu, na ƙirar da lambar Claude ba ta gane ba                 |
 
 > Ana karanta env vars** sau ɗaya a farawa** — zata sake kunna lambar Claude bayan canza su.
 
@@ -73,7 +73,7 @@ Littafin jagorar aiki ya bambanta tsakanin injuna, don haka ma'aji guda ɗaya na
 | `x-omniroute-project`      | Sunan aikin, misali `omniroute`                                        |
 | `x-omniroute-project-repo` | Remut ɗin daidaitacce, misali `github.com/cheaper-inference/OmniRoute` |
 
-Dukansu ana karanta su kawai don sifa; ba a taɓa tura su zuwa ga mai samarwa na sama ba.
+Dukansu ana karanta su ne kawai don sifa; ba a taɓa tura su zuwa ga mai samarwa na sama ba.
 
 Ana karanta `ANTHROPIC_CUSTOM_HEADERS` sau ɗaya a farawa, kuma fayilolin saitunan suna adana ƙimar gaske, don haka ƙididdige shi lokacin ƙaddamar da lambar Claude. Ƙara wannan zuwa `~/.zshrc` ko `~/.bashrc` kuma ku ci gaba da fara `claude` daga babban fayil ɗin aikin:
 
@@ -98,13 +98,21 @@ x-omniroute-project-repo: ${repo}}" command claude "$@"
 
 Kalmomin `sed` sun zare duk wani takaddun shaida, zaren tambaya da guntun da aka saka a cikin URL mai nisa, kuma ana ajiye masu kai riga a cikin `ANTHROPIC_CUSTOM_HEADERS`. kari na IDE yana ƙaddamar da lambar Claude ba tare da harsashi ba, don haka zaman su ya koma kan kundin aiki.
 
+### Rahoton kungiyar
+
+**Rahoton Kungiyar Bincike →** (`/dashboard/analytics/team-reports`) yana mirgine waɗannan zaman ga duk wanda ke sarrafa maɓallan API na ƙungiyar: farashi, alamu, buƙatu da kurakurai kowane memba (maɓallin API ), aikin, abokin ciniki, mai bayarwa, samfuri, lissafi da rana, da jerin zaman tare da buƙatun sa na baya-bayan nan. Tace tana rufe taga lokacin from/to, memba, aiki, abokin ciniki, mai bayarwa da asusu, kuma kowane tebur ana iya jerawa da fitar dashi azaman CSV.
+
+Rahoton ƙungiyar yana buƙatar shiga, kamar Ƙungiyoyi.
+
+Lambobin sun fito ne daga buƙatun mutum ɗaya, don haka zaman da ya faɗi baya daga ɗayan mai badawa zuwa wani yana rarrabuwa a cikin duka biyun, kuma taga yana ƙididdige buƙatun cikinsa kawai. Ana saka farashi daga ƙididdiga masu alama tare da teburin farashi na yanzu. Irin wannan bayanai yana samuwa ga masu kira na gudanarwa a `GET /api/reports/summary`, `GET /api/reports/sessions`, `GET /api/reports/sessions/{id}` da `GET /api/reports/export?type=…`.
+
 ---
 
-## Laƙabin gano — nuna samfuran da ba Claude ba a cikin zaɓin `/model`
+## Gano sunayen — saman saman da ba Claude ba a cikin `/model` picker
 
-Binciken samfurin ƙofa (gateway) na Claude Code yana lissafa kawai ids waɗanda ke farawa da `claude` ko `anthropic`, don haka tare da `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` zaɓin `/model` na asali yawanci yana nuna **kawai** samfuran Claude/Anthropic na OmniRoute — `kimi/kimi-k2.6` ko `glm/glm-5.2` bai taɓa bayyana, ko da yake yana tura buƙatu da kyau.
+Gano samfurin ƙofar lambar Claude kawai yana lissafin ids waɗanda suka fara da `claude` ko `anthropic`, don haka tare da `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` ɗan asalin `/model` yakan nuna.** kawai** OmniRoute's Claude/Anthropic model — a `kimi/kimi-k2.6` ko `glm/glm-5.2` bai taba bayyana ba, ko da yake yana tafiya lafiya.
 
-OmniRoute na iya yin madubin kowane samfuri da aka kunna (da combo) a ƙarƙashin id na `claude/…` domin ya wuce wannan tace kuma ya bayyana a cikin zaɓin:
+OmniRoute na iya madubi kowane samfurin da aka kunna (da combo) ƙarƙashin `claude/…` id don haka ya wuce wanda tace kuma yana nunawa a cikin mai ɗaukar hoto:
 
 ```
 kimi/kimi-k2.6            →  claude/kimi/kimi-k2.6      "Kimi K2.6 (OmniRoute)"
@@ -112,21 +120,21 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 <combo "custo-otimizado"> →  claude/combo/custo-otimizado
 ```
 
-Idan ka zaɓi ɗayan waɗannan a Claude Code, OmniRoute yana cire murfin `claude/` yana maidowa zuwa ainihin id kafin ya tura buƙatar — ainihin id na `claude/<real-claude-model>` (masu samar da Claude OAuth na hakika) ana barin shi yadda yake koyaushe.
+Lokacin da kuka zaɓi ɗaya daga cikin waɗannan a cikin lambar Claude, OmniRoute yana cire abin rufe `claude/` zuwa ainihin id kafin a tura — `claude/<real-claude-model>` gaske id (ainihin mai bada Claude OAuth ) koyaushe ana barin shi ba a taɓa shi ba.
 
-Ta tsaitsaye, ana yin madubin kawai ainihin ids. Da tutar fasali `CATALOG_MIRROR_REFINEMENTS_ENABLED` da ake kunna ta zaɓi, nau'ikan matakin ƙoƙarin hujja waɗanda katalog ɗin ya riga ya lissafa (misali `codex/gpt-6-sol-high`) ana yin madubinsu kamar kowane id, don haka Claude Code na iya zaɓar matakin ƙoƙari bayyananne, kuma ainihin `auto/*` ids waɗanda hanyar buƙata ba za ta iya samarwa ba ba a yin madubinsu. Ko akwai nau'ikan ƙoƙari a jerin ko a'a, har yanzu `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` ne ke mulkin hakan — madubin bai taɓa ƙara nau'in da katalog na asali bashi da shi.
+Ta hanyar tsohuwa kawai ids tushe ne kawai ake nuna su. Tare da tuta ta ficewa-in `CATALOG_MIRROR_REFINEMENTS_ENABLED` a kunne, bambance-bambancen tunani-kokarin da kas ɗin ya rigaya ya jera (misali `codex/gpt-6-sol-high`) ana misalta su kamar kowane id, don haka lambar Claude zata iya ɗaukar matakin ƙoƙari na zahiri, kuma ginanniyar `auto/*` ids hanyar buƙatu ba za ta iya zama ba. Ko an jera bambance-bambancen ƙoƙarce-ƙoƙarce kwata-kwata har yanzu `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` — ne ke sarrafa shi madubi baya ƙara bambance-bambancen kasidar tushe bashi da shi.
 
-**Wannan yana a kashe ta tsaitsaye** kuma ana sarrafa shi ta ƙofa ta matakai uku (wanda ya fi takamaimi ya ci nasara), don haka OmniRoute na yau da kullum bai taɓa ninka katalog ɗinsa ga abokan ciniki waɗanda ba su amfani da Claude Code:
+**Wannan yana kashe ta tsohuwa** kuma ana sarrafa ta ta hanyar kofa mai mataki uku (mafi takamaiman nasara), don haka OmniRoute bayyananne baya ninka kataloginsa ga abokan cinikin da basa amfani da lambar Claude :
 
-| Mataki      | A ina                                                                                               |
-| ----------- | --------------------------------------------------------------------------------------------------- |
-| Samfuri     | Shafin cikakkun bayanai na mai samarwa → maɓallin "Fitarwa a Claude Code" na kowane samfuri         |
-| Mai samarwa | Shafin cikakkun bayanai na mai samarwa → maɓallin matakin mai samarwa (yana rufe dukkan samfuransa) |
-| Duniya      | Saituna → Tutocin Fasali → `EXPOSE_CC_DISCOVERY_ALIASES` (a kashe ta tsaitsaye)                     |
+| Mataki      | Ina                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| Samfura     | Shafin mai ba da cikakken bayani → kowane samfurin "Bayyana a cikin lambar Claude " juyawa |
+| Mai bayarwa | Shafin mai ba da dalla-dalla → jujjuya matakin mai bayarwa (ya ƙunshi duk samfuran sa)     |
+| Duniya      | Tutoci → Fasalan Tutoci → `EXPOSE_CC_DISCOVERY_ALIASES` (an kashe tsoho)                   |
 
-Mai canjin muhalli `EXPOSE_CC_DISCOVERY_ALIASES` yana tilasta kunna matakin duniya kuma yana da fifiko a kan wucewar dashboard (allon Tutocin Fasali yana nuna bayanin "yana aiki ta mai canjin muhalli" idan hakan ya faru). Maɓallan kowane mai samarwa da kowane samfuri suna ci gaba da fasaltawa daga nan — misali duniya a kashe + mai samar Kimi a kunne yana fitar da samfuran Kimi kawai.
+Maɓallin mahalli `EXPOSE_CC_DISCOVERY_ALIASES` yana tilasta matakin duniya akan kuma yana ɗaukar fifiko akan jujjuyawar dashboard (allon Tutoci yana nuna bayanin "aiki ta hanyar canjin yanayi" lokacin da ya aikata). Mai ba da kyauta da kowane nau'i na toggles suna tace daga can — misali mai ba da sabis na + Kimi na duniya akan fallasa samfuran Kimi kawai.
 
-> ⚠️ **Bambancin taga a kan samfuran da ba Claude ba.** Claude Code yana daukar tagar mahallin 200K ga kowane id da bai gane ba (bai iya karanta ainihin taga daga `/v1/models`). Don samfurin da yake da taga mafi girma (misali 256K na Kimi K2), saita `CLAUDE_CODE_AUTO_COMPACT_WINDOW` zuwa ƙimar da take ƙasa da ainihin tagar samfurin domin kada auto-compaction ya fara aiki da wuri. Bayanan martaba da aka samar a sama sun riga sun yi hakan ga kowane samfuri.
+> ⚠️** Rashin daidaituwar taga akan samfuran da ba Claude ba.** Tun v2.1.323, lambar Claude tana ɗaukar taga mahallin 1M don kowane id ɗin da bai gane ba. Tsoffin sigogin sun ɗauka 200K. Idan ainihin taga samfurin ya fi ƙanƙanta, zance zai iya girma kafin a fara haɗawa ta atomatik. Saita `CLAUDE_CODE_MAX_CONTEXT_TOKENS` zuwa ainihin taga (misali `128000`) a cikin toshe `env` na `settings.json`: `omniroute launch` yana sauke ƙimar da aka fitar a cikin harsashi. Lokacin da OmniRoute ya san taga, `/v1/models` lissafta shi a matsayin `context_length`. Don ids waɗanda suka fara da `claude-`, wannan yana buƙatar v2.1.324 ko kuma daga baya. Don ids masu ɗauke da `[1m]`, wannan madaidaicin kawai bai isa ba: duba [waɗanne ids ya shafi](https://code.claude.com/docs/en/model-config#which-ids-claude_code_max_context_tokens-applies-to). Bayanan martaba waɗanda `omniroute setup-claude` ke rubutawa suna ɗaukar taga daga kasidar ko, idan ba ta jera ko ɗaya ba, daga jerin abubuwan da aka gina a cikin ƴan ƙira. Suna saita wannan canjin lokacin da taga ta kasance ƙasa da 200K. A kowane hali sun haɗa da alamun 190,000 kuma su bar shi ba tare da saita shi ba, don haka saita shi da kanku idan taga samfurin ya fi wannan. Ƙirƙirar bayanan martaba kuma, tare da umarni ko ta hanyar daidaitawa ta atomatik, yana sake rubuta fayil ɗin kuma yana sauke ƙimar da kuka ƙara.
 
 ---
 
@@ -146,7 +154,7 @@ Katin kayan aikin Claude (** Dashboard → CLI Code** ) yana fassara madaidaicin
 
 Tushen URL shine wanda katin ya warware (ciki har da ƙetare al'ada da kuka buga), riga an daidaita — no `/v1` suffix, babu slash.** Ba a taɓa yin maɓalli ba** : toshe yana jigilar mai riƙewa, don haka hoton allo ko snippet ɗin da aka liƙa ba zai iya zubar da ɗaya ba. Manna makullin ku akansa.
 
-Ƙara `CLAUDE_CODE_AUTO_COMPACT_WINDOW` ƙarƙashin toshe `env` ɗaya don kowane samfurin wanda taga mahallinsa na ainihi ba 200K — Claude Code yana ɗaukar 200K ga kowane id ɗin da bai gane ba, don haka haɗawa ta atomatik in ba haka ba yana ƙonewa a wuri mara kyau (duba gargaɗin a sashin da ya gabata). Domin sa block ya rubuta muku shi, cika** Taga mai ƙarfi ta atomatik (alamu, na zaɓi)** tare da cikakken lamba sama da 0; snippet ɗin da aka kwafi sannan ya haɗa da m. Filin yana farawa fanko kuma yana ɗaukar lambobi kawai; 0 yana da alama kuma an bar shi daga gunki.
+Idan ainihin tagar mahallin ƙirar ta yi ƙasa da 1M, ƙara `CLAUDE_CODE_MAX_CONTEXT_TOKENS` tare da wannan taga a ƙarƙashin toshewar `env` iri ɗaya. Lambar Claude tana ɗaukar 1M ga kowane id ɗin da bai gane ba (duba gargaɗin a sashin da ya gabata). Don zaɓar lokacin farawa ta atomatik, saita `CLAUDE_CODE_AUTO_COMPACT_WINDOW`. Domin sa katangar ta rubuta maka wancan, cika** Taga mai ƙarfi ta atomatik (alamu, na zaɓi)** tare da cikakken lamba sama da 0; snippet ɗin da aka kwafi sannan ya haɗa da m. Filin yana farawa fanko kuma yana ɗaukar lambobi kawai; 0 yana da alama kuma an bar shi daga gunki.
 
 Tushen: `src/shared/services/claudeCliConfig.ts::buildClaudeDiscoverySettingsSnippet` (mai gini mai tsafta, an gwada raka'a) wanda `ClaudeGatewayOnboardingBlock` ya yi.
 
@@ -164,13 +172,9 @@ Kwafi id daga guntu `xxxxxxxx…` akan layin haɗin shafi na mai bayarwa. Fin ɗ
 
 ## Bayanan martaba (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **ba shi da fayilolin bayanan martaba na asali** (saɓanin `~/.codex/<name>.config.toml` na Codex).
-Hanyar da aka saba amfani da ita ita ce `CLAUDE_CONFIG_DIR` — kundin tsarin saiti daban ga kowane
-bayanin martaba, inda kowannensu ke da nasa `settings.json`, bayanan shiga, tarihin aiki da ma'ajiyar wucin gadi.
+Claude Code yana da** babu fayilolin bayanin martaba na asali** (ba kamar Codex's `~/.codex/<name>.config.toml`). Hanyar da ake amfani da ita ita ce `CLAUDE_CONFIG_DIR` — keɓantaccen tsarin saiti a kowane bayanin martaba, kowanne yana da nasa `settings.json`, takaddun shaida, tarihi da cache.
 
-`omniroute setup-claude` yana ɗauko kundin `/v1/models` na yanzu sannan ya rubuta
-bayanin martaba ɗaya ga kowane samfurin a `~/.claude/profiles/<name>/settings.json`, yana sake amfani da
-**sunaye iri ɗaya da na `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` ta debo kundin `/v1/models` mai rai sannan ta rubuta bayanin martaba ɗaya akan kowane samfuri a `~/.claude/profiles/<name>/settings.json`, ta sake amfani da** sunaye daya da `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`,…):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -187,39 +191,30 @@ bayanin martaba ɗaya ga kowane samfurin a `~/.claude/profiles/<name>/settings.j
 }
 ```
 
-> **Ba a taɓa rubuta alamar tantancewa a cikin bayanin martaba.** Ƙaddamar da shi ta hanyar
-> `omniroute launch --profile <name>` (yana saka `ANTHROPIC_AUTH_TOKEN` daga mahallin
-> da ke aiki), ko kuma ka fitar da `ANTHROPIC_AUTH_TOKEN` da kanka sannan ka gudanar da
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Ba a taɓa rubuta alamar auth zuwa bayanin martaba ba.** Kaddamar da `omniroute launch --profile <name>` (yana allurar `ANTHROPIC_AUTH_TOKEN` daga mahallin aiki), ko fitar da `ANTHROPIC_AUTH_TOKEN` da kanka kuma gudanar da `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Daidaitawa ta atomatik bayan gano samfura (na zaɓi).** OmniRoute na iya sake samar da waɗannan
-fayilolin `~/.claude/profiles/<name>/settings.json` iri ɗaya ta atomatik a duk lokacin da daidaita samfuran
-mai samarwa ya sauya kundin da ke aiki — ta yadda sabbin samfura ko waɗanda aka sauya wa suna za su samu bayanan martaba ba tare da sake gudanar da
-umarnin ba. An **kashe shi ta tsohuwa**: kunna shi daga **allon sarrafa CLI Code** ("Daidaita bayanan martabar
-CLI ta atomatik" → Claude Code), ko saita `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (yana kuma mutunta
-`CLI_ALLOW_CONFIG_WRITES`, wanda ake kunnawa ta tsohuwa). Idan an kunna shi, fayilolin bayanan martaba kawai yake rubutawa; ba ya taɓa
-sauya saitin Claude mai aiki/na tsohuwa, bayanan tantancewa, ko `~/.claude/settings.json`.
+**Aiki tare ta atomatik bayan gano samfurin (ficewa).** OmniRoute na iya sabunta waɗannan fayilolin `~/.claude/profiles/<name>/settings.json` ɗaya ta atomatik a duk lokacin da daidaitawar ƙirar mai badawa ta canza kundin kundin — don haka ƙirar new/renamed suna samun bayanan martaba ba tare da sake aiwatar da umarnin ba. Yana da** kashe ta tsohuwa** : juya shi daga** dashboard CLI** ("CLI profile auto-sync" → Claude Code), ko saita `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (yana kuma girmama `CLI_ALLOW_CONFIG_WRITES`, ta tsohuwa). Lokacin da aka kunna shi kawai yana rubuta fayilolin bayanan martaba; baya canza tsarin active/default Claude ɗinku, auth, ko `~/.claude/settings.json` ɗinku.
 
-### Samarwa + amfani da bayanan martaba
+### Samar da + ta amfani da bayanan martaba
 
 ```bash
-# OmniRoute na cikin gida
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS na nesa (yana saka URL na VPS a cikin kowane bayanin martaba)
-omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Remote VPS (bakes the VPS URL into every profile)
+omniroute setup-claude --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Wasu masu samarwa kawai
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Haka kuma a rubuta bayanan martaba ga masu samarwar CLI na cikin gida (zcode, auggie, devin-cli-agentic,
-# codex-app-server) waɗanda ba a gano su a wannan na'ura ba (ana tsallake su ta tsohuwa don manufa ta cikin gida)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Nuna samfoti ba tare da rubutawa ba
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Ƙaddamar da bayanin martaba
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 
@@ -261,15 +256,17 @@ Don madaidaitan madaidaitan ma'auni na ɓangare na uku, OmniRoute yana ƙaddamar
 
 **`/model` picker fanko ne / rasa ƙirar ƙofa** — yana buƙatar Claude Code v2.1.219 + da `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`. Samfurin `claude*` / `anthropic*` kawai IDs ya bayyana a cikin mai ɗauka; tilasta kowane samfurin tare da `ANTHROPIC_MODEL=<id>` (wannan shine abin da bayanan martaba suke yi).
 
+**`⚠ Model "…" isn't recognized · context assumed to be 1m tokens`** — sanarwa daga lambar Claude, ba kuskure daga OmniRoute. Ya bayyana don combos da sauran ids waɗanda lambar Claude ba ta sani ba, kuma har yanzu ana aika buƙatar tare da wannan id. Idan ainihin taga samfurin ya yi ƙasa da 1M, saita `CLAUDE_CODE_MAX_CONTEXT_TOKENS` zuwa gare shi a cikin toshe `env` na `settings.json`, kuma sanarwar ta tafi. Ids da suka fara da `claude-` ko sun ƙunshi `[1m]` suna da ƙarin sharuɗɗa: duba** Rashin daidaituwa ta taga** gargadi a sama.
+
 **`400 Ambiguous model 'claude-…'`** — Claude Code koyaushe yana aikawa** mara iyaka** samfurin IDs (misali `claude-opus-4-8`), don haka lokacin da aka haɗa duka masu samar da Claude Code (`cc/…`) da Claude (`claude/…`) id ɗin ya dace da hanyoyi guda biyu kuma OmniRoute ya ƙi tsammani. Gyara shi ta kowace hanya: fiɗa id prefixed tare da `ANTHROPIC_MODEL=cc/claude-opus-4-8`, ko kunna**Claude Code tsoho** — toggle akan shafin mai bada lambar Claude, ko `OMNIROUTE_PREFER_CLAUDE_CODE_FOR_UNPREFIXED_CLAUDE_MODELS=true` (default off; see [Environment](../reference/ENVIRONMENT.md) ) — wanda ke tafiyar da `claude-*` IDs zuwa lambar Claude maimakon. Bayyanar bayanan mai ba da labari koyaushe yana yin nasara. Ba tare da an haɗa shi ba, id ɗin da aka ɗaure kamar `claude-sonnet-4-6` shima yayi daidai da nau'in dige-dige na sauran jerin masu samarwa (`claude-sonnet-4.6`): ɗaya mai ba da sabis ɗin yana samun buƙatun. Lokacin da da yawa suka yi, Anthropic yana samun shi idan yana ɗaya daga cikinsu, kuma in ba haka ba mai ba da sabis ɗin da kuka haɗa ya fara samun shi, tare da sauran a matsayin makasudin gazawa ( [yadda id ɗin ƙirar ƙira ke ɗaukar mai ba da shi](../OMNIROUTE_PROVIDER_FAILOVER.md#how-a-bare-model-id-picks-its-provider) ). Haɗin da aka ƙirƙira a cikin millisecond ɗaya suna kiyaye odar kasida.
 
-**"Yanayin atomatik… wannan zaman bai cancanci ba" (an biya buƙatun ƙira)** — a yanayin atomatik lambar Claude tana tambayar uwar garken don duba ayyuka a cikin buƙatun samfurin sa ( [Anthropic docs](https://code.claude.com/docs/en/auto-mode-classifier-billing) ). Wannan yana buƙatar ƙimar `anthropic-beta` `dangerous-tool-use-2026-09-03` da filin jikin `safeguards` don isa Anthropic a matsayin biyu, da `safeguard_results` tare da kayan aiki na sama-amfani da IDs don dawowa baya canzawa. OmniRoute yana yin haka lokacin da aka tura buƙatar zuwa ga mai bada `claude` na asali ko zuwa kumburin `anthropic-compatible-*`, mai gudana ko a'a (Mai tsaro na koma baya: `tests/integration/claude-auto-mode-classifier-e2e.test.ts`). Sauran makasudin ba za su iya mayar da bita ba, don haka lambar Claude ta koma ga buƙatun sa na rarrabawa kuma ta nuna sanarwar:
+**"Yanayin atomatik… wannan zaman bai cancanci ba" (an biya buƙatun ƙira)** — a yanayin atomatik lambar Claude tana tambayar uwar garken don duba ayyuka a cikin buƙatun samfurin sa ( [Anthropic docs](https://code.claude.com/docs/en/auto-mode-classifier-billing) ). Wannan yana buƙatar ƙimar `anthropic-beta` `dangerous-tool-use-2026-09-03` da filin jikin `safeguards` don isa Anthropic a matsayin biyu, da `safeguard_results` tare da kayan aiki na sama-amfani da IDs don dawowa baya canzawa. OmniRoute yana yin haka lokacin da aka tura buƙatar zuwa ga mai samar da `claude` na asali ko zuwa kumburin `anthropic-compatible-*`, mai gudana ko a'a (mai tsaron koma baya: `tests/integration/claude-auto-mode-classifier-e2e.test.ts`). Sauran makasudin ba za su iya mayar da bita ba, don haka lambar Claude ta koma ga buƙatun sa na ƙira kuma ta nuna sanarwar:
 
 - samfuri akan mai ba da ɗan adam, ko haɗaɗɗen da ke kan ɗaya;
 - node mai dacewa da Claude-Code (`anthropic-compatible-cc-*`), wanda ke sake gina jikin buƙatun kuma baya ɗaukar `safeguards`;
 - tsohuwar OmniRoute wadda ta riga ta riga da jerin sunayen betas, ko sigar lambar Claude da ke ƙasa wadda shafin Anthropic ya jera don zaman ƙofar.
 
-Gudu `/status` a cikin Claude Code: da** Sabar yanayin atomatik** layi yana karanta `Enabled` yayin da bitar uwar garken ke aiki. Ko ana biyan waɗannan buƙatun ta Anthropic ne ke yanke shawarar, ba ta OmniRoute ba.
+Gudu `/status` a cikin Claude Code: da** Sabar yanayin atomatik** layi yana karanta `Enabled` yayin da bitar uwar garken ke aiki. Ko ana biyan waɗannan buƙatun ta Anthropic ne ke yanke hukunci, ba ta OmniRoute ba.
 
 **Kurakurai na gaskiya** — profile ba shi da alama. Yi amfani da `omniroute launch --profile` (allurar da shi) ko fitarwa `ANTHROPIC_AUTH_TOKEN`.
 

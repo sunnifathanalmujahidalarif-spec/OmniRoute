@@ -171,7 +171,7 @@ Belangrijke wijzigingen: voeg `BREAKING CHANGE:` voettekst of `!` toe na het ber
 - [ ] Als de nieuwe functie een UI heeft: `docs/guides/USER_GUIDE.md` vermeldt dit
 - [ ] Als de nieuwe functie API heeft: `docs/reference/API_REFERENCE.md` + `docs/openapi.yaml` bijgewerkt
 - [ ] Als de nieuwe functie een module is: er bestaat een speciale `docs/<MODULE>.md`
-- [ ] Als de verandering wordt verbroken: `docs/guides/TROUBLESHOOTING.md` heeft een migratienota
+- [ ] Als de verandering wordt verbroken: `docs/guides/TROUBLESHOOTING.md` heeft een migratienotitie
 
 ### ik18n
 
@@ -251,6 +251,7 @@ Voer NOT voer `npm run build` uit, gevolgd door een afzonderlijke `npm run build
   - Opent GitHub -release met changelog-tekst
   - Bevestigt Electron -installatieprogramma's (indien gebouwd)
 - [ ] Of handmatig:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -264,7 +265,7 @@ Implementeer vaardigheden gebruik de lichte rsync-stroom — no `npm pack`, no `
 - [ ] Gebruik de inzetvaardigheid die overeenkomt met het doel:
   - `/deploy-vps-local-cc` — lokale VPS (192.168.0.15)
   - `/deploy-vps-akamai-cc` — Akamai VPS (69.164.221.35)
-  - `/deploy-vps-both-cc` — beide
+  - `/deploy-vps-both-cc` — allebei
 - [ ] Bevestig `dist/BUILD_SHA` == `git rev-parse --short HEAD` voordat u het implementeert
 - [ ] Build moet worden uitgevoerd waar `node_modules` echt is (hoofdafrekening of `npm ci`'d worktree — NOT een symbolisch gekoppelde werkboom)
 - [ ] Rooktest geïmplementeerd exemplaar:
@@ -335,34 +336,25 @@ Controleer voordat je een release uitbrengt die wijzigingen aan ingebedde servic
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` retourneert `403 LOCAL_ONLY`
 - [ ] Foutreacties van `/api/services/*` bevatten geen `err.stack` of absolute bestandspaden
 
-## Controles voor v3.8.0+
+## v3.8.0 + controles
 
-Controleer deze aanvullende punten voordat je een v3.8.x-release uitbrengt:
+Controleer deze aanvullende items voordat u een v3.8.x-release verzendt:
 
 - [ ] `omniroute --tray` start op macOS (systray2 geïnstalleerd in `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` start op Linux (vereist DISPLAY; duidelijke foutmelding als dit niet is ingesteld)
+- [ ] `omniroute --tray` start op Linux (vereist DISPLAY; sierlijke fout indien niet ingesteld)
 - [ ] `omniroute --tray` start op Windows (PowerShell NotifyIcon, geen extra binaire bestanden)
-- [ ] `omniroute config tray enable` maakt een autostartvermelding aan; uitschakelen verwijdert deze
+- [ ] `omniroute config tray enable` maakt autostart-invoer aan; uitschakelen verwijdert het
 - [ ] `npm install -g omniroute@<this-version>` voert postinstall uit zonder fatale afsluiting
-- [ ] Het updatepad behoudt optionele afhankelijkheden: `omniroute update --apply` en de automatische updater
-      voeren `npm install -g … --include=optional` uit, zodat `optionalDependencies` (better-sqlite3,
-      keytar, tls-client en de llmlingua SLM-stack: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) een update overleven. De ultra `modelPath` SLM-laag heeft ook het
-      tinybert-model nodig, dat bij het eerste gebruik automatisch naar `${DATA_DIR}/models/llmlingua` wordt gedownload. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) plaatst vervolgens de optionele SLM-afhankelijkheden samen in
-      `dist/node_modules`, zodat de worker ÉÉN instantie van `@huggingface/transformers` ^4.2.0
-      vindt — de zelfstandige trace bundelt alleen transformers, niet de dynamisch geïmporteerde
-      optionele afhankelijkheden, waardoor de worker zonder dit llmlingua-2 zou laden tegen transformers uit de root
-      en de SLM-laag ongemerkt zou terugvallen.
-- [ ] `omniroute status` werkt zonder `.env` (CLI-tokenpad, alleen loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` retourneert 401 (altijd beveiligde route)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` retourneert 401 (loopbackbeveiliging)
-- [ ] De SQLite-runtime wordt bij de eerste uitvoering opgelost naar `bundled` (gebundeld binair bestand is geldig voor het platform)
-- [ ] De SQLite-runtime valt terug op `runtime` wanneer `node_modules/better-sqlite3` is verwijderd
-- [ ] Het slimme MCP-filter comprimeert echte `playwright-mcp browser_snapshot`-uitvoer (≥50% reductie)
-- [ ] Alle 10 `skills/omniroute*/SKILL.md`-bestanden zijn openbaar op te halen via een onbewerkte GitHub-URL
-- [ ] De onboardingwizard toont bij een nieuwe configuratie de rondleidingsstap "Hoe het werkt" voor de lagen
-- [ ] De widget voor laagdekking op het hoofddashboard toont aantallen geconfigureerde/actieve lagen
+- [ ] Het updatepad behoudt optionele deps: `omniroute update --apply` en de auto-updater voeren `npm install -g … --include=optional` uit, zodat `optionalDependencies` (better-sqlite3, keytar en de llmlingua SLM stack: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) een update overleven. De ultra `modelPath` SLM laag heeft ook het tinybert-model nodig, dat bij het eerste gebruik automatisch naar `${DATA_DIR}/models/llmlingua` wordt gedownload. Postinstall (`scripts/build/colocateOptionals.mjs`) plaatst vervolgens de optionele sluiting SLM in `dist/node_modules`, zodat de werker een SINGLE `@huggingface/transformers` ^4.3.2-instantie — oplost. De standalone trace bundelt alleen transformatoren, niet de dynamisch geïmporteerde optionele opties, dus zonder dit zou de werker llmlingua-2 laden tegen de transformatoren van de root en zou de SLM laag stilletjes mislukken.
+- [ ] `omniroute status` werkt zonder `.env` (CLI tokenpad, alleen loopback)
+- [ ] `curl http://localhost:20128/api/shutdown` retourneert 401 (altijd beschermde route)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` retourneert 401 (loopback-beveiliging)
+- [ ] SQLite runtime wordt bij de eerste run omgezet naar `bundled` (gebundeld binair bestand geldig voor platform)
+- [ ] SQLite runtime valt terug naar `runtime` wanneer `node_modules/better-sqlite3` wordt verwijderd
+- [ ] Slim MCP filter comprimeert echte `playwright-mcp browser_snapshot` uitvoer (≥ 50% reductie)
+- [ ] Alle 10 `skills/omniroute*/SKILL.md` bestanden zijn publiekelijk op te halen via raw GitHub URL
+- [ ] De introductiewizard toont de stap 'Hoe het werkt' bij een nieuwe installatie
+- [ ] De dekkingswidget op het startdashboard toont configured/active -tellingen
 
 ---
 

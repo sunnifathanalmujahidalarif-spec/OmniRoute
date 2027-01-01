@@ -318,9 +318,9 @@ Moduly domény (každý vlastní jednu alebo viac tabuliek): `apiKeys.ts`, `back
 
 `migrations/` obsahuje 281 verzií `.sql` súborov (idempotentných, transakčných) a spúšťa ho `migrationRunner.ts` pri zavádzaní systému.
 
-Tabuľky vytvorené počas migrácií (celkom 123):
+Niektoré z tabuliek, ktoré migrácia vytvorí:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites` `key_value`, `files`, `hourly_usage_summary`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots` `request_detail_logs` `reasoning_cache` `registered_keys` `routing_decisions` `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus virtuálne tabuľky FTS5 na vyhľadávanie pamäte).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files` `mcp_tool_audit`, `hourly_usage_summary`, `key_value`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache` `routing_decisions` `registered_keys` `request_detail_logs` `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus virtuálne tabuľky FTS5 na vyhľadávanie pamäte).
 
 ### 3,3 `src/domain/` — Vrstva domény
 
@@ -414,7 +414,7 @@ open-sse/
 | `search.ts`             | vyhľadávanie na webe                                                                                         |
 | `sseParser.ts`          | analyzátor udalostí SSE                                                                                      |
 | `usageExtractor.ts`     | Vytiahnite počty tokenov z upstream streamov                                                                 |
-| `responseSanitizer.ts`  | Odizolujte hluk špecifický pre poskytovateľa                                                                 |
+| `responseSanitizer.ts`  | Hluk špecifický pre poskytovateľa stripov                                                                    |
 | `responseTranslator.ts` | Lepidlo medzi odpoveďou poskytovateľa a vrstvou prekladateľa                                                 |
 
 ### 4.2 `open-sse/executors/`
@@ -441,23 +441,23 @@ Hub-and-spoke preklad (OpenAI je hub).
 
 ### 4.5 `open-sse/services/`
 
-Najdôležitejšie (úplný zoznam pod `open-sse/services/`):
+Hlavné body (úplný zoznam pod `open-sse/services/`):
 
-| Obavy                            | Súbory                                                                                                                                                                                                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kombinované smerovanie           | `combo.ts` (22 stratégií), `comboConfig.ts`, `comboMetrics.ts`, `comboManifestMetrics.ts`, `comboAgentMiddleware.ts`                                                                                                                                     |
-| Auto Combo motor                 | `autoCombo/` — `engine.ts`, `scoring.ts`, `taskFitness.ts`, `virtualFactory.ts`, `modePacks.ts`, `autoPrefix.ts`, `persistence.ts`, `providerDiversity.ts`, `providerRegistryAccessor.ts`, `routerStrategy.ts`, `selfHealing.ts`, `index.ts`             |
-| Odolnosť                         | `accountFallback.ts` (uzamknutie + po ochladení), `errorClassifier.ts`, `requestRejectedStreak.ts`, `emergencyFallback.ts`, `rateLimitManager.ts`, `rateLimitSemaphore.ts`, `accountSemaphore.ts`, `accountSelector.ts`                                  |
-| Kvóty                            | `quotaMonitor.ts`, `quotaPreflight.ts`, `bailianQuotaFetcher.ts`, `codexQuotaFetcher.ts`, `deepseekQuotaFetcher.ts`, `openrouterQuotaFetcher.ts`, `openrouterFreeWindow.ts`, `llmgatewayQuotaFetcher.ts`, `crofUsageFetcher.ts`, `antigravityCredits.ts` |
-| Ukladanie do vyrovnávacej pamäte | `reasoningCache.ts`, `searchCache.ts`, `signatureCache.ts`, `requestDedup.ts`                                                                                                                                                                            |
-| Smerovacia inteligencia          | `intentClassifier.ts`, `taskAwareRouter.ts`, `backgroundTaskDetector.ts`, `volumeDetector.ts`, `wildcardRouter.ts`, `workflowFSM.ts`, `specificityDetector.ts`, `specificityRules.ts`, `specificityTypes.ts`                                             |
-| Manipulácia s modelom            | `modelCapabilities.ts`, `modelDeprecation.ts`, `modelFamilyFallback.ts`, `modelStrip.ts`, `model.ts`, `provider.ts`, `providerRequestDefaults.ts`, `providerCostData.ts`, `payloadRules.ts`                                                              |
-| Kompresia                        | `compression/` — úplné vedenie kompresného motora                                                                                                                                                                                                        |
-| Relácia tokenu +                 | `tokenRefresh.ts`, `sessionManager.ts`, `apiKeyRotator.ts`, `contextManager.ts`, `contextHandoff.ts`, `systemPrompt.ts`, `roleNormalizer.ts`, `responsesInputSanitizer.ts`, `toolSchemaSanitizer.ts`, `toolLimitDetector.ts`, `thinkingBudget.ts`        |
-| Úroveň / manifest                | `tierResolver.ts`, `tierConfig.ts`, `tierDefaults.json`, `tierTypes.ts`, `manifestAdapter.ts`                                                                                                                                                            |
-| IP / sieť                        | `ipFilter.ts`, `webSearchFallback.ts`                                                                                                                                                                                                                    |
-| Dávky                            | `batchProcessor.ts`                                                                                                                                                                                                                                      |
-| Použitie                         | `usage.ts`                                                                                                                                                                                                                                               |
+| Obavy                            | Súbory                                                                                                                                                                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kombinované smerovanie           | `combo.ts` (22 stratégií), `comboConfig.ts`, `comboMetrics.ts`, `comboManifestMetrics.ts`, `comboAgentMiddleware.ts`                                                                                                                              |
+| Auto Combo motor                 | `autoCombo/` — `engine.ts`, `scoring.ts`, `taskFitness.ts`, `virtualFactory.ts`, `modePacks.ts`, `autoPrefix.ts`, `persistence.ts`, `providerDiversity.ts`, `providerRegistryAccessor.ts`, `routerStrategy.ts`, `selfHealing.ts`, `index.ts`      |
+| Odolnosť                         | `accountFallback.ts` (uzamknutie + po ochladení), `errorClassifier.ts`, `requestRejectedStreak.ts`, `emergencyFallback.ts`, `rateLimitManager.ts`, `rateLimitSemaphore.ts`, `accountSemaphore.ts`, `accountSelector.ts`                           |
+| Kvóty                            | `quotaMonitor.ts`, `quotaPreflight.ts`, `bailianQuotaFetcher.ts`, `codexQuotaFetcher.ts`, `deepseekQuotaFetcher.ts`, `openrouterQuotaFetcher.ts`, `openrouterFreeWindow.ts`, `llmgatewayQuotaFetcher.ts`, `antigravityCredits.ts`                 |
+| Ukladanie do vyrovnávacej pamäte | `reasoningCache.ts`, `searchCache.ts`, `signatureCache.ts`, `requestDedup.ts`                                                                                                                                                                     |
+| Smerovacia inteligencia          | `intentClassifier.ts`, `taskAwareRouter.ts`, `backgroundTaskDetector.ts`, `volumeDetector.ts`, `wildcardRouter.ts`, `workflowFSM.ts`, `specificityDetector.ts`, `specificityRules.ts`, `specificityTypes.ts`                                      |
+| Manipulácia s modelom            | `modelCapabilities.ts`, `modelDeprecation.ts`, `modelFamilyFallback.ts`, `modelStrip.ts`, `model.ts`, `provider.ts`, `providerRequestDefaults.ts`, `providerCostData.ts`, `payloadRules.ts`                                                       |
+| Kompresia                        | `compression/` — úplné vedenie kompresného motora                                                                                                                                                                                                 |
+| Relácia tokenu +                 | `tokenRefresh.ts`, `sessionManager.ts`, `apiKeyRotator.ts`, `contextManager.ts`, `contextHandoff.ts`, `systemPrompt.ts`, `roleNormalizer.ts`, `responsesInputSanitizer.ts`, `toolSchemaSanitizer.ts`, `toolLimitDetector.ts`, `thinkingBudget.ts` |
+| Úroveň / manifest                | `tierResolver.ts`, `tierConfig.ts`, `tierDefaults.json`, `tierTypes.ts`, `manifestAdapter.ts`                                                                                                                                                     |
+| IP / sieť                        | `ipFilter.ts`, `webSearchFallback.ts`                                                                                                                                                                                                             |
+| Dávky                            | `batchProcessor.ts`                                                                                                                                                                                                                               |
+| Použitie                         | `usage.ts`                                                                                                                                                                                                                                        |
 
 ### 4.6 `open-sse/mcp-server/`
 
@@ -474,7 +474,7 @@ Provider registries (`providerRegistry.ts`, `providerModels.ts`, `providerHeader
 
 ### 4.8 `open-sse/utils/`
 
-Primitíva streamovania a pomocníci poskytovateľa: `stream.ts`, `streamHandler.ts`, `streamHelpers.ts`, `streamPayloadCollector.ts`, `streamReadiness.ts`, `sseHeartbeat.ts`, `proxyFetch.ts`, `proxyDispatcher.ts`, `tlsClient.ts`, `networkProxy.ts`, `awsSigV4.ts`, `cacheControlPolicy.ts`, `cursorAgentProtobuf.ts` `ollamaTransform.ts` `cursorVersionDetector.ts`, `comfyuiClient.ts`, `kieTask.ts`, `bypassHandler.ts`, `aiSdkCompat.ts`, `thinkTagParser.ts`, `urlSanitize.ts`, `usageTracking.ts`, `requestLogger.ts`, `cors.ts` `logger.ts` `error.ts` `progressTracker.ts`, `sleep.ts`.
+Primitíva streamovania a pomocníci poskytovateľa: `stream.ts`, `streamHandler.ts`, `streamHelpers.ts`, `streamPayloadCollector.ts`, `streamReadiness.ts`, `sseHeartbeat.ts`, `proxyFetch.ts`, `proxyDispatcher.ts`, `tlsClient.ts`, `networkProxy.ts`, `awsSigV4.ts`, `cacheControlPolicy.ts`, `cursorAgentProtobuf.ts` `ollamaTransform.ts` `cursorVersionDetector.ts`, `comfyuiClient.ts`, `kieTask.ts`, `bypassHandler.ts`, `aiSdkCompat.ts`, `thinkTagParser.ts`, `urlSanitize.ts`, `usageTracking.ts`, `requestLogger.ts`, `progressTracker.ts` `cors.ts` `error.ts`, `logger.ts`, `sleep.ts`.
 
 ---
 
@@ -532,28 +532,28 @@ V `package.json` → `bin` sú sprístupnené dva binárne súbory:
 
 ## 7. `tests/`
 
-| Adresár                                              | Typ                                                                                                        |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Jednotkové testy cez natívny testovací nástroj Node (1821 súborov a podadresáre `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | Testy naprieč modulmi a testy stavu DB                                                                     |
-| `tests/e2e/`                                         | Testy používateľského rozhrania Playwright                                                                 |
-| `tests/e2e/protocol-clients.test.ts`                 | Komplexné testy protokolov MCP/A2A                                                                         |
-| `tests/translator/`                                  | Testy špecifické pre prekladač                                                                             |
-| `tests/security/`                                    | Regresné testy zabezpečenia                                                                                |
-| `tests/load/`                                        | Záťažové testy a testy odolnosti                                                                           |
-| `tests/golden-set/`                                  | Referenčné výstupy pre regresie prekladača                                                                 |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Podporné súbory                                                                                            |
+| Adresár                                              | Typ                                                                                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `tests/unit/`                                        | Testy jednotiek prostredníctvom natívneho testovacieho programu Node (1821 súborov plus `api/`, `auth/`, `authz/` podadresáre) |
+| `tests/integration/`                                 | Cross-module + DB-state testy                                                                                                  |
+| `tests/e2e/`                                         | Playwright UI testy                                                                                                            |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protokol e2e                                                                                                           |
+| `tests/translator/`                                  | Testy špecifické pre prekladateľ                                                                                               |
+| `tests/security/`                                    | Bezpečnostné regresie                                                                                                          |
+| `tests/load/`                                        | Záťažové / záťažové testy                                                                                                      |
+| `tests/golden-set/`                                  | Referenčné výstupy pre prekladateľské regresie                                                                                 |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Podpora                                                                                                                        |
 
 Bežné príkazy:
 
-| Príkaz                                                   | Čo spúšťa                                                               |
-| -------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Všetky `tests/unit/*.test.ts` cez testovací nástroj Node (súbežnosť 10) |
-| `npm run test:vitest`                                    | Súpravu Vitest (MCP, autoCombo, vyrovnávacia pamäť)                     |
-| `npm run test:e2e`                                       | Súpravu testov používateľského rozhrania Playwright                     |
-| `npm run test:protocols:e2e`                             | Komplexné testy protokolov MCP + A2A                                    |
-| `npm run test:coverage`                                  | Kontrolu pokrytia (≥60 % riadkov/príkazov/funkcií/vetiev)               |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Spustenie jedného súboru                                                |
+| Príkaz                                                                                                                                        | Čo to beží                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Všetky `tests/unit/*.test.ts` cez Node test runner (súbežnosť 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest suite (MCP, autoCombo, vyrovnávacia pamäť)                 |
+| `npm run test:e2e`                                                                                                                            | Playwright UI suita                                               |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A protokol e2e                                            |
+| `npm run test:coverage`                                                                                                                       | Brána pokrytia (≥ 60 % lines/statements/functions/branches)       |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Spustenie jedného súboru                                          |
 
 ---
 

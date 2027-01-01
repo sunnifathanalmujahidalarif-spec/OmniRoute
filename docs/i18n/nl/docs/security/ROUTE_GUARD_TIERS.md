@@ -56,7 +56,7 @@ Deze routes brengen onderliggende processen voort of voeren runtimecode uit. Doo
 | `/api/vnc-session` (`VNC_ROUTE_PREFIX`)                                                                  | Brengt een headful browser + VNC sessie voort voor interactieve logins                                   |
 | `/api/acp/agents`                                                                                        | ACP — ontdekt en brengt lokale CLI agentbinaire bestanden voort                                          |
 | `/api/resilience/connections`                                                                            | Veerkracht per account JSON (cooldown, breaker, lockout). Het dashboard HTML is niet alleen lokaal.      |
-| `/api/providers/cursor/agent-availability`                                                               | Dashboard-installatie-nudge-controle — spawnt `cursor-agent status --format json`                        |
+| `/api/providers/cursor/agent-availability`                                                               | Dashboard installeren-nudge controle — spawnt `cursor-agent status --format json`                        |
 | `/api/providers/{id}/login` (regex)                                                                      | Lanceert een headful Playwright Chromium voor inloggen op webcookies                                     |
 | `/api/providers/volcengine-plan/connect` (regex)                                                         | Handmatige headful flow + sessiegebaseerde phone/SMS automatische login (spawns Playwright)              |
 | `/api/providers/{id}/refresh-cursor` (regex)                                                             | Handmatige Cursor sessieverlenging — duwt `cursor-agent`                                                 |
@@ -89,7 +89,7 @@ Een paar LOCAL_ONLY -paden zijn alleen vrijgesteld voor `GET`/`HEAD`/`OPTIONS`, 
 
 #### Begeleiding en auditing van operators
 
-Als je OmniRoute achter een reverse proxy of tunnel (nginx, Caddy, Cloudflare Tunnel, Tailscale, Ngrok) uitvoert, beschermt de loopback-controle nog steeds de spawn-compatibele routes boven — Een verzoek waarvan het clientadres niet-loopback is, wordt afgewezen met `403 LOCAL_ONLY`** voordat de auth wordt uitgevoerd** , dus een gelekte JWT kan geen spawn bereiken. Er blijven twee verantwoordelijkheden van de exploitant bestaan:
+Als je OmniRoute achter een reverse proxy of tunnel (nginx, Caddy, Cloudflare Tunnel, Tailscale, Ngrok) uitvoert, beschermt de loopback-controle nog steeds de spawn-compatibele routes boven — Een verzoek waarvan het clientadres niet-loopback is, wordt afgewezen met `403 LOCAL_ONLY`** voordat de auth wordt uitgevoerd** , dus een gelekte JWT kan geen spawn bereiken. Er blijven twee verantwoordelijkheden van de exploitant over:
 
 - **Repareer een 403 niet door de client IP als loopback te vervalsen.** Door `X-Forwarded-For: 127.0.0.1` in te stellen, of een proxy die het bronadres naar loopback herschrijft, wordt precies de RCE klasse opnieuw geopend die deze laag sluit. Stel de dashboard/API bloot via de proxy — nooit via de spawn-compatibele routes.
 - **Houd de omzeiling van het beheerbereik minimaal.** Standaard kunnen alleen `/api/mcp/` en de alleen-lezen `/api/resilience/connections` worden omzeild, en alleen met een `manage` -scoped API sleutel of een geverifieerde dashboardsessie. De `SPAWN_CAPABLE_PREFIXES` kan nooit worden toegevoegd aan de bypass-lijst — het zod-schema wijst ze af en `isLocalOnlyBypassableByManageScope` ontkent ze tijdens runtime (defence-in- depth), wat het dashboard bedoelt met "kan niet omzeilbaar worden gemaakt". Dezelfde deny-lijst bevat ook een paar LOCAL_ONLY routes die niet spawnen maar nooit op afstand bereikbaar mogen zijn: — `/api/oauth/kiro/auto-import` (leest host-local Kiro referentiebestanden), `/api/oauth/cliproxy-import` (leest de CLIProxyAPI auth-map op de host), `/api/discovery/` en `/api/issue-agent/`. De runtime snapshot-lader verwijdert dergelijke vermeldingen ook uit een rij met opgeslagen instellingen, en de oudere JSON import (`/api/settings/import-json`) schrijft nooit de bypass-sleutels. Elke `LOCAL_ONLY_API_PREFIXES` invoer moet in de weigeringslijst staan of worden beoordeeld als geschikt voor bypass (`tests/unit/authz/local-only-bypass-spawn-denylist.test.ts`). Spawn-compatibele routes met dynamische segmenten en statische paden onder `/api/providers/` (bijv. `/login`, `/refresh-cursor`) worden gedekt door de regex-gebaseerde `SPAWN_CAPABLE_PATTERNS` / `SPAWN_CAPABLE_PATTERN_ANCESTORS` metgezel in `src/shared/constants/spawnCapablePrefixes.ts`, niet door de platte `SPAWN_CAPABLE_PREFIXES` array — de platte array zou het volledige `/api/providers/` voorvoegsel moeten bestrijken om ze op te vangen, waardoor een routeboom op afstand van dashboards legitiem wordt gebruikt voor provider CRUD.
@@ -119,7 +119,7 @@ Een nieuwe leesroute die de host onderzoekt, volgt hetzelfde patroon, of wordt r
 
 **Afgedwongen door:** `isAlwaysProtectedPath(path)` → `requireLogin=false` bypass overslaan** Omzeilen:** Geen wanneer `requireLogin=false`; JWT altijd vereist
 
-Deze routes zijn destructief of onomkeerbaar. Als je ze een 'geen wachtwoord'-installatie zou toestaan, zou dit betekenen dat iedereen op dezelfde LAN de database zou kunnen wissen of het serverproces zou kunnen beëindigen.
+Deze routes zijn destructief of onomkeerbaar. Als je ze een installatie zonder wachtwoord zou toestaan, zou dit betekenen dat iedereen op dezelfde LAN de database zou kunnen wissen of het serverproces zou kunnen beëindigen.
 
 | Pad                                       | Reden                                                        |
 | ----------------------------------------- | ------------------------------------------------------------ |
@@ -131,6 +131,7 @@ Deze routes zijn destructief of onomkeerbaar. Als je ze een 'geen wachtwoord'-in
 | `/api/providers/health-autopilot/actions` | Voert herstelacties op de automatische piloot uit            |
 | `/api/settings/obsidian`                  | Mints herbruikbare WebDAV -credits voor elke kluisroot       |
 | `/api/relay/tokens`                       | Munt, vermeldt, bewerkt en trekt relaistokens in             |
+| `/api/cli/tokens`                         | Creëert, vermeldt en trekt CLI toegangstokens in             |
 | `/api/agent-skills/generate`              | Schrijft en snoeit vaardigheidsmappen op de host             |
 | `/api/skills/marketplace/install`         | Installeert een globale vaardigheid voor elke sleutel        |
 | `/api/skills/skillssh/install`            | Installeert een globale vaardigheid voor elke sleutel        |

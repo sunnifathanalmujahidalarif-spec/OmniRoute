@@ -25,13 +25,13 @@
 ### npm (խորհուրդ է տրվում)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 Վահանակը բացվում է `http://localhost:20128`, իսկ API բազան URL `http://localhost:20128/v1` է:
 
-> **npm օգտվողներ.** Եթե npm-ը նախազգուշացնում է, որ տեղադրման սկրիպտներն արգելափակված են (օրինակ՝ `omniroute`, `better-sqlite3`), տե՛ս [Խնդիրների վերացում — npm install-scripts blocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install) :
+> **npm օգտվողներ.** Հրամանը միտումնավոր բաց է թողնում փաթեթի տեղադրման սկրիպտները: Փաթեթներն արդեն կրում են նախապես կառուցված բնիկ ֆայլերը: Ինչպես ստուգել դրանք, տես [npm install-scripts blocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### pnpm
 
@@ -59,6 +59,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 ```
 
 > **Windows նշում.** Լռելյայնորեն, OmniRoute օգտագործում է `%APPDATA%\omniroute` երբ ժառանգական `%USERPROFILE%\.omniroute` գրացուցակը չկա: Սահմանեք `DATA_DIR` տվյալների գրացուցակի այլ տեղ ընտրելու համար:
+
+<!-- -->
 
 > **Նշում.** `npm install` առաջին վազքի ժամանակ ավտոմատ է ստեղծում `.env` `.env.example` ից: Հետագա տեղադրումները չեն վերագրի գոյություն ունեցող `.env`, ուստի հարմարեցումները պահպանվում են: Կրկին սերմնավորման համար ջնջեք `.env` նորից գործարկելուց առաջ:
 
@@ -142,44 +144,46 @@ omniroute providers validate
 
 ## CLI գործիքի կազմաձևում
 
-### 1) Միացրեք մատակարարները և ստեղծեք API բանալի
+### 1) Միացրեք մատակարարներին և ստեղծեք API բանալին
 
-1. Բացեք Dashboard → `Providers` և միացրեք առնվազն մեկ մատակարար (OAuth-ի կամ API բանալու միջոցով)։
-2. Բացեք Dashboard → `Endpoints` և ստեղծեք API բանալի։
-3. (Ըստ ցանկության) Բացեք Dashboard → `Combos` և սահմանեք պահուստային անցումների ձեր շղթան։
+1. Բացեք Dashboard → `Providers` և միացրեք առնվազն մեկ մատակարարի (OAuth կամ API ստեղնը):
+2. Բացեք Dashboard → `Endpoints` և ստեղծեք API բանալի:
+3. (Ըստ ցանկության) Բացեք Dashboard → `Combos` և սահմանեք ձեր հետադարձ շղթան:
 
-### 2) Կարգավորեք ձեր ծրագրավորման գործիքը
+### 2) Նշեք ձեր կոդավորման գործիքը
 
 ```txt
-Հիմնական URL: http://localhost:20128/v1
-API բանալի:   [պատճենեք Endpoint էջից]
-Մոդել:        if/qwen3.8-max-preview (կամ մատակարարի/մոդելի ցանկացած նախածանց)
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Եթե ձեր խմբագրիչը չի կարող ուղարկել `Authorization: Bearer ...`, փոխարենն օգտագործեք թոքեն պարունակող համատեղելիության հիմնական հասցեն․
+Եթե ձեր խմբագիրը չի կարող ուղարկել `Authorization: Bearer ...`, փոխարենը օգտագործեք տոկոնացված համատեղելիության բազան.
 
 ```txt
-Հիմնական URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-Մոդելների URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-Զրույցի URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
 Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
 ```
 
-Աշխատում է Claude Code-ի, Codex CLI-ի, Cursor-ի, Cline-ի, OpenClaw-ի, OpenCode-ի և OpenAI-ի հետ համատեղելի SDK-ների հետ։
+Հարցումների գրանցամատյանը և օգտագործման պատմությունը պահում են այս ուղիները `[redacted]` ով բանալու փոխարեն: Հակադարձ վստահված անձը կամ OmniRoute ի առջև գտնվող մուտքի մատյանը դեռ տեսնում է ամբողջական URL, այնպես որ նախընտրեք `Authorization` վերնագիրը, երբ խմբագրիչը կարող է ուղարկել այն:
 
-#### Ինքնաշխատ կազմաձևում `setup-*`-ի միջոցով
+Աշխատում է Claude Code-ի, Codex CLI, Cursor, Cline, OpenClaw, OpenCode և OpenAI-ի հետ համատեղելի SDKs հետ:
 
-Հիմնական URL-ն և բանալին ձեռքով տեղադրելու փոխարեն թույլ տվեք OmniRoute-ին ընթացիկ մոդելների կատալոգից ստեղծել յուրաքանչյուր գործիքի սեփական կազմաձևը։ Յուրաքանչյուր գործիքի համար՝ մեկ հրաման․
+#### Ավտոմատ կարգավորել `setup-*` հետ
+
+Հիմնական URL և բանալին ձեռքով կպցնելու փոխարեն, թույլ տվեք OmniRoute գրել յուրաքանչյուր գործիքի սեփական կազմաձևը կենդանի մոդելների կատալոգից: Մեկ հրաման յուրաքանչյուր գործիքի համար.
 
 ```bash
-omniroute setup-codex        # ~/.codex/<name>.config.toml պրոֆիլներ
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (OpenAI-ի հետ համատեղելի)
-omniroute setup-cline        # Cline CLI + VS Code ընդլայնման կարգավորումներ
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # ցուցադրում է Cursor-ի ներկառուցված քայլերը
-omniroute setup-roo          # Roo Code ներմուծում + autoImport ցուցիչ
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -187,11 +191,11 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Յուրաքանչյուրն ընդունում է `--remote <url> --api-key <key>`՝ տեղական գործիքը **հեռակա** OmniRoute-ի հետ աշխատելու համար կազմաձևելու նպատակով, ինչպես նաև `--dry-run`՝ նախադիտման համար։ CLI-ն ճիշտ ներդրված միջավայրի փոփոխականներով և առանց որևէ կազմաձև գրելու գործարկելու համար օգտագործեք ընդհանուր գործարկիչը՝ `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini)։ Նախկին՝ առանձին գործիքների գործարկիչները՝ `omniroute launch` (Claude Code) և `omniroute launch-codex` (Codex), շարունակում են հասանելի մնալ։
+Յուրաքանչյուրն ընդունում է `--remote <url> --api-key <key>` a-ի դեմ տեղական գործիքը կարգավորելու համար** հեռավոր** OmniRoute, գումարած `--dry-run` նախադիտման համար: CLI գործարկելու համար, որտեղ ներարկված է ճիշտ env և ընդհանրապես գրված չէ կազմաձևեր, օգտագործեք ընդհանուր գործարկիչ `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); Հնացած մեկ գործիքի գործարկիչները `omniroute launch` (Claude Code) և `omniroute launch-codex` (Codex) մնում են հասանելի:
 
-Ամբողջական աղյուսակի համար (ինչ է գրում յուրաքանչյուր հրաման, բոլոր դրոշակները, տեղական և հեռակա տարբերակները, հիմնական URL-ի `/v1` կանոնները) տե՛ս **[CLI ինտեգրումներ](./CLI-INTEGRATIONS.md)**։
+Ամբողջական աղյուսակը (ինչ է գրում յուրաքանչյուր հրամանը, յուրաքանչյուր դրոշ, տեղական ընդդեմ հեռավոր, բազային-URL `/v1` կոնվենցիաները), տես.** [CLI Ինտեգրումներ](./CLI-INTEGRATIONS.md)** .
 
-Յուրաքանչյուր գործիքի մանրամասն կազմաձևման համար (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot և այլն) տե՛ս առանձին **[CLI գործիքների ուղեցույցը](../reference/CLI-TOOLS.md)**։
+Մեկ գործիքի համար մանրամասն կազմաձևման համար (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot և ավելին), տես նվիրված** [CLI Գործիքների ուղեցույց](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -254,7 +258,7 @@ claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream 
 
 Բանալին շարժվում է որպես `Authorization: Bearer <api-key>` (տե՛ս [MCP Server → Հեռակա մուտքի հնարավորություն](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) հեռավոր հոսթերների համար. հեռակառավարվող ստեղնին անհրաժեշտ է `mcp:connect` և դրա read/write շրջանակները):
 
-**Ամբողջական MCP փաստաթղթերը.** [MCP սերվեր README](../../open-sse/mcp-server/README.md) — 110 գործիքներ, IDE կազմաձևեր, Python/TS/Go հաճախորդներ: Օպերատորի տեղեկանք սեղմման CCR/dedup գործիքների համար (մարկերներ, նախադրյալներ, յուրաքանչյուր գործիքի շրջանակներ, որոնման էջավորում, ախտորոշում). [Կոմպրեսիոն շարժիչներ → Նախադրյալներ / օպերատորի ուղեցույց](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup) :
+**Ամբողջական MCP փաստաթղթերը.** [MCP սերվեր README](../../open-sse/mcp-server/README.md) — գործիքներ, IDE կազմաձևեր, Python/TS/Go հաճախորդներ: Օպերատորի տեղեկանք սեղմման CCR/dedup գործիքների համար (մարկերներ, նախադրյալներ, յուրաքանչյուր գործիքի շրջանակներ, որոնման էջավորում, ախտորոշում). [Կոմպրեսիոն շարժիչներ → Նախադրյալներ / օպերատորի ուղեցույց](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup) :
 
 ### A2A կարգավորում (գործակալից գործակալի արձանագրություն)
 
@@ -359,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -409,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

@@ -68,7 +68,11 @@ Pagal numatytuosius nustatymus eksportuojant yra tik suvestinės laukai žurnala
 | `pipeline_error`                 | Dujotiekio lygio klaidos informacija dėl nepavykusio skambučio                     |
 | `bodies_truncated`               | Tiesa, kai bet kuris aukščiau esantis laukas pasiekia `maxBodyBytes`               |
 
-Tai greitas turinys, taip ir yra** išjungtas pagal numatytuosius nustatymus** ir sąmoningai pasirinkta pagal paskirties vietą. Tai, ką rodo prietaisų skydelis, nes eksportas ir `getCallLogById` dalijasi detalių raiška: naudingi kroviniai jau yra išvalyti iš PII ir slaptai redaguoti juos parašius, o skambinant naudojant `noLog` API raktą naudingos apkrovos nėra išsaugomos, todėl nėra ką eksportuoti.
+Tai greitas turinys, taip ir yra** išjungtas pagal numatytuosius nustatymus** ir sąmoningai pasirinkta pagal paskirties vietą. Prietaisų skydelyje rodoma, kas pristatoma, nes eksportas ir `getCallLogById` dalijasi detalių skyra. Redagavimas įvyksta, kai skambutis registruojamas, o ne tada, kai jis eksportuojamas:
+
+- **Kredencialai:** laukai, tokie kaip `api_key`, `authorization` ir `password` saugomi kaip `[REDACTED]`. Raktas, įklijuotas į raginimą, yra tekstas, o ne laukas, todėl jis išsaugomas įvestas.
+- **Asmens duomenys:** saugomi kaip gauti pagal numatytuosius nustatymus. Kai `PII_RESPONSE_SANITIZATION` įjungtas, `redact` (numatytasis režimas) arba `block` režimas, pasirinktos rūšys** Prietaisų skydelio → nustatymai → sauga → PII maskavimas** yra užmaskuoti prašymuose ir atsakymuose. Vien `PII_REDACTION_ENABLED` neužtenka: jis užmaskuoja tiekėjui išsiųstą užklausą, o užklausa, kurią išsiuntė klientas, ir atsakymai išsaugomi kaip gauti. Vėliavos įjungimas nepakeičia jau užregistruotų skambučių.
+- **Neprisijungti raktai:** skambinant su `noLog` API raktu išvis nelaikomas krovinys, todėl nėra ką eksportuoti.
 
 Naudingi kroviniai nuskaitomi kiekvienoje eilutėje iš failų sistemos artefakto, todėl hidratacija vykdoma tik tose paskirties vietose, kurios to paprašė. Trūkstamas arba sugadintas objektas eksportuoja savo suvestinę su nulinėmis naudingosiomis apkrovomis, o ne sugenda paketą ir perkelia žymeklį.
 

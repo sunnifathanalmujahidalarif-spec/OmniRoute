@@ -171,7 +171,7 @@ For enhver datoperiode beregner analyselaget:
 
 | Widget                    | Beskrivelse                                                   |
 | ------------------------- | ------------------------------------------------------------- |
-| **Sammendragskort**       | Totale forespørsler, total kostnad, total tokens, suksessrate |
+| **Sammendragskort**       | Totale forespørsler, totalkostnad, totale tokens, suksessrate |
 | **Daglig trenddiagram**   | Koster + -tokens per dag, stablet etter modell                |
 | **Aktivitetsvarmekart**   | Time-of-day × dag-i-uke rutenett, farge = forespørsler        |
 | **Modellsammenbrudd**     | Sektordiagram over kostnader etter modell                     |
@@ -268,7 +268,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 **Hva skjer videre** (`open-sse/services/sensenovaQuotaFetcher.ts`):
 
-- Kvoteleseren bytter ut oppdateringstokenet ved `https://signin.sensecore.cn/oauth2/token` mot et konsolltilgangstoken (ca. 3 timer, eller `expires_in` -en konsollen returnerer) og skriver de roterte `sensenovaRefreshToken`, `sensenovaAccessToken` og `sensenovaAccessTokenExpiresAt` tilbake til tilkoblingen.
+- Kvoteleseren bytter ut oppdateringstokenet ved `https://signin.sensecore.cn/oauth2/token` med et konsolltilgangstoken (ca. 3 timer, eller `expires_in` -en konsollen returnerer) og skriver de roterte `sensenovaRefreshToken`, `sensenovaAccessToken` og `sensenovaAccessTokenExpiresAt` tilbake til tilkoblingen.
 - Konsollen roterer oppdateringstokenet på hver utveksling og ugyldiggjør den forrige, så ikke lagre det samme tokenet på to tilkoblinger eller to OmniRoute forekomster.
 - Balansen kommer fra `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; kontoens standardpool rapporteres som to vinduer, `5h` og `7d`.
 
@@ -276,7 +276,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 ## OpenAdapter plan kvote
 
-OpenAdapter -tilkoblinger viser plankvoten deres** Bruk → leverandørgrenser** , les fra `https://api.openadapter.in/v1/usage` med samme API nøkkel som chat (`open-sse/services/usage/openadapter.ts`). OpenAdapter rapporterer prosenter, ikke antall forespørsler, for fire vinduer: 5-timers, daglig, ukentlig og månedlig. Det daglige vinduet vises kun og tar aldri en konto ut av ruting. En tilkobling med en egendefinert base URL på en annen vert viser ingen kvote, fordi nøkkelen aldri sendes til OpenAdapter.
+OpenAdapter -tilkoblinger viser plankvoten deres** Bruksgrenser for → leverandører** , les fra `https://api.openadapter.in/v1/usage` med samme API nøkkel som chat (`open-sse/services/usage/openadapter.ts`). OpenAdapter rapporterer prosenter, ikke antall forespørsler, for fire vinduer: 5-timers, daglig, ukentlig og månedlig. Det daglige vinduet vises kun og tar aldri en konto ut av ruting. En tilkobling med en egendefinert base URL på en annen vert viser ingen kvote, fordi nøkkelen aldri sendes til OpenAdapter.
 
 ---
 
@@ -382,7 +382,7 @@ Oppbevaring av brukshistorikk konfigureres via databaseinnstillingene i UI eller
 
 Som standard beholdes brukshistorikk for** 90 dager** .
 
-Øyeblikksbilder av leverandørkvoter sveipes separat, med en innebygd cut-off på 90 dager. En lagret verdi erstatter den:** Kvoteøyeblikksbilder (dager)** i Databaseinnstillinger godtar 1 til 365, og `retention.quotaSnapshots` i API godtar 1 til 3650. Enhver lagring på den dashbordsiden lagrer også verdien som vises i feltet.
+Øyeblikksbilder av leverandørkvoter sveipes separat, med en innebygd cut-off på 90 dager. En lagret verdi erstatter den:** Kvoteøyeblikksbilder (dager)** i Databaseinnstillinger godtar 1 til 365, og `retention.quotaSnapshots` i API godtar 1 til 3650. Lagring av Databaseinnstillinger i dashbordet lagrer også verdien som vises i det feltet.
 
 ### Opprydding
 

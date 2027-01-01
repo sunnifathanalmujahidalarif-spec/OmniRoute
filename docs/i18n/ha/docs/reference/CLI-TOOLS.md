@@ -8,7 +8,7 @@ OmniRoute yana haɗawa da nau'ikan kayan aikin CLI guda uku waɗanda aka baje a 
 
 | Shafi          | Hanya                   | Ra'ayi                                                                                              | Kidaya                 |
 | -------------- | ----------------------- | --------------------------------------------------------------------------------------------------- | ---------------------- |
-| **CLI Code**   | `/dashboard/cli-code`   | Kayan aikin coding da kuke nunawa a OmniRoute (Client → CLI → OmniRoute → Provider)                 | 26                     |
+| **CLI Code**   | `/dashboard/cli-code`   | Kayan aikin coding da kuke nunawa a OmniRoute (Client → CLI → OmniRoute → Provider)                 | 25                     |
 | **CLI Agents** | `/dashboard/cli-agents` | Wakilai masu cin gashin kansu da kuke nunawa a OmniRoute (gudanar ruwa iri ɗaya, mafi girman iyaka) | 11                     |
 | **ACP Agents** | `/dashboard/acp-agents` | CLIs wanda OmniRoute ke fitowa a matsayin baya ta hanyar stdio/ACP (juyawa baya)                    | duba wurin yin rajista |
 
@@ -105,9 +105,9 @@ hanya guda ba tare da sauran ba zai sa test suite ɗin ya gaza maimakon ya karka
 
 ---
 
-## 1. Catalog na CLI Code (kayan aikin 28)
+## 1. CLI Code's Catalog (kayan aiki 30)
 
-Duk kayan aikin da suka bayyana a cikin `/dashboard/cli-code`. Wadanda ke da `baseUrlSupport: none` ana yin waya ta hanyar MITM ko jagorar jagora maimakon tushen URL na al'ada:
+Duk kayan aikin da suka bayyana a cikin `/dashboard/cli-code`. Waɗanda ke da `baseUrlSupport: none` ana haɗa su ta hanyar MITM ko jagorar jagora maimakon tushen URL na al'ada:
 
 | id               | suna                       | mai sayarwa             | baseUrlSupport | configType     | acpSpawnable |
 | ---------------- | -------------------------- | ----------------------- | -------------- | -------------- | ------------ |
@@ -133,6 +133,8 @@ Duk kayan aikin da suka bayyana a cikin `/dashboard/cli-code`. Wadanda ke da `ba
 | murkushe         | Murkushe                   | OSS (Charm)             | cika           | al'ada         | karya        |
 | qwan             | Qwen Code                  | Alibaba                 | cika           | jagora         | gaskiya      |
 | budewa           | OpenClaude                 | Gitlawb (OSS)           | cika           | jagora         | karya        |
+| atomcode         | AtomCode                   | AtomGit (OSS)           | cika           | jagora         | karya        |
+| mistral-vibe     | Mistral Vibe CLI           | Mistral AI              | cika           | al'ada         | gaskiya      |
 | zed              | Zed                        | Zed Industries          | cika           | jagora         | karya        |
 | siginan kwamfuta | Cursor                     | Kowane yanki            | babu           | jagora         | karya        |
 | antigravity      | Antigravity                | Google                  | babu           | mitm           | karya        |
@@ -141,6 +143,7 @@ Duk kayan aikin da suka bayyana a cikin `/dashboard/cli-code`. Wadanda ke da `ba
 | al'ada           | Custom CLI                 | —                       | cika           | maginin al'ada | karya        |
 
 Kayan aiki masu `baseUrlSupport: "partial"` suna nuna alamar "⚠ Base URL parcial" a cikin katin dashboard.
+
 ---
 
 ## 2. Catalog CLI Agents (kayan aiki 11)
@@ -701,7 +704,7 @@ omniroute doctor --host 0.0.0.0        # Override liveness host
 omniroute doctor --liveness-url <url>  # Full health endpoint URL override
 ```
 
-Likita yana gudanar da waɗannan gwaje-gwaje: `Config`, `Database`, `Storage/encryption`, `Port availability`, `Node runtime`, `Native binary` (better-sqlite3), `Memory`, da `Server liveness`. Yana fita ba sifili ba idan kowane cak ɗin `fail` ne.
+Likita yana gudanar da waɗannan gwaje-gwaje: `Config`, `Database`, `Storage/encryption`, `Port availability`, `Node runtime`, `Native binary` (better-sqlite3), `Memory`, da `Server liveness`. Yana fita ba sifili ba idan kowane cak ya kasance `fail`.
 
 ### Gudanar da Mai bayarwa
 
@@ -724,7 +727,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` sune API-farko don haka suna aiki da mahallin gida ko nesa mai aiki. Shigar da shaidar ya kamata a yi amfani da `--credential-stdin` ko `--credential-env`; `--dry-run --json` rahoton kawai an sake gyara presence/shape. `providers available` yana karanta kundin OmniRoute ; `providers list/test/test-all/validate` suna riƙe halayen SQLite na gida kuma basa buƙatar uwar garken yana gudana.
+`providers add/import/auth/edit/remove` sune API-farko don haka suna aiki da mahallin gida ko nesa mai aiki. Shigar da shaidar ya kamata a yi amfani da `--credential-stdin` ko `--credential-env`; `--dry-run --json` rahoton kawai an sake gyara presence/shape. `providers available` yana karanta kundin OmniRoute ; `providers list/test/test-all/validate` karanta bayanan na'uran wannan na'ura kuma baya buƙatar uwar garken yana gudana. Don uwar garken nesa, duba [Dokokin da ke kan injin ku](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Don kundi mai jituwa na OpenAI na al'ada ko kumburin ɗan adam, haɗa takaddun shaida zuwa kumburin ID da `omniroute nodes add` ya dawo, ta amfani da `omniroute keys add "$NODE_ID" --stdin`. Wannan yana buƙatar uwar garken da ke gudana da amincin gudanarwa don mahallin aiki. CLI yana amfani da `POST /api/providers`, wanda ke inganta kumburin kuma yana kwafin saitunan ƙarshensa cikin haɗin. Kumburi da ya ɓace, gazawar izini, ko uwar garken da babu samuwa yana dawo da kuskure ba tare da ƙirƙirar shaidar koma bayan gida ba.
 
@@ -738,7 +741,7 @@ omniroute reset-encrypted-columns       # Show warning + dry-run for encrypted c
 omniroute reset-encrypted-columns --force  # Actually null out encrypted credentials in SQLite
 ```
 
-### Export na shaidar (mai rike ⚠ tare da kulawa)
+### Export na shaidar (mai rike da ⚠ tare da kulawa)
 
 ```bash
 omniroute auth export                                 # Show warning + confirmation gate — no DB access
@@ -748,7 +751,7 @@ omniroute auth export --force --format env               # Emit OMNIROUTE_<PROVI
 omniroute auth export --force --out creds.json           # Write to a file (created with 0600 permissions)
 ```
 
-`auth export` da** gida-kawai** (karanta SQLite kai tsaye, babu hanyar HTTP ) kuma da gangan prints/writes** bayyananniyar magana** `apiKey`/`accessToken`/`refreshToken`/`idToken` darajar — wato sifa, ba kwaro ba. Ba a karanta wani abu daga bayanan, kuma babu abin da aka yanke, ba tare da `--force`. Tutar gargaɗin stderr koyaushe tana bugawa kafin fitowar kowane rubutu mai haske. Yana buƙatar saita `STORAGE_ENCRYPTION_KEY`. Filin da ya kasa yankewa (maɓallin maɓalli, ɓoyayyiyar ɓarna) an ruwaito shi azaman `<field>DecryptFailed: true` maimakon soke fitar da duka ko zubar da kuskuren da ke ƙasa.
+`auth export` da** gida-kawai** (karanta SQLite kai tsaye, babu hanyar HTTP ) kuma da gangan prints/writes** bayyananniyar magana** `apiKey`/`accessToken`/`refreshToken`/`idToken` darajar — wato sifa, ba kwaro ba. Ba a karanta wani abu daga bayanan, kuma babu abin da aka yanke, ba tare da `--force`. Tutar gargaɗin stderr koyaushe tana bugawa kafin fitowar kowane rubutu mai haske. Yana buƙatar saita `STORAGE_ENCRYPTION_KEY`. Filin da ya kasa yankewa (maɓallin maɓalli, ɓoyayyiyar ɓarna) an ruwaito shi azaman `<field>DecryptFailed: true` maimakon soke fitar da duka ko zubar da kuskuren da ke cikin tushe.
 
 ### Sauran ƙananan umarni
 
@@ -792,8 +795,8 @@ omniroute completion                   # Generate shell completion
 
 | Tuta                | Bayani                                                                  |
 | ------------------- | ----------------------------------------------------------------------- |
-| `--no-open`         | Kar a buɗe mai lilo ta atomatik lokacin farawa                          |
-| `--port <n>`        | Soke tashar API (tsoho 20128)                                           |
+| `--no-open`         | Kar a buɗe mai lilo ta atomatik a farkon                                |
+| `--port <n>`        | Soke tashar tashar API (tsoho 20128)                                    |
 | `--mcp`             | Gudu azaman uwar garken MCP akan stdio (na IDEs)                        |
 | `--non-interactive` | yanayin CI (babu tsokaci; karanta daga env/flags)                       |
 | `--json`            | Fitowar JSON mai iya karanta na'ura (likita, masu bayarwa, da sauransu) |

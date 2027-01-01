@@ -10,6 +10,8 @@ Tá trí mheicníocht athléimneachta ar leith ach gaolmhar OmniRoute. Tá raon 
 
 > Foinse: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
+<!-- -->
+
 > **Tosaíocht Env-vs-deais le haghaidh athléimneacht scoránaigh.** Scoránaigh an rogha an diúltaithe i athléimneacht síol ón timpeallacht — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — sholáthar ach an _default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`). Lean boolean in `resilienceSettings` (Deais →** Socruithe → Athléimneacht** Bhuaigh / `PATCH /api/resilience`, stóráilte i `key_value`) thar an luach env: coimeádann normalú (`toBoolean`, `src/lib/resilience/settings/normalize.ts`) an boolean stóráilte aon uair a bhíonn ceann ann. Ag socrú env var den sórt sin go `true` ar imscaradh inar sábháladh an painéal cheana `false` mar sin ní athraítear rud ar bith — smeach an scoránaigh isteach** Socruithe → Athléimneacht** (nó soiléir an réimse stóráilte) ina ionad sin.
 
 ## 1. Soláthraí Circuit Breaker
@@ -84,7 +86,7 @@ Faoi bhun na tairsí tá an soláthraí** nach bhfuil** mheas fuarú; glanann ra
 
 - OAuth : 5s
 - Bonn API-eochair: 3s
-- API-eochair 429: is fearr leis an téacs athshocraithe `Retry-After`/ reset headers/parseable in aghaidh an tsrutha
+- API-eochair 429: is fearr le téacs athshocraithe in aghaidh an tsrutha `Retry-After` /reset headers/parseable
 - Cúltaca: `baseCooldownMs * 2 ** failureIndex`
 
 **Moill atriail in aghaidh an tsoláthraí.** Tá a** Bain triail eile as moill** roghnaigh (Auto, 15s suas go dtí 1h). Sábhálann sé `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, trí `PATCH /api/resilience`). Nuair nach mbíonn leid athiarrachta in aghaidh an tsrutha in aghaidh earráide teorann ráta, cuirtear an luach sin in ionad an chúltaca scálaithe don soláthraí agus athshocraíonn sé `backoffLevel` go 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Tosaíocht d'earráid ráta-teoranta, is airde ar dtús: leid retry in aghaidh an tsrutha, ansin in aghaidh an naisc `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, ansin an mhoill in aghaidh an tsoláthraí athiarracht, ansin env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, ansin an cúlchiste scálaithe. Auto bhaint as an réimse. Ní théann sé i bhfeidhm ach ar an gcúis teorainn-ráta, ní stáit chríochfoirt.
@@ -97,7 +99,7 @@ Faoi bhun na tairsí tá an soláthraí** nach bhfuil** mheas fuarú; glanann ra
 - Níl teorainn leis an `Retry-After` a sheoltar ar ais chuig cliaint ag an socrú seo, le luach nó gan luach, in earráidí sruthaithe agus neamhshruthaithe araon: fanann sé mar a sheoltar é in aghaidh an tsrutha, faoi réir `CLIENT_RETRY_AFTER_MAX_SECONDS` amháin .
 - Coinníonn soláthraí gan luach an t-iompar roimhe seo go díreach. Níl aon bhratach gné.
 
-**Garda tréada frith-thundering:** cosc ar theipeanna comhthráthacha ó ró-shíneadh fuarú nó méadú faoi dhó `backoffLevel`.
+**Garda tréada frith-thundering:** cuireann sé cosc ar theipeanna comhthráthacha ó ró-shíneadh fuarú nó méadú dúbailte `backoffLevel`.
 
 **Ní dhreapann 429s teorainn airgeadra an dréimire cúlaithe.** Ciallaíonn `429` a dtuairiscíonn a chorp teorainn chomhairgeadra ("iomarca iarrataí comhthráthacha", "teorainn airgeadra", "teorainn iarratais chomhuaineach", GLM `并发数过高`) go bhfuil an cuntas sláintiúil ach gnóthach. tuairisceáin `checkFallbackError()` fáth `concurrency_limited`: teip ar aghaidh go dtí an chéad nasc eile anois, fuaraigh an ceann seo le haghaidh `CONCURRENCY_LIMIT_COOLDOWN_MS` seasta (1s) nó an leid retry in aghaidh an tsrutha, coinnigh `backoffLevel` gan athrú, agus socraigh `skipProviderBreaker`. Buann comhlacht cuóta sainráite fós, agus mar sin fanann comhlacht a mheaitseálann patrún cuóta ina fhíorasc cuóta. Brath: `looksLikeConcurrencyLimit()` i `src/shared/utils/classify429.ts`; fíorasc: `open-sse/services/accountFallback/concurrencyLimit429.ts`. Níl aon athrú ar `classify429()` ( `FailureKind` an bhriseora ) agus fós léann `rate_limit` do na coirp seo.
 
@@ -123,7 +125,7 @@ Fanann siad seo go dtí go n-athraíonn na dintiúir nó go n-athshocraíonn oib
 
 Coinníonn `providerSpecificData.disableCooling === true` nasc in-rothlaithe trí gach teip neamhbhuan. Tá an earráid taifeadta fós (`lastError`, `errorCode`), ach:
 
-- Ní sheasann fuarú leanúnach riamh: titeann `buildMergedConnectionUpdate()` i `src/lib/db/providers.ts` `rateLimitedUntil` amach anseo , `testStatus` neamhbhuan (`unavailable` / `rate_limited`) agus `backoffLevel` trí `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`), cibé scríbhneoir a chruthaigh iad; Is `setConnectionRateLimitUntil()` aon-op;
+- Ní sheasann fuarú leanúnach riamh: titeann `buildMergedConnectionUpdate()` i `src/lib/db/providers.ts` `rateLimitedUntil` amach anseo , `testStatus` neamhbhuan (`unavailable` / `rate_limited`) agus `backoffLevel` trí `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`), cibé scríbhneoir a chruthaigh iad; `setConnectionRateLimitUntil()` is aon-op;
 - trí chumasú na brataí glanann an méid a bhí fós ann, agus scuabann `clearCoolingForOptedOutConnections()` sraitheanna dá leithéid ag am tosaithe;
 - frithdhúnadh samhail (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`, `isModelLocked`), fuarú síos leanbh Codex (codex/spark), an scoradán ciorcad nasctha-scoped, an rianaitheoir fuarú in aghaidh an naisc teaglama, bloc semaphore an chuntais agus sosanna in aghaidh srutha an bhainisteora ráta-teorainn gach léamh `isConnectionCoolingDisabled()` (`src/lib/db/providers/rateLimit.ts`, 2s taisce).
 
@@ -150,7 +152,7 @@ Tógann stáit críochfoirt (`banned`, `expired`, `credits_exhausted`, `deactiva
 - Ritheann an tseiceáil balla tar éis atriallta intéirrínigh 400-tiomáinte an seiceadóir féin (eagarthóireacht comhthéacs, teanntáin thinking/effort, param auto-foghlaim), agus mar sin déantar balla 429 nach bhfuil ach dromchlaí ar cheann de na trialacha sin a idircheapadh fós in ionad an cosán fuarú a bhaint amach.
 - Is cuimhneachán an stáit in aghaidh an naisc (cosnaíonn atosú balla amháin breise 429 le glacadh arís).
 
-**Athshocrú teorainn an tseisiúin** (`autoLimitReset`, triailte roimh an lána nuair atá an dá cheann ar siúl):
+**Athshocrú teorainn an tseisiúin** (`autoLimitReset`, triailte roimh an lána nuair a bhíonn an dá cheann ar siúl):
 
 - bloc `GET https://api.anthropic.com/api/oauth/usage?at_wall=1&skip_spend=1` → `juniper_tide` ; nuair `arm: "reset"` agus `available: true`, `POST https://api.anthropic.com/api/organizations/{orgUUID}/reset_rate_limits` le `{ "program": "juniper_tide" }` (eagraíocht UUID ó `providerSpecificData.organizationUUID`, fallback bootstrap).
 - `result: reset|not_limited` → atriailtear an t-iarratas ar lánluas (gan ceanntásc mall). `already_used` / `not_offered` memoise `next_available_at` (réamhshocraithe seachtain amháin); Tacaíonn aon teip 15 nóiméad. Uair sa tseachtain a dhéantar an t-athshocrú agus tá sé fós san áireamh i dtreo na teorann seachtainiúil.
@@ -171,8 +173,8 @@ Gardaí aischéimnithí: `tests/unit/claude-low-priority-mode.test.ts`, `tests/u
 
 **Cur i bhfeidhm:**
 
-- Cinneadh glan (riail amháin socraithe don dá chosán): `src/lib/usage/bankedResetPolicy.ts::decideBankedReset()`
-- Post cúlra: `src/lib/services/bankedResetAutoApply.ts` (tosaíodh i `src/instrumentation-node.ts`)
+- Cinneadh glan (sraith riail amháin don dá chosán): `src/lib/usage/bankedResetPolicy.ts::decideBankedReset()`
+- Post cúlra: `src/lib/services/bankedResetAutoApply.ts` (tosaithe i `src/instrumentation-node.ts`)
 - Claude iarratas-cosán geata: `src/lib/usage/claudeSessionResetPolicy.ts`, cláraithe trí `setClaudeLimitResetPolicy()` i `open-sse/services/claudeLimitReset.ts`
 - Stair, caipíní agus gréasán: `src/lib/usage/bankedResetAudit.ts`
 - Stair API: `GET /api/settings/banked-reset-auto/history?limit=50` (údar bainistíochta)
@@ -206,7 +208,7 @@ Gardaí aischéimnithí: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/b
 
 - taifeach TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Bioráin nua: bioráin `fill-first`, `priority` agus `cost-optimized` seisiún nua chuig an gcéad chuntas incháilithe in ord tosaíochta (cuntais gan bacadh le teorainn airgeadra), mar sin ní fhanann tosaíochtaí níos ísle ach amháin. Nascann na straitéisí cuntais eile leis an gcuntas is lú a úsáideadh le déanaí (`startsNewSessionsOnLru()`).
+- Bioráin nua: bioráin `fill-first`, `priority` agus `cost-optimized` seisiún nua chuig an gcéad chuntas incháilithe in ord tosaíochta (cuntais gan bacadh le teorainn airgeadra), mar sin ní fhanann tosaíochtaí níos ísle ach amháin. `expiry-first` le `expiryFirstOrder: "deadline"` é chuig an gcuntas a athshocraíonn a chuóta ar dtús. Nascann na straitéisí cuntais eile, agus `expiry-first` ina ord réamhshocraithe `rate`, é chuig an gcuntas is lú a úsáidtear le déanaí (`startsNewSessionsOnLru()`).
 - Eastóscadh ceanntásc (cineálta, aon soláthraí): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Tábla bioráin marthanach: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Socrú: `sessionAffinityTtlMs` ( TTL domhanda in ms, díchumasaítear `0` ) — `src/lib/db/settings.ts`. Athainmnithe ón Codex-amháin `codexSessionAffinityTtlMs` trí imirce `124_generic_session_affinity_ttl.sql`, a iompraíonn aon Codex TTL a bhí cumraithe roimhe seo mar an réamhshocrú nua.
@@ -223,7 +225,7 @@ Ní chuirtear na trí cheanntásc cleamhnais seisiúin ar aghaidh choíche. Tóg
 
 - Socrú: `revokedCredentialFailover: { mode, providers }` — `mode` is `any-account` (réamhshocraithe), `other-workspace` (scipeáil cuntais leis an `providerSpecificData.workspaceId` céanna , an luach a sheolann Codex mar `chatgpt-account-id`) nó `none` (gan aon chuntas eile ag an soláthraí; faigheann an cliant an 401). sáraíonn `providers` `mode` in aghaidh an aitheantais soláthraí. Scéimre: `src/shared/validation/settingsSchemas.ts`; taifeach: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
 - Forfheidhmiú: `src/sse/handlers/chat/revokedCredentialFailover.ts` (aicmitheoir agus garda scóip iarratais), sreangaithe isteach i `handleSingleModelChat` i `src/sse/handlers/chat.ts`. Freagraítear sprioc teaglama na bloic garda go háitiúil le `revoked_credential_failover_blocked`, cód iarratas-scóipe, mar sin ní fhuaraítear an cuntas nár dhiailiú sé riamh.
-- Ní athraíonn ach an teip ar an iarratas. Tá an cuntas cúlghairthe marcáilte fós le `markAccountUnavailable` agus an cosán athnuachana mar a rinneadh cheana, agus déantar iarratas níos déanaí a stiúradh de ghnáth. Ní dhéileáiltear riamh le cuntais gan aitheantas spáis oibre mar chuntas a roinnt; bain úsáid as `none` nuair atá sé sin ró-cheadaitheach.
+- Ní athraíonn ach an teip ar an iarratas. Tá an cuntas cúlghairthe marcáilte fós le `markAccountUnavailable` agus an cosán athnuachana mar a rinneadh cheana, agus déantar iarratas níos déanaí a stiúradh de ghnáth. Ní dhéileáiltear riamh le cuntais gan aitheantas spáis oibre mar chuntas a roinnt; úsáid `none` nuair atá sé sin ró-cheadaitheach.
 
 Garda aischéimnithí: `tests/unit/revoked-credential-failover.test.ts`.
 
@@ -342,6 +344,8 @@ Is minic nach nglacann cuntais síntiús (GLM, MiniMax, etc.) ach ~ 1-3 iarratas
 
 Is féidir le gach nasc soláthraí uasteorainn `max_concurrent` a dhearbhú (`provider_connections.max_concurrent`, atá leagtha síos sa mhodh nasc / API / DB). Fág é folamh gan teorainn. Is é seo an knob aonair a thiomáineann an ciseal sraitheachú faoi bhun — é a shocrú le comhairgeadra fíor an chuntais (m.sh. GLM ~ 1, MiniMax ~ 2).
 
+I teaglama le straitéis ordaithe, aistrítear thargaid a bhfuil a naisc go léir faoi bhun na teorann agus is féidir le sprioc eile an t-iarratas a sheirbheáil. Nuair nach n-ainmníonn céim aon nasc, roghnaíonn straitéis chuntas an tsoláthraí i measc na naisc a bhfuil sliotán fós acu. Nuair nach féidir le haon cheann, nó nuair a bhíonn sprioc amháin ag an teaglama, fanann céim nach n-ainmnítear aon nasc le sliotán. Ní fhanann céim a ainmníonn a nasc, nó a leathnaíonn an straitéis isteach i sprioc amháin in aghaidh an naisc, mura bhfuil a scuaine cuntais féin ag an soláthraí: nuair a dhéantar gach céim a scipeáil ar an mbealach seo, is é an freagra `429 concurrency_limited`. Le `queueDepth` thuas `0` ar an teaglama, fanann an dá chineál céim suas go dtí `queueTimeoutMs` le haghaidh sliotán sula dtéann an teaglama ar aghaidh.
+
 ### Teorainneacha airgeadra in aghaidh an mhúnla (`modelConcurrency`)
 
 Is féidir le nasc freisin uasteorainneacha comhairgeadra beachta in aghaidh an mhúnla a dhearbhú laistigh dá léarscáil `rateLimitOverrides` :
@@ -361,12 +365,27 @@ Socraigh é sa mhodh nasctha (** Sáraíonn teorainn ráta → Teorainneacha com
 - **Meaitseáil beacht-eochair mhúnla:** is í an eochair an teaghrán múnla a chuirtear ar aghaidh chuig an seiceadóir tar éis taifeach — a ródú de ghnáth an t-aitheantas múnla lom in aghaidh an tsrutha (`glm-5`), ní ailias `provider/model` taobh an chliaint (ní mheaitseálann `zai/glm-5` `glm-5`). Is uasteorainneacha iarratais comhthráthacha deimhneacha iad luachanna.
 - **Ciúáil áitiúil, gan aon fhionnachtain:** scuaine iarrataí barrachais go háitiúil leis an queue/timeout semantics atá ann cheana féin (earráidí clóscríofa iontrála `SEMAPHORE_TIMEOUT` / `SEMAPHORE_QUEUE_FULL` ). OmniRoute ní aimsíonn nó ní tátal a bhaint as beartas réamhtheachtacha — forfheidhmíonn sé na huasteorainneacha cruinne a chumraigh an t-oibreoir. Ní dhíchumasaíonn geata múnla sáithithe an soláthraí riamh agus ní chruthaíonn sé frithdhúnadh múnla buan riamh; Tá iompar 429/cooldown/fallback in aghaidh an tsrutha fós mar chúlstop earráide.
 - **In aghaidh an naisc, raon feidhme in aghaidh an phróisis:** tá caipíní de réir nasc bunachar sonraí agus coinnítear i gcuimhne iad, mar sin ní dhéanann dhá nasc a athúsáidtear an eochair API in aghaidh an tsrutha céanna a chomhordú lena chéile.
-- **Ciallaíonn neamhchumraithe gan athrú:** Má fhágtar an léarscáil ar lár (nó má fhágtar páirc an deais bán) ní chuirtear aon gheata samhail leis. Cumraíocht shamplach gan aon teorainn uilíoch soláthraí a dhearbhú:
+- **Ciallaíonn neamhchumraithe gan athrú:** má fhágtar an léarscáil ar lár (nó má fhágtar páirc an deais bán) ní chuirtear aon gheata samhail leis. Cumraíocht shamplach gan aon teorainn uilíoch soláthraí a dhearbhú:
 
 ```text
 glm-5=1
 glm-4.7=3
 ```
+
+### Caipín iarratais laethúil in aghaidh an naisc (`rpd`)
+
+cuireann `rateLimitOverrides.rpd` teorainn le cé mhéad iarratas comhrá a sheolann nasc in aghaidh an lae. Socraigh é sa mhodh nasctha (** Sáraítear teorainn an ráta → RPD** ) nó tríd an API; Ciallaíonn `0` nó réimse bán gan caipín:
+
+```json
+{ "rateLimitOverrides": { "rpd": 200, "rpdResetMode": "fixed", "rpdResetTime": "08:30" } }
+```
+
+- **Athshocraigh:** `rolling` (réamhshocraithe) comhaireamh na 24 uair an chloig dheireanach; Tosaíonn `fixed` lá nua ag `rpdResetTime` (UTC, réamhshocraithe `00:00`).
+- **Fuinneog:** Giorraíonn `rpdWindowHours` (1–24, réamhshocraithe 24) an tréimhse a chlúdaíonn an caipín. Rolling chomhaireamh go leor uaireanta ar ais. Fuinneoga comhairimh sheasta den fhad sin ó `rpdResetTime` agus tosaíonn sé ansin gach lá: athshocraíonn `5` ó `00:00` ag 05, 10, 15, 20 agus 00 h.
+- **Cad is cuntas:** gach iarracht chomhrá a tugadh don soláthraí, cinn ar theip orthu agus tástálacha samhail an deais san áireamh. Tugann iarratas a dhiúltaíonn an scuaine áitiúil a sliotán ar ais.
+- **Ag an gcaipín:** faigheann an nasc `rate_limited_until` = a chéad athshocrú eile, agus téann an t-iarratas chuig cuntas eile nó chuig sprioc teaglama. Gan ceann ar bith fágtha, faigheann an cliant earráid teorann ráta. Is diúltú áitiúil é: gan aon chliseadh briste, gan aon frithdhúnadh múnla.
+- **Athrú ar an caipín** ardaíonn sé an sos a scríobh an seancheann agus coimeádann sé an comhaireamh. Ní ghearrtar nó ní ghearrtar riamh fuascailt níos faide a shocraíonn an soláthraí.
+- **Atosaigh:** coinnítear an comhaireamh in `key_value` (namespace `rpdCounters`), scríofa laistigh de 15 soicind agus ar múchadh.
 
 ### Srathú iarratais cuóta-roinnte
 
@@ -376,7 +395,11 @@ Nuair a dhíríonn seoladh cuóta-roinnte ar nasc a dhearbhaíonn `max_concurren
 
 ### Atriail faoi fhuarú teaglama
 
-I gcás gach straitéis teaglama (nuair atá sé cumasaithe), fanann iarratas a chriostalódh 429 le haghaidh fuarú neamhbhuan SHORT amach agus athsheoltaí seachas an 429 — a thabhairt ar ais clúdaíonn sé seo fuinneoga Gemini-class TPM/RPM (~ 60s retry-after) ar combos ilmhúnla, m.sh. Ar teorainn le `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) i** Socruithe → Athléimneacht** . Ní fhanann sé ar chúiseanna `quota_exhausted` (faoi ghlas go meán oíche) nó auth/not-found. Agus `comboTimeoutMs` socraithe, ní thosaítear ar fheitheamh nach féidir a chríochnú roimh an spriocdháta sin (#18998): freagraíonn an teaglama ag an am céanna lena fhreagra teirminéil in ionad `COMBO_TIMEOUT` 504.
+I gcás gach straitéis teaglama seachas robin bhabhta, comhleá agus píblíne (nuair atá sé cumasaithe), fanann iarratas a chriostalódh 429 le haghaidh fuarú neamhbhuan SHORT amach agus a athsheolann seachas an 429 — a thabhairt ar ais clúdaíonn sé seo fuinneoga Gemini-class TPM/RPM (~ 60s retry-after) ar il-samhail de spriocanna combos, m.sh. Ar teorainn le `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) i** Socruithe → Athléimneacht** ; `COMBO_COOLDOWN_WAIT_*` env vars socraigh na réamhshocruithe go dtí go sábhálfar luach ann. Ní fhanann sé ar chúiseanna `quota_exhausted` (faoi ghlas go meán oíche) nó auth/not-found. Le `comboTimeoutMs` set, ní thosaíonn fanacht nach féidir a chríochnú roimh an spriocdháta sin (#18998): freagraíonn an teaglama ag an am céanna lena fhreagra teirminéil in ionad `COMBO_TIMEOUT` 504.
+
+Tá sprioc a raibh a ghlas ar siúl amach cé go raibh sprioc níos moille fós ag diúltú saor in aisce cheana féin, mar sin tosaíonn an teaglama babhta breise ag an am céanna in ionad fanacht leis an gceann níos moille. Ní áirítear an babhta breise i dtreo `maxAttempts`, ach comhaireamh a ghlaonna i dtreo `maxGlobalAttempts`. Má theipeann air, is é an chéad fanacht eile ná na spriocanna a bhí fós faoi ghlas nuair a thosaigh sé, agus is é an feithimh sin a chomhaireamh. Níl aon bhabhta breise ann nuair nach gceadaítear fanacht, nó nuair a fhágann `comboTimeoutMs` níos lú ama ná mar a ghlac an babhta deireanach.
+
+Úsáideann Round-robin fós an feithimh seo le haghaidh cas dúchais-Codex atá pionnáilte chuig nasc amháin.
 
 Is féidir le teaglama rogha an diúltaithe le `config.comboCooldownWaitEnabled: false`. Ní dhíchumasaíonn ach `false` litriúil na feithimh teaglama comhroinnte seo (fionnuarú iar-seolta agus feithimh circuit-open/model-lock réamhsheolta) agus a síneadh ama laistigh den bhuiséad feithimh. Ar iarraidh nó `true` caomhnaíonn an beartas domhanda; Ní féidir le `true` feithimh díchumasaithe domhanda a chumasú. Bhuaigh `targetTimeoutMs` follasach fós. Ní athraíonn an rogha diúltaithe seo an feithimh réamhsheolta réamhsheolta dúchais-Codex ar leith.
 
@@ -588,7 +611,7 @@ Déileáiltear le soláthraithe i `EGRESS_BUCKETED_LOCK_PROVIDERS` (teaghlach op
 
 - **22 straitéis ródaithe** (tosaíocht, ualaithe, robin bhabhta, comhthéacs sealaíochta, fill-first, p2c, randamach, is lú úsáide, costas-optamaithe, athshocrú-eolas, athshocrú-fhuinneog, éaga-an chéad, headroom, cuóta-ualaithe, docht-randamach, uathoibríoch, lkgp, comhthéacs-optamaithe, taisce-optamaithe, comhleá, píblíne, — [AUTO-COMBO.md](../routing/AUTO-COMBO.md)
 - **Ródú ar an eolas faoi athshocrú** (v3.8.0) Tugann — tosaíocht do naisc de réir am athshocraithe cuóta.
-- **Díghrádú mód cúlra** — Freagraí API díghrádaithe `background: true` le sioncronú le rabhadh.
+- **Díghrádú mód cúlra** — a Iarratas Freagraí API a théann trí Críochnaithe Comhrá cailleann `background: true` agus a chríochnaíonn go sioncronach, le rabhadh sa loga. Ní thacaíonn soláthraithe a úsáideann Freagraí API go díreach leis go fóill: féach [Fabhtcheartú](../guides/TROUBLESHOOTING.md#responses-api-background-true-fails-or-is-ignored).
 - **Brath teorainn dinimiciúla uirlisí** Tacaíonn — le soláthraithe nuair a shroicheann teorainneacha comhaireamh uirlisí.
 - **Cúltaca éigeandála** — arna rialú ag `OMNIROUTE_EMERGENCY_FALLBACK`; is féidir le hoibreoirí é a shárú ó leathanach na mBratach Gné gan atosú. Ní thógann spriocanna teaglama agus tóireadóirí uathoibrithe (tástáil cuntais an deais, an tástáil bheo teaglama, measúnuithe) é riamh, mar sin tuairiscíonn tástáil earráid an chuntais thástáilte féin.
 

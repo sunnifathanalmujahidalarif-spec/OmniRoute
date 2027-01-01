@@ -115,7 +115,7 @@ quality-gate، quality-extended) عبور میکند و گیتهای سریع و
   - نشان های README.md را به روز می کند
 - [ ] به صورت دستی CHANGELOG.md بررسی کنید و در صورت نیاز پیام های commit را پاک کنید
 - [ ] اطمینان حاصل کنید که آخرین بخش semver در `CHANGELOG.md` برابر با نسخه `package.json` است
-- [ ] `## [Unreleased]` به عنوان اولین بخش تغییرات برای کارهای آینده نگه دارید
+- [ ] `## [Unreleased]` به عنوان اولین بخش تغییرات ثبت برای کارهای آینده نگه دارید
 - [ ] به روز رسانی `docs/openapi.yaml` → `info.version` باید با نسخه `package.json` برابری کند
 
 ### کیفیت کد
@@ -143,7 +143,7 @@ quality-gate، quality-extended) عبور میکند و گیتهای سریع و
 
 ### قلاب (هاسکی تایید شده)
 
-قلاب هاسکی در `.husky/` زندگی می کنند و به طور خودکار در عملیات git اجرا می شوند.
+قلاب های هاسکی در `.husky/` زندگی می کنند و به طور خودکار در عملیات git اجرا می شوند.
 
 - **پیش تعهد:** `npx lint-staged + node scripts/check/check-docs-sync.mjs + npm run check:any-budget:t11`
 - **پیش فشار:** دروازه های قطعی سریع — `npm run check:any-budget:t11 && npm run check:tracked-artifacts` (فعال شد 13-06-2026). عمدا `test:unit` استثنا می کند (آهسته؛ تحت پوشش کار CI `test-unit` ).
@@ -153,7 +153,7 @@ quality-gate، quality-extended) عبور میکند و گیتهای سریع و
 
 ### تعهدات متعارف
 
-همه کامیتهای آزادسازی باید از فرمت `type(scope): subject` پیروی کنند.
+همه کامیت های آزادسازی باید از فرمت `type(scope): subject` پیروی کنند.
 
 **انواع معتبر:** `feat`، `fix`، `refactor`، `docs`، `test`، `chore`، `perf`، `style`، `ci`
 
@@ -166,7 +166,7 @@ quality-gate، quality-extended) عبور میکند و گیتهای سریع و
 - [ ] پاسهای `npm run check:docs-sync` (اجرای خودکار با پیشارتکاب)
 - [ ] `npm run check:docs-all` می گذرد. `check:deprecated-versions` مشاوره ای آن نسخه هایی را که صریحاً به OmniRoute نسبت داده شده است (3.6.x و قبل از آن) پرچم می دهد و تاریخ ها را نادیده می گیرد.
 - [ ] `npm run check:env-doc-sync` خارج شد 0 کد — ↔ `.env.example` ↔ `docs/reference/ENVIRONMENT.md` env قرارداد دست نخورده است
-- [ ] `npm run check:doc-links` از 0 — خارج می شود، هیچ مرجع نشانه گذاری داخلی شکسته پس از بازسازی
+- [ ] `npm run check:doc-links` از 0 — خارج می شود، پس از بازسازی، هیچ مرجع نشانه گذاری داخلی شکسته ای وجود ندارد
 - [ ] `docs/architecture/ARCHITECTURE.md` برای storage/runtime drift بررسی شد
 - [ ] `docs/guides/TROUBLESHOOTING.md` برای env var و عملیات رانش بررسی شد
 - [ ] اگر `.env.example` تغییر کرد: `docs/reference/ENVIRONMENT.md` به روز شد
@@ -178,7 +178,7 @@ quality-gate، quality-extended) عبور میکند و گیتهای سریع و
 ### i18n
 
 - [ ] `npm run i18n:check` از حالت ترجمه 0 — (`.i18n-state.json`) در هماهنگی با اسناد منبع خارج می شود (هیچ منبع جابجایی در حالت سختگیرانه وجود ندارد؛ توصیه حالت هشدار برای لمس اسناد لحظه آخری قابل قبول است، اما باید قبل از برچسب زدن 0 باشد)
-- [ ] `npm run i18n:check-ui-coverage` 0 — در هر منطقه UI در یا بالاتر از سطح پوشش 80٪ خارج می شود
+- [ ] `npm run i18n:check-ui-coverage` 0 — در هر منطقه UI در سطح پوشش 80٪ یا بالاتر از آن خارج می شود
 - [ ] `npm run i18n:sync-ui:dry` 0 کلید از دست رفته را در تمام 66 منطقه هدف (هر محلی به جز منبع `en` ) گزارش میکند.
 - [ ] اگر اسناد انگلیسی منبع تغییر کرد، `npm run i18n:run` اجرا کنید ( `OMNIROUTE_TRANSLATION_API_KEY` در `.env` نیاز دارد) قبل از برچسب زدن
 - [ ] اگر جزئی باشد، میتوان مشارکتهای ترجمه را به نسخه بعدی موکول کرد (آهنگ در CHANGELOG)
@@ -216,7 +216,7 @@ quality-gate، quality-extended) عبور میکند و گیتهای سریع و
 
 ### Build Layout
 
-این مخزن از سه دایرکتوری خروجی مجزا استفاده می کند — هرگز آنها را با هم مخلوط نمی کند:
+مخزن از سه دایرکتوری خروجی مجزا استفاده می کند — هرگز آنها را با هم مخلوط نمی کند:
 
 | دایرکتوری | هدف                                                      | پیگیری شد؟            |
 | --------- | -------------------------------------------------------- | --------------------- |
@@ -241,7 +241,7 @@ NOT اجرا کنید `npm run build` و به دنبال آن یک `npm run buil
 ### اعتبار سنجی مصنوع
 
 - [ ] `npm run build:release` موفق می شود و `dist/BUILD_SHA` == `git rev-parse --short HEAD`
-- [ ] `npm run check:pack-artifact` تمیز — بدون `app.__qa_backup`, `scripts/scratch`, `package-lock.json`, یا باقی مانده محلی دیگر
+- [ ] `npm run check:pack-artifact` تمیز — بدون `app.__qa_backup`, `scripts/scratch`, `package-lock.json`, یا باقی مانده های محلی دیگر
 - [ ] `dist/server.js` بعد از ساخت وجود دارد
 - [ ] دود بسته بندی شده محلی اختیاری در زمان اجرا: `npm run dev:candidate -- validate` بعد از `npm run dev:candidate -- build` تاربال بسته بندی شده را روی `DATA_DIR` ایزوله چک می کند و `/api/health` + `/v1/models` بررسی می کند ( [به Contribution Golden Path](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) مراجعه کنید)
 
@@ -253,6 +253,7 @@ NOT اجرا کنید `npm run build` و به دنبال آن یک `npm run buil
   - انتشار GitHub را با بدنه تغییرات باز می کند
   - نصب کننده های Electron را (در صورت ساخته شدن) وصل می کند
 - [ ] یا به صورت دستی:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -289,15 +290,15 @@ NOT اجرا کنید `npm run build` و به دنبال آن یک `npm run buil
 اعلام رادار عمداً با `active: false` انجام شده است. پس از اثبات هر مورد زیر، فعال سازی یک تغییر جداگانه است:
 
 - [ ] همه Radar PRs انباشته شده ادغام شده اند و CI نوک انتشار سبز است
-- [ ] نصب کنید و تأیید کنید که صفحههای رادار بهطور پیشفرض قابل مشاهده هستند و همگامسازی فید تا زمان انتخاب، بیکار میماند
+- [ ] نصب کنید و تأیید کنید که صفحههای رادار بهطور پیشفرض قابل مشاهده هستند و همگامسازی فید تا زمان انتخاب کردن بیحرکت میماند
 - [ ] Smoke `GET /planos`، `/termos`، `/privacidade`، و `/reembolso` در میزبان رادار نامگذاری شده
 - [ ] ضبط اپراتور identity/contact/address و بررسی قانونی مورد تایید مالک در سرویس خصوصی
 - [ ] Stripe Checkout و webhook امضا شده را فقط در حالت آزمایشی تمرین کنید
 - [ ] یک تحویل ایمیل رمزگذاری شده تراکنشی را با sender/domain تایید شده انجام دهید
-- [ ] بازیابی پشتیبان و یک اجرای تحقیقاتی تحت نظارت و با محدودیت بودجه را اثبات کنید
+- [ ] بازیابی نسخه پشتیبان و یک اجرای تحقیقاتی تحت نظارت و با محدودیت بودجه را اثبات کنید
 - [ ] قبل از پذیرش مدارک اهدایی، خط مشی بررسی BRL/PIX را تأیید کنید
 - [ ] Checkout عمومی را فقط بعد از گیت های قبلی فعال کنید، سپس `news.json` ID جدید را فعال کنید
-- [ ] تأیید کنید که بنر صفحه اصلی از کپی بومیسازی شده استفاده میکند و پس از رد شدن یک ID قدیمی، یک ID جدید دوباره ظاهر میشود.
+- [ ] تأیید کنید که بنر صفحه اصلی از کپی بومیسازی شده استفاده میکند و پس از رد کردن ID قدیمی، یک ID جدید دوباره ظاهر میشود.
 
 ## آزمون دود سرویسهای تعبیهشده (v3.8.4+)
 
@@ -337,34 +338,25 @@ NOT اجرا کنید `npm run build` و به دنبال آن یک `npm run buil
 - [ ] دستور `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` باید `403 LOCAL_ONLY` را برگرداند
 - [ ] پاسخهای خطای `/api/services/*` نباید شامل `err.stack` یا مسیرهای مطلق فایل باشند
 
-## بررسیهای v3.8.0+
+## v3.8.0 چک های +
 
-پیش از انتشار هر نسخه v3.8.x، این موارد اضافی را بررسی کنید:
+قبل از ارسال نسخه نسخه 3.8.x، این موارد اضافی را تأیید کنید:
 
-- [ ] `omniroute --tray` در macOS راهاندازی شود (systray2 در `~/.omniroute/runtime/` نصب شده باشد)
-- [ ] `omniroute --tray` در Linux راهاندازی شود (به DISPLAY نیاز دارد؛ اگر تنظیم نشده باشد، خطای مناسبی نمایش داده شود)
-- [ ] `omniroute --tray` در Windows راهاندازی شود (PowerShell NotifyIcon، بدون فایلهای اجرایی اضافی)
-- [ ] `omniroute config tray enable` ورودی شروع خودکار را ایجاد کند؛ غیرفعالسازی آن را حذف کند
-- [ ] `npm install -g omniroute@<this-version>` مرحله postinstall را بدون خروج بحرانی اجرا کند
-- [ ] مسیر بهروزرسانی وابستگیهای اختیاری را حفظ کند: `omniroute update --apply` و بهروزرسان خودکار
-      دستور `npm install -g … --include=optional` را اجرا کنند تا `optionalDependencies` (better-sqlite3،
-      keytar، tls-client و پشته SLM مربوط به llmlingua: `@atjsh/llmlingua-2@2.0.5`،
-      `js-tiktoken`) پس از بهروزرسانی باقی بمانند. سطح SLM فوقسبک `modelPath` همچنین به مدل
-      tinybert نیاز دارد که در نخستین استفاده بهصورت خودکار در `${DATA_DIR}/models/llmlingua` بارگیری میشود. سپس postinstall
-      (`scripts/build/colocateOptionals.mjs`) مجموعه وابستگیهای اختیاری SLM را در
-      `dist/node_modules` هممکان میکند تا worker دقیقاً یک نمونه `@huggingface/transformers` ^4.2.0
-      را resolve کند — رهگیری مستقل فقط transformers را بستهبندی میکند، نه گزینههایی را که بهصورت پویا import شدهاند؛
-      بنابراین بدون این کار، worker بسته llmlingua-2 را در برابر transformers ریشه بارگیری میکند
-      و سطح SLM بدون اعلام خطا بهصورت fail-open عمل خواهد کرد.
-- [ ] `omniroute status` بدون `.env` کار کند (مسیر توکن CLI، فقط loopback)
-- [ ] دستور `curl http://localhost:20128/api/shutdown` باید 401 را برگرداند (مسیری که همیشه محافظت میشود)
-- [ ] دستور `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` باید 401 را برگرداند (محافظ loopback)
-- [ ] زماناجرای SQLite در نخستین اجرا به `bundled` resolve شود (فایل اجرایی بستهبندیشده برای پلتفرم معتبر باشد)
-- [ ] وقتی `node_modules/better-sqlite3` حذف میشود، زماناجرای SQLite به `runtime` بازگردد
-- [ ] فیلتر هوشمند MCP خروجی واقعی `playwright-mcp browser_snapshot` را فشرده کند (کاهش ≥50٪)
-- [ ] هر 10 فایل `skills/omniroute*/SKILL.md` از طریق URL خام GitHub بهصورت عمومی قابل دریافت باشند
-- [ ] راهنمای شروع به کار در راهاندازی تازه، مرحله معرفی سطوح «نحوه کار» را نمایش دهد
-- [ ] ویجت پوشش سطوح در داشبورد اصلی، تعداد موارد پیکربندیشده/فعال را نمایش دهد
+- [ ] چکمه های `omniroute --tray` در macOS (systray2 در `~/.omniroute/runtime/` نصب شده است)
+- [ ] چکمههای `omniroute --tray` روی Linux (نیاز به DISPLAY دارد؛ در صورت تنظیم نشدن، خطای برازنده دارد)
+- [ ] چکمههای `omniroute --tray` روی Windows (PowerShell NotifyIcon، بدون باینری اضافی)
+- [ ] `omniroute config tray enable` ورودی autostart را ایجاد می کند. غیر فعال کردن آن را حذف می کند
+- [ ] `npm install -g omniroute@<this-version>` postinstall را بدون خروجی کشنده اجرا می کند
+- [ ] مسیر بهروزرسانی عمقهای اختیاری را نگه میدارد: `omniroute update --apply` و بهروزرسانی خودکار `npm install -g … --include=optional` اجرا میکنند تا `optionalDependencies` (better-sqlite3، keytar، و پشته llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`، `@huggingface/transformers`، `js-tiktoken`) از یک بهروزرسانی جان سالم به در ببرند. لایه ultra `modelPath` SLM نیز به مدل tinybert نیاز دارد که در اولین استفاده به صورت خودکار در `${DATA_DIR}/models/llmlingua` بارگیری شود. Postinstall (`scripts/build/colocateOptionals.mjs`) سپس بسته اختیاری SLM را در `dist/node_modules` قرار میدهد تا کارگر یک مثال SINGLE `@huggingface/transformers` ^4.3.2 — را حل کند که ردیابی مستقل فقط ترانسفورماتورها را بستهبندی میکند، نه اختیاریهای وارد شده به صورت دینامیکی، بنابراین کارگر بدون این کار، llmlingua-2 SLM در مقابل روتها بارگذاری میکند.
+- [ ] `omniroute status` بدون `.env` کار می کند (مسیر رمز CLI ، فقط حلقه بک)
+- [ ] `curl http://localhost:20128/api/shutdown` 401 را برمی گرداند (مسیر همیشه محافظت شده)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` 401 را برمی گرداند (محافظ حلقه ای)
+- [ ] زمان اجرای SQLite در اولین اجرا به `bundled` تبدیل می شود (باینری همراه که برای پلتفرم معتبر است)
+- [ ] زمانی که `node_modules/better-sqlite3` حذف می شود زمان اجرای SQLite به `runtime` برمی گردد
+- [ ] فیلتر MCP هوشمند خروجی `playwright-mcp browser_snapshot` واقعی را فشرده می کند (≥ 50٪ کاهش)
+- [ ] همه 10 فایل `skills/omniroute*/SKILL.md` به صورت عمومی از طریق GitHub URL خام قابل واکشی هستند
+- [ ] جادوگر سوار شدن، مرحله تور ردیف «چگونه کار میکند» را در راهاندازی جدید نشان میدهد
+- [ ] ویجت پوشش ردیف داشبورد خانه تعداد configured/active را نشان می دهد
 
 ---
 

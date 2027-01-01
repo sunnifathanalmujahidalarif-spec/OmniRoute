@@ -6,11 +6,13 @@
 
 > **TL;DR** — 3條指令，1個本地端點，0月費。沒有SaaS計費，沒有多租用戶隔離，沒有託管提示處理躍點。您的提示將直接發送至您選擇的提供者。
 
+<!-- -->
+
 > **版本說明：**此流程適用於**v3.8.51**在。它使用的兩個檔案（`docker-compose.selfhost.yml`和`.env.selfhost.example`）不在 v3.8.50 或任何早期標籤中。在 v3.8.50 上，改用[Docker指南中的單容器`docker run`流程](../guides/DOCKER_GUIDE.md#quick-run)。
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ OmniRoute提供了一個有設定檔（`base`、 `web`、 `cli`、 `host`、 `cl
 
 ## 步驟 1 —配置（1 分鐘）
 
-將兩個自託管檔案下載到空目錄中，固定到發布標籤，然後從範本建立`.env` ：
+將兩個自託管檔案下載到空目錄中並從範本建立`.env` 。 `main`分支擁有最新版本：
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -68,7 +70,7 @@ REQUIRE_API_KEY=true          # was false — lock the endpoint down
 APP_BIND_HOST=127.0.0.1       # keep loopback; see "Exposing" only if needed
 ```
 
-`REQUIRE_API_KEY=true`使`/v1`請求需要API鑰（登入的儀表板會話也可以），一旦存在密碼，儀表板就需要登入。首次造訪時，您在儀表板的入門精靈中建立登入密碼；跳過該步驟會關閉儀表板登錄，即使使用`REQUIRE_API_KEY=true`也是如此。 Docker連接埠轉送可讓您的瀏覽器看起來對容器來說不是本地的，因此在您提交密碼後，精靈會要求提供一次性引導令牌，容器此時會將其列印到其日誌中：
+`REQUIRE_API_KEY=true`使`/v1`請求需要API鑰（登入的儀表板會話也可以），一旦存在密碼，儀表板就需要登入。首次造訪時，您在儀表板的入門精靈中建立登入密碼；跳過該步驟會關閉儀表板登錄，即使使用`REQUIRE_API_KEY=true`也是如此。 Docker端口转发使您的浏览器看起来对容器来说不是本地的，因此在您提交密码后，向导会要求提供一次性引导令牌，容器此时会将其打印到其日志中：
 
 ```bash
 docker logs omniroute | grep BOOTSTRAP
@@ -84,7 +86,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-拉取`cheaperinference/omniroute:latest` （多架構AMD64 + ARM64、 ~ 530 MB壓縮）和`redis:8.8.5-alpine`，啟動兩者，並在應用程式啟動之前等待Redis正常運作。
+拉取`cheaperinference/omniroute:latest` （多架構AMD64 + ARM64、 ~ 530 MB壓縮）和`redis:8.8.6-alpine`，啟動兩者，並在應用程式啟動之前等待Redis正常運作。
 
 ### 步驟 3 —驗證（30 秒）
 
@@ -151,11 +153,11 @@ OMNIROUTE_MEMORY_MB=4096
 喜歡二進位而不是Docker？ npm 套件是相同的程式碼：
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
-這將直接在您的主機上的相同連接埠上執行Next.js獨立伺服器。預設情況下，它將其資料及其`.env`保存在`~/.omniroute`中（當`~/.omniroute`不存在時： `%APPDATA%\omniroute`位於Windows上，或設定該變數時為`$XDG_CONFIG_HOME/omniroute` ； `$DATA_DIR`覆蓋所有這些），而不是儲存在Docker串流掛載的`./data`目錄中。當您無法執行Docker （例如鎖定的VM）時使用它。上面的容器路徑是建議的預設路徑，因為它捆綁了測試影像的確切運行時。
+這將直接在您的主機上的相同連接埠上執行Next.js獨立伺服器。默认情况下，它将其数据及其`.env`保存在`~/.omniroute`中（当`~/.omniroute`不存在时： `%APPDATA%\omniroute`位于Windows上，或者设置该变量时为`$XDG_CONFIG_HOME/omniroute` ； `$DATA_DIR`覆盖所有这些），而不是保存在Docker流挂载的`./data`目录中。當您無法執行Docker （例如鎖定的VM）時使用它。上面的容器路徑是建議的預設路徑，因為它捆綁了測試影像的確切運行時。
 
 從原始碼（僅開發—而非部署路徑）：
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **不要**在`REQUIRE_API_KEY=false`同時翻轉`APP_BIND_HOST=0.0.0.0` 。這會在每個LAN/WAN介面上發布一個開放的`/v1`代理—網路上的任何人都可以消耗您的提供者配額。順序是固定的：
 
-1. 在`.env`中設定`REQUIRE_API_KEY=true` 。
+1. 在`.env`中設定`REQUIRE_API_KEY=true` ，然後重新啟動OmniRoute：它僅在啟動時讀取該檔案。使用Docker Compose，再次執行`docker compose -f docker-compose.selfhost.yml up -d` ，因為`docker restart`保留舊值。
 2. 在入職精靈中建立登入密碼（請參閱上文）並登入。
 3. _只有這樣_設定`APP_BIND_HOST=0.0.0.0` （或在前面放置一個強制執行身份驗證的反向代理並保持環回）。
 
@@ -184,15 +186,23 @@ npm run build && npm start
 
 - **數據目錄**: `./data` （綁定安裝到`/app/data`）。所有SQLite DBs、遷移、稽核追蹤和強化的提供者金鑰都位於此處。
 - **備份**： SQLite自動備份預設為開啟狀態（`DISABLE_SQLITE_AUTO_BACKUP`未設定→已啟用）。對於手動快照：
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   使用`./bin/restore-data.sh`恢復。
-- **重設儀表板密碼**:
+
+- **重設儀表板密碼**（v3.8.57 或更高版本）：
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  幾秒鐘後，您就可以使用新密碼登入。對於較舊的映像、npm 和桌面應用程序，請參閱[忘記儀表板密碼](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password)。
+
 - **重置政策**（routing/failover/quota為出廠預設值）：
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,13 +214,13 @@ npm run build && npm start
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-自託管文件不在您的目前目錄中。首先下載它們（請參閱[步驟1](#step-1--configure-1-min) ）；它們從 v3.8.51 開始發布，因此 v3.8.50 或更早版本中不存在標記固定的URLs 。在 v3.8.50 上使用[`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run) 。
+自託管文件不在您的目前目錄中。首先下載它們（請參閱[步驟 1](#step-1--configure-1-min) ）。它們適用於 v3.8.51 及更高版本。在 v3.8.50 上使用[`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run) 。
 </details>
 
 <details>
 <summary>編輯了<code>~/.omniroute/.env</code> ，沒有任何改變</summary>
 
-該檔案僅由 npm CLI install 讀取。 Docker流讀取`docker-compose.selfhost.yml`旁邊的`.env` 。編輯該內容並重新執行`docker compose -f docker-compose.selfhost.yml up -d`。
+該檔案只能由 npm CLI install 讀取。 Docker流讀取`docker-compose.selfhost.yml`旁邊的`.env` 。編輯該內容並重新執行`docker compose -f docker-compose.selfhost.yml up -d`。
 </details>
 
 <details>

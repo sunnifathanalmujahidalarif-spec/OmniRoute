@@ -62,7 +62,7 @@ Laluan ini menghasilkan proses anak atau melaksanakan kod masa jalan. Mendedahka
 | `/api/providers/{id}/refresh-cursor` (regex)                                                             | Pembaharuan sesi Cursor manual — menyenggol `cursor-agent`                                                    |
 | `/api/providers/{id}/chatgpt-web-codex-doctor` (regex)                                                   | Mendiagnosis pemasangan Codex CLI setempat (menimbulkan binari)                                               |
 
-**Jawapan mengenai pelanggaran:** `403 LOCAL_ONLY`
+**Respons mengenai pelanggaran:** `403 LOCAL_ONLY`
 
 #### Urus-skop ukiran-keluar
 
@@ -131,6 +131,7 @@ Laluan ini merosakkan atau tidak dapat dipulihkan. Membenarkan mereka dalam pema
 | `/api/providers/health-autopilot/actions` | Melaksanakan tindakan pemulihan autopilot                              |
 | `/api/settings/obsidian`                  | Pudina boleh diguna semula WebDAV creds untuk mana-mana akar peti besi |
 | `/api/relay/tokens`                       | Mencetak, menyenaraikan, mengedit dan membatalkan token geganti        |
+| `/api/cli/tokens`                         | Mencipta, menyenaraikan dan membatalkan token akses CLI                |
 | `/api/agent-skills/generate`              | Menulis dan mencantas folder kemahiran pada hos                        |
 | `/api/skills/marketplace/install`         | Memasang kemahiran global untuk setiap kunci                           |
 | `/api/skills/skillssh/install`            | Memasang kemahiran global untuk setiap kunci                           |
@@ -141,7 +142,7 @@ Laluan ini merosakkan atau tidak dapat dipulihkan. Membenarkan mereka dalam pema
 | `/api/log-export`                         | Menghantar log panggilan ke destinasi yang dikonfigurasikan            |
 | `/api/restart`                            | Memulakan semula proses pelayan                                        |
 
-**Jawapan mengenai pelanggaran:** `401 Authentication required`
+**Respons mengenai pelanggaran:** `401 Authentication required`
 
 `/api/settings/obsidian` meliputi anak `/webdav` : `POST` menunjuk perkhidmatan fail WebDAV — yang disampaikan oleh lapisan Nod tersuai sebelum Next.js, di luar saluran paip ini — pada akar pilihan pemanggil dan menggemakan kelayakan Asas yang baru dicetak, `DELETE` memutarkannya dan `POST` induk menyimpan token Obsidian REST API. GHSA-62vw hanya menyembunyikan kata laluan `GET` ; terbitan masih pada peringkat gagal terbuka (GHSA-7pq4-8pvv-rx7r). `enableObsidianVaultSync()` juga menolak peti besi yang terletak di dalam atau mengandungi direktori data.
 
@@ -151,7 +152,7 @@ Peringkat di atas hanya memutuskan sama ada _beberapa_ kelayakan diperlukan. Lal
 
 ### Tali but pemasangan baharu ialah — gelung balik sahaja oleh rakan setara sebenar, bukan `Host`
 
-Tanpa kata laluan pengurusan yang dikonfigurasikan (dan tiada `INITIAL_PASSWORD`), `isAuthRequired()` dalam `src/shared/utils/apiAuth.ts` memastikan bootstrap tanpa nama terbuka** hanya untuk rakan sebaya loopback** . Loopback diputuskan daripada isyarat rakan yang dipercayai, mengikut urutan: rakan TCP sebenar bercop token (`PEER_IP_HEADER` + `VIA_PROXY_HEADER`, perkara yang dilihat oleh polisi), keputusan `AUTHZ_HEADER_PEER_LOCALITY` saluran paip itu sendiri (apa yang dilihat pengendali laluan, dipercayai hanya semasa `OMNIROUTE_PEER_STAMP_TOKEN` ditetapkan), atau rakan soket sebenar untuk pemanggil langsung. `Host` / `nextUrl.hostname` tidak pernah dirujuk, dan tulis kata laluan pertama (`POST /api/settings/require-login`) berada di bawah kekangan yang sama dan bukannya terbuka kepada setiap rakan rangkaian (GHSA-7pq4-8pvv-rx7r). `managementPolicy` melepaskan keputusan `peerContext` sendiri secara eksplisit, jadi pengepala permintaan ORIGINAL (pra-strip) tidak pernah memutuskannya.
+Tanpa kata laluan pengurusan yang dikonfigurasikan (dan tiada `INITIAL_PASSWORD`), `isAuthRequired()` dalam `src/shared/utils/apiAuth.ts` memastikan bootstrap tanpa nama terbuka** hanya untuk rakan sebaya loopback** . Loopback diputuskan daripada isyarat rakan yang dipercayai, mengikut urutan: rakan TCP sebenar bercop token (`PEER_IP_HEADER` + `VIA_PROXY_HEADER`, perkara yang dilihat oleh polisi), keputusan `AUTHZ_HEADER_PEER_LOCALITY` saluran paip itu sendiri (apa yang dilihat pengendali laluan, dipercayai hanya semasa `OMNIROUTE_PEER_STAMP_TOKEN` ditetapkan), atau rakan soket sebenar untuk pemanggil langsung. `Host` / `nextUrl.hostname` tidak pernah dirujuk dan tulis kata laluan pertama (`POST /api/settings/require-login`) berada di bawah kekangan yang sama dan bukannya terbuka kepada setiap rakan rangkaian (GHSA-7pq4-8pvv-rx7r). `managementPolicy` melepaskan keputusan `peerContext` sendiri secara eksplisit, jadi pengepala permintaan ORIGINAL (pra-strip) tidak pernah memutuskannya.
 
 ### Peringkat 3 — MANAGEMENT (lalai)
 

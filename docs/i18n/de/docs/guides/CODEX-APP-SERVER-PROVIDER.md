@@ -57,15 +57,15 @@ Das Dashboard überlastet niemals ein fehlerfreies vorhandenes `~/.codex/auth.js
 
 ### Kontonutzung und Guthaben
 
-Offen** Nutzungsbeschränkungen → Anbieters** um die Nutzungsfenster, das bezahlte Guthaben und die zurückgesetzten Bankguthaben des angemeldeten Codex App Server-Kontos anzuzeigen, sofern diese von Codex bereitgestellt werden. Dies funktioniert auch für Codex -Verbindungen, die explizit für die Verwendung des App Server-Transports konfiguriert sind. Melden Sie sich beim Dashboard an, wählen Sie dann in der Kreditauswahl ein Bankguthaben aus und bestätigen Sie es, um die Nutzungsbeschränkungen des App Server-Kontos zurückzusetzen. API -Kunden benötigen einen Verwaltungsausweis, um Bankguthaben aufzulisten oder einzulösen. App-Server-Versionen oder Konten, die keine Details zum Zurücksetzen des Guthabens enthalten, zeigen möglicherweise eine Zählung an, ohne dass ein Zurücksetzen angeboten wird.
+Offen** Nutzungsbeschränkungen → -Anbieters** um die Nutzungsfenster, das bezahlte Guthaben und die zurückgesetzten Bankguthaben des angemeldeten Codex App Server-Kontos anzuzeigen, sofern diese von Codex bereitgestellt werden. Dies funktioniert auch für Codex -Verbindungen, die explizit für die Verwendung des App Server-Transports konfiguriert sind. Melden Sie sich beim Dashboard an, wählen Sie dann in der Kreditauswahl ein Bankguthaben aus und bestätigen Sie es, um die Nutzungsbeschränkungen des App Server-Kontos zurückzusetzen. API -Kunden benötigen einen Verwaltungsausweis, um Bankguthaben aufzulisten oder einzulösen. App-Server-Versionen oder -Konten, die keine Details zum Zurücksetzen des Guthabens enthalten, zeigen möglicherweise eine Zählung an, ohne dass ein Zurücksetzen angeboten wird.
 
-Ein bestätigter Reset löscht standardmäßig nicht die Abklingzeit des lokalen Kontingents von OmniRoute für die Verbindung: Die Abklingzeit läuft bis zum Ende. Aktivieren Sie das `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` -Feature-Flag, um es zu löschen, und die Codex Quota-Family-Modellsperre der Verbindung, sobald eine neue Lesung vom gleichen Daemon und Konto meldet, dass die normale Nutzung wieder zulässig ist.
+Ein bestätigter Reset löscht standardmäßig nicht die Abklingzeit des lokalen Kontingents von OmniRoute für die Verbindung: Die Abklingzeit läuft bis zum Ende. Aktivieren Sie das `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` -Feature-Flag, um es zu löschen, und die Codex Quota-Family-Modellsperre der Verbindung, sobald eine neue Lesung vom gleichen Daemon und Konto meldet, dass die normale Nutzung wieder erlaubt ist.
 
 ### Persistenter Modus
 
 Senden Sie `persistent_mode: true` (oder `reasoning.effort: "persistent"`) an `POST /v1/responses`, um eine Runde bis zu 24 Stunden lang laufen zu lassen. Der App-Server muss Codex CLI 0.178.0 oder höher ausführen, angemeldet sein und `persistent` unter den unterstützten Bemühungen des Modells auflisten. Andernfalls schlägt die Anfrage mit einem `persistent_*` Fehlercode fehl, bevor die Runde beginnt.
 
-Fügen Sie bei einer Nicht-Streaming-Anfrage `background: true` hinzu, um eine Antwort-ID zurückzuerhalten, während der Zug weiter ausgeführt wird. Verwenden Sie diese ID, um den Status abzulesen, den Abbiegevorgang abzubrechen oder ihn zu steuern. Siehe [Hintergrund und dauerhafte Antworten](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Senden Sie die Anfrage mit `stream: true`. Eine Nicht-Streaming-Anfrage mit `background: true` schlägt mit 502 fehl, während die Runde weiterläuft, und eine laufende Runde kann noch nicht von der ID gelesen, abgebrochen oder gesteuert werden. Siehe [Hintergrund und dauerhafte Antworten](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Bereitstellungsszenarien
 

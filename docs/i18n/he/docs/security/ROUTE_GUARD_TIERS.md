@@ -24,18 +24,18 @@
 
 | קידומת / תבנית                                                                                           | למה זה מקומי בלבד                                                                        |
 | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `/api/mcp/`                                                                                              | MCP — מייצר stdio bridges + SSE                                                          |
+| `/api/mcp/`                                                                                              | שרת MCP — מייצר stdio bridges + SSE מטפלים                                               |
 | `/api/cli-tools/runtime/`                                                                                | CLI tool runtime — מבצע קוד פלאגין שרירותי                                               |
 | `/api/cli-tools/{omp,letta,grok-build,forge,jcode,qwen}-settings`                                        | כותבי הגדרות לכלי שיכולים לגעת בכלי binaries/config במארח                                |
 | `/api/cli-tools/{claude,cline,codewhale,codex,crush,deepseek-tui,droid,kilo,openclaw,pi,smelt}-settings` | אותו שרצת `getCliRuntimeStatus()` כמו ששת האחים למעלה (GHSA-35fw-cv32-2373)              |
 | `/api/cli-tools/{all-statuses,status,detect}`                                                            | בדיקות מלאי CLI — spawn `command -v` / `--version` לכל כלי (GHSA-35fw-cv32-2373)         |
 | `/api/cli-tools/antigravity-mitm`                                                                        | בקרת פרוקסי Antigravity MITM (פרוקסי מערכת spawns/points )                               |
-| `/api/modality-bridge/video/`                                                                            | בדיקה קפדנית של גשר וידאו עם לולאה מהימנה וגשר חילוץ פנימי                               |
+| `/api/modality-bridge/video/`                                                                            | בדיקה קפדנית של Video Bridge עם לולאה אמינה וגשר חילוץ פנימי                             |
 | `/api/services/`                                                                                         | שירותים משובצים (9Router / CLIProxy / Bifrost / Mux / Dario) — `npm install` + spawn     |
 | `/dashboard/providers/services/`                                                                         | פרוקסי הפוך ל- UIs בשירות מוטבע                                                          |
 | `/api/tunnels/cloudflared`                                                                               | Installs/spawns הבינארי של ענן מתפרע                                                     |
 | `/api/tunnels/tailscale/{install,enable,disable,login,start-daemon}`                                     | Installs/controls tailscaled על המארח                                                    |
-| `/api/copilot/`                                                                                          | מנהל התקן LLM לא מאומת — CLI בלבד כברירת מחדל                                            |
+| `/api/copilot/`                                                                                          | מנהל התקן LLM לא מאומת — CLI-בלבד כברירת מחדל                                            |
 | `/api/tools/agent-bridge/`                                                                               | AgentBridge — מולידה MITM + DNS                                                          |
 | `/api/tools/traffic-inspector/`                                                                          | מפקח התנועה — http-proxy listener + מערכת פרוקסי                                         |
 | `/api/settings/mitm`                                                                                     | מאפשר יירוט MITM (מצב פרוקסי ברמת המערכת)                                                |
@@ -76,11 +76,11 @@
 
 **#7895 — `mcp:connect` היקף צר:** ה- `/api/mcp/` carve-out ALSO מקבל מפתח נושא המחזיק את היקף `mcp:connect` הצר (`src/shared/constants/managementScopes.ts::MCP_CONNECT_SCOPE`), מסומן באמצעות `hasMcpConnectOrManageScope()` ב- `src/server/authz/policies/management.ts`. זה מוקף לנתיבי התחבורה MCP ONLY (`/api/mcp/stream`, `/api/mcp/sse`, `/api/mcp/status`, `/api/mcp/tools`; `MCP_CONNECT_PATHS` בפוליסה) — כל מסלול `/api/mcp/*` אחר, כולל `/api/mcp/restart`, צריך `manage`/`admin`. `mcp:connect` לא מעניק דבר בשום נתיב ניהול אחר (כולל כל קידומת עוקפת LOCAL_ONLY אחרת, אם אי פעם תתווסף), והוא אינו נכלל בכוונה ב- `MANAGEMENT_API_KEY_SCOPES`. מפתח המחזיק `manage`/`admin` עדיין מעביר את ה-carve-out בדיוק כמו קודם; `mcp:connect` היא אלטרנטיבה בעלת הרשאות נמוכות יותר עבור מתקשרים מרוחקים ל-MCP בלבד שאינם צריכים גישה רחבה לניהול.
 
-| בַּקָשָׁה                                       | נָתִיב                               | תוֹצָאָה        |
+| בַּקָשָׁה                                            | נָתִיב                                 | תוֹצָאָה           |
 | ----------------------------------------------- | ------------------------------------ | --------------- |
 | ללא לופ-בק, ללא Bearer                          | `/api/mcp/*`                         | 403 LOCAL_ONLY  |
-| Non-loopback, Bearer עם היקף `manage`           | `/api/mcp/*`                         | לְהַתִיר        |
-| Non-loopback, Bearer עם היקף `mcp:connect`      | `/api/mcp/{stream,sse,status,tools}` | לְהַתִיר        |
+| Non-loopback, Bearer עם היקף `manage`           | `/api/mcp/*`                         | לְהַתִיר           |
+| Non-loopback, Bearer עם היקף `mcp:connect`      | `/api/mcp/{stream,sse,status,tools}` | לְהַתִיר           |
 | Non-loopback, Bearer עם היקף `mcp:connect`      | `/api/mcp/*` אחרת (למשל `restart`)   | 403 LOCAL_ONLY  |
 | Non-loopback, Bearer ללא `manage`/`mcp:connect` | `/api/mcp/*`                         | 403 LOCAL_ONLY  |
 | Non-loopback, Bearer עם היקף `mcp:connect`      | `/api/cli-tools/runtime/*`           | 403 LOCAL_ONLY  |
@@ -104,7 +104,7 @@
 
 חלק מהמסלולים חייבים להישאר נגישים מלוח מחוונים מרוחק אך להפעיל בדיקה בצד המארח (`which <binary>`, `<binary> --version`, `tailscale status --json`) עבור מתקשרים מקומיים. הם אינם LOCAL_ONLY `GET`; במקום זאת, המטפל קורא את פסק הדין מהעמית המהימן עם `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) ומריץ את הבדיקה רק עבור מתקשרי `loopback` / `lan`. מתקשר ל- `remote` מקבל את אותה צורת תגובה הבנויה ממקורות שאינם מעוררים (מצב מתמשך, הגדרות, בדיקות fs), מסומן `probed: false`.
 
-| מַסלוּל                                                          | בדיקה דילגה עבור מתקשרים מרוחקים                                   |
+| מַסלוּל                                                            | בדיקה דילגה עבור מתקשרים מרוחקים                                   |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `POST /api/providers/{id}/test`, `/api/providers/test-batch`     | בדיקת זמן ריצה CLI (`allowLocalRuntimeProbe`) ו-CLI-fallback spawn |
 | `POST /api/providers/{id}/sync-models`, `GET .../models`         | גילוי קטלוג של Rosebud CLI ; מתקשר מרחוק מקבל 403                  |
@@ -121,7 +121,7 @@
 
 מסלולים אלו הם הרסניים או בלתי הפיכים. מתן אפשרות להתקנה "ללא סיסמה" פירושו שכל אחד באותו LAN יכול למחוק את מסד הנתונים או להרוג את תהליך השרת.
 
-| נָתִיב                                    | לְנַמֵק                                           |
+| נָתִיב                                      | לְנַמֵק                                              |
 | ----------------------------------------- | ------------------------------------------------- |
 | `/api/shutdown`                           | מסיים את תהליך השרת                               |
 | `/api/settings/database`                  | ייצוא, ייבוא ומחק מסדי נתונים                     |
@@ -131,6 +131,7 @@
 | `/api/providers/health-autopilot/actions` | מבצע פעולות תיקון של טייס אוטומטי                 |
 | `/api/settings/obsidian`                  | מנטה שימוש חוזר ב- WebDAV creds עבור כל שורש כספת |
 | `/api/relay/tokens`                       | מוטבע, רשימות, ערוך ומבטל אסימוני ממסר            |
+| `/api/cli/tokens`                         | יוצר, מפרט ומבטל אסימוני גישה CLI                 |
 | `/api/agent-skills/generate`              | כותב וגזם תיקיות מיומנות על המארח                 |
 | `/api/skills/marketplace/install`         | מתקין מיומנות גלובלית עבור כל מפתח                |
 | `/api/skills/skillssh/install`            | מתקין מיומנות גלובלית עבור כל מפתח                |
@@ -147,11 +148,11 @@
 
 #### ייצוא ושחזור של אישורים הם למפעיל בלבד
 
-הרובד שלמעלה מחליט רק אם נדרש _כמה_ אישור. המסלולים שמורידים אישורים מאוחסנים מוסיפים בדיקה שנייה במטפל: `GET /api/settings/export-json` (חיבורי ספק מפוענחים ומפתחות API גולמיים), `GET /api/db-backups/export` (קובץ SQLite ) ו- `GET /api/db-backups/exportAll` (הארכיון המלא) קוראים `requireOperatorCredential()` (`src/lib/api/operatorCredential.ts`). הוא מקבל הפעלה של לוח המחוונים, נושא ה- CLI המקומי, או מופע עם כניסה מושבתת, ועונה למפתחות `403` ל- API בכל היקף (כולל `manage` ו- `admin`) ולאסימוני גישה של `oma_`. המקבילים ההרסניים מחזיקים באותו גבול: `POST /api/db-backups/import` ( `.sqlite` שהועלה, `dryRun=true` כלול), `POST /api/db-backups` (שחזר גיבוי מאוחסן על ידי id) ו- `POST /api/settings/import-json` (שחזור JSON מדור קודם) מחליפים את מסד הנתונים החי או את כל settings/connections/API-key סט, כך שגם אישור מכונה לא יכול להפעיל אותם. השמדת נקודות השחזור מחזיקה באותו גבול: `DELETE /api/db-backups` (ניקוי — שמור את ה-N/טיפה העדכנית יותר מ-D ימים) ו- `PATCH /api/db-backups` (הגדרות שמירה), מכיוון שהשמירה המתמשכת היא בדיוק מה ש- `cleanupDbBackups()` חל לאחר כל גיבוי אוטומטי (`src/lib/db/backup.ts`), כך שאישור מכונה שיכול להציל `keepLatest: 1` יגזום הכל בתמונת המצב הבאה. רישום ויצירת גיבויים (`GET`/`PUT /api/db-backups`) שומרים על אישור ניהול רגיל. הנפקת אסימון סנכרון (`POST /api/sync/tokens`) משתמשת באותו עוזר, בתוספת אסימון ה-loopback המהימן של השירות הפנימי.
+הרובד שלמעלה מחליט רק אם נדרש _כמה_ אישור. המסלולים שמורידים אישורים מאוחסנים מוסיפים בדיקה שנייה במטפל: `GET /api/settings/export-json` (חיבורי ספק מפוענחים ומפתחות API גולמיים), `GET /api/db-backups/export` (קובץ SQLite ) ו- `GET /api/db-backups/exportAll` (הארכיון המלא) קוראים `requireOperatorCredential()` (`src/lib/api/operatorCredential.ts`). הוא מקבל הפעלה של לוח המחוונים, נושא ה- CLI המקומי, או מופע עם כניסה מושבתת, ועונה למפתחות `403` ל- API בכל היקף (כולל `manage` ו- `admin`) ולאסימוני גישה של `oma_`. המקבילים ההרסניים מחזיקים באותו גבול: `POST /api/db-backups/import` ( `.sqlite` שהועלה, `dryRun=true` כלול), `POST /api/db-backups` (שחזר גיבוי מאוחסן על ידי id) ו- `POST /api/settings/import-json` (שחזור JSON מדור קודם) מחליפים את מסד הנתונים החי או את כל settings/connections/API-key סט, כך שגם אישור מכונה לא יכול להפעיל אותם. השמדת נקודות השחזור מחזיקה באותו גבול: `DELETE /api/db-backups` (ניקוי — שמור את ה-N/טיפה העדכנית יותר מ-D ימים) ו- `PATCH /api/db-backups` (הגדרות שמירה), מכיוון שהשמירה המתמשכת היא בדיוק מה ש- `cleanupDbBackups()` חל לאחר כל גיבוי אוטומטי (`src/lib/db/backup.ts`), כך שאישור מכונה שיכול להציל `keepLatest: 1` יגזום הכל בתמונת המצב הבאה. רישום ויצירת גיבויים (`GET`/`PUT /api/db-backups`) שומרים על אישור ניהול רגיל. הנפקת אסימון סנכרון (`POST /api/sync/tokens`) משתמשת באותו עוזר, בתוספת אסימון ה-loopback המהימן הפנימי של השירות.
 
 ### אתחול בהתקנה טריה הוא — עם loopback בלבד על ידי עמית אמיתי, לא `Host`
 
-ללא סיסמת ניהול מוגדרת (וללא `INITIAL_PASSWORD`), `isAuthRequired()` ב- `src/shared/utils/apiAuth.ts` שומר על רצועת האתחול האנונימית פתוחה** רק עבור עמיתים בלולאה** . Loopback נקבע על פי אותות עמית מהימן, לפי הסדר: עמית TCP אמיתי עם חותמת אסימון (`PEER_IP_HEADER` + `VIA_PROXY_HEADER`, מה שהמדיניות רואה), פסק דין `AUTHZ_HEADER_PEER_LOCALITY` של הצינור עצמו (מה שמטפלי המסלול רואים, מהימן רק בזמן `OMNIROUTE_PEER_STAMP_TOKEN` מוגדר), או עמית שקע אמיתי עבור מתקשרים ישירים. `Host` / `nextUrl.hostname` אף פעם לא נועצים, וכתיבת הסיסמה הראשונה (`POST /api/settings/require-login`) נמצאת תחת אותו אילוץ ולא פתוחה לכל עמית לרשת (GHSA-7pq4-8pvv-rx7r). `managementPolicy` מוציא את פסק דין `peerContext` משלו במפורש, כך שהכותרות של בקשת ORIGINAL (pre-strip) לעולם לא מחליטות על זה.
+ללא סיסמת ניהול מוגדרת (וללא `INITIAL_PASSWORD`), `isAuthRequired()` ב- `src/shared/utils/apiAuth.ts` שומר על רצועת האתחול האנונימית פתוחה** רק עבור עמיתים בלולאה** . Loopback נקבע על פי אותות עמית מהימן, לפי הסדר: עמית TCP אמיתי עם חותמת אסימון (`PEER_IP_HEADER` + `VIA_PROXY_HEADER`, מה שהמדיניות רואה), פסק דין `AUTHZ_HEADER_PEER_LOCALITY` של הצינור עצמו (מה שמטפלי המסלול רואים, מהימן רק בזמן `OMNIROUTE_PEER_STAMP_TOKEN` מוגדר), או עמית שקע אמיתי עבור מתקשרים ישירים. לעולם לא מתייעצים עם `Host` / `nextUrl.hostname`, וכתיבת הסיסמה הראשונה (`POST /api/settings/require-login`) נמצאת תחת אותו אילוץ ולא פתוחה לכל עמית לרשת (GHSA-7pq4-8pvv-rx7r). `managementPolicy` מוציא את פסק דין `peerContext` משלו במפורש, כך שהכותרות של בקשת ORIGINAL (pre-strip) לעולם לא מחליטות על זה.
 
 ### שכבה 3 — MANAGEMENT (ברירת מחדל)
 
@@ -215,7 +216,7 @@ LOCAL_ONLY; מצב הכשל של מנגנון האימות מחזיר 503 (ול�
 
 בעת הוספת מסלול חדש ל- `docs/openapi.yaml`, החל את הרחבת הספק המתאימה אם המסלול מסווג לפי `routeGuard.ts`:
 
-| routeGuard.ts                   | ביאור YAML                 | אַכִיפָה                                                  |
+| routeGuard.ts                   | ביאור YAML                 | אַכִיפָה                                                     |
 | ------------------------------- | -------------------------- | --------------------------------------------------------- |
 | `LOCAL_ONLY_API_PREFIXES`       | `x-loopback-only: true`    | רובד יישוב חל אלא אם כן פטור                              |
 | `LOCAL_ONLY_API_GET_EXEMPTIONS` | אף אחד על הפעולה הפטורה    | שיטות בטוחות (GET/HEAD/OPTIONS) נשארות נגישות בשבילים אלו |

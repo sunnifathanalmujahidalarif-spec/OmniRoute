@@ -159,7 +159,7 @@ Esimene formaat on ühtne `git diff` (`engines/rtk/renderers/gitDiff.ts`, `rende
 
 - See töötab algses väljundis, enne mis tahes filtrit, dedup-i või kärpimist. Aktsepteeritud kokkuvõte läheb otse märgiarvestuse ja töötlemata väljundi säilitamise juurde.
 - Vorming pärineb korreleeritud shellikäsklusest (`git diff` / `git show`), kui see on olemas, muul juhul diff-signatuurist esimesel real. Shelliväliseid tööriistu, abiteksti ja koodiplokke ei suunata siin kunagi, välja arvatud üks erand: native `Grep` tööriist (vt allpool "Otsi vasteid", mis on valitud tööriista nime järgi); Vastuste kehas on ainult sobiv `local_shell_call_output`. Anthropic `tool_result` plokid, millel on tähis `is_error: true` või mis kannavad `cache_control` tagastatakse puutumatuna, nagu varemgi.
-- Tagatakse tuvastatud erinevus, mida ei saa tõepäraselt kokku võtta** muutmata** : kombineeritud (ühendatud) erinevused, konfliktimärgid, kahendlõigud (`Binary files … differ`, `GIT binary patch`), osad, mille deklareeritud ridade arv ei ühti, sõnaerinevuste väljund (`--word-diff`, `--color-words` või muudetud reaga känts), kärbitud lõigud või lõputekst. Sama kehtib ka siis, kui kokkuvõte ületab `maxLinesPerResult` / `maxCharsPerResult` (pärast `effectiveMaxLines` intensiivsuse skaleerimist, mis ei jää kunagi alla ühe rea, nii et `0` `maxLinesPerResult` on siin üherealine eelarve täpselt nagu pärandteel) või ei ole žetoonides väiksem.
+- Tagatakse tuvastatud erinevus, mida ei saa tõepäraselt kokku võtta** muutmata** : kombineeritud (ühendatud) erinevused, konfliktimärgid, kahendlõigud (`Binary files … differ`, `GIT binary patch`), osad, mille deklareeritud ridade arv ei ühti, sõnaerinevuste väljund (`--word-diff`, `--color-words` või muudetud reaga känts), kärbitud lõigud või lõputekst. Sama kehtib ka siis, kui kokkuvõte ületab `maxLinesPerResult` / `maxCharsPerResult` (pärast `effectiveMaxLines` intensiivsuse skaleerimist, mis ei jää kunagi alla ühe rea, nii et `0` `maxLinesPerResult` on siin üherealine eelarve; pärandteel kärbib see mis tahes väljundit ühest reast pikemaks, kuid jätab kogu pea ja saba) või ei ole žetoonides väiksem.
 - Analüüsi ülempiir: sisestus üle 512 KiB, 8192 rea või 16 KiB (UTF-8 baiti) ühel real jätab parseri vahele ja kasutab pärandvara RTK; reegel `rtk:structural:over-budget` registreeritakse, et esinemissagedust saaks mõõta.
 - Projekt või globaalne filter, mis vastab käsule, mis tahes selgesõnaliselt lubatud filter või sobitatud filter on selgesõnaliselt keelatud, säilitab pärandtee. Lubatud `rtkConfig.renderers` loend on sobitatud vormingu nimega (`git-diff`, `shell-grep`, `git-status`, `docker-logs`, `json-output`, `aws`, testväljundi käivitaja nimi ja allolevad loendivormingud).
 
@@ -170,7 +170,7 @@ Esimene formaat on ühtne `git diff` (`engines/rtk/renderers/gitDiff.ts`, `rende
 | Allikas (`rtkConfig.renderers` nimi)                   | Tunnustatud poolt                                                                                                                                                    | Kokkuvõte                                                                                                                                                                                                                                                                     |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ls -l` (`shell-ls`)                                   | korreleeritud käsk lühikese suvandite klastriga, mis sisaldab `l`                                                                                                    | `total` rida, seejärel `mode size name` iga kirje kohta (sümbolid säilitavad `name -> target`). Linkide arv ja kuupäevad langevad; identne owner/group igal real muutub üheks `owner:group` -reaks, vastasel juhul jääb see iga kirje kohta.                                  |
-| `find` (`shell-find`)                                  | korrelatsiooni käsk                                                                                                                                                  | Teed, mis on grupeeritud kataloogi alusel `dir/ (N)` pluss N taandega nime, esmakordse ilmumise järjekorras. Vähem kui 3 kirjega kataloog säilitab oma täielikud teed.                                                                                                        |
+| `find` (`shell-find`)                                  | korreleeritud käsk                                                                                                                                                   | Teed, mis on grupeeritud kataloogi alusel `dir/ (N)` pluss N taandega nime, esmakordse ilmumise järjekorras. Vähem kui 3 kirjega kataloog säilitab oma täielikud teed.                                                                                                        |
 | `tree` (`shell-tree`)                                  | korreleeritud käsk või (käsku pole) juurrida, 2. real olev konnektor ja jalus, mille arvud ühtivad                                                                   | Kaks tühikut taseme kohta märkide joonistamise asemel (Unicode, ASCII ja tühikuteta paigutus), `/` pärast kataloogi, millel on lapsed, jalus säilib sõna-sõnalt.                                                                                                              |
 | Algne `Glob` ja kataloogide loendid (`native-listing`) | tööriista nimi `glob`, `glob_file_search`, `ls`, `list`, `list_dir`, `list_directory`, `listfiles`, `list_files`, `find_files`, `file_search` või `dir` (igal juhul) | Üks tee rea kohta, soovi korral `Found N files` päise taga, mille arv peab ühtima. Rühmitatud nagu `find` puhul, kuid radade jooks lõpeb kataloogi muutumisel, kuna Glob-i tulemuse järjekord on tähendusrikas. `tool_result` / tööriista teate ümbrikut ei puudutata kunagi. |
 
@@ -199,7 +199,7 @@ Käsk peab seda vormingut küsima (`--porcelain`, `--porcelain=v1`, `-s`, `--sho
 - **Kõik muu tagastatakse tervena** , mida pole pärandfiltritele üle antud: tõrge, hetktõmmise erinevuse või virna jälg, konsool või `stdout |` plokk, pytesti hoiatused, katvuse tabelid, puuduv või kärbitud kokkuvõte, paljusõnalised Jest-pealkirjad, xdist või jälgimisrežiimi väljund, terminali ümberjoonistamise koodid (kursori liikumine, segatud loenduse vorming, rida, mis ei lisa ega liida).
 - Ülaltoodud analüüsi ülemmäära ületav sisend kasutab endiselt pärandkäsku RTK (ülemmäära testkäsk salvestab `rtk:structural:over-budget`).
 
-**Korduvad logid** (`docker logs`, `docker compose logs`; `engines/rtk/renderers/repeatedLogs.ts`, vormingu nimi `docker-logs`). Vorming pärineb ainult korrelatsioonikäsust. Renderdaja ahendab baitidentsete, järjestikuste ja rutiinsete `>= 3` ridade (tasemed `TRACE`, `DEBUG`, `INFO`, `NOTICE` koos valikulise koostamisprefiksi ja ajatempliga) esimesele reale pluss `[N repetições omitidas]`, kus `N` on langenud ridade arv. See loendab käike sama abistajaga, mida kasutab päranddedublikaator (`identicalRunLength`), mille väljund on muutumatu. Kõik muu kopeeritakse sõna-sõnalt ja järjekorras: diagnostilised tasemed (`WARN`, `ERROR`, `FATAL`, ...) isegi kordumisel rutiinsed read, mis mainivad jagatud raskusastme sõnavarast ebaõnnestunud sõna või kannavad tulemust (`started`, `finished`, `listening`, ...), jätkuread, kirjete pinu ja tühjad kirjed (paljukoormused) jätkujooned. Kahte muu joonega eraldatud katkestust arvestatakse eraldi. Sisend, mis juba sisaldab väljajätmise markeri kujuga rida, on mitmetähenduslik ja tagastatakse muutmata kujul, nagu ka iga tekst, mille ahendamist ei toimu.
+**Korduvad logid** (`docker logs`, `docker compose logs`; `engines/rtk/renderers/repeatedLogs.ts`, vormingu nimi `docker-logs`). Vorming pärineb ainult korreleeritud käsust. Renderdaja ahendab baitidentsete, järjestikuste ja rutiinsete `>= 3` ridade (tasemed `TRACE`, `DEBUG`, `INFO`, `NOTICE` koos valikulise koostamisprefiksi ja ajatempliga) esimesele reale pluss `[N repetições omitidas]`, kus `N` on langenud ridade arv. See loendab käike sama abistajaga, mida kasutab päranddedublikaator (`identicalRunLength`), mille väljund on muutumatu. Kõik muu kopeeritakse sõna-sõnalt ja järjekorras: diagnostilised tasemed (`WARN`, `ERROR`, `FATAL`, ...) isegi kordumisel rutiinsed read, mis mainivad jagatud raskusastme sõnavarast ebaõnnestunud sõna või kannavad tulemust (`started`, `finished`, `listening`, ...), jätkuread, kirjete pinu ja tühjad kirjed (paljukoormused) jätkuliinid. Kahte muu joonega eraldatud katkestust arvestatakse eraldi. Sisend, mis juba sisaldab väljajätmise markeri kujuga rida, on mitmetähenduslik ja tagastatakse muutmata kujul, nagu ka iga tekst, mille ahendamist ei toimu.
 
 ### JSON (`json-output`, `aws`)
 
@@ -210,7 +210,7 @@ Käsk peab seda vormingut küsima (`--porcelain`, `--porcelain=v1`, `-s`, `--sho
 - Tekst, mis ei ole täpselt üks kehtiv dokument (kärbitud, lõpukoma, mitu ühendatud dokumenti, lõpusõnad), tagastatakse muutmata kujul.
 - Tihendatud dokument, mis ei mahu `maxCharsPerResult` tagastatakse muutmata kujul, nagu iga muu vormingu puhul.
 - Sisend üle analüüsi ülemmäära (512 KiB, 8192 rida, 16 KiB ühel real) läheb pärandvarasse RTK ilma et parserit kutsutaks (`rtk:structural:over-budget`).
-- Kui struktuurne tee on sisse lülitatud, ei jõua JSON suunatud kõne enam pärand `structured-table` renderdajani: JSON objektide massiiv tihendatakse iga rea ja veeruga või jäetakse puutumata, selle asemel et tabelisse lõigata. Tabeli renderdaja on muutumatu ja teenindab endiselt kõiki teisi juhtumeid (lipp maha, eelarve ületamine, erinev käsk).
+- Kui struktuuritee on sisse lülitatud, ei jõua JSON suunatud kõne enam pärand `structured-table` renderdajani: JSON objektide massiiv tihendatakse iga rea ja veeruga või jäetakse puutumata, selle asemel et tabelisse lõigata. Tabeli renderdaja on muutumatu ja teenindab endiselt kõiki teisi juhtumeid (lipp maha, eelarve ületamine, erinev käsk).
 
 ## Koodikommentaaride eemaldamine (`stripCodeComments` / `preserveDocstrings`)
 
@@ -416,7 +416,7 @@ RTK toetab** 3 intensiivsuse taset** et kompromiss vahel** kompressiooni agressi
 | `standard` (vaikimisi) | x1 (120 rida)                       | 24 / 24         | ~50-70%         | Madal      | Igapäevased kodeerimisseansid        |
 | `aggressive`           | x0,5 (60 rida)                      | 16 / 16         | ~70-90%         | Keskmine   | Pikad seansid, maksimaalne kokkuhoid |
 
-Intensiivsus ainult skaleerib**line/char eelarve** . See ei ole ohutuslüliti: iga filtri aste töötab igal tasemel, nii et `minimal` langetab endiselt filtri `dropPatterns` vastega read ja rakendab endiselt oma `includePatterns`.
+Intensiivsus ainult skaleerib**line/char eelarve** . See ei ole ohutuslüliti: iga filtrietapp töötab igal tasemel, nii et `minimal` langetab ikkagi filtri `dropPatterns` vastega read ja rakendab endiselt oma `includePatterns`.
 
 ### Kus toimub kärpimine
 
@@ -431,9 +431,11 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 
 Mõlemad** pea** ja** saba** iga osa on säilinud; keskmine sisu jäetakse välja, kui kärbitakse. Raskusjooned ja filtri `preserve.*Patterns` vastavad jooned jäävad nendest lõikudest väljapoole ning `[rtk:truncated N lines]` marker loetakse uuesti pärast tähemärgi läbimist, nii et tekstis olev arv vastab alati puuduvale.
 
-### Mis jääb vs. See, mis katkeb
+Kui `maxLinesPerResult` on `1` või rohkem ja skaleeritud eelarve on täispea ja saba jaoks liiga väike, kahaneb lõplik kork mõlema proportsionaalselt, kuni need sobivad, kaasa arvatud marker. Raskusjooned on endiselt peal, nii et paljude nende väljund võib olla eelarvest pikem. See reasamm jätab alati esimese ja viimase rea, nii et selle väikseim tulemus on kolm rida; tähemärgipiirangut saab siiski veelgi vähendada. `0` hoiab täis pea ja saba ning filtri enda `headLines` / `tailLines` ei vähene kunagi.
 
-| Sisu                          | minimaalne      | standard        | agressiivne     |
+### Mis jääb vs. Mis läheb ära
+
+| Sisu                          | minimaalne      | standardne      | agressiivne     |
 | ----------------------------- | --------------- | --------------- | --------------- |
 | Vead / virna jäljed           | ✅ säilinud     | ✅ säilinud     | ✅ säilinud     |
 | Katse ebaõnnestumised         | ✅ säilinud     | ✅ säilinud     | ✅ säilinud     |
@@ -493,7 +495,7 @@ Mõlemad** pea** ja** saba** iga osa on säilinud; keskmine sisu jäetakse välj
 
 **Programmiliselt** :
 
-`rtkEngine` (`@omniroute/open-sse/services/compression/engines/rtk`) on `CompressionEngine` ja sellel puudub `updateConfig` meetod. Selle asemel värskendage mootori konfiguratsiooni registriabi kaudu:
+`rtkEngine` (`@omniroute/open-sse/services/compression/engines/rtk`) on `CompressionEngine` ja sellel puudub `updateConfig` meetod. Selle asemel värskendage mootori konfiguratsiooni registriabi kaudu.
 
 ```ts
 import { updateEngineConfig } from "@omniroute/open-sse/services/compression/engines/registry";

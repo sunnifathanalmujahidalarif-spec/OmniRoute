@@ -175,7 +175,7 @@ Neveikiantys pakeitimai: po apimties pridėkite `BREAKING CHANGE:` poraštę arb
 
 ### i18n
 
-- [ ] `npm run i18n:check` išeina iš 0 — vertimo būsenos (`.i18n-state.json`) sinchronizuodamas su šaltinio dokumentais (griežtuoju režimu nėra nukrypusių šaltinių; įspėjimo režimo patarimas yra priimtinas, kai dokumentai pataisyti paskutinę minutę, bet prieš priskiriant žymą turi būti 0)
+- [ ] `npm run i18n:check` išeina iš 0 — vertimo būsenos (`.i18n-state.json`) sinchronizuodamas su šaltinio dokumentais (griežtuoju režimu nėra nukrypusių šaltinių; įspėjimo režimo patarimas yra priimtinas, kai dokumentai pataisyti paskutinę minutę, tačiau prieš priskiriant žymą turi būti 0)
 - [ ] `npm run i18n:check-ui-coverage` išeina iš 0 — kiekvienos UI lokalės 80 % aprėpties ribose arba virš jos
 - [ ] `npm run i18n:sync-ui:dry` praneša apie 0 trūkstamų raktų visose 66 tikslinėse lokalėse (kiekvienoje lokalėje, išskyrus `en` šaltinį)
 - [ ] Jei pasikeitė šaltinio anglų kalbos dokumentai, prieš pažymėdami paleiskite `npm run i18n:run` (reikia `OMNIROUTE_TRANSLATION_API_KEY` `.env`)
@@ -188,7 +188,7 @@ Neveikiantys pakeitimai: po apimties pridėkite `BREAKING CHANGE:` poraštę arb
   - [ ] Perkėlimai, susiję su sandoriais
   - [ ] Teisingai sunumeruota (nėra tarpų iš eilės)
 - [ ] Išbandykite naują diegimą: ištrinkite `~/.omniroute/omniroute.db` ir paleiskite `npm run dev`
-- [ ] Išbandykite esamą diegimą: kurkite atsarginę kopiją DB, paleiskite perkėlimą, patikrinkite schemą
+- [ ] Išbandykite esamą diegimą: sukurkite atsarginę kopiją DB, paleiskite perkėlimą, patikrinkite schemą
 - [ ] WAL failai (`-wal`, `-shm`) tvarkomi teisingai , jei perkėlimas perrašo lenteles
 
 ### Teikėjų katalogas (patvirtinta Zod)
@@ -251,6 +251,7 @@ Ar NOT paleiskite `npm run build` o po to atskirą `npm run build:cli` skirtą �
   - Atidaro GitHub leidimą su pakeitimų žurnalo korpusu
   - Pritvirtina Electron montuotojus (jei jie pastatyti)
 - [ ] Arba rankiniu būdu:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -266,7 +267,7 @@ Naudodami lengvą rsync srautą naudokite įgūdžius — no `npm pack`, no `npm
   - `/deploy-vps-akamai-cc` — Akamai VPS (69.164.221.35)
   - `/deploy-vps-both-cc` — abu
 - [ ] Prieš įdiegdami, patvirtinkite `dist/BUILD_SHA` == `git rev-parse --short HEAD`
-- [ ] Sukūrimas turi būti vykdomas ten, kur `node_modules` yra tikra (pagrindinė patikra arba `npm ci`'d worktree — NOT simbolinis darbo medis)
+- [ ] Sukūrimas turi būti vykdomas ten, kur `node_modules` yra tikra (pagrindinis atsiskaitymas arba `npm ci`'d worktree — NOT simbolinis darbo medis)
 - [ ] Dūmų bandymo įdiegtas pavyzdys:
   - Atidaryti `/dashboard/health` → patikrinti versijos eilutė atitinka leidimą
   - Vykdykite `/v1/chat/completions` užklausą prieš žinomą teikėją
@@ -280,11 +281,11 @@ Naudodami lengvą rsync srautą naudokite įgūdžius — no `npm pack`, no `npm
   - Pridedama prie išleidimo pastabų / tinklaraščio įrašo
 - [ ] Atnaujinkite GitHub Discussions / Discord su pranešimu apie išleidimą
 - [ ] Atidarykite kitos versijos etapą
-- [ ] Jei kritiška: prisegkite diskusiją arba įrašą `news.json` kad galėtumėte naudoti reklamjuostę programoje
+- [ ] Jei kritiška: prisegkite diskusiją arba įrašą `news.json` kad gautumėte reklamjuostę programoje
 
 ### Radaro viešojo paleidimo vartai
 
-„Radaro“ pranešimas yra tyčia susijęs su `active: false`. Aktyvinimas yra atskiras pakeitimas po to, kai įrodomas kiekvienas toliau pateiktas elementas:
+„Radaro“ pranešimas yra sąmoningai susijęs su `active: false`. Aktyvinimas yra atskiras pakeitimas po to, kai įrodomas kiekvienas toliau nurodytas elementas:
 
 - [ ] Visi sukrauti radaro PRs yra sujungti, o atleidimo antgalis CI yra žalias
 - [ ] Įdiekite ir patvirtinkite, kad radaro ekranai matomi pagal numatytuosius nustatymus, o sklaidos kanalo sinchronizavimas bus neaktyvus, kol neprisijungsite
@@ -295,7 +296,7 @@ Naudodami lengvą rsync srautą naudokite įgūdžius — no `npm pack`, no `npm
 - [ ] Įrodykite atsarginės kopijos atkūrimą ir vieną prižiūrimą, riboto biudžeto tyrimą
 - [ ] Prieš priimdami donorystės įrodymus, patvirtinkite BRL/PIX peržiūros politiką
 - [ ] Įgalinkite viešą patikrą tik po ankstesnių vartų, tada suaktyvinkite naująjį `news.json` ID
-- [ ] Patikrinkite, ar pagrindiniame reklamjuostėse naudojama lokalizuota kopija ir, atmetus senesnį ID, vėl pasirodo naujas ID
+- [ ] Patikrinkite, ar pagrindiniame reklamjuostėse naudojama lokalizuota kopija ir, atmetus senesnį ID, vėl pasirodys naujas ID
 
 ## Įterptųjų paslaugų bazinis patikrinimas (v3.8.4+)
 
@@ -335,34 +336,25 @@ Prieš išleidžiant bet kurią versiją, kurioje yra įterptųjų paslaugų pak
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` grąžina `403 LOCAL_ONLY`
 - [ ] Klaidų atsakymuose iš `/api/services/*` nėra `err.stack` ar absoliučių failų kelių
 
-## v3.8.0+ patikros
+## v3.8.0 + patikrinimai
 
-Prieš išleidžiant bet kurią v3.8.x versiją, patikrinkite šiuos papildomus punktus:
+Prieš siųsdami bet kurį v3.8.x leidimą, patikrinkite šiuos papildomus elementus:
 
-- [ ] `omniroute --tray` paleidžiamas macOS sistemoje (systray2 įdiegtas į `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` paleidžiamas Linux sistemoje (reikalingas DISPLAY; jei jis nenustatytas, pateikiama tinkama klaida)
-- [ ] `omniroute --tray` paleidžiamas Windows sistemoje (PowerShell NotifyIcon, be papildomų dvejetainių failų)
-- [ ] `omniroute config tray enable` sukuria automatinio paleidimo įrašą; išjungimas jį pašalina
-- [ ] `npm install -g omniroute@<this-version>` įvykdo veiksmus po diegimo be kritinio užbaigimo
-- [ ] Atnaujinimo būdas išsaugo pasirinktines priklausomybes: `omniroute update --apply` ir automatinio atnaujinimo priemonė
-      vykdo `npm install -g … --include=optional`, kad `optionalDependencies` (better-sqlite3,
-      keytar, tls-client ir llmlingua SLM rinkinys: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) išliktų po atnaujinimo. Ultra `modelPath` SLM lygiui taip pat reikalingas
-      tinybert modelis, pirmą kartą naudojant automatiškai atsisiunčiamas į `${DATA_DIR}/models/llmlingua`. Veiksmai po diegimo
-      (`scripts/build/colocateOptionals.mjs`) tuomet kartu patalpina pasirinktinių SLM priklausomybių visumą į
-      `dist/node_modules`, kad darbinis procesas naudotų VIENĄ `@huggingface/transformers` ^4.2.0
-      egzempliorių — autonominis trasavimo paketas apima tik transformers, bet ne dinamiškai importuojamas
-      pasirinktines priklausomybes, todėl be šio veiksmo darbinis procesas įkeltų llmlingua-2 su šakninės aplinkos transformers
-      ir SLM lygis nepastebimai persijungtų į atsarginį režimą.
-- [ ] `omniroute status` veikia be `.env` (CLI prieigos rakto kelias, tik vietinė sąsaja)
+- [ ] `omniroute --tray` paleidžiama macOS (systray2 įdiegta į `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` boots Linux (reikalingas DISPLAY; grakšti klaida, jei nenustatyta)
+- [ ] `omniroute --tray` boots on Windows (PowerShell NotifyIcon, be papildomų dvejetainių failų)
+- [ ] `omniroute config tray enable` sukuria automatinio paleidimo įrašą; išjungti jį pašalina
+- [ ] `npm install -g omniroute@<this-version>` veikia po įdiegimo be mirtino išėjimo
+- [ ] Atnaujinimo kelyje išlaikomi pasirenkami deps: `omniroute update --apply` ir automatinis naujinimo įrankis veikia `npm install -g … --include=optional` todėl `optionalDependencies` (better-sqlite3, keytar ir llmlingua SLM stack: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) išgyvena atnaujinus. Ultra `modelPath` SLM pakopai taip pat reikia Tinybert modelio, kuris pirmą kartą naudojant automatiškai atsisiunčiamas į `${DATA_DIR}/models/llmlingua`. Po įdiegimo (`scripts/build/colocateOptionals.mjs`) tada kartu nustato SLM pasirenkamą uždarymą į `dist/node_modules`, kad darbuotojas išspręstų SINGLE `@huggingface/transformers` ^4.3.2 egzempliorių — atskiras sekimas sujungia tik transformatorius, o ne dinamiškai importuojamus pasirenkamus elementus, todėl be to darbuotojas įkeltų llmlingua-2 ir SLM -penqs transformatorius prieš šaknį.
+- [ ] `omniroute status` veikia be `.env` (CLI prieigos rakto kelias, tik grįžtamasis ryšys)
 - [ ] `curl http://localhost:20128/api/shutdown` grąžina 401 (visada apsaugotas maršrutas)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` grąžina 401 (vietinės sąsajos apsauga)
-- [ ] Pirmą kartą paleidus SQLite vykdymo aplinka nustatoma kaip `bundled` (komplekte esantis dvejetainis failas tinka platformai)
-- [ ] Pašalinus `node_modules/better-sqlite3`, SQLite vykdymo aplinka persijungia į atsarginį `runtime` variantą
-- [ ] Išmanusis MCP filtras suglaudina tikrą `playwright-mcp browser_snapshot` išvestį (sumažina ≥50 %)
-- [ ] Visi 10 `skills/omniroute*/SKILL.md` failų yra viešai pasiekiami naudojant neapdoroto GitHub turinio URL
-- [ ] Pradinės sąrankos vediklis naujoje sąrankoje rodo „Kaip tai veikia“ lygių apžvalgos veiksmą
-- [ ] Pagrindinio skydelio lygių aprėpties valdiklis rodo sukonfigūruotų ir aktyvių elementų skaičių
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` grąžina 401 (atgalinis apsauga)
+- [ ] SQLite vykdymo laikas pirmą kartą paleidžiamas į `bundled` (dvejetainis paketas galioja platformai)
+- [ ] SQLite vykdymo laikas grįžta į `runtime` kai ištrinama `node_modules/better-sqlite3`
+- [ ] Išmanusis MCP filtras suspaudžia tikrą `playwright-mcp browser_snapshot` išvestį (≥ sumažinimas 50%)
+- [ ] Visi 10 `skills/omniroute*/SKILL.md` failų yra viešai gaunami naudojant neapdorotą GitHub URL
+- [ ] Prisijungimo vedlys rodo naujos sąrankos pakopos apžvalgą „Kaip tai veikia“.
+- [ ] Pagrindinis prietaisų skydelio lygio aprėpties valdiklis rodo configured/active skaičių
 
 ---
 

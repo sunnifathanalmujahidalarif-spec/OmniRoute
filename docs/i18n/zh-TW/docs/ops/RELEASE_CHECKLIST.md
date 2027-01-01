@@ -99,7 +99,7 @@ quality-gate、quality-extended），並保留快速且高訊號的閘門：建�
 
 ### 預發布
 
-- [ ] 所有針對此版本的PRs都合併到`release/vX.Y.0`
+- [ ] 所有針對此版本的PRs均合併到`release/vX.Y.0`
 - [ ] 此版本的所有開放Linear/issue項目均已關閉或推送至下一個里程碑
 - [ ] `release/vX.Y.0`分支上的CI綠色
 - [ ] 程式碼中沒有`TODO(release)`標記： `grep -r "TODO(release)" src/ open-sse/`
@@ -175,7 +175,7 @@ Husky hooks 存在於`.husky/`中並在 git 操作上自動運行。
 
 ### 國際化
 
-- [ ] `npm run i18n:check`退出 0 —翻譯狀態（`.i18n-state.json`），與來源文件同步（嚴格模式下沒有漂移來源；警告模式建議對於最後一刻的文件修飾是可以接受的，但在標記之前應該為 0）
+- [ ] `npm run i18n:check`退出 0 —翻譯狀態 (`.i18n-state.json`) 與來源文件同步（嚴格模式下沒有漂移來源；警告模式建議對於最後一刻的文件修飾是可以接受的，但在標記之前應該為 0）
 - [ ] `npm run i18n:check-ui-coverage`在每個UI區域設定等於或高於 80% 覆蓋下限時退出 0 —
 - [ ] `npm run i18n:sync-ui:dry`在所有 66 個目標語言環境中報告 0 個缺失鍵（除`en`來源之外的每個語言環境）
 - [ ] 如果來源英文文件發生更改，請在標記之前執行`npm run i18n:run` （需要`.env`中的`OMNIROUTE_TRANSLATION_API_KEY` ）
@@ -251,6 +251,7 @@ NOT執行`npm run build` ，然後執行一個單獨的`npm run build:cli`來部
   - 開啟GitHub Release 並包含變更日誌正文
   - 附加Electron安裝程式（如果已建置）
 - [ ] 或手動：
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ Radar 公告是有意與`active: false`共同承諾的。激活是在以下每�
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` 回傳 `403 LOCAL_ONLY`
 - [ ] `/api/services/*` 的錯誤回應不包含 `err.stack` 或絕對檔案路徑
 
-## v3.8.0+ 檢查
+## v3.8.0 +檢查
 
-在發布任何 v3.8.x 版本之前，請驗證以下附加項目：
+在發布任何 v3.8.x 版本之前，請先驗證以下附加項目：
 
-- [ ] `omniroute --tray` 可在 macOS 上啟動（systray2 已安裝至 `~/.omniroute/runtime/`）
-- [ ] `omniroute --tray` 可在 Linux 上啟動（需要 DISPLAY；若未設定，應顯示友善錯誤）
-- [ ] `omniroute --tray` 可在 Windows 上啟動（PowerShell NotifyIcon，不需額外的二進位檔）
-- [ ] `omniroute config tray enable` 會建立自動啟動項目；停用時會將其移除
-- [ ] `npm install -g omniroute@<this-version>` 執行 postinstall 時不會以嚴重錯誤結束
-- [ ] 更新流程會保留選用相依套件：`omniroute update --apply` 與自動更新程式
-      會執行 `npm install -g … --include=optional`，使 `optionalDependencies`（better-sqlite3、
-      keytar、tls-client，以及 llmlingua SLM 堆疊：`@atjsh/llmlingua-2@2.0.5`、
-      `js-tiktoken`）在更新後仍然保留。ultra `modelPath` SLM 層級也需要
-      tinybert 模型，首次使用時會自動下載至 `${DATA_DIR}/models/llmlingua`。接著，postinstall
-      (`scripts/build/colocateOptionals.mjs`) 會將 SLM 選用相依套件閉包集中放置到
-      `dist/node_modules`，讓 worker 只解析到單一 `@huggingface/transformers` ^4.2.0
-      執行個體 — 獨立追蹤僅綑綁 transformers，不包含動態匯入的
-      選用套件；若未如此處理，worker 會讓 llmlingua-2 搭配根目錄的 transformers 載入，
-      而 SLM 層級將在無提示的情況下失效並採用開放式備援。
-- [ ] `omniroute status` 在沒有 `.env` 時也能運作（CLI 權杖路徑，僅限迴送介面）
-- [ ] `curl http://localhost:20128/api/shutdown` 回傳 401（永遠受保護的路由）
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` 回傳 401（迴送介面防護）
-- [ ] SQLite 執行階段在首次執行時解析為 `bundled`（綑綁的二進位檔對該平台有效）
-- [ ] 刪除 `node_modules/better-sqlite3` 時，SQLite 執行階段會退回使用 `runtime`
-- [ ] Smart MCP 篩選器可壓縮真實的 `playwright-mcp browser_snapshot` 輸出（縮減 ≥50%）
-- [ ] 所有 10 個 `skills/omniroute*/SKILL.md` 檔案皆可透過原始 GitHub URL 公開取得
-- [ ] 全新設定時，初始設定精靈會顯示「運作方式」層級導覽步驟
-- [ ] 首頁儀表板的層級涵蓋範圍小工具會顯示已設定／啟用的數量
+- [ ] `omniroute --tray`在macOS上啟動（systray2 安裝到`~/.omniroute/runtime/`中）
+- [ ] `omniroute --tray`在Linux上啟動（需要DISPLAY；如果未設置，則出現正常錯誤）
+- [ ] `omniroute --tray`在Windows上啟動（PowerShell NotifyIcon，沒有額外的二進位檔案）
+- [ ] `omniroute config tray enable`建立自動啟動條目；停用將其刪除
+- [ ] `npm install -g omniroute@<this-version>`運行 postinstall，無需致命退出
+- [ ] 更新路徑保留可選的依賴項： `omniroute update --apply`和自動更新程式運行`npm install -g … --include=optional`以便`optionalDependencies` （better-sqlite3、 keytar 和 llmlingua SLM堆疊： `@atjsh/llmlingua-2@3.0.0`、 `@huggingface/transformers`、 `js-tiktoken`）在更新中倖存下來。 ultra `modelPath` SLM層也需要tinybert 模型，首次使用時會自動下載到`${DATA_DIR}/models/llmlingua` 。然後，Postinstall (`scripts/build/colocateOptionals.mjs`) 將SLM可選閉包共同定位到`dist/node_modules`中，以便工作程序解析SINGLE `@huggingface/transformers` ^4.3.2 實例— SLM追蹤僅捆綁轉換器，而不是動態導入的選項，因此如果沒有這個，工作程序將針對根的轉換器加載llmlingua-2 ，並且默默地失敗打開。
+- [ ] `omniroute status`不能與`.env`一起使用（CLI令牌路徑，僅環回）
+- [ ] `curl http://localhost:20128/api/shutdown`回傳 401（始終受保護的路由）
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse`返回 401（環回防護）
+- [ ] SQLite運行時在第一次運行時解析為`bundled` （捆綁的二進位對平台有效）
+- [ ] 當`node_modules/better-sqlite3`被刪除時，SQLite運行時回退到`runtime`
+- [ ] 智慧型MCP濾波器壓縮真實`playwright-mcp browser_snapshot`輸出（≥減少 50%）
+- [ ] 所有 10 個`skills/omniroute*/SKILL.md`檔案均可透過原始GitHub URL公開取得
+- [ ] 入職嚮導顯示全新設定的「工作原理」層級瀏覽步驟
+- [ ] 首頁儀表板層覆蓋小工具顯示configured/active計數
 
 ---
 

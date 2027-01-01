@@ -22,7 +22,7 @@ Waɗannan hanyoyin suna haifar da matakan yara ko aiwatar da lambar lokacin aiki
 
 **Cikakken saitin LOCAL_ONLY.** Madogaran tushe shine `LOCAL_ONLY_API_PREFIXES` / `LOCAL_ONLY_API_PATTERNS` a cikin `src/server/authz/routeGuard.ts`; Teburin da ke ƙasa yana nuna yanayin halin yanzu. Ƙofar `check-route-guard-membership` tana ƙididdige kowane `route.ts` a ƙarƙashin prefixes masu iya iyawa kuma ta kasa CI idan wani ba a keɓance shi na gida-kawai.
 
-| Prefix / tsari                                                                                           | Me ya sa na gida-kawai                                                                                   |
+| Prefix / tsari                                                                                           | Me yasa na gida-kawai                                                                                    |
 | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `/api/mcp/`                                                                                              | uwar garken MCP — yana haifar da gadoji na stdio + SSE handlers                                          |
 | `/api/cli-tools/runtime/`                                                                                | CLI kayan aiki runtime — yana aiwatar da lambar plugin na sabani                                         |
@@ -74,7 +74,7 @@ Tsoffin prefixes masu wucewa sune `/api/mcp/` da `/api/resilience/connections`. 
 
 Wasu hanyoyin LOCAL_ONLY a keɓance su ga `GET`/`HEAD`/`OPTIONS` kawai, ta ainihin hanya (`LOCAL_ONLY_API_GET_EXEMPTIONS`): karantawa ba ya yin ɓarna, hanyoyin rubutu suna yi. `GET /api/skills/executions` yana ɗaya daga cikin su — yana jera layuka na kisa da aka adana (ana karanta SQLite biyu) don haka Skills > Kisa yana ɗaukar nauyi akan dashboard mai nisa, yayin da `POST /api/skills/executions`, wanda ke gudanar da fasaha kuma ya isa ga kwandon sandbox, yana tsayawa kawai. Karatun da aka keɓe ya faɗi zuwa matakin MANAGEMENT.
 
-**#7895 — `mcp:connect` madaidaicin yanki:** `/api/mcp/` sassaƙa ALSO yana karɓar maɓalli mai ɗauka mai ƙunƙunwar iyakar `mcp:connect` (`src/shared/constants/managementScopes.ts::MCP_CONNECT_SCOPE`), wanda aka duba ta `hasMcpConnectOrManageScope()` a cikin `src/server/authz/policies/management.ts`. An keɓance wannan zuwa hanyoyin jigilar MCP ONLY (`/api/mcp/stream`, `/api/mcp/sse`, `/api/mcp/status`, `/api/mcp/tools`; `MCP_CONNECT_PATHS` a cikin manufofin) — kowane sauran hanyar `/api/mcp/*`, haɗa `/api/mcp/restart`, yana buƙatar `manage`/`admin`. `mcp:connect` ba ya ba da komai akan kowace hanyar gudanarwa (gami da kowane prefix na gaba LOCAL_ONLY, idan an ƙara ɗaya), kuma da gangan an cire shi daga `MANAGEMENT_API_KEY_SCOPES`. Maɓalli mai riƙe da `manage`/`admin` har yanzu yana wucewa da sassaƙa kamar yadda ya gabata; `mcp:connect` shine mafi ƙarancin gata ga masu buƙatun MCP-kawai waɗanda bai kamata su buƙaci samun damar gudanarwa mai fa'ida ba.
+**#7895 — `mcp:connect` madaidaicin yanki:** `/api/mcp/` sassaƙa ALSO yana karɓar maɓalli mai ɗauka mai ƙunƙunwar iyakar `mcp:connect` (`src/shared/constants/managementScopes.ts::MCP_CONNECT_SCOPE`), wanda aka duba ta `hasMcpConnectOrManageScope()` a cikin `src/server/authz/policies/management.ts`. An keɓance wannan zuwa hanyoyin jigilar MCP ONLY (`/api/mcp/stream`, `/api/mcp/sse`, `/api/mcp/status`, `/api/mcp/tools`; `MCP_CONNECT_PATHS` a cikin manufofin) — kowane sauran hanyar `/api/mcp/*`, haɗa `/api/mcp/restart`, yana buƙatar `manage`/`admin`. `mcp:connect` ba ya ba da komai akan kowace hanyar gudanarwa (gami da kowane prefix na gaba LOCAL_ONLY, idan an ƙara ɗaya), kuma da gangan an cire shi daga `MANAGEMENT_API_KEY_SCOPES`. Maɓalli mai riƙe da `manage`/`admin` har yanzu yana wucewa da sassaƙa kamar yadda ya gabata; `mcp:connect` shine mafi ƙarancin gata ga masu kira na MCP-kawai waɗanda bai kamata su buƙaci fa'idan damar gudanarwa ba.
 
 | nema                                                         | Hanya                                  | Sakamako            |
 | ------------------------------------------------------------ | -------------------------------------- | ------------------- |
@@ -102,7 +102,7 @@ Idan kuna gudanar da OmniRoute a bayan wakili na baya ko rami (nginx, Caddy, Clo
 
 #### Hanyoyi masu nisa masu nisa tare da ƙofar binciken wurin kira
 
-Dole ne wasu hanyoyi su kasance waɗanda ake iya isarsu daga dashboard mai nisa amma gudanar da binciken gefen mai masaukin baki (`which <binary>`, `<binary> --version`, `tailscale status --json`) don masu kiran gida. Ba su LOCAL_ONLY ga `GET`; a maimakon haka mai kulawa ya karanta amintaccen hukunci na tsara tare da `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) kuma yana gudanar da binciken kawai ga masu kiran `loopback` / `lan`. Mai kiran `remote` yana samun sifar amsa iri ɗaya da aka gina daga tushe mara tushe (jihar dagewa, saituna, fs checks), mai alamar `probed: false`.
+Dole ne wasu hanyoyin su kasance waɗanda ake iya isarsu daga dashboard mai nisa amma gudanar da binciken gefen mai masaukin baki (`which <binary>`, `<binary> --version`, `tailscale status --json`) don masu kiran gida. Ba su LOCAL_ONLY ga `GET`; a maimakon haka mai kulawa ya karanta amintaccen hukunci na tsara tare da `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) kuma yana gudanar da bincike kawai ga masu kiran `loopback` / `lan`. Mai kiran `remote` yana samun sifar amsa iri ɗaya da aka gina daga tushe mara tushe (jihar dagewa, saituna, fs checks), mai alamar `probed: false`.
 
 | Hanya                                                            | An tsallake bincike don masu kira daga nesa                            |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -113,9 +113,9 @@ Dole ne wasu hanyoyi su kasance waɗanda ake iya isarsu daga dashboard mai nisa 
 | `GET /api/tunnels/tailscale`, `GET /api/tunnels/tailscale/check` | `which tailscale`, `tailscale status/funnel --json`, `which brew`      |
 | `GET /api/tunnels/cloudflared` (GET-kebe daga LOCAL_ONLY)        | `which cloudflared` PATH                                               |
 
-Sabuwar hanyar karantawa wacce ke binciki mai masaukin baki tana bin tsari iri ɗaya, ko kuma an rarraba LOCAL_ONLY kai tsaye.
+Sabuwar hanyar karantawa wacce ke binciken mai masaukin baki tana bin tsari iri ɗaya, ko kuma an rarraba LOCAL_ONLY kai tsaye.
 
-### Mataki na 2 — ALWAYS_PROTECTED
+### Tier 2 — ALWAYS_PROTECTED
 
 **Wanda ya tilasta:** `isAlwaysProtectedPath(path)` → tsallake `requireLogin=false` bypass** Ketare:** Babu wani lokacin `requireLogin=false`; JWT ko da yaushe ake bukata
 
@@ -131,6 +131,7 @@ Wadannan hanyoyi suna da lalacewa ko kuma ba za su iya jurewa ba. Ba da izini a 
 | `/api/providers/health-autopilot/actions` | Yana aiwatar da ayyukan gyara autopilot                                   |
 | `/api/settings/obsidian`                  | Mints za a sake amfani da WebDAV creds don kowane tushen vault            |
 | `/api/relay/tokens`                       | Mints, jeri, gyarawa da soke alamun ba da sanda                           |
+| `/api/cli/tokens`                         | Yana ƙirƙira, jera da soke alamun shiga CLI                               |
 | `/api/agent-skills/generate`              | Yana rubutawa kuma yana goge manyan fayilolin fasaha akan mai watsa shiri |
 | `/api/skills/marketplace/install`         | Yana shigar da fasaha na duniya don kowane maɓalli                        |
 | `/api/skills/skillssh/install`            | Yana shigar da fasaha na duniya don kowane maɓalli                        |
@@ -143,7 +144,7 @@ Wadannan hanyoyi suna da lalacewa ko kuma ba za su iya jurewa ba. Ba da izini a 
 
 **Martani kan cin zarafi:** `401 Authentication required`
 
-`/api/settings/obsidian` yana rufe yaronsa na `/webdav` : `POST` yana nuna sabis ɗin fayil ɗin WebDAV — wanda aka yi amfani da shi ta hanyar Node Layer na al'ada kafin Next.js, a wajen wannan bututun — a tushen da aka zaɓa mai kira kuma yana amsa sabbin haƙƙoƙin asali na asali, `DELETE` yana juya su, kuma iyaye `POST` suna adana alamar Obsidian REST API. GHSA-62vw kawai ya rufe `GET` kalmar sirri ta bayyana; Har yanzu fitowar tana kan matakin kasa-budewa (GHSA-7pq4-8pvv-rx7r). `enableObsidianVaultSync()` kuma ya ki amincewa da rumbun ajiya wato, zaune a ciki, ko ya ƙunshi kundin bayanan.
+`/api/settings/obsidian` yana rufe yaronsa na `/webdav` : `POST` yana nuna sabis ɗin fayil ɗin WebDAV — wanda aka yi amfani da shi ta hanyar Node Layer na al'ada kafin Next.js, a wajen wannan bututun — a tushen da aka zaɓa mai kira kuma yana amsa sabbin haƙƙoƙin asali na asali, `DELETE` yana juya su, kuma iyaye `POST` suna adana alamar Obsidian REST API. GHSA-62vw kawai ya rufe `GET` kalmar sirri ta bayyana; Har yanzu fitowar tana kan matakin kasa-budewa (GHSA-7pq4-8pvv-rx7r). `enableObsidianVaultSync()` kuma ya ƙi rumbun ajiya wato, zaune a ciki, ko ya ƙunshi kundin bayanan.
 
 #### Fitar da takaddun shaida da maidowa aiki ne kawai
 

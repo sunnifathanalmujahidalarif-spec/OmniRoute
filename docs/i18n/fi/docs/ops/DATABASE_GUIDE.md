@@ -4,16 +4,16 @@
 
 ---
 
-> **Lyhyesti**: OmniRoute käyttää ensisijaisena tietovarastonaan **SQLitea WAL-lokikirjauksella** ja arkaluonteisten kenttien levossa olevan tiedon salaukseen **AES-256-GCM**-salausta. Tässä oppaassa käsitellään skeemaa, migraatioita, varmuuskopiointia ja palautusta sekä operatiivisia toimintaohjeita.
+> **TL;DR** : OmniRoute käyttää**SQLite WAL -päiväkirjauksella** sen päämyymälänä**AES-256-GCM** levossa oleva salaus herkille kentille. Tämä opas kattaa skeeman, siirrot, backup/recovery ja toiminnalliset runbookit.
 
 **Lähteet:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 perustaulua)
-- `src/lib/db/migrationRunner.ts` — versioidut migraatiot
-- `src/lib/db/migrations/` — 167 versioitua SQL-tiedostoa
-- `src/lib/db/encryption.ts` — salauksen apufunktiot
-- `src/lib/db/backup.ts` — varmuuskopioiden vienti/tuonti
-- `src/lib/db/healthCheck.ts` — kuntodiagnostiikka
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (perustaulukot)
+- `src/lib/db/migrationRunner.ts` — -versioidut siirrot
+- `src/lib/db/migrations/` — versioidut SQL tiedostot
+- `src/lib/db/encryption.ts` — salausapulaiset
+- `src/lib/db/backup.ts` — varmuuskopio export/import
+- `src/lib/db/healthCheck.ts` — terveysdiagnostiikka
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Toimialuemoduulien arkkitehtuuri
+## Domain Module Architecture
 
-OmniRouten tietokannassa on **110 ylimmän tason TypeScript-moduulia** hakemistossa `src/lib/db/`. Jokainen toimialuemoduuli:
+OmniRoute tietokantakoodi asuu `src/lib/db/`:n huipputason TypeScript moduuleissa. Jokainen verkkotunnusmoduuli:
 
-- Omistaa yhden tai useamman tietyn taulun
-- Vie tyypitettyjä CRUD-funktioita
-- Ei koskaan käsittele muiden moduulien tauluja
-- Käyttää `core.ts`-tiedoston `getDbInstance()`-funktiota tietokannan käyttämiseen
+- Omistaa yhden tai useamman tietyn taulukon
+- Vie kirjoitetut CRUD -funktiot
+- Älä koskaan kosketa toisen moduulin pöytiä
+- Käyttää `getDbInstance()` :ta `core.ts` päästäkseen DB
 
-### 110 ylimmän tason tietokantamoduulia
+### Huipputason DB -moduulit
 
-OmniRoutessa on **110 ylimmän tason TypeScript-tiedostoa** hakemistossa `src/lib/db/`. Alla on otos keskeisistä moduuleista; täydellinen luettelo löytyy hakemiston tiedostolistauksesta:
+Alla on näyte ydinmoduuleista; katso täydellinen luettelo `src/lib/db/` -hakemistosta:
 
-| Moduuli                 | Taulut                                                         | Vastuu                                                                      |
-| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | OAuth- ja API-avainpalveluntarjoajien rekisteröinti sekä tunnistetiedot     |
-| `models.ts`             | `key_value` (mallitiedot)                                      | Mallien määritelmät, ominaisuudet ja hinnoittelu                            |
-| `combos.ts`             | `combos`                                                       | Yhdistelmäreitityksen määritykset ja järjestys                              |
-| `apiKeys.ts`            | `api_keys`                                                     | API-avainten elinkaari, käyttöalueet ja kiintiöiden seuranta                |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Järjestelmän määritykset ja jaettu avain-arvotietovarasto                   |
-| `backup.ts`             | —                                                              | Varmuuskopioiden vienti- ja tuontitoiminnot                                 |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Välityspalvelinmääritykset ja reitityssäännöt                               |
-| `prompts.ts`            | `prompt_templates`                                             | Uudelleenkäytettävät kehotemallit ja versiointi                             |
-| `webhooks.ts`           | `webhooks`                                                     | Tapahtumapohjaiset webhook-tilaukset ja lokit                               |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Pyyntökohtainen tarkastuslokitus (valinnainen, suuri tietomäärä)            |
-| `domainState.ts`        | `domain_*` (5 taulua)                                          | Toimialueiden budjetit, katkaisijat, lukitukset, varaketjut ja kuluhistoria |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP:n/A2A:n sallittujen API-avainten luettelo                               |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historiallinen kiintiöiden käyttö                                           |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mallien yhdistäminen oletusyhdistelmiin                                     |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-kohtainen pysyvä tila                                                   |
-| `encryption.ts`         | —                                                              | Apufunktiot kenttien salaamiseen ja salauksen purkamiseen                   |
-| `readCache.ts`          | —                                                              | Muistinsisäinen välimuisti paljon lukutoimintoja käyttäville operaatioille  |
-| `secrets.ts`            | `key_value` (salatut tietueet)                                 | Salattu salaisuuksien tallennus                                             |
-| `stateReset.ts`         | —                                                              | Tietokannan tilan tyhjentäminen ja palauttaminen testausta varten           |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Istuntokonteksti agentin vaihdosta varten                                   |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Käytön seuranta                                                             |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Pakkausmääritykset                                                          |
+| Moduuli                 | Taulukot                                                       | Vastuullisuus                                                                |
+| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API -avaintoimittajan rekisteröinti ja valtuustiedot                   |
+| `models.ts`             | `key_value` (mallitiedot)                                      | Mallin määritelmät, ominaisuudet, hinnoittelu                                |
+| `combos.ts`             | `combos`                                                       | Yhdistelmäreititysasetukset ja tilaus                                        |
+| `apiKeys.ts`            | `api_keys`                                                     | API -avaimen elinkaari, kaukoputket, kiintiöiden seuranta                    |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Järjestelmän kokoonpano ja jaettu KV -kauppa                                 |
+| `backup.ts`             | —                                                              | Varmuuskopioi export/import toiminnot                                        |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Välityspalvelimen asetukset ja reitityssäännöt                               |
+| `prompts.ts`            | `prompt_templates`                                             | Uudelleenkäytettävät kehotemallit, versiointi                                |
+| `webhooks.ts`           | `webhooks`                                                     | Tapahtumapohjaiset webhook-tilaukset ja lokit                                |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Pyyntökohtainen tarkastusloki (valinnainen, suuri määrä)                     |
+| `domainState.ts`        | `domain_*`                                                     | Verkkotunnusbudjetit, katkaisijat, lukitukset, varaketjut, kustannushistoria |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Sallittujen luetteloon lisätyt API -näppäimet MCP/A2A                        |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historiallinen kiintiön käyttö                                               |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Yhdistä mallit yhdistelmäoletusasetuksiin                                    |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-spesifinen pysyvä tila                                                   |
+| `encryption.ts`         | —                                                              | Apulaiset encrypting/decrypting kentille                                     |
+| `readCache.ts`          | —                                                              | Muistissa oleva välimuisti raskaalle lukukäytölle                            |
+| `secrets.ts`            | `key_value` (salatut merkinnät)                                | Salattu salainen tallennustila                                               |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB -tila testausta varten                                         |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Istunnon konteksti agentin kanavanvaihdolle                                  |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Käytön seuranta                                                              |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Pakkausasetukset                                                             |
 
 ### Moduulien rajat
 
-Keskeinen arkkitehtuurisääntö: **moduulit eivät käytä toistensa tauluja suoraan**. Kun tarvitset toisen moduulin tietoja, tuo funktio kyseisestä moduulista.
+Arkkitehtoninen perussääntö:** moduulit eivät pääse suoraan toistensa taulukoihin** . Jos haluat käsitellä toisen moduulin tietoja, tuo funktio kyseisestä moduulista.
 
 ```ts
-// ❌ VÄÄRIN: suora SQL-kysely toisen moduulin tauluun
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ OIKEIN: käytä providers-moduulin funktiota
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Tämän säännön noudattamista valvotaan koodikatselmoinneissa — staattista tarkistusta ei ole, mutta rikkomukset merkitään.
+Tätä sääntöä valvoo koodin tarkistus — ei ole staattista tarkistusta, mutta rikkomukset merkitään.
 
 ---
 
-## Perusskeema (17 taulua)
+## Peruskaavio
 
-`core.ts` määrittelee 17 perustaulua `SCHEMA_SQL`:ssä. Migraatio `001_initial_schema.sql` luo nämä taulut, jotka muodostavat ydinskeeman.
+`core.ts` määrittelee perustaulukot `SCHEMA_SQL` :ssä ja luo ne, kun se avaa tietokannan ennen siirtojen suorittamista. Siirto `001_initial_schema.sql` kirjataan siksi jo sovelletuksi.
 
-### Ydintaulut (luodaan ensimmäisessä migraatiossa)
+### Ydintaulukot
 
-| Taulu                      | Tarkoitus                                  | Keskeiset sarakkeet                                                     |
+| Taulukko                   | Tarkoitus                                  | Avainsarakkeet                                                          |
 | -------------------------- | ------------------------------------------ | ----------------------------------------------------------------------- |
-| `provider_connections`     | Palveluntarjoajan tunnistetiedot (salatut) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Palveluntarjoajan solmujen reititystiedot  | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Yleinen KV-säilö                           | `namespace`, `key`, `value`                                             |
-| `combos`                   | Reititysyhdistelmien määritykset           | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Yhdyskäytävän API-avaimet                  | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `provider_connections`     | Palveluntarjoajan tunnistetiedot (salattu) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Palveluntarjoajan solmun reititystiedot    | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Yleinen KV myymälä                         | `namespace`, `key`, `value`                                             |
+| `combos`                   | Reitityksen yhdistelmämääritykset          | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API avaimet yhdyskäytävää varten           | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
 | `db_meta`                  | Tietokannan metatiedot                     | `key`, `value`                                                          |
-| `usage_history`            | Pyyntöjen käyttötietueet                   | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Pyyntöjen hyötykuormat ja vastaukset       | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Välityspyyntöjen lokit                     | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Mallien ja palveluntarjoajien ketjut       | `model`, `chain`                                                        |
+| `usage_history`            | Pyydä käyttötiedot                         | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Pyydä kuormia ja vastauksia                | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Välityspalvelinpyyntölokit                 | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Mallilta toimittajalle -ketjut             | `model`, `chain`                                                        |
 | `domain_budgets`           | Verkkotunnuskohtaiset kulutusbudjetit      | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Budjettien nollaushistoria                 | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Verkkotunnuskohtainen kuluseuranta         | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Verkkotunnuksen nopeusrajoituksen tila     | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Verkkotunnuskohtainen katkaisijan tila     | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLM-vastausvälimuisti                      | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Historialliset kiintiötilannekuvat         | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `domain_budget_reset_logs` | Budjetin nollaushistoria                   | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Verkkotunnuskohtainen kustannusseuranta    | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Verkkotunnuksen korkorajoituksen tila      | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Katkaisijan tila toimialueittain           | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM vastausvälimuisti                      | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Historiallisia kiintiöiden tilannekuvia    | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API -avainmallit                           | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Lisätaulut (lisätty myöhemmissä migraatioissa)
+### Lisätaulukot (lisätty myöhemmissä siirroissa)
 
-Myöhemmät migraatiot lisäävät muun muassa seuraavia tauluja:
+Myöhemmät siirrot lisäävät taulukoita, kuten:
 
-- `cli_tool_state` (migraatio 011) — CLI-työkalun tila
-- `mcp_*`-taulut — MCP-palvelimen auditointi
-- `a2a_*`-taulut — A2A-tehtävien tila
-- `usage_*`-taulut — käytön seuranta
-- `plugin_*`-taulut — liitännäisjärjestelmä
+- `cli_tool_state` (siirto 011) — CLI työkalun tila
+- `mcp_*` taulukot — MCP palvelimen tarkastus
+- `a2a_*` taulukot — A2A -tehtävän tila
+- `usage_*` taulukot — -käytön seuranta
+- `plugin_*` tables — -laajennusjärjestelmä
 - `skill_executions` — taitojen suoritushistoria
-- `memory_*`-taulut — muistijärjestelmä
-- `compression_*`-taulut — pakkausjärjestelmä
-- `webhook_*`-taulut — webhook-toimitusloki
-- `acp_*`-taulut — Agent Client Protocol
-- `oneproxy_*`-taulut — 1proxy-markkinapaikka
-- `proxy_assignments` — välityspalvelinten käyttöalueiden sidonnat
-- `detailed_call_artifacts` — kutsulokien artefaktien metatiedot
-- `quota_alert_history` — kiintiöhälytysten auditointihistoria
-- `command_code_auth_sessions` — Command Code OAuth -istunnot
+- `memory_*` taulukot — muistijärjestelmä
+- `compression_*` -taulukot — -pakkausjärjestelmä
+- `webhook_*` tables — webhook toimitusloki
+- `acp_*` tables — Agent Client Protocol
+- `oneproxy_*` tables — 1proxy marketplace
+- `proxy_assignments` — välityspalvelimen laajuuden sidokset
+- `detailed_call_artifacts` — puhelulokin artefaktien metatiedot
+- `quota_alert_history` — kiintiöhälytysten tarkastus
+- `command_code_auth_sessions` — Komentokoodi OAuth istunnot
 
-Täydellinen luettelo yli 30 taulusta sijaitsee hakemistossa `src/lib/db/migrations/`.
+Täydellinen luettelo pöydistä on `src/lib/db/migrations/` kielellä.
 
 ---
 
@@ -480,13 +481,13 @@ WAL on oletuksena käytössä. Harkitse suuria kirjoitustöitä:
 PRAGMA wal_autocheckpoint = 1000;  -- Checkpoint every 1000 pages
 ```
 
-OmniRoute ei aseta `journal_size_limit`. Tarkistuspiste siirtää WAL -kehykset päätiedostoon, mutta WAL tiedosto säilyttää suurimman varatun koonsa. `OMNIROUTE_WAL_GUARD_MAX_MB` -suoja vain varoittaa ja suorittaa `wal_checkpoint(RESTART)`:n; se ei ole levyn kokoinen kansi.
+OmniRoute ei aseta `journal_size_limit`. Tarkistuspiste siirtää WAL -kehykset päätiedostoon, mutta WAL tiedosto säilyttää suurimman varatun koonsa. `OMNIROUTE_WAL_GUARD_MAX_MB` -suoja vain varoittaa ja suorittaa `wal_checkpoint(RESTART)`, jonka se ohittaa, kun terveystarkastus, `VACUUM` tai lukutyöntekijä on tiedoston auki; se ei ole levyn kokoinen kansi.
 
 ### Indeksit
 
 Suorituskyvyn keskeiset indeksit (automaattisesti luotu siirtojen yhteydessä):
 
-- `idx_models_provider` — mallihakuja tarjoajan mukaan
+- `idx_models_provider` — mallihakuja palveluntarjoajan mukaan
 - `idx_combo_targets_combo_id` — combo kohdelaajennus
 - `idx_usage_history_api_key_timestamp` — n käyttöanalytiikka
 - `idx_quota_snapshots_api_key_window` — -kiintiön seuranta
@@ -510,7 +511,7 @@ PRAGMA mmap_size = 268435456;  -- 256MB
 
 ### Tiivistys
 
-Pitkäaikaiset OmniRoute esiintymät hyötyvät satunnaisesta `VACUUM`:stä:
+Pitkäaikaiset OmniRoute instanssit hyötyvät satunnaisesta `VACUUM`:stä:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite "VACUUM;"
@@ -518,22 +519,41 @@ sqlite3 ~/.omniroute/storage.sqlite "VACUUM;"
 
 Suorita kuukausittain vähäliikenteen ikkunoiden aikana. (WAL -tila vähentää tarvetta, mutta ei poista sitä.)
 
+Palvelin käyttää myös `VACUUM` itse, tallennussivun aikataulussa tai sen painikkeesta (`src/lib/db/vacuumScheduler.ts`). Täysi `VACUUM` suoritetaan lapsiprosessissa, joten pyynnöt ja `/healthz` toimivat edelleen, mutta SQLite pitää kirjoituslukon, kunnes se päättyy:** kirjoitukset epäonnistuvat sillä välin** , mukaan lukien käyttöhistoria, pyyntölokit ja asetukset. Sen takia:
+
+- Päivitetyt tunnistetiedot, tunnuksen rajan käyttö, budjettikulut ja tilin jäähtyminen tai viimeinen virhe tallennetaan, kun `VACUUM` päättyy. Siihen asti raja ei laske tätä käyttöä, ja tiliä, joka hylkäsi yhden pyynnön, voidaan yrittää uudelleen seuraavalla kerralla.
+- Avainkohtaiset USD rajat lukevat käyttöhistorian. Sen kirjoitusta yritetään uudelleen noin 30 sekuntia ja sitten ne hylätään, joten suurin osa pidemmän `VACUUM` n käytöstä ei koskaan laske niitä.
+- Tilin tai API avaimen viimeistä käyttökertaa, istunnon affiniteettinastaa ja istunnossa käytettyä yhdistelmämallia ei tallenneta, joten round-robin voi valita saman tilin uudelleen.
+- `401` jälkeen pyyntö odottaa jopa 30 sekuntia `VACUUM` ennen kuin se yrittää seuraavaa tiliä.
+- Pyyntö, jolla on yksinoikeussopimus, epäonnistuu, koska vuokrasopimusta ei voida tarkistaa.
+- OAuth -päivityksiä viivästetään `VACUUM` aikana, koska jotkut palveluntarjoajat hyväksyvät jokaisen päivitystunnisteen vain kerran ja uutta ei voitu tallentaa. Tiliä, jonka käyttöoikeus vanhenee tällä välin, ei voi käyttää ennen kuin `VACUUM` päättyy.
+- `VACUUM` pysähtyy 24 tunnin kuluttua. SQLite hylkää sitten osittaisen uudelleenmuodostuksen.
+- Tietokannassa, jossa on 128 MiB tai enemmän, aikataulu ei koskaan aloita täyttä `VACUUM`. Se kirjaa varoituksen ja jättää pyynnön odottamaan. Käynnistä se Tallennus-sivulta hiljaisessa ikkunassa tai suorita se offline-tilassa palvelimen ollessa pysäytettynä, jolloin kirjoitus ei katoa. Sivu pyytää ensin vahvistusta.
+- Tietokanta, joka on jo `auto_vacuum = INCREMENTAL`, johon ei ole tallennettu muuta tilaa, ei tarvitse täyttä `VACUUM`:tä; aikataulu ottaa takaisin rajoitetun erän sivuja missä tahansa koossa.
+- Toisen `auto_vacuum` -tilan tallentaminen ei rakenna tiedostoa uudelleen. Muutos tallennetaan ja otetaan käyttöön seuraavalla täydellä `VACUUM` llä; siihen asti Tallennus-sivulla näkyy tila, jota tiedosto edelleen käyttää. Suuren tietokannan muuntaminen offline-tilaan:
+
+  ```bash
+  sqlite3 ~/.omniroute/storage.sqlite "PRAGMA auto_vacuum = INCREMENTAL; VACUUM;"
+  ```
+
+- Uusi sivukoko otetaan käyttöön tallentamalla vain alle 128 MiB.
+
+Salli noin kaksi kertaa tietokannan koon vapaata levytilaa SQLite väliaikaiselle kopiolle ja WAL lle.
+
 ---
 
-## Kuntotarkistus
+## Terveystarkastus
 
-`src/lib/db/healthCheck.ts` tarjoaa **tietokantatason kuntodiagnostiikan**:
+`src/lib/db/healthCheck.ts` tarjoaa** DB-tason terveysdiagnostiikka** :
 
-Molemmat HTTP-metodit edellyttävät todennusta (muussa tapauksessa `401`). `GET` suorittaa vain diagnostiikan; `POST` suorittaa
-saman tarkistuksen siten, että `autoRepair` on käytössä.
+Molemmat verbit vaativat todennuksen (`401` muuten). vain `GET` -diagnoosit; `POST` suorittaa saman tarkistuksen, kun `autoRepair` on käytössä.
 
 ```bash
-GET  /api/db/health   # diagnosoi
-POST /api/db/health   # diagnosoi + korjaa
+GET  /api/db/health   # diagnose
+POST /api/db/health   # diagnose + repair
 ```
 
-Vastauksena palautetaan `runDbHealthCheck()`-funktion tuottama `DbHealthCheckResult`
-(`src/lib/db/healthCheck.ts`):
+Vastaus on `runDbHealthCheck()` :n (`src/lib/db/healthCheck.ts`) tuottama `DbHealthCheckResult` :
 
 ```json
 {
@@ -542,7 +562,7 @@ Vastauksena palautetaan `runDbHealthCheck()`-funktion tuottama `DbHealthCheckRes
     {
       "type": "broken_reference",
       "table": "domain_budgets",
-      "description": "Toimialueiden budjetit viittasivat API-avaimiin, joita ei enää ole olemassa.",
+      "description": "Domain budgets referenced API keys that no longer exist.",
       "count": 2
     }
   ],
@@ -554,41 +574,43 @@ Vastauksena palautetaan `runDbHealthCheck()`-funktion tuottama `DbHealthCheckRes
 }
 ```
 
-| Kenttä            | Merkitys                                                                                                                                                          |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `isHealthy`       | `true`, kun `issues` on tyhjä. `driver` ei koskaan vaikuta siihen.                                                                                                |
-| `issues[].type`   | Jokin seuraavista: `integrity_check_failed`, `broken_reference`, `stale_snapshot`, `invalid_state`.                                                               |
-| `repairedCount`   | Tämän suorituksen aikana korjattujen rivien määrä; aina `0`, kun `autoRepair` on epätosi.                                                                         |
-| `backupCreated`   | Ilmaisee, luotiinko varmuuskopio ennen korjaamista.                                                                                                               |
-| `checkedAt`       | ISO-aikaleima, jota käyttävät sekä suoritus että sen mahdollisesti kirjoittama korjausmerkintä.                                                                   |
-| `driver.name`     | Tarkistettua tietokantaa palveleva SQLite-ajuri.                                                                                                                  |
-| `driver.degraded` | `true`, kun kirjoituksia ei tallenneta kestävästi tietokantatiedostoon — `sql.js`-WASM-varajärjestelmä (koko tiedoston tallennus) tai muistissa oleva tietokanta. |
+| Ala               | Merkitys                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isHealthy`       | `true`, kun `issues` on tyhjä. `driver` ei koskaan vaikuta siihen.                                                                             |
+| `issues[].type`   | Yksi seuraavista: `integrity_check_failed`, `broken_reference`, `stale_snapshot`, `invalid_state`.                                             |
+| `repairedCount`   | Rivit korjattu tämän ajon aikana; aina `0`, kun `autoRepair` on epätosi.                                                                       |
+| `backupCreated`   | Onko varmuuskopio otettu ennen korjausta.                                                                                                      |
+| `checkedAt`       | ISO aikaleima, jonka ajon ja sen kirjoittamat korjaushuomautukset jakavat.                                                                     |
+| `driver.name`     | SQLite -ohjain, joka palvelee tarkistettua tietokantaa.                                                                                        |
+| `driver.degraded` | `true`, kun tietokantatiedosto ei tue kirjoituksia pysyvästi — `sql.js` WASM -varaus (koko tiedoston pysyvyys) tai muistissa oleva tietokanta. |
 
-Saman tietosisällön palauttaa MCP-työkalu `omniroute_db_health_check`.
+`omniroute_db_health_check` MCP -työkalu palauttaa saman hyötykuorman.
 
-Havaitse vioittuminen suorittamalla `PRAGMA integrity_check`:
+Tarkistus suoritetaan myös käynnistyksen yhteydessä ja oletusarvoisesti 6 tunnin välein. `OMNIROUTE_DB_HEALTHCHECK_INTERVAL_MS` muuttaa väliä; `0` kytkee säännöllisen tarkistuksen pois päältä. Lukuun ottamatta käynnistystä tietokannassa, joka on alle 128 MiB, se toimii aliprosessina ja pysähtyy 30 minuutin kuluttua. `sql.js` -varatietokannassa ja muistissa olevilla tietokannoilla ei ole aliprosessia: siellä tarkistus estää palvelimen, eikä sillä ole aikarajoitusta. Minkä tahansa kokoinen `sql.js` tietokanta tarkistetaan ennen ensimmäistä pyyntöä, ellei `DB_HEALTHCHECK_STARTUP_DEFERRED_ENABLED` ole päällä. Loki näyttää alun, tietokannan koon, keston ja mahdolliset löydetyt ongelmat. Varmuuskopion palautus hylätään, kun tarkistus tai `VACUUM` on käynnissä.
+
+Suorita `PRAGMA integrity_check` havaitaksesi korruptio:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
-# Tulosteen pitäisi olla: ok
+# Should print: ok
 ```
 
-Jos se palauttaa jotain muuta kuin `ok`, **lopeta tietokannan käyttäminen välittömästi** ja palauta se varmuuskopiosta.
+Jos se palauttaa jotain muuta kuin `ok`,** lopeta tietokannan käyttö välittömästi** ja palauta varmuuskopiosta.
 
 ---
 
-## Palautuminen katastrofitilanteesta
+## Katastrofipalautus
 
-### Skenaario 1: WAL-tiedosto on kadonnut
+### Skenaario 1: WAL tiedosto katosi
 
-`-wal`-tiedosto puuttuu, mutta `-shm`-tiedosto ja päätietokanta ovat ehjiä:
+`-wal` -tiedosto puuttuu, mutta `-shm` ja main DB ovat ehjät:
 
 ```bash
-# Palautuu automaattisesti seuraavan avaamisen yhteydessä
+# Recovers automatically on next open
 omniroute
 ```
 
-Jos SQLite ei pysty palautumaan automaattisesti:
+Jos SQLite ei voi palautua automaattisesti:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +618,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Skenaario 2: Päätietokantatiedosto on vioittunut
+### Skenaario 2: Pää DB -tiedosto vioittunut
 
 Palauta varmuuskopiosta:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` lataa vain täydellisen `.tar.gz`-arkiston käynnissä olevalta palvelimelta
-(`GET /api/db-backups/exportAll`, operaattorin tunnistetiedot vaaditaan); se ei palauta mitään.
+`omniroute sync pull [outPath]` lataa vain täyden `.tar.gz` -arkiston käynnissä olevasta palvelimesta (`GET /api/db-backups/exportAll`, operaattorin tunnistetiedot vaaditaan); se ei palauta mitään.
 
-### Skenaario 3: Salausavain on kadonnut
+### Skenaario 3: Salausavain kadonnut
 
 **Palautuminen ei ole mahdollista** ilman avainta. Salattuja kenttiä ei voi lukea. Lisää kaikki palveluntarjoajat uudelleen manuaalisesti uusilla tunnistetiedoilla.
 
-> **Riskin pienentäminen**: Varmuuskopioi salausavain aina erikseen, mieluiten salasanojen hallintaohjelmaan tai KMS-palveluun.
+> **Lieventäminen** : Varmuuskopioi aina salausavain erikseen, mieluiten salasanan hallintaan tai KMS.
 
-### Skenaario 4: Levy on täynnä
+### Skenaario 4: Levy täynnä
 
-SQLite palauttaa `SQLITE_FULL`-virheitä. Vapauta levytilaa ja suorita sitten:
+SQLite palauttaa `SQLITE_FULL` virheet. Vapaa levytila, sitten:
 
 ```bash
-# Tee WAL-tarkistuspiste ja vapauta tilaa
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,7 +743,7 @@ Voit estää tämän testaamalla migraatiot aina ensin kopiolla.
 
 ## Katso myös
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — käyttötaulut
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — toimintakunnon valvonta
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — julkaisuprosessi
-- Lähdekoodi: `src/lib/db/` (yli 80 tiedostoa, noin 25 000 koodiriviä)
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — n käyttötaulukot
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — terveydentilan seuranta
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — vapauttaa virtaus
+- Lähde: `src/lib/db/`

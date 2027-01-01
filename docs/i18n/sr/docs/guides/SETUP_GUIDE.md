@@ -25,13 +25,13 @@
 ### нпм (препоручено)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 Контролна табла се отвара на `http://localhost:20128` и API база URL је `http://localhost:20128/v1`.
 
-> **нпм корисници:** Ако нпм упозорава да су инсталационе скрипте блокиране (нпр. `omniroute`, `better-sqlite3`), погледајте [Решавање проблема — нпм инсталационе скрипте су блокиране](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
+> **нпм корисници:** Команда намерно прескаче скрипте за инсталацију пакета. Пакети већ садрже унапред изграђене изворне датотеке. Како да их проверите, погледајте [нпм инсталл-сцриптс блоцкед](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### пнпм
 
@@ -59,6 +59,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 ```
 
 > **Windows напомена:** Подразумевано, OmniRoute користи `%APPDATA%\omniroute` када стари `%USERPROFILE%\.omniroute` директоријум није присутан. Подесите `DATA_DIR` да изабере другу локацију директоријума података.
+
+<!-- -->
 
 > **Напомена:** `npm install` аутоматски генерише `.env` из `.env.example` при првом покретању. Наредне инсталације неће преписати постојећи `.env`, тако да су прилагођавања сачувана. Да бисте поново започели, избришите `.env` пре поновног покретања.
 
@@ -98,9 +100,9 @@ omniroute providers test-batch
 | ----------------------- | ------------------------------------------------------------------------------------------ |
 | `omniroute`             | Покрените сервер (`PORT=20128`, API и контролна табла на истом порту)                      |
 | `omniroute setup`       | Вођени CLI онбоардинг за лозинку и првог провајдера                                        |
-| `omniroute doctor`      | Покрените локалне здравствене провере без покретања сервера                                |
+| `omniroute doctor`      | Покрените локалне провере здравља без покретања сервера                                    |
 | `omniroute providers`   | Откријте, наведите, потврдите и тестирајте добављаче из CLI                                |
-| `omniroute config`      | конфигурација CLI алата — листа, добијање, подешавање, провера конфигурација               |
+| `omniroute config`      | конфигурација CLI алата — листа, преузимање, постављање, валидација конфигурација          |
 | `omniroute status`      | Контролна табла статуса ван мреже — верзија, DB, алати, конфигурација                      |
 | `omniroute logs`        | Стреам евиденције коришћења из API (подржава `--follow`)                                   |
 | `omniroute update`      | Проверите или примените OmniRoute ажурирања                                                |
@@ -164,6 +166,8 @@ Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
 Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
 Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
 ```
+
+Дневник захтева и историја коришћења чувају ове путање са `[redacted]` уместо кључа. Обрнути прокси или приступни дневник испред OmniRoute и даље види цео URL, па преферирајте `Authorization` заглавље кад год уређивач може да га пошаље.
 
 Ради са Claude Цоде, Codex CLI, Cursor, Cline, OpenClaw, OpenCode и SDKs компатибилним са ОпенАИ.
 
@@ -254,7 +258,7 @@ claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream 
 
 Кључ путује као `Authorization: Bearer <api-key>` (погледајте [MCP сервер → Даљински приступ](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) за удаљене хостове; удаљеном кључу је потребан `mcp:connect` плус његови read/write опсеги).
 
-**Комплетна MCP документација:** [MCP сервер README](../../open-sse/mcp-server/README.md) — 110 алати, IDE конфигурације, Python/TS/Go клијенти. Референца за оператера за алате за компресију CCR/dedup (маркери, предуслови, опсези по алату, пагинација за проналажење, дијагностика): [Мотори компресије → Предуслови / водич за оператера](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Комплетна MCP документација:** [MCP сервер README](../../open-sse/mcp-server/README.md) — алати, IDE конфигурације, Python/TS/Go клијенти. Референца за оператера за алате за компресију CCR/dedup (маркери, предуслови, опсези по алату, пагинација за проналажење, дијагностика): [Мотори компресије → Предуслови / водич за оператера](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### A2A подешавање (протокол агент-то-агент)
 
@@ -359,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -409,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

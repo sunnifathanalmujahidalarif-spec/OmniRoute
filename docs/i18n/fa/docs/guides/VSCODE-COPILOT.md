@@ -12,7 +12,7 @@
 | **نصب (باز کردن VSX)** | [باز کردن VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — به ارائه دهنده مدل زبان سازگار و چت APIs نیاز دارد |
 | **منبع / مسائل**       | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                           |
 | **نیاز دارد**          | کد VS 1.104 + (1.122 + برای استفاده از آن بدون ورود به سیستم GitHub یا طرح Copilot )                                         |
-| **نسخه فعلی**          | OmniCopilot نسخه 1.5.5 در هر دو فروشگاه (منتشر شده در 13-12-2026)                                                            |
+| **نسخه فعلی**          | OmniCopilot نسخه 1.5.6 در هر دو فروشگاه (منتشر شده در 29-12-2026)                                                            |
 
 ذخیره عکس فوری روشن است** 02-12-2026 (13:25 UTC)** ، نسخه فعلی:** 54,469 نصب در Marketplace** و** 23,856 بارگیری VSX را باز کنید** . اینها معیارهای مختلف فروشگاه هستند، نه تعداد کاربر ترکیبی. منابع: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) و [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
@@ -24,7 +24,7 @@
 
 ## راه اندازی
 
-1. **OmniRoute را اجرا کنید** — `npm install -g omniroute && omniroute` (داشبورد روی `http://localhost:20128`).
+1. **OmniRoute را اجرا کنید** : آن را با `npm install -g --ignore-scripts --include=optional omniroute` نصب کنید، سپس `omniroute` (داشبورد روی `http://localhost:20128`) را اجرا کنید.
 2. **افزونه را نصب کنید** — "OmniRoute" را در نمای برنامه های افزودنی جستجو کنید.
 3. **اتصال** — `http://localhost:20128` پیش فرض را نگه دارید یا کلید URL و API سرور خود را تنظیم کنید**OmniRoute: مدیریت اتصال** .
 4. **یک مدل انتخاب کنید** — Copilot چت → مدل picker →** مدیریت مدل ها…** →**OmniRoute** ، سپس آنچه را که می خواهید علامت بزنید.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| چطوری نصب کردی             | آیا می توانید تعبیه را فعال کنید؟                                                                                             |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| از منبع                    | متغیر را مانند بالا روی دستور build قرار دهید                                                                                 |
-| `npm install -g omniroute` | بسته منتشر شده در عوض یک بسته نرم افزاری از پیش ساخته شده ساخت — از منبع ارسال می کند                                         |
-| تصویر Docker               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — تصویر از پیش ساخته شده در Docker Hub فعال نیست |
+| چطوری نصب کردی | آیا می توانید تعبیه را فعال کنید؟                                                                                             |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| از منبع        | متغیر را مانند بالا روی دستور build قرار دهید                                                                                 |
+| npm نصب جهانی  | بسته منتشر شده در عوض یک بسته نرم افزاری از پیش ساخته شده ساخت — از منبع ارسال می کند                                         |
+| تصویر Docker   | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — تصویر از پیش ساخته شده در Docker Hub فعال نیست |
 
 بدون ساختن دارای قابلیت جاسازی، صفحه از قاببندی امتناع میکند، افزونه تشخیص میدهد که از سرصفحههای پاسخ و به مرورگر خارجی — برمیگردد، هیچ چیز خراب نمیشود و یک بار این را میگوید. رجوع به [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) و صدور [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273) شود.
 

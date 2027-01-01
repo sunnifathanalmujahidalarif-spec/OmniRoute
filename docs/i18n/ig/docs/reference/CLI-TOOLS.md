@@ -8,7 +8,7 @@ OmniRoute jikọtara ya na ụdị atọ nke ngwa CLI gbasapụrụ na ibe dashb
 
 | Ibe            | Ụzọ                     | Echiche                                                                                       | Gụọ      |
 | -------------- | ----------------------- | --------------------------------------------------------------------------------------------- | -------- |
-| **CLI koodu**  | `/dashboard/cli-code`   | Ngwa ntinye akwụkwọ ị na-atụ aka na OmniRoute (Onye ahịa → CLI → OmniRoute → Onye na-enye ya) | 26       |
+| **CLI koodu**  | `/dashboard/cli-code`   | Ngwa ntinye akwụkwọ ị na-atụ aka na OmniRoute (Onye ahịa → CLI → OmniRoute → Onye na-enye ya) | 25       |
 | **CLI Agents** | `/dashboard/cli-agents` | Ndị ọrụ kwụụrụ onwe ị na-atụ aka na OmniRoute (otu mgbaba, oke sara mbara)                    | 11       |
 | **ACP Agents** | `/dashboard/acp-agents` | CLIs nke OmniRoute na-amịpụta dị ka azụ azụ site na stdio/ACP (mgbanwe ntụgharị)              | hụ ndekọ |
 
@@ -105,7 +105,7 @@ otu mpaghara na-enweghị ndị ọzọ na-eme ka test suite daa kama ikwe ka nd
 
 ---
 
-## 1. CLI Code's katalọgụ (ngwaọrụ 28)
+## 1. CLI Code's katalọgụ (ngwaọrụ 30)
 
 Ngwa niile pụtara na `/dashboard/cli-code`. Ndị nwere `baseUrlSupport: none` na-eji MITM ma ọ bụ ntuziaka ntuziaka kama ịbụ URL ntọala omenala:
 
@@ -133,6 +133,8 @@ Ngwa niile pụtara na `/dashboard/cli-code`. Ndị nwere `baseUrlSupport: none`
 | zọpịa         | Ghichaa                    | OSS (Amara)           | juputara             | omenala     | ụgha         |
 | qwen          | koodu Qwen                 | Alibaba               | juputara             | ndu         | eziokwu      |
 | oghe oghe     | OpenClaude                 | Gitlawb (OSS)         | juputara             | ndu         | ụgha         |
+| atomcode      | AtomCode                   | AtomGit (OSS)         | juputara             | ndu         | ụgha         |
+| mistral-vibe  | Mistral Vibe CLI           | Mistral AI            | juputara             | omenala     | eziokwu      |
 | zed           | Zed                        | Zed Industries        | juputara             | ndu         | ụgha         |
 | cursor        | Cursor                     | Ebe ọ bụla            | onweghi              | ndu         | ụgha         |
 | antigravity   | Antigravity                | Google                | onweghi              | nkem        | ụgha         |
@@ -141,6 +143,7 @@ Ngwa niile pụtara na `/dashboard/cli-code`. Ndị nwere `baseUrlSupport: none`
 | omenala       | Omenala CLI                | —                     | juputara             | omenala-ewu | ụgha         |
 
 Ngwa nwere `baseUrlSupport: "partial"` na-egosi baajị "⚠ Base URL parcial" na kaadị dashboard.
+
 ---
 
 ## 2. CLI Agents katalọgụ (ngwaọrụ 11)
@@ -722,7 +725,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` bụ API-mbụ ya mere ọ na-arụ ọrụ megide ọnọdụ mpaghara ma ọ bụ nke dịpụrụ adịpụ. Ntinye nzere kwesịrị iji `--credential-stdin` ma ọ bụ `--credential-env`; `--dry-run --json` na-akọ naanị redacted presence/shape. `providers available` na-agụ katalọgụ OmniRoute ; `providers list/test/test-all/validate` jigide omume SQLite mpaghara ha ma achọghị ka ihe nkesa na-agba ọsọ.
+`providers add/import/auth/edit/remove` bụ API-mbụ ya mere ọ na-arụ ọrụ megide ọnọdụ mpaghara ma ọ bụ nke dịpụrụ adịpụ. Ntinye nzere kwesịrị iji `--credential-stdin` ma ọ bụ `--credential-env`; `--dry-run --json` na-akọ naanị redacted presence/shape. `providers available` na-agụ katalọgụ OmniRoute ; `providers list/test/test-all/validate` gụọ nchekwa data igwe a ma achọghị ka ihe nkesa na-agba ọsọ. Maka ihe nkesa dịpụrụ adịpụ, hụ [Iwu na-anọ na igwe gị](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Maka ọnụ ahịa OpenAI dakọtara ma ọ bụ Anthropic dakọtara, tinye nzere na node ID nke `omniroute nodes add` weghachiri, na-eji `omniroute keys add "$NODE_ID" --stdin`. Nke a chọrọ ihe nkesa na-agba ọsọ yana nyocha njikwa maka ọnọdụ nọ n'ọrụ. CLI na-eji `POST /api/providers`, nke na-akwado ọnụ ọnụ ma detuo ntọala njedebe ya n'ime njikọ ahụ. Ọnụ na-efu efu, ọdịda ikike, ma ọ bụ ihe nkesa adịghị adị na-eweghachite mperi na-emepụtaghị nzere ọdịda mpaghara.
 
@@ -791,11 +794,11 @@ omniroute completion                   # Generate shell completion
 | Ọkọlọtọ             | Nkọwa                                                              |
 | ------------------- | ------------------------------------------------------------------ |
 | `--no-open`         | Emepela ihe nchọgharị akpaghị aka na mbido                         |
-| `--port <n>`        | Wepụ ọdụ ụgbọ mmiri API (nke mbụ 20128)                            |
+| `--port <n>`        | Wepu ọdụ ụgbọ mmiri API (nke mbụ 20128)                            |
 | `--mcp`             | Gbaa ọsọ dị ka ihe nkesa MCP n'elu stdio (maka IDEs)               |
-| `--non-interactive` | CI mode (enweghị kpaliri; na-agụ site na env/flags)                |
+| `--non-interactive` | CI mode (enweghị mkpali; na-agụ site na env/flags)                 |
 | `--json`            | Mmepụta JSON nke igwe nwere ike ịgụ (dọkịta, ndị na-eweta ya, wdg) |
-| `--help`, `-h`      | Gosi enyemaka akọwapụtara nke ọma                                  |
+| `--help`, `-h`      | Gosi enyemaka akọwapụtara iwu                                      |
 | `--version`, `-v`   | Bipụta ụdị arụnyere                                                |
 
 ---

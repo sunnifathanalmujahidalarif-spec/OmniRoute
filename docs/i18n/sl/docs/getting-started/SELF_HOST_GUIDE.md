@@ -6,11 +6,13 @@
 
 > **TL;DR** — trije ukazi, ena lokalna končna točka, nič mesečnih stroškov. Brez zaračunavanja SaaS, brez izolacije več najemnikov, brez gostujočega skoka hitre obdelave. Vaši pozivi gredo naravnost k ponudniku, ki ga izberete.
 
+<!-- -->
+
 > **Opomba različice:** ta tok velja od** v3.8.51** na. Dve datoteki, ki ju uporablja (`docker-compose.selfhost.yml` in `.env.selfhost.example`), nista v različici 3.8.50 ali kateri koli starejši oznaki. V različici 3.8.50 namesto tega uporabite [tok `docker run` z enim vsebnikom v vodniku Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Ni potrebna veriga orodij za gradnjo, vozlišče ali klon git: prenesete dve dat
 
 ## 1. korak Konfiguracija — (1 min)
 
-Prenesite dve samogostiteljski datoteki v prazen imenik, pripeti na oznako izdaje, in ustvarite svoj `.env` iz predloge:
+Prenesite dve samogostiteljski datoteki v prazen imenik in ustvarite svoj `.env` iz predloge. Podružnica `main` ima najnovejšo izdajo:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -61,14 +63,14 @@ cp .env.selfhost.example .env
 
 Datoteka za sestavljanje bere**`./.env` poleg `docker-compose.selfhost.yml`** (`env_file: .env`). Res je** ne** read `~/.omniroute/.env`: ta datoteka pripada namestitvi npm CLI (ukaz `omniroute`, glejte [Lokalna binarna zgradba](#local-binary-build-optional) ) in nima vpliva na tok Docker.
 
-Uredi natančno** dva** vrstice v `.env`:
+Uredi točno** dva** vrstice v `.env`:
 
 ```dotenv
 REQUIRE_API_KEY=true          # was false — lock the endpoint down
 APP_BIND_HOST=127.0.0.1       # keep loopback; see "Exposing" only if needed
 ```
 
-`REQUIRE_API_KEY=true` naredi, da zahteve `/v1` zahtevajo ključ API (deluje tudi prijavljena seja nadzorne plošče), nadzorna plošča pa zahteva prijavo, ko obstaja geslo. Ob prvem obisku ustvarite geslo za prijavo v čarovniku za vkrcanje na nadzorni plošči; preskok tega koraka izklopi prijavo na nadzorno ploščo, tudi z `REQUIRE_API_KEY=true`. Posredovanje vrat Docker povzroči, da je vaš brskalnik videti nelokalen za vsebnik, tako da po predložitvi gesla čarovnik zahteva enkratni zagonski žeton, ki ga vsebnik v tistem trenutku natisne v svoj dnevnik:
+`REQUIRE_API_KEY=true` naredi, da zahteve `/v1` zahtevajo ključ API (deluje tudi prijavljena seja nadzorne plošče), nadzorna plošča pa zahteva prijavo, ko obstaja geslo. Ob prvem obisku ustvarite geslo za prijavo v čarovniku za vkrcanje na nadzorni plošči; preskok tega koraka izklopi prijavo na nadzorno ploščo, tudi z `REQUIRE_API_KEY=true`. Posredovanje vrat Docker povzroči, da je vaš brskalnik vsebniku videti nelokalen, tako da po predložitvi gesla čarovnik zahteva enkratni zagonski žeton, ki ga vsebnik v tistem trenutku natisne v svoj dnevnik:
 
 ```bash
 docker logs omniroute | grep BOOTSTRAP
@@ -84,7 +86,7 @@ Druge spremenljivke (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_ME
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Potegne `cheaperinference/omniroute:latest` (več-arch AMD64 + ARM64, ~ 530 MB stisnjen) in `redis:8.8.5-alpine`, zažene oba in počaka, da je Redis zdrav, preden se aplikacija zažene.
+Potegne `cheaperinference/omniroute:latest` (več-arch AMD64 + ARM64, ~ 530 MB stisnjen) in `redis:8.8.6-alpine`, zažene oba in počaka, da je Redis zdrav, preden se aplikacija zažene.
 
 ### 3. korak — Verify (30 s)
 
@@ -151,7 +153,7 @@ Pomnilnik je zgornja meja kopice V8; izvorni medpomnilniki (SQLite, ONNX, better
 Imate raje dvojiško datoteko kot Docker? Paket npm je ista koda:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,27 +174,35 @@ npm run build && npm start
 
 **ne** flip `APP_BIND_HOST=0.0.0.0` medtem ko `REQUIRE_API_KEY=false`. To objavi odprt proxy `/v1` na vsakem vmesniku LAN/WAN — lahko kdorkoli v omrežju zažge kvote vašega ponudnika. Vrstni red je fiksen:
 
-1. Nastavite `REQUIRE_API_KEY=true` v `.env`.
+1. Nastavite `REQUIRE_API_KEY=true` v `.env`, nato znova zaženite OmniRoute: to datoteko prebere samo, ko se zažene. Z Docker Compose ponovno zaženite `docker compose -f docker-compose.selfhost.yml up -d`, ker `docker restart` ohrani staro vrednost.
 2. Ustvarite geslo za prijavo v čarovniku za vkrcanje (glejte zgoraj) in se prijavite.
 3. _Šele nato_ nastavite `APP_BIND_HOST=0.0.0.0` (ali postavite povratni proxy, ki uveljavlja avtentičnost, in ohranite povratno zanko).
 
-Za domeno TLS /a zaženite Caddy ali Traefik spredaj in pustite `APP_BIND_HOST` pri `127.0.0.1`. Oglejte si razdelka [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) in [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel) za konfiguracije za kopiranje in lepljenje obratnega proxyja.
+Za domeno TLS /a zaženite Caddy ali Traefik spredaj in pustite `APP_BIND_HOST` pri `127.0.0.1`. Oglejte si razdelka [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) in [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel) za konfiguracije za kopiranje in lepljenje povratnega proxyja.
 
 ---
 
 ## Podatki, varnostne kopije in ponastavitve
 
-- **Podatkovni dir** : `./data` (vezano na `/app/data`). Vsi SQLite DBs, selitve, revizijska sled in šifrirani ključi ponudnika so na voljo tukaj.
+- **Podatkovni dir** : `./data` (pritrjen na `/app/data`). Vsi SQLite DBs, migracije, revizijska sled in šifrirani ključi ponudnika so na voljo tukaj.
 - **Varnostne kopije** : samodejno varnostno kopiranje SQLite je privzeto vklopljeno (`DISABLE_SQLITE_AUTO_BACKUP` ni nastavljen → omogočen). Za ročni posnetek:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Obnovi z `./bin/restore-data.sh`.
-- **Ponastavite geslo nadzorne plošče** :
+
+- **Ponastavite geslo nadzorne plošče** (v3.8.57 ali novejši):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Nekaj sekund kasneje se lahko prijavite z novim geslom. Za starejše slike, npm in namizno aplikacijo glejte [Pozabljeno geslo za nadzorno ploščo](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Ponastavi pravilnike** (routing/failover/quota na tovarniške nastavitve):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Za domeno TLS /a zaženite Caddy ali Traefik spredaj in pustite `APP_BIND_HOST` 
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Datoteke samogostitelja niso v vašem trenutnem imeniku. Najprej jih prenesite (glejte [1. korak](#step-1--configure-1-min) ); pošiljajo se od v3.8.51 naprej, tako da z oznako pripeti URLs ne obstaja za v3.8.50 ali starejše. Na različici 3.8.50 uporabite [tok `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Datoteke samogostitelja niso v vašem trenutnem imeniku. Najprej jih prenesite (glejte [1. korak](#step-1--configure-1-min) ). So za v3.8.51 in novejše. Na različici 3.8.50 uporabite [tok `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -230,7 +240,7 @@ Ali pa pri popolni sestavi izberite profil: `docker compose --profile base up -d
 
 - Preverite Redis : `docker inspect --format '{{.State.Health.Status}}' omniroute-redis`
 - Preverite dnevnike aplikacij: `docker logs omniroute`
-- Zdravstveni pregled preveri `/healthz` in privzeto dovoli začetno obdobje 180 s. Povečajte `start_period` v datoteki Compose, če dnevniki aplikacije kažejo, da selitve baze podatkov ob prvem zagonu trajajo dlje kot 180 s na vašem gostitelju.
+- Healthcheck preizkusi `/healthz` in privzeto dovoli začetno obdobje 180 s. Povečajte `start_period` v datoteki Compose, če dnevniki aplikacije kažejo, da selitve baze podatkov ob prvem zagonu trajajo dlje kot 180 s na vašem gostitelju.
 
 </details>
 
@@ -243,7 +253,7 @@ Dvignite `OMNIROUTE_MEMORY_MB` v `.env` (npr. `4096`), nato `docker compose -f d
 <details>
 <summary><code>EACCES: permission denied</code> piše v <code>/app/data</code></summary>
 
-`docker-compose.selfhost.yml` bind-montira `./data:/app/data` privzeto, tako da vsebnik podeduje lastništvo gostiteljskega imenika. Nekatere platforme za upravljano uvajanje izvajajo demon Docker kot root, medtem ko se vsebniški proces izvaja kot neprivilegirani uporabnik, kar lahko povzroči `EACCES` pri prvem pisanju.
+`docker-compose.selfhost.yml` bind-montira `./data:/app/data` privzeto, tako da vsebnik podeduje lastništvo gostiteljskega imenika. Nekatere platforme za upravljano uvajanje izvajajo demon Docker kot root, medtem ko se vsebniški proces izvaja kot uporabnik brez pravic, kar lahko povzroči `EACCES` pri prvem pisanju.
 
 Dva načina za popravilo, ne da bi spremenili dokumentirano privzeto vrednost:
 
@@ -263,7 +273,7 @@ Dva načina za popravilo, ne da bi spremenili dokumentirano privzeto vrednost:
 <summary>Ponudniki spletnih piškotkov (Gemini Web, Claude Turnstile) ne uspejo
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-Slika `base` je dobavljena brez Chromiuma. Samostojno sestavljanje uporablja objavljeno sliko `base`. Za ponudnike spletnih piškotkov preklopite na polno sestavljanje s profilom `web` (ki združuje Playwright/Chromium):
+Slika `base` je dobavljena brez Chromiuma. Samostojno sestavljanje uporablja objavljeno sliko `base`. Za ponudnike spletnih piškotkov preklopite na popolno sestavljanje s profilom `web` (ki združuje Playwright/Chromium):
 
 ```bash
 docker compose --profile web up -d

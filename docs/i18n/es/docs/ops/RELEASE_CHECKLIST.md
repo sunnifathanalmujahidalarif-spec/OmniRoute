@@ -113,7 +113,7 @@ E2E automáticamente, sin ninguna etiqueta.
   - Actualiza insignias README.md
 - [ ] Revise manualmente CHANGELOG.md y limpie los mensajes de confirmación si es necesario
 - [ ] Asegúrese de que la última sección semver en `CHANGELOG.md` sea igual a la versión `package.json`
-- [ ] Mantenga `## [Unreleased]` como la primera sección del registro de cambios para el próximo trabajo.
+- [ ] Mantenga `## [Unreleased]` como la primera sección del registro de cambios para próximos trabajos.
 - [ ] La actualización `docs/openapi.yaml` → `info.version` debe ser igual a la versión `package.json`
 
 ### Calidad del código
@@ -241,7 +241,7 @@ Haga NOT ejecute `npm run build` seguido de un `npm run build:cli` separado para
 - [ ] `npm run build:release` tiene éxito y `dist/BUILD_SHA` == `git rev-parse --short HEAD`
 - [ ] `npm run check:pack-artifact` clean — no `app.__qa_backup`, `scripts/scratch`, `package-lock.json` u otros residuos locales
 - [ ] `dist/server.js` existe después de la compilación
-- [ ] Humo de tiempo de ejecución empaquetado local opcional: `npm run dev:candidate -- validate` después de que `npm run dev:candidate -- build` inicie el tarball empaquetado en un `DATA_DIR` aislado y verifique `/api/health` + `/v1/models` (consulte [Contribution Golden Path](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) ).
+- [ ] Humo de tiempo de ejecución empaquetado local opcional: `npm run dev:candidate -- validate` después de que `npm run dev:candidate -- build` inicie el tarball empaquetado en un `DATA_DIR` aislado y verifique `/api/health` + `/v1/models` (consulte [Contribution Golden Path](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
 
 ### Etiquetado y liberación
 
@@ -251,6 +251,7 @@ Haga NOT ejecute `npm run build` seguido de un `npm run build:cli` separado para
   - Abre la versión GitHub con el cuerpo del registro de cambios.
   - Adjunta instaladores Electron (si están construidos)
 - [ ] O manualmente:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -287,7 +288,7 @@ Las habilidades de implementación utilizan el flujo rsync ligero — no `npm pa
 El anuncio de Radar está cometido intencionalmente con `active: false`. La activación es un cambio separado después de que se evidencia cada elemento a continuación:
 
 - [ ] Todos los radares PRs apilados están fusionados y la punta de liberación CI es verde
-- [ ] Implemente y confirme que las pantallas de radar sean visibles de forma predeterminada y que la sincronización de la fuente permanezca inactiva hasta que se active
+- [ ] Implemente y confirme que las pantallas de radar sean visibles de forma predeterminada y que la sincronización del feed permanezca inactiva hasta que se active
 - [ ] Fume `GET /planos`, `/termos`, `/privacidade` y `/reembolso` en el host de radar nombrado
 - [ ] Registro del operador identity/contact/address y revisión legal aprobada por el propietario en el servicio privado
 - [ ] Ejercicio Stripe Checkout y el webhook firmado solo en modo de prueba
@@ -295,7 +296,7 @@ El anuncio de Radar está cometido intencionalmente con `active: false`. La acti
 - [ ] Demostrar la restauración de la copia de seguridad y una ejecución de investigación supervisada y con un presupuesto limitado
 - [ ] Aprobar la política de revisión BRL/PIX antes de aceptar evidencia de donación
 - [ ] Habilite el pago público solo después de las puertas anteriores, luego active el nuevo `news.json` ID
-- [ ] Verifique que el banner de Inicio utilice una copia localizada y que reaparezca un nuevo ID después de descartar un ID anterior.
+- [ ] Verifique que el banner de inicio utilice una copia localizada y que reaparezca un nuevo ID después de descartar un ID anterior.
 
 ## Prueba de humo de servicios integrados (v3.8.4+)
 
@@ -335,34 +336,25 @@ Antes de publicar cualquier versión que incluya cambios en los servicios integr
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` devuelve `403 LOCAL_ONLY`
 - [ ] Las respuestas de error de `/api/services/*` no contienen `err.stack` ni rutas de archivo absolutas
 
-## Comprobaciones para v3.8.0+
+## v3.8.0 comprobaciones +
 
-Antes de publicar cualquier versión v3.8.x, verifica también estos elementos:
+Antes de enviar cualquier versión v3.8.x, verifique estos elementos adicionales:
 
 - [ ] `omniroute --tray` arranca en macOS (systray2 instalado en `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` arranca en Linux (requiere DISPLAY; muestra un error controlado si no está configurado)
+- [ ] `omniroute --tray` arranca en Linux (requiere DISPLAY; error elegante si no está configurado)
 - [ ] `omniroute --tray` arranca en Windows (PowerShell NotifyIcon, sin binarios adicionales)
-- [ ] `omniroute config tray enable` crea una entrada de inicio automático; la desactivación la elimina
-- [ ] `npm install -g omniroute@<this-version>` ejecuta postinstall sin una salida fatal
-- [ ] La ruta de actualización conserva las dependencias opcionales: `omniroute update --apply` y el actualizador automático
-      ejecutan `npm install -g … --include=optional` para que `optionalDependencies` (better-sqlite3,
-      keytar, tls-client y la pila SLM de llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) sobrevivan a una actualización. El nivel SLM ultra `modelPath` también necesita el
-      modelo tinybert, que se descarga automáticamente en `${DATA_DIR}/models/llmlingua` al usarse por primera vez. Después, postinstall
-      (`scripts/build/colocateOptionals.mjs`) coloca conjuntamente el cierre opcional de SLM en
-      `dist/node_modules` para que el worker resuelva UNA SOLA instancia de `@huggingface/transformers` ^4.2.0
-      — la traza independiente solo empaqueta transformers, no las dependencias opcionales importadas dinámicamente,
-      por lo que, sin esto, el worker cargaría llmlingua-2 con transformers de la raíz
-      y el nivel SLM pasaría silenciosamente al modo abierto ante fallos.
-- [ ] `omniroute status` funciona sin `.env` (ruta del token de la CLI, solo loopback)
+- [ ] `omniroute config tray enable` crea una entrada de inicio automático; desactivarlo lo elimina
+- [ ] `npm install -g omniroute@<this-version>` ejecuta postinstall sin salida fatal
+- [ ] La ruta de actualización mantiene deps opcionales: `omniroute update --apply` y el actualizador automático ejecutan `npm install -g … --include=optional` para que `optionalDependencies` (better-sqlite3, keytar y la pila llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) sobrevivan a una actualización. El nivel ultra `modelPath` SLM también necesita el modelo tinybert, que se descarga automáticamente a `${DATA_DIR}/models/llmlingua` en el primer uso. Postinstall (`scripts/build/colocateOptionals.mjs`) luego ubica conjuntamente el cierre opcional SLM en `dist/node_modules` para que el trabajador resuelva una instancia SINGLE `@huggingface/transformers` ^4.3.2 — el seguimiento independiente agrupa solo transformadores, no los opcionales importados dinámicamente, por lo que sin esto el trabajador cargaría llmlingua-2 contra los transformadores de la raíz y el nivel SLM se abriría silenciosamente.
+- [ ] `omniroute status` funciona sin `.env` (ruta del token CLI, solo bucle invertido)
 - [ ] `curl http://localhost:20128/api/shutdown` devuelve 401 (ruta siempre protegida)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` devuelve 401 (protección de loopback)
-- [ ] El entorno de ejecución de SQLite se resuelve como `bundled` en la primera ejecución (binario incluido válido para la plataforma)
-- [ ] El entorno de ejecución de SQLite recurre a `runtime` cuando se elimina `node_modules/better-sqlite3`
-- [ ] El filtro MCP inteligente comprime la salida real de `playwright-mcp browser_snapshot` (reducción ≥50 %)
-- [ ] Los 10 archivos `skills/omniroute*/SKILL.md` son accesibles públicamente mediante una URL raw de GitHub
-- [ ] El asistente de incorporación muestra el paso del recorrido por los niveles "Cómo funciona" en una configuración nueva
-- [ ] El widget de cobertura de niveles del panel de inicio muestra los recuentos configurados/activos
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` devuelve 401 (guardia loopback)
+- [ ] El tiempo de ejecución SQLite se resuelve en `bundled` en la primera ejecución (binario incluido válido para la plataforma)
+- [ ] El tiempo de ejecución SQLite vuelve a `runtime` cuando se elimina `node_modules/better-sqlite3`
+- [ ] El filtro MCP inteligente comprime la salida `playwright-mcp browser_snapshot` real (reducción del 50%≥)
+- [ ] Los 10 archivos `skills/omniroute*/SKILL.md` se pueden recuperar públicamente a través de GitHub URL sin formato
+- [ ] El asistente de incorporación muestra el paso del recorrido por niveles "Cómo funciona" en una configuración nueva
+- [ ] El widget de cobertura de niveles del panel de inicio muestra los recuentos configured/active
 
 ---
 

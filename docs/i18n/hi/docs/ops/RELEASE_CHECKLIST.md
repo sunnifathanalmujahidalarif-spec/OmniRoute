@@ -210,17 +210,17 @@ E2E मैट्रिक्स को स्वचालित रूप से
 - [ ] बिल्ड का `:win`, `:mac`, `:linux` में से कम से कम एक के लिए परीक्षण किया गया
 - [ ] कोड हस्ताक्षर प्रमाणपत्र समाप्त नहीं हुए हैं (यदि हस्ताक्षर कर रहे हैं)
 - [ ] `electron/package.json` संस्करण रूट `package.json` से मेल खाता है
-- [ ] यदि `stable` पर रिलीज़ किया जा रहा है तो ऑटो-अपडेट चैनल पॉइंटर अपडेट किया गया है
+- [ ] यदि `stable` पर जारी किया जाता है तो ऑटो-अपडेट चैनल पॉइंटर अपडेट किया जाता है
 
 ### लेआउट बनाएँ
 
 रिपॉजिटरी तीन अलग-अलग आउटपुट निर्देशिकाओं का उपयोग करती है — उन्हें कभी भी मिश्रित नहीं करता है:
 
-| निर्देशिका | उद्देश्य                                                                 | ट्रैक किया गया?  |
-| ---------- | ------------------------------------------------------------------------ | ---------------- |
-| `src/`     | एप्लिकेशन स्रोत (TypeScript / TSX)                                       | हाँ              |
-| `.build/`  | मध्यवर्ती — `next build` आउटपुट बनाएं (`distDir`)                        | नहीं (gitignore) |
-| `dist/`    | शिप करने योग्य एनपीएम बंडल — `assembleStandalone` द्वारा असेंबल किया गया | नहीं (gitignore) |
+| निर्देशिका  | उद्देश्य                                                              | ट्रैक किया गया?   |
+| --------- | ------------------------------------------------------------------ | --------------- |
+| `src/`    | एप्लिकेशन स्रोत (TypeScript / TSX)                                    | हाँ              |
+| `.build/` | मध्यवर्ती — `next build` आउटपुट बनाएं (`distDir`)                      | नहीं (gitignore) |
+| `dist/`   | शिप करने योग्य एनपीएम बंडल — `assembleStandalone` द्वारा असेंबल किया गया | नहीं (gitignore) |
 
 > **ऑपरेटर नोट:** दूरस्थ VPS छवि निर्देशिका `/usr/lib/node_modules/omniroute/app/` बनी हुई है। केवल** इन-रेपो** बिल्ड आउटपुट स्थानांतरित (`app/` → `dist/`)। दूरस्थ `app/` dir — में तैनाती कौशल rsync `dist/` सामग्री के लिए कोई VPS पथ परिवर्तन की आवश्यकता नहीं है।
 
@@ -239,7 +239,7 @@ npm run build:release
 ### विरूपण साक्ष्य सत्यापन
 
 - [ ] `npm run build:release` सफल होता है और `dist/BUILD_SHA` == `git rev-parse --short HEAD`
-- [ ] `npm run check:pack-artifact` क्लीन — no `app.__qa_backup`, `scripts/scratch`, `package-lock.json`, या अन्य स्थानीय अवशेष
+- [ ] `npm run check:pack-artifact` स्वच्छ — कोई `app.__qa_backup`, `scripts/scratch`, `package-lock.json`, या अन्य स्थानीय अवशेष नहीं
 - [ ] `dist/server.js` निर्माण के बाद मौजूद है
 - [ ] वैकल्पिक स्थानीय पैकेज्ड-रनटाइम धुआं: `npm run dev:candidate -- validate` के बाद `npm run dev:candidate -- build` एक अलग `DATA_DIR` पर पैक किए गए टारबॉल को बूट करता है और `/api/health` + `/v1/models` जाँच करता है ( [योगदान गोल्डन पाथ](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) देखें)
 
@@ -251,6 +251,7 @@ npm run build:release
   - चेंजलॉग बॉडी के साथ GitHub रिलीज़ खोलता है
   - Electron इंस्टालर संलग्न करता है (यदि निर्मित हो)
 - [ ] या मैन्युअल रूप से:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` से `403 LOCAL_ONLY` वापस मिलता है
 - [ ] `/api/services/*` से मिलने वाली त्रुटि प्रतिक्रियाओं में `err.stack` या निरपेक्ष फ़ाइल पथ शामिल नहीं होते
 
-## v3.8.0+ जाँचें
+## v3.8.0 + जाँच करता है
 
-किसी भी v3.8.x रिलीज़ को शिप करने से पहले, इन अतिरिक्त मदों को सत्यापित करें:
+किसी भी v3.8.x रिलीज़ को शिपिंग करने से पहले, इन अतिरिक्त वस्तुओं को सत्यापित करें:
 
-- [ ] `omniroute --tray` macOS पर बूट होता है (systray2 को `~/.omniroute/runtime/` में इंस्टॉल किया गया है)
-- [ ] `omniroute --tray` Linux पर बूट होता है (DISPLAY आवश्यक है; सेट न होने पर सुचारु त्रुटि)
-- [ ] `omniroute --tray` Windows पर बूट होता है (PowerShell NotifyIcon, कोई अतिरिक्त बाइनरी नहीं)
-- [ ] `omniroute config tray enable` ऑटोस्टार्ट प्रविष्टि बनाता है; अक्षम करने पर उसे हटा देता है
-- [ ] `npm install -g omniroute@<this-version>` घातक निकास के बिना postinstall चलाता है
-- [ ] अपडेट पथ वैकल्पिक निर्भरताएँ बनाए रखता है: `omniroute update --apply` और ऑटो-अपडेटर
-      `npm install -g … --include=optional` चलाते हैं, ताकि `optionalDependencies` (better-sqlite3,
-      keytar, tls-client, और llmlingua SLM स्टैक: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) अपडेट के बाद भी बने रहें। अल्ट्रा `modelPath` SLM टियर को tinybert
-      मॉडल की भी आवश्यकता होती है, जो पहली बार उपयोग करने पर `${DATA_DIR}/models/llmlingua` में स्वतः डाउनलोड होता है। Postinstall
-      (`scripts/build/colocateOptionals.mjs`) इसके बाद SLM के वैकल्पिक क्लोज़र को
-      `dist/node_modules` में सह-स्थित करता है, ताकि वर्कर केवल एक `@huggingface/transformers` ^4.2.0
-      इंस्टेंस रिज़ॉल्व करे — स्टैंडअलोन ट्रेस केवल transformers को बंडल करता है, डायनेमिक रूप से इंपोर्ट किए गए
-      वैकल्पिक पैकेजों को नहीं; इसलिए इसके बिना वर्कर रूट के transformers के विरुद्ध llmlingua-2 लोड
-      करेगा और SLM टियर बिना सूचना के फ़ेल-ओपन हो जाएगा।
-- [ ] `omniroute status` बिना `.env` के काम करता है (CLI टोकन पथ, केवल लूपबैक)
-- [ ] `curl http://localhost:20128/api/shutdown` से 401 वापस मिलता है (हमेशा-संरक्षित रूट)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` से 401 वापस मिलता है (लूपबैक गार्ड)
-- [ ] पहली बार चलाने पर SQLite रनटाइम `bundled` में रिज़ॉल्व होता है (बंडल की गई बाइनरी प्लेटफ़ॉर्म के लिए मान्य है)
-- [ ] `node_modules/better-sqlite3` हटाए जाने पर SQLite रनटाइम `runtime` पर फ़ॉलबैक करता है
-- [ ] स्मार्ट MCP फ़िल्टर वास्तविक `playwright-mcp browser_snapshot` आउटपुट को संपीड़ित करता है (≥50% कमी)
-- [ ] सभी 10 `skills/omniroute*/SKILL.md` फ़ाइलें रॉ GitHub URL के माध्यम से सार्वजनिक रूप से प्राप्त की जा सकती हैं
-- [ ] नए सेटअप पर ऑनबोर्डिंग विज़ार्ड "यह कैसे काम करता है" टियर टूर चरण दिखाता है
-- [ ] होम डैशबोर्ड का टियर कवरेज विजेट कॉन्फ़िगर की गई/सक्रिय संख्याएँ दिखाता है
+- [ ] `omniroute --tray` macOS पर बूट होता है (systray2 `~/.omniroute/runtime/` में स्थापित होता है)
+- [ ] `omniroute --tray` Linux पर बूट होता है ( DISPLAY की आवश्यकता है; सेट नहीं होने पर ग्रेसफुल त्रुटि)
+- [ ] `omniroute --tray` Windows पर बूट करता है (PowerShell NotifyIcon, कोई अतिरिक्त बायनेरिज़ नहीं)
+- [ ] `omniroute config tray enable` ऑटोस्टार्ट प्रविष्टि बनाता है; अक्षम इसे हटा देता है
+- [ ] `npm install -g omniroute@<this-version>` घातक निकास के बिना पोस्टइंस्टॉल चलाता है
+- [ ] अपडेट पथ वैकल्पिक डिप्स रखता है: `omniroute update --apply` और ऑटो-अपडेटर `npm install -g … --include=optional` चलाता है ताकि `optionalDependencies` (better-sqlite3, keytar, और llmlingua SLM स्टैक: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) अपडेट से बच सके। अल्ट्रा `modelPath` SLM टियर को टिनिबर्ट मॉडल की भी आवश्यकता होती है, जो पहले उपयोग पर `${DATA_DIR}/models/llmlingua` में स्वतः डाउनलोड हो जाता है। पोस्टइंस्टॉल (`scripts/build/colocateOptionals.mjs`) फिर SLM वैकल्पिक क्लोजर को `dist/node_modules` में सह-पता लगाता है ताकि कार्यकर्ता एक SINGLE `@huggingface/transformers` ^4.3.2 उदाहरण — को हल कर सके, स्टैंडअलोन ट्रेस केवल ट्रांसफार्मर बंडल करता है, गतिशील रूप से आयातित वैकल्पिक नहीं, इसलिए इसके बिना कार्यकर्ता रूट के ट्रांसफार्मर के खिलाफ llmlingua-2 लोड करेगा और SLM टियर चुपचाप विफल हो जाएगा।
+- [ ] `omniroute status` बिना `.env` काम करता है (CLI टोकन पथ, केवल लूपबैक)
+- [ ] `curl http://localhost:20128/api/shutdown` रिटर्न 401 (हमेशा संरक्षित मार्ग)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` रिटर्न 401 (लूपबैक गार्ड)
+- [ ] SQLite रनटाइम पहले रन पर `bundled` को हल करता है (बंडल बाइनरी प्लेटफ़ॉर्म के लिए मान्य है)
+- [ ] जब `node_modules/better-sqlite3` हटा दिया जाता है तोSQLite रनटाइम वापस `runtime` पर आ जाता है
+- [ ] स्मार्ट MCP फ़िल्टर वास्तविक `playwright-mcp browser_snapshot` आउटपुट को संपीड़ित करता है (≥ 50% कमी)
+- [ ] सभी 10 `skills/omniroute*/SKILL.md` फ़ाइलें कच्चे GitHub URL के माध्यम से सार्वजनिक रूप से प्राप्त करने योग्य हैं
+- [ ] ऑनबोर्डिंग विज़ार्ड ताज़ा सेटअप पर "यह कैसे काम करता है" स्तरीय टूर चरण दिखाता है
+- [ ] होम डैशबोर्ड टियर कवरेज विजेट configured/active गिनती दिखाता है
 
 ---
 

@@ -204,7 +204,7 @@ src/app/api/services/
 
 ផ្ទាំងគ្រប់គ្រងដែលត្រូវគ្នា UI: `src/app/(dashboard)/dashboard/providers/services/` — two-tab page (CLIProxyAPI + 9Router)។ ប្រូកស៊ីបញ្ច្រាសសម្រាប់ 9Router ដែលបានបង្កប់ UI: `src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts`
 
-មុជទឹកជ្រៅ: `docs/frameworks/EMBEDDED-SERVICES.md`
+មុជទឹកជ្រៅ : `docs/frameworks/EMBEDDED-SERVICES.md`
 
 #### 3.1.3 `src/app/api/v1/` — សាធារណៈដែល API ជាមួយ OpenAI
 
@@ -253,7 +253,7 @@ Route → CORS preflight → Zod body validation → optional auth
 
 | ម៉ូឌុល               | គោលបំណង                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `a2a/`            | ម៉ាស៊ីនមេពិធីការ A2A ៖ `taskManager.ts`, `streaming.ts`, `taskExecution.ts`, `routingLogger.ts`, `skills/` (6 ជំនាញ៖ ការវិភាគតម្លៃ របាយការណ៍សុខភាព ការរកឃើញអ្នកផ្តល់សេវា ការគ្រប់គ្រងកូតា ផ្លូវឆ្លាតវៃ បញ្ជីសមត្ថភាព)                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `a2a/`            | ម៉ាស៊ីនមេពិធីការ A2A ៖ `taskManager.ts`, `streaming.ts`, `taskExecution.ts`, `routingLogger.ts`, `skills/` (ជំនាញ 6៖ ការវិភាគតម្លៃ របាយការណ៍សុខភាព ការរកឃើញអ្នកផ្តល់សេវា ការគ្រប់គ្រងកូតា ផ្លូវឆ្លាតវៃ បញ្ជីសមត្ថភាព)                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `acp/`            | Agent-Control-Protocol៖ `index.ts`, `manager.ts`, `registry.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `api/`            | ជំនួយ API ខាងក្នុង៖ `requireManagementAuth.ts`, `requireCliToolsAuth.ts`, `errorResponse.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `auth/`           | `managementPassword.ts` (កំណត់ពាក្យសម្ងាត់ឡើងវិញ / hashing)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -318,9 +318,9 @@ Route → CORS preflight → Zod body validation → optional auth
 
 `migrations/` ផ្ទុកឯកសារ `.sql` កំណែ 281 ( idempotent ប្រតិបត្តិការ) ហើយត្រូវបានប្រតិបត្តិដោយ `migrationRunner.ts` នៅពេលចាប់ផ្ដើម។
 
-តារាងដែលបានបង្កើតនៅទូទាំងការធ្វើចំណាកស្រុក (សរុប 123)៖
+តារាងមួយចំនួនដែលការធ្វើចំណាកស្រុកបង្កើត៖
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots` `request_detail_logs` `reasoning_cache`, `registered_keys`, `semantic_cache`, `session_account_affinity`, `skill_executions` `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history` `key_value` `webhooks` `mcp_tool_audit` FTS5 `version_manager` ការស្វែងរកអង្គចងចាំ) `routing_decisions`
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments` `usage_history` `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `session_account_affinity`, `skill_executions`, `skills` `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `version_manager` `semantic_cache` `mcp_tool_audit` `memories` តារាង FTS5 `webhooks` ការស្វែងរកអង្គចងចាំ) `routing_decisions`
 
 ### 3.3 `src/domain/` — ស្រទាប់ដែន
 
@@ -337,7 +337,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | `tagRouter.ts`                             | ការកំណត់ផ្លូវដែលមានមូលដ្ឋានលើស្លាក           |
 | `comboResolver.ts`                         | កិច្ចសន្យាជ្រើសរើសបន្សំដែលបានបម្រុងទុក         |
 | `connectionModelRules.ts`                  | តម្រងគំរូតាមការតភ្ជាប់                     |
-| `modelAvailability.ts`                     | ការត្រួតពិនិត្យភាពអាចរកបាននៃម៉ូដែល           |
+| `modelAvailability.ts`                     | ពិនិត្យភាពអាចរកបាននៃម៉ូដែល                 |
 | `degradation.ts`                           | ការផ្លាស់ប្តូររបៀបខូច                      |
 | `providerExpiration.ts`                    | ការរកឃើញ account/key ផុតកំណត់            |
 | `quotaCache.ts`                            | ការសម្រេចចិត្តក្នុងឃ្លាំងសម្ងាត់               |
@@ -421,13 +421,13 @@ open-sse/
 
 170 ម៉ូឌុលប្រតិបត្តិកម្រិតកំពូល (`*.ts` ដក `base.ts`, `index.ts` និងការធ្វើតេស្ត — វិធានការ `npm run check:docs-counts` រាប់) ។ រាល់ថ្នាក់ប្រតិបត្តិករពង្រីក `BaseExecutor` (`base.ts`) ដោយផ្ទាល់ ឬតាមរយៈ `DefaultExecutor` ឬប្រតិបត្តិករផ្សេងទៀត; ម៉ូឌុលដែលនៅសេសសល់គឺជាអ្នកជំនួយពីអ្នកផ្តល់សេវា (គ្រោងការណ៍ឧបករណ៍, អាដាប់ទ័រ fetch/TTS, ឧបករណ៍ដោះស្រាយ quirk) ។ អ្នកប្រតិបត្តិរួមមានៈ
 
-`antigravity`, `azure-openai`, `blackbox-web`, `cliproxyapi`, `chatgpt-web-codex`, `cloudflare-ai`, `codex`, `commandCode`, `cursor`, `default`, `devin-cli`, `muse-spark-web`, `nlpcloud`, `opencode`, `perplexity-web`, `petals`, `pollinations`, `qoder`, `vertex`, `claudeIdentity.ts` (ជំនួយ `devin-desktop` `index.ts` ) ។
+`antigravity`, `azure-openai`, `blackbox-web`, `cliproxyapi`, `chatgpt-web-codex`, `cloudflare-ai`, `codex`, `commandCode`, `cursor`, `default`, `devin-cli`, `muse-spark-web`, `nlpcloud`, `opencode`, `perplexity-web`, `petals`, `pollinations`, `qoder`, `vertex`, `claudeIdentity.ts` () និងចែករំលែក `devin-desktop` `index.ts`
 
 > ចំណាំ៖ អ្នកផ្តល់សេវាដែលមិនបានរាយបញ្ជីនៅទីនេះត្រូវបានបម្រើដោយ `default.ts` ដោយប្រើកម្មវិធីប្រតិបត្តិដែលត្រូវគ្នានឹង OpenAI ទូទៅ។ កាតាឡុកអ្នកផ្តល់សេវាពេញលេញ (អ្នកផ្តល់សេវា 541) រស់នៅក្នុង `src/shared/constants/providers.ts`។
 
 ### 4.3 `open-sse/translator/`
 
-ការបកប្រែជាមជ្ឈមណ្ឌល និងនិយាយ (OpenAI គឺជាមជ្ឈមណ្ឌល) ។
+ការបកប្រែជាមជ្ឈមណ្ឌលនិងនិយាយ (OpenAI គឺជាមជ្ឈមណ្ឌល) ។
 
 - **9 ស្នើសុំអ្នកបកប្រែ** (`translator/request/`): `antigravity-to-openai`, `claude-to-gemini`, `claude-to-openai`, `gemini-to-openai`, `openai-responses`, `openai-to-claude`, `openai-to-cursor`, `openai-to-gemini`, `openai-to-kiro`។
 - **9 អ្នកបកប្រែឆ្លើយតប** (`translator/response/`): `claude-to-openai`, `cursor-to-openai`, `gemini-to-claude`, `gemini-to-openai`, `kiro-to-openai`, `openai-responses`, `openai-to-antigravity`, `openai-to-claude`។
@@ -443,21 +443,21 @@ open-sse/
 
 គំនួសពណ៌ (បញ្ជីពេញលេញនៅក្រោម `open-sse/services/`):
 
-| កង្វល់            | ឯកសារ                                                                                                                                                                                                                                                    |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ការកំណត់ផ្លូវរួម     | `combo.ts` (យុទ្ធសាស្រ្ត 22), `comboConfig.ts`, `comboMetrics.ts`, `comboManifestMetrics.ts`, `comboAgentMiddleware.ts`                                                                                                                                      |
-| ម៉ាស៊ីនបន្សំស្វ័យប្រវត្តិ | `autoCombo/` — `engine.ts`, `scoring.ts`, `taskFitness.ts`, `virtualFactory.ts`, `modePacks.ts`, `autoPrefix.ts`, `persistence.ts`, `providerDiversity.ts`, `providerRegistryAccessor.ts`, `routerStrategy.ts`, `selfHealing.ts`, `index.ts`             |
-| ភាពធន់           | `accountFallback.ts` ( cooldown + lockout), `errorClassifier.ts`, `requestRejectedStreak.ts`, `emergencyFallback.ts`, `rateLimitManager.ts`, `rateLimitSemaphore.ts`, `accountSemaphore.ts`, `accountSelector.ts`                                        |
-| កូតា             | `quotaMonitor.ts`, `quotaPreflight.ts`, `bailianQuotaFetcher.ts`, `codexQuotaFetcher.ts`, `deepseekQuotaFetcher.ts`, `openrouterQuotaFetcher.ts`, `openrouterFreeWindow.ts`, `llmgatewayQuotaFetcher.ts`, `crofUsageFetcher.ts`, `antigravityCredits.ts` |
-| ឃ្លាំងសម្ងាត់       | `reasoningCache.ts`, `searchCache.ts`, `signatureCache.ts`, `requestDedup.ts`                                                                                                                                                                            |
-| កំណត់ផ្លូវឆ្លាតវៃ    | `intentClassifier.ts`, `taskAwareRouter.ts`, `backgroundTaskDetector.ts`, `volumeDetector.ts`, `wildcardRouter.ts`, `workflowFSM.ts`, `specificityDetector.ts`, `specificityRules.ts`, `specificityTypes.ts`                                             |
-| ការគ្រប់គ្រងគំរូ     | `modelCapabilities.ts`, `modelDeprecation.ts`, `modelFamilyFallback.ts`, `modelStrip.ts`, `model.ts`, `provider.ts`, `providerRequestDefaults.ts`, `providerCostData.ts`, `payloadRules.ts`                                                              |
-| ការបង្ហាប់        | `compression/` — ខ្សែភ្លើងម៉ាស៊ីនបង្ហាប់ពេញលេញ                                                                                                                                                                                                                  |
-| វគ្គ Token +     | `tokenRefresh.ts`, `sessionManager.ts`, `apiKeyRotator.ts`, `contextManager.ts`, `contextHandoff.ts`, `systemPrompt.ts`, `roleNormalizer.ts`, `responsesInputSanitizer.ts`, `toolSchemaSanitizer.ts`, `toolLimitDetector.ts`, `thinkingBudget.ts`        |
-| ថ្នាក់ / បង្ហាញ    | `tierResolver.ts`, `tierConfig.ts`, `tierDefaults.json`, `tierTypes.ts`, `manifestAdapter.ts`                                                                                                                                                            |
-| IP / បណ្តាញ      | `ipFilter.ts`, `webSearchFallback.ts`                                                                                                                                                                                                                    |
-| បាច់             | `batchProcessor.ts`                                                                                                                                                                                                                                      |
-| ការប្រើប្រាស់      | `usage.ts`                                                                                                                                                                                                                                               |
+| កង្វល់            | ឯកសារ                                                                                                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ការកំណត់ផ្លូវរួម     | `combo.ts` (យុទ្ធសាស្រ្ត 22), `comboConfig.ts`, `comboMetrics.ts`, `comboManifestMetrics.ts`, `comboAgentMiddleware.ts`                                                                                                                               |
+| ម៉ាស៊ីនបន្សំស្វ័យប្រវត្តិ | `autoCombo/` — `engine.ts`, `scoring.ts`, `taskFitness.ts`, `virtualFactory.ts`, `modePacks.ts`, `autoPrefix.ts`, `persistence.ts`, `providerDiversity.ts`, `providerRegistryAccessor.ts`, `routerStrategy.ts`, `selfHealing.ts`, `index.ts`      |
+| ភាពធន់           | `accountFallback.ts` ( cooldown + lockout), `errorClassifier.ts`, `requestRejectedStreak.ts`, `emergencyFallback.ts`, `rateLimitManager.ts`, `rateLimitSemaphore.ts`, `accountSemaphore.ts`, `accountSelector.ts`                                 |
+| កូតា             | `quotaMonitor.ts`, `quotaPreflight.ts`, `bailianQuotaFetcher.ts`, `codexQuotaFetcher.ts`, `deepseekQuotaFetcher.ts`, `openrouterQuotaFetcher.ts`, `openrouterFreeWindow.ts`, `llmgatewayQuotaFetcher.ts`, `antigravityCredits.ts`                 |
+| ឃ្លាំងសម្ងាត់       | `reasoningCache.ts`, `searchCache.ts`, `signatureCache.ts`, `requestDedup.ts`                                                                                                                                                                     |
+| កំណត់ផ្លូវឆ្លាតវៃ    | `intentClassifier.ts`, `taskAwareRouter.ts`, `backgroundTaskDetector.ts`, `volumeDetector.ts`, `wildcardRouter.ts`, `workflowFSM.ts`, `specificityDetector.ts`, `specificityRules.ts`, `specificityTypes.ts`                                      |
+| ការគ្រប់គ្រងគំរូ     | `modelCapabilities.ts`, `modelDeprecation.ts`, `modelFamilyFallback.ts`, `modelStrip.ts`, `model.ts`, `provider.ts`, `providerRequestDefaults.ts`, `providerCostData.ts`, `payloadRules.ts`                                                       |
+| ការបង្ហាប់        | `compression/` — ខ្សែភ្លើងម៉ាស៊ីនបង្ហាប់ពេញលេញ                                                                                                                                                                                                           |
+| វគ្គ Token +     | `tokenRefresh.ts`, `sessionManager.ts`, `apiKeyRotator.ts`, `contextManager.ts`, `contextHandoff.ts`, `systemPrompt.ts`, `roleNormalizer.ts`, `responsesInputSanitizer.ts`, `toolSchemaSanitizer.ts`, `toolLimitDetector.ts`, `thinkingBudget.ts` |
+| ថ្នាក់ / បង្ហាញ    | `tierResolver.ts`, `tierConfig.ts`, `tierDefaults.json`, `tierTypes.ts`, `manifestAdapter.ts`                                                                                                                                                     |
+| IP / បណ្តាញ      | `ipFilter.ts`, `webSearchFallback.ts`                                                                                                                                                                                                             |
+| បាច់             | `batchProcessor.ts`                                                                                                                                                                                                                               |
+| ការប្រើប្រាស់      | `usage.ts`                                                                                                                                                                                                                                        |
 
 ### 4.6 `open-sse/mcp-server/`
 
@@ -474,7 +474,7 @@ open-sse/
 
 ### 4.8 `open-sse/utils/`
 
-ការស្ទ្រីមបឋមនិងអ្នកផ្តល់ជំនួយ៖ `stream.ts`, `streamHandler.ts`, `streamHelpers.ts`, `streamPayloadCollector.ts`, `streamReadiness.ts`, `sseHeartbeat.ts`, `proxyFetch.ts`, `proxyDispatcher.ts`, `tlsClient.ts`, `networkProxy.ts`, `awsSigV4.ts` `ollamaTransform.ts` `cacheControlPolicy.ts`, `cursorAgentProtobuf.ts` `logger.ts` `cursorVersionDetector.ts`, `comfyuiClient.ts`, `kieTask.ts`, `bypassHandler.ts`, `aiSdkCompat.ts`, `thinkTagParser.ts`, `urlSanitize.ts`, `usageTracking.ts` `requestLogger.ts` `progressTracker.ts`, `error.ts`, `sleep.ts` `cors.ts`
+ការស្ទ្រីមបុព្វបទ និងអ្នកផ្តល់ជំនួយ៖ `stream.ts`, `streamHandler.ts`, `streamHelpers.ts`, `streamPayloadCollector.ts`, `streamReadiness.ts`, `sseHeartbeat.ts`, `proxyFetch.ts`, `proxyDispatcher.ts`, `tlsClient.ts`, `networkProxy.ts`, `awsSigV4.ts` `ollamaTransform.ts` `cacheControlPolicy.ts`, `cursorAgentProtobuf.ts` `logger.ts` `cursorVersionDetector.ts`, `comfyuiClient.ts`, `kieTask.ts`, `bypassHandler.ts`, `aiSdkCompat.ts`, `thinkTagParser.ts`, `urlSanitize.ts`, `usageTracking.ts` `requestLogger.ts` `progressTracker.ts`, `error.ts`, `sleep.ts` `cors.ts`
 
 ---
 
@@ -532,28 +532,28 @@ Binary ចំនួនពីរត្រូវបានបង្ហាញនៅ�
 
 ## 7. `tests/`
 
-| ថត                                                   | ប្រភេទ                                                                                              |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | ការធ្វើតេស្ត Unit តាមរយៈកម្មវិធីដំណើរការតេស្តដើមរបស់ Node (1821 ឯកសារ រួមទាំងថតរង `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | ការធ្វើតេស្តឆ្លងម៉ូឌុល + ស្ថានភាព DB                                                                      |
-| `tests/e2e/`                                         | ការធ្វើតេស្ត UI ដោយ Playwright                                                                       |
-| `tests/e2e/protocol-clients.test.ts`                 | ការធ្វើតេស្ត e2e សម្រាប់ពិធីការ MCP/A2A                                                                  |
-| `tests/translator/`                                  | ការធ្វើតេស្តជាក់លាក់សម្រាប់កម្មវិធីបកប្រែ                                                                    |
-| `tests/security/`                                    | ការធ្វើតេស្តបញ្ហាថយក្រោយផ្នែកសុវត្ថិភាព                                                                    |
-| `tests/load/`                                        | ការធ្វើតេស្តបន្ទុក / សម្ពាធ                                                                             |
-| `tests/golden-set/`                                  | លទ្ធផលយោងសម្រាប់បញ្ហាថយក្រោយរបស់កម្មវិធីបកប្រែ                                                               |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | ការគាំទ្រ                                                                                            |
+| ថតឯកសារ                                              | ប្រភេទ                                                                                          |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | ការធ្វើតេស្តឯកតាតាមរយៈកម្មវិធីរត់សាកល្បងដើមរបស់ Node (ឯកសារ 1821 បូក `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | ការធ្វើតេស្តឆ្លងកាត់ម៉ូឌុល + DB-state                                                                 |
+| `tests/e2e/`                                         | ការធ្វើតេស្ត Playwright UI                                                                       |
+| `tests/e2e/protocol-clients.test.ts`                 | ពិធីការ MCP/A2A e2e                                                                              |
+| `tests/translator/`                                  | ការធ្វើតេស្តជាក់លាក់របស់អ្នកបកប្រែ                                                                    |
+| `tests/security/`                                    | ការតំរែតំរង់សន្តិសុខ                                                                                 |
+| `tests/load/`                                        | ផ្ទុក / ការធ្វើតេស្តភាពតានតឹង                                                                       |
+| `tests/golden-set/`                                  | លទ្ធផលយោងសម្រាប់ការតំរែតំរង់អ្នកបកប្រែ                                                                 |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | គាំទ្រ                                                                                           |
 
-Command ដែលប្រើជាទូទៅ៖
+ពាក្យបញ្ជាទូទៅ៖
 
-| Command                                                  | អ្វីដែលវាដំណើរការ                                                             |
-| -------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | រាល់ `tests/unit/*.test.ts` តាមរយៈកម្មវិធីដំណើរការតេស្តរបស់ Node (concurrency 10) |
-| `npm run test:vitest`                                    | សំណុំតេស្ត Vitest (MCP, autoCombo, cache)                                      |
-| `npm run test:e2e`                                       | សំណុំតេស្ត UI របស់ Playwright                                                   |
-| `npm run test:protocols:e2e`                             | ការធ្វើតេស្ត e2e សម្រាប់ពិធីការ MCP + A2A                                        |
-| `npm run test:coverage`                                  | កម្រិត Coverage (≥60% នៃ lines/statements/functions/branches)                |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | ដំណើរការឯកសារតែមួយ                                                           |
+| បញ្ជា                                                                                                                                          | អ្វីដែលវាដំណើរការ                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | `tests/unit/*.test.ts` ទាំងអស់តាមរយៈ Node test runner (concurrency 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest suite (MCP, autoCombo, cache)                                 |
+| `npm run test:e2e`                                                                                                                            | Playwright UI                                                        |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A ពិធីការ e2e                                                  |
+| `npm run test:coverage`                                                                                                                       | ច្រកទ្វារគ្របដណ្តប់ (≥ 60% lines/statements/functions/branches)           |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | ដំណើរការឯកសារតែមួយ                                                     |
 
 ---
 

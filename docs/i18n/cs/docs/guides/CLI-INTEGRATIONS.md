@@ -10,13 +10,12 @@ OmniRoute dodává rodinu příkazů `setup-*`, které konfigurují kódování 
 
 Katalog a automatizační příkazy pokrývají různé sady nástrojů:
 
-| Povrch                         | Počítat          | Co to znamená                                                                                                                           |
-| ------------------------------ | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Katalog nářadí                 | 39               | Dokumentované kódovací nástroje a agenti, včetně manuálních a IDE integrací                                                             |
-| `omniroute setup-omp`          | Oh My Pi (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`, klíč přes env-var NAME) + volitelné `modelRoles` sloučit do `~/.omp/agent/config.yml` | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | Obě |
-| `omniroute run <target>`       | 8                | Spusťte adaptéry, které poskytují cílový koncový bod, pověření a model                                                                  |
-| `omniroute configure <target>` | 12               | Interaktivní konfigurační receptury podporované příkazy `setup-*`                                                                       |
-| příkazy `setup-*`              | 16               | Registrované příkazy nastavení, včetně nastavení editoru guided/manual                                                                  |
+| Povrch                         | Počítat | Co to znamená                                                               |
+| ------------------------------ | ------- | --------------------------------------------------------------------------- |
+| Katalog nářadí                 | 39      | Dokumentované kódovací nástroje a agenti, včetně manuálních a IDE integrací |
+| `omniroute run <target>`       | 8       | Spusťte adaptéry, které poskytují cílový koncový bod, pověření a model      |
+| `omniroute configure <target>` | 12      | Interaktivní konfigurační receptury podporované příkazy `setup-*`           |
+| příkazy `setup-*`              | 16      | Registrované příkazy nastavení, včetně nastavení editoru guided/manual      |
 
 Počty odrážejí [manifest nástroje](../../config/cli-tools-manifest.json) a [registr příkazů](../../bin/cli/commands/registry.mjs) 2026-11-17. Položka katalogu neznamená spouštěcí adaptér. Úplný inventář naleznete [v katalogu nástrojů CLI](../reference/CLI-TOOLS.md).
 
@@ -65,8 +64,9 @@ Každý příkaz ctí** aktivní kontext** (nastaveno pomocí `omniroute connect
 | `omniroute setup-aider`    | Aider                            | `~/.aider.conf.yml` (`openai-api-base` + `model: openai/<id>`) + tiskne env recept                                                                                | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | Obě                    |
 | `omniroute setup-qwen`     | Qwen kód                         | `~/.qwen/settings.json` — V4 `modelProviders.openai` pole + `OMNIROUTE_API_KEY` v `~/.qwen/.env`                                                                  | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path` `--env-path`                                                 | Obě                    |
 | `omniroute setup-gemini`   | Gemini CLI (nativní Gemini API)  | výběr a model ověření `~/.gemini/settings.json` — ; klíč `~/.gemini/.env` —, kořen serveru a prostředí Gemini                                                     | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | Obě                    |
-| `omniroute setup-5dive`    | 5div (agentská flotila)          | Nic pod `$HOME` — nepíše 5dive** autentizační profil** (`/var/lib/5dive/auth-profiles/<name>/`) přes `5dive agent auth set`; root-only, běží na hostiteli flotily | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | Obě                    |
+| `omniroute setup-5dive`    | 5 ponorů (agentská flotila)      | Nic pod `$HOME` — nepíše 5dive** autentizační profil** (`/var/lib/5dive/auth-profiles/<name>/`) přes `5dive agent auth set`; root-only, běží na hostiteli flotily | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | Obě                    |
 | `omniroute setup-whycodes` | WhyCodes                         | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); cesta je `$WHYCODES_HOME/config.toml` nebo `~/.whycodes/config.toml`                        | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | Obě                    |
+| `omniroute setup-omp`      | Oh My Pi (`omp`)                 | `~/.omp/agent/models.yml` (`providers.omniroute`, klíč přes env-var NAME) + volitelné `modelRoles` sloučit do `~/.omp/agent/config.yml`                           | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | Obě                    |
 | `omniroute run <target>`   | Spuštění runtime (obecné)        | Nic — spawnuje `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` se správným env a args; Qwen a Gemini používají dočasný izolovaný domov     | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | Obě                    |
 | `omniroute launch`         | Claude kód                       | Nic — nevyvolá `claude` s injekcí `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN`                                                                                     | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | Obě                    |
 | `omniroute launch <tool>`  | Jakýkoli spustitelný nástroj     | Nic ve vaší vlastní konfiguraci: konfigurace pro spuštění v soukromém dočasném adresáři, token relace                                                             | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | Obě                    |
@@ -78,7 +78,7 @@ Poznámky k příznakům (ověřeno ve zdroji příkazu):
 - `--only <patterns>` — podřetězce oddělené čárkou; ponechte pouze model IDs který odpovídá (např. `--only glm,kimi`). Dostupné na `setup-codex`, `setup-claude`, `setup-opencode`, `setup-continue`, `setup-cursor`, `setup-crush`, `setup-zed`.
 - `--dry-run` — vytiskne přesně to, co by bylo zapsáno, aniž byste se dotkli souborového systému. Dostupné u každého příkazu `setup-*`** kromě** `setup-cursor` (který nikdy nezapisuje soubor).
 - `--model <id>` — vyžadováno (nebo vybráno interaktivně) pro nástroje, které nemají žádné automatické zjišťování modelu: Cline, Kilo, Roo, Goose, Qwen, Gemini, Aider, 5dive, WhyCodes. Tyto nástroje také přijímají `--yes` pro neinteraktivní běhy (které pak vyžadují `--model`). `setup-opencode` bere `--model` k nastavení výchozího modelu nejvyšší úrovně. `setup-omp` má automatické zjišťování modelu, takže není vyžadován žádný příznak: `--model` připne roli `default` a `--role <name>=<id[:thinking]>` (opakovatelné nebo `--roles-all`) sloučí piny pro jednotlivé role do `modelRoles`; hodnoty `@alias` jsou uvedeny v psaném YAML.
-- `--model <id>` na `omniroute run` se řídí kabeláží manifestu podle cíle (`bin/cli/cli-manifest.mjs`):** pomocník** přijímá `--model openai/<id>` a** opencode** a** omp** přijímat `--model omniroute/<id>` (předpona je přidána pouze tehdy, když ji id ještě nenese);** qwen** a** Blíženci** přijímat id doslovně;** claude** dostane to přes `ANTHROPIC_MODEL`,** husa** přes `GOOSE_MODEL`,** proč kódy** přes `-P omniroute -m <id>` a** kodex** přes `-c model_providers.omniroute.*` args.**Qwen je jediný cíl běhu, který pevně vyžaduje `--model`** — `omniroute run qwen` bez něj ukončí `2` s explicitní chybou.
+- `--model <id>` na `omniroute run` se řídí kabeláží pro jednotlivé cíle manifestu (`bin/cli/cli-manifest.mjs`):** pomocník** přijímá `--model openai/<id>` a** opencode** a** omp** přijímat `--model omniroute/<id>` (předpona je přidána pouze tehdy, když ji id ještě nenese);** qwen** a** Blíženci** přijímat id doslovně;** claude** dostane to přes `ANTHROPIC_MODEL`,** husa** přes `GOOSE_MODEL`,** proč kódy** přes `-P omniroute -m <id>` a** kodex** přes `-c model_providers.omniroute.*` args.**Qwen je jediný cíl běhu, který pevně vyžaduje `--model`** — `omniroute run qwen` bez něj ukončí `2` s explicitní chybou.
 - `--port <port>` — místní port OmniRoute (výchozí `20128`, ignorováno, když je nastaveno `--remote` ). Přítomen na všech `setup-*` a obou launcherech.
 - `omniroute run` výstupní kódy: vlastní výstupní kód podřízeného CLI je šířen doslovně; `2` = neplatné argumenty (nepodporovaný cíl, chybějící povinné `--model`, ochrana kontejneru); `127` = cílový binární soubor není v `PATH`; `130`/`143`/`129`, když je spuštění ukončeno příkazem `SIGINT`/`SIGTERM`/`SIGHUP`; `1` = selhání spuštění jiného běhového prostředí.
 - Dva spouštěče (`launch`, `launch-codex`) přijímají `--profile <name>` pro výběr profilu zapsaného `setup-claude` / `setup-codex` plus argy pass-through pro základní binární `claude` / `codex`.
@@ -95,7 +95,7 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` aktuálně deleguje na testované receptury pro `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` a `omp`. Položky katalogu pouze IDE, MITM a pouze průvodce zůstávají explicitními toky `setup-*`/manual a nejsou prezentovány jako spouštěcí cíle.
+`configure` aktuálně deleguje na testované receptury pro `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` a `omp`. Položky katalogu pouze IDE, MITM a pouze průvodce zůstávají explicitními toky `setup-*` /manual a nejsou prezentovány jako spouštěcí cíle.
 
 > `setup-opencode` je** lehký kompatibilní s openai** integrace OpenCode. K dispozici je také bohatší integrace pluginu — `omniroute setup opencode` —, který nainstaluje `@omniroute/opencode-plugin`. Jsou to různé příkazy; výše uvedená tabulka dokumenty `setup-opencode`.
 >
@@ -112,7 +112,7 @@ OpenCode 2.x (kontrolováno v 2.4.5) čte volitelný blok `compatibility` na ka�
 | `reasoningField: "reasoning_content"` | Modely myšlení, které potřebují své uvažování poslat zpět, jako je DeepSeek, Kimi | OpenCode odešle pole zdůvodnění v každé dřívější zprávě asistenta. Tím se také zapne `requireReasoning`, které OpenCode již zapíná pro ID modelů DeepSeek. OmniRoute ponechává `reasoning_content` na dřívějších zavoláních pro poskytovatele, kteří to potřebují.                                                                                                     |
 | `supportsPromptCacheKey: true`        | Modely, jejichž upstream přijímá `prompt_cache_key`                               | OpenCode pak odešle stabilní `prompt_cache_key`. OmniRoute uchovává klíč, který klient odeslal, místo toho, aby si vytvářel svůj vlastní, používá jej jako afinitní klíč, když combo objednává cíle pro přístupy do mezipaměti, a uchovává jej v těle formátu OpenAI. Zahodí klíč pro NVIDIA NIM. Nechte jej nenastavený, když proti proudu odmítne neznámá pole těla. |
 
-`cacheFormat` nemá žádný vliv na modely Claude obsluhované OmniRoute ve výchozím režimu. OmniRoute umísťuje své vlastní zarážky mezipaměti na požadavky Claude a odstraňuje značky `cache_control`, které OpenCode přidává, protože uchovává klientské značky pouze pro kód Claude (a pro explicitní značky na cílech DigitalOcean ). Nastavení `Always Preserve Client Cache` se změní u poskytovatelů, kteří přijímají značky ve formátu OpenAI.
+`cacheFormat` nemá žádný vliv na modely Claude obsluhované OmniRoute ve výchozím režimu. OmniRoute umísťuje své vlastní zarážky mezipaměti na požadavky Claude a odstraňuje značky `cache_control`, které OpenCode přidává, protože na cílech ve formátu Claude ponechává klientské značky pouze pro kód Claude (a pro explicitní značky na cílech DigitalOcean ). Cíle, které přijímají značky ve formátu OpenAI, jako jsou modely Bedrock a OpenRouter `anthropic/*`, uchovávají značky každého klienta.
 
 ```json
 {
@@ -196,34 +196,32 @@ omniroute run claude -- --print-system-prompt "review this diff"
 
 ## Vzdálené použití
 
-Nasměrujte libovolný příkaz pro nastavení na vzdálený OmniRoute pomocí `--remote` + `--api-key`.
-Katalog se načte ze vzdáleného serveru a konfigurace se zapíše na váš lokální počítač.
+Nasměrujte jakýkoli příkaz k nastavení na vzdálené OmniRoute pomocí `--remote` + `--api-key`. Katalog je načten z dálkového ovladače; konfigurace je napsána na vašem místním počítači.
 
 ```bash
-# OpenCode proti vzdálenému VPS, zachovat pouze modely glm/kimi
-omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key oma_live_xxx \
+# OpenCode against a remote VPS, keep only glm/kimi models
+omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key sk-xxx \
   --only glm,kimi
-opencode -m omniroute/glm/glm-5.2 "..."   # nejprve exportovat OMNIROUTE_API_KEY
+opencode -m omniroute/glm/glm-5.2 "..."   # export OMNIROUTE_API_KEY first
 
-# Profily Codex ze vzdáleného katalogu
-omniroute setup-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Codex profiles from a remote catalog
+omniroute setup-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Spustit CLI přímo proti vzdálenému serveru
-omniroute launch       --remote http://192.168.0.15:20128 --api-key oma_live_xxx
-omniroute launch-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Launch a CLI straight against the remote
+omniroute launch       --remote http://192.168.0.15:20128 --api-key sk-xxx
+omniroute launch-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 ```
 
-Místo předávání `--remote`/`--api-key` při každém spuštění se jednou přihlaste a nechte
-je automaticky poskytovat prostřednictvím **aktivního kontextu**:
+Místo předávání `--remote`/`--api-key` pokaždé, přihlaste se jednou a nechte** aktivní kontext** dodávat je automaticky:
 
 ```bash
-omniroute connect 192.168.0.15        # vytvoří token s omezeným rozsahem a uloží kontext
-omniroute setup-codex                 # ← nyní používá vzdálený katalog
-omniroute setup-opencode              # ← totéž
-omniroute launch                      # ← Claude Code proti vzdálenému serveru
+omniroute connect 192.168.0.15        # mints a scoped token, stores the context
+omniroute setup-codex                 # ← now uses the remote catalog
+omniroute setup-opencode              # ← same
+omniroute launch                      # ← Claude Code against the remote
 ```
 
-Informace o kontextech, rozsazích a správě tokenů najdete v dokumentu [Vzdálený režim](./REMOTE-MODE.md).
+Kontexty, rozsahy a správu tokenů najdete v tématu [Vzdálený režim](./REMOTE-MODE.md).
 
 ---
 

@@ -41,7 +41,7 @@ Disse rutene skaper underordnede prosesser eller kjører kjøretidskode. Å utse
 | `/api/settings/mitm`                                                                                     | Aktiverer MITM avskjæring (proxy-status på systemnivå)                                                |
 | `/api/issue-agent/`                                                                                      | Utstedelsesagenten — skaper lokal verktøy mot repoen                                                  |
 | `/api/plugins/`, `/api/plugins`                                                                          | Plugins — load/execute via `worker_threads` + `child_process`                                         |
-| `/api/middleware/`                                                                                       | Brukermellomvare — loads/executes operatørkode under prosess                                          |
+| `/api/middleware/`                                                                                       | Brukermellomvare — loads/executes operatørkode i prosess                                              |
 | `/api/system/version`                                                                                    | Automatisk oppdatering (bare POST ; GET/HEAD/OPTIONS unntatt) — skaper `git checkout` + `npm install` |
 | `/api/db-backups/exportAll`                                                                              | Skaper `tar` for eksportarkivet                                                                       |
 | `/api/local/`                                                                                            | 1-klikk lokale lanseringer (Redis i dag) — skaper podman/docker                                       |
@@ -131,6 +131,7 @@ Disse rutene er destruktive eller irreversible. Å tillate dem i en "ikke-passor
 | `/api/providers/health-autopilot/actions` | Utfører utbedringshandlinger for autopiloten               |
 | `/api/settings/obsidian`                  | Mints gjenbrukbare WebDAV creds for enhver hvelvrot        |
 | `/api/relay/tokens`                       | Mints, lister, redigerer og tilbakekaller relé tokens      |
+| `/api/cli/tokens`                         | Oppretter, lister og tilbakekaller CLI -tilgangstokener    |
 | `/api/agent-skills/generate`              | Skriver og beskjærer ferdighetsmapper på verten            |
 | `/api/skills/marketplace/install`         | Installerer en global ferdighet for hver nøkkel            |
 | `/api/skills/skillssh/install`            | Installerer en global ferdighet for hver nøkkel            |
@@ -143,7 +144,7 @@ Disse rutene er destruktive eller irreversible. Å tillate dem i en "ikke-passor
 
 **Svar på brudd:** `401 Authentication required`
 
-`/api/settings/obsidian` dekker `/webdav` barnet sitt: `POST` peker WebDAV -filtjenesten — servert av det tilpassede nodelaget før Next.js, utenfor denne pipelinen — ved en anropsvalgt rot og ekko nypreget grunnleggende legitimasjon, `DELETE` roterer dem, og overordnet `POST` lagrer Obsidian REST API tokenet. GHSA-62vw maskerte bare `GET` -passordet; utstedelsen var fortsatt på fail-open-nivået (GHSA-7pq4-8pvv-rx7r). `enableObsidianVaultSync()` nekter i tillegg et hvelv som er, sitter inne i eller inneholder datakatalogen.
+`/api/settings/obsidian` dekker `/webdav` barnet sitt: `POST` peker WebDAV -filtjenesten — servert av det tilpassede nodelaget før Next.js, utenfor denne pipelinen — ved en anropsvalgt rot og ekko nypreget grunnleggende legitimasjon, `DELETE` roterer dem, og overordnet `POST` lagrer Obsidian REST API tokenet. GHSA-62vw maskerte bare `GET` -passordet avsløre; utstedelsen var fortsatt på fail-open-nivået (GHSA-7pq4-8pvv-rx7r). `enableObsidianVaultSync()` nekter i tillegg et hvelv som er, sitter inne i eller inneholder datakatalogen.
 
 #### Eksport og gjenoppretting av legitimasjon er kun for operatør
 

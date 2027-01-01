@@ -65,7 +65,7 @@ Tetapan semula yang disahkan tidak mengosongkan kuota tempatan OmniRoute bertena
 
 Hantar `persistent_mode: true` (atau `reasoning.effort: "persistent"`) ke `POST /v1/responses` untuk membiarkan giliran berjalan sehingga 24 jam. Pelayan apl mesti menjalankan Codex CLI 0.178.0 atau lebih baharu, dilog masuk dan menyenaraikan `persistent` antara usaha yang disokong model. Jika tidak, permintaan gagal dengan kod ralat `persistent_*` sebelum giliran bermula.
 
-Atas permintaan bukan penstriman, tambah `background: true` untuk mendapatkan kembali id balasan sementara giliran terus berjalan. Gunakan id itu untuk membaca status, membatalkan belokan atau mengemudinya. Lihat [Latar Belakang dan respons berterusan](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Hantar permintaan dengan `stream: true`. Permintaan bukan penstriman dengan `background: true` gagal dengan 502 sementara pusingan terus berjalan dan pusingan larian tidak boleh dibaca, dibatalkan atau dikemudi oleh id lagi. Lihat [Latar Belakang dan respons berterusan](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Senario penggunaan
 

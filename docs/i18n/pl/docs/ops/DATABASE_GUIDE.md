@@ -4,16 +4,16 @@
 
 ---
 
-> **TL;DR**: OmniRoute używa **SQLite z dziennikiem WAL** jako głównego magazynu danych oraz szyfrowania **AES-256-GCM** dla poufnych pól przechowywanych na dysku. Ten przewodnik obejmuje schemat, migracje, tworzenie i przywracanie kopii zapasowych oraz procedury operacyjne.
+> **TL;DR** : OmniRoute używa**SQLite z dziennikiem WAL** jako główny sklep, z**AES-256-GCM** szyfrowanie w stanie spoczynku dla wrażliwych pól. W tym przewodniku opisano schemat, migracje, backup/recovery i operacyjne elementy Runbook.
 
 **Źródła:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 tabel bazowych)
-- `src/lib/db/migrationRunner.ts` — wersjonowane migracje
-- `src/lib/db/migrations/` — 167 wersjonowanych plików SQL
-- `src/lib/db/encryption.ts` — funkcje pomocnicze szyfrowania
-- `src/lib/db/backup.ts` — eksport/import kopii zapasowych
-- `src/lib/db/healthCheck.ts` — diagnostyka stanu
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (tabele podstawowe)
+- `src/lib/db/migrationRunner.ts` migracje wersjonowane —
+- `src/lib/db/migrations/` — wersjonowane pliki SQL
+- `src/lib/db/encryption.ts` — pomocnicy szyfrowania
+- `src/lib/db/backup.ts` — kopia zapasowa export/import
+- `src/lib/db/healthCheck.ts` — diagnostyka stanu zdrowia
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Architektura modułów domenowych
+## Architektura modułu domeny
 
-Baza danych OmniRoute obejmuje **110 modułów TypeScript najwyższego poziomu** w katalogu `src/lib/db/`. Każdy moduł domenowy:
+Kod bazy danych OmniRoute znajduje się w modułach TypeScript najwyższego poziomu w `src/lib/db/`. Każdy moduł domeny:
 
-- Jest właścicielem co najmniej jednej konkretnej tabeli
-- Eksportuje typowane funkcje CRUD
-- Nigdy nie uzyskuje dostępu do tabel innego modułu
-- Używa funkcji `getDbInstance()` z pliku `core.ts`, aby uzyskać dostęp do bazy danych
+- Jest właścicielem co najmniej jednej określonej tabeli
+- Eksportuje wpisane funkcje CRUD
+- Nigdy nie dotyka tabel innego modułu
+- Używa `getDbInstance()` z `core.ts`, aby uzyskać dostęp do DB
 
-### 110 modułów DB najwyższego poziomu
+### Moduły DB najwyższego poziomu
 
-OmniRoute zawiera **110 plików TypeScript najwyższego poziomu** w katalogu `src/lib/db/`. Poniżej przedstawiono przykładowe moduły podstawowe; pełna lista znajduje się w wykazie zawartości katalogu:
+Poniżej znajduje się próbka podstawowych modułów; pełną listę znajdziesz w katalogu `src/lib/db/` :
 
-| Moduł                   | Tabele                                                         | Odpowiedzialność                                                                  |
-| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Rejestrowanie dostawców oraz danych uwierzytelniających OAuth/kluczy API          |
-| `models.ts`             | `key_value` (dane modeli)                                      | Definicje modeli, możliwości, ceny                                                |
-| `combos.ts`             | `combos`                                                       | Konfiguracje routingu kombinacji i ich kolejność                                  |
-| `apiKeys.ts`            | `api_keys`                                                     | Cykl życia kluczy API, zakresy uprawnień, śledzenie limitów                       |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfiguracja systemu i współdzielony magazyn KV                                   |
-| `backup.ts`             | —                                                              | Operacje eksportowania/importowania kopii zapasowych                              |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfiguracje serwerów proxy i reguły routingu                                     |
-| `prompts.ts`            | `prompt_templates`                                             | Szablony promptów wielokrotnego użytku i wersjonowanie                            |
-| `webhooks.ts`           | `webhooks`                                                     | Subskrypcje webhooków sterowane zdarzeniami oraz dzienniki                        |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Rejestrowanie audytowe poszczególnych żądań (opcjonalne, duży wolumen)            |
-| `domainState.ts`        | `domain_*` (5 tabel)                                           | Budżety domen, wyłączniki awaryjne, blokady, łańcuchy rezerwowe, historia kosztów |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Klucze API z listy dozwolonych dla MCP/A2A                                        |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historyczne wykorzystanie limitów                                                 |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mapowanie modeli na domyślne kombinacje                                           |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Trwały stan specyficzny dla CLI                                                   |
-| `encryption.ts`         | —                                                              | Funkcje pomocnicze do szyfrowania/odszyfrowywania pól                             |
-| `readCache.ts`          | —                                                              | Pamięć podręczna w pamięci operacyjnej dla operacji z dużą liczbą odczytów        |
-| `secrets.ts`            | `key_value` (zaszyfrowane wpisy)                               | Przechowywanie zaszyfrowanych sekretów                                            |
-| `stateReset.ts`         | —                                                              | Czyszczenie/resetowanie stanu bazy danych na potrzeby testów                      |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Kontekst sesji na potrzeby przekazywania zadań między agentami                    |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Śledzenie użycia                                                                  |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfiguracja kompresji                                                            |
+| Moduł                   | Stoły                                                          | Odpowiedzialność                                                                     |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `providers.ts`          | `provider_connections`                                         | rejestracja i dane uwierzytelniające dostawcy klucza OAuth/API                       |
+| `models.ts`             | `key_value` (dane modelu)                                      | Definicje modeli, możliwości, ceny                                                   |
+| `combos.ts`             | `combos`                                                       | Konfiguracje routingu kombinowanego i zamawianie                                     |
+| `apiKeys.ts`            | `api_keys`                                                     | Cykl życia klucza API, zakresy, śledzenie przydziałów                                |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfiguracja systemu i udostępniony sklep KV                                         |
+| `backup.ts`             | —                                                              | Kopia zapasowa operacji export/import                                                |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfiguracje proxy i reguły routingu                                                 |
+| `prompts.ts`            | `prompt_templates`                                             | Szablony podpowiedzi wielokrotnego użytku, wersjonowanie                             |
+| `webhooks.ts`           | `webhooks`                                                     | Subskrypcje i dzienniki elementu webhook sterowane zdarzeniami                       |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Rejestrowanie audytu na żądanie (opcjonalnie, duża liczba)                           |
+| `domainState.ts`        | `domain_*`                                                     | Budżety domen, wyłączniki automatyczne, blokady, łańcuchy awaryjne, historia kosztów |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Klucze API dodane do białej listy dla MCP/A2A                                        |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historyczne wykorzystanie limitu                                                     |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mapuj modele na wartości domyślne kombinacji                                         |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Stan trwały specyficzny dla CLI                                                      |
+| `encryption.ts`         | —                                                              | Pomocnicy dla pól encrypting/decrypting                                              |
+| `readCache.ts`          | —                                                              | Pamięć podręczna w pamięci dla operacji wymagających dużego odczytu                  |
+| `secrets.ts`            | `key_value` (zaszyfrowane wpisy)                               | Szyfrowane tajne przechowywanie                                                      |
+| `stateReset.ts`         | —                                                              | Wipe/reset stan DB do testowania                                                     |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Kontekst sesji dla przekazania agenta                                                |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Śledzenie użytkowania                                                                |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfiguracja kompresji                                                               |
 
 ### Granice modułów
 
-Podstawowa reguła architektoniczna: **moduły nie uzyskują bezpośredniego dostępu do tabel innych modułów**. Aby pracować z danymi innego modułu, należy zaimportować funkcję z tego modułu.
+Podstawowa zasada architektoniczna:** moduły nie uzyskują bezpośredniego dostępu do swoich tabel** . Aby pracować z danymi innego modułu, zaimportuj funkcję z tego modułu.
 
 ```ts
-// ❌ ŹLE: bezpośrednie zapytanie SQL do tabeli innego modułu
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ DOBRZE: użycie funkcji modułu providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Przestrzeganie tej reguły jest egzekwowane podczas przeglądu kodu — nie istnieje kontrola statyczna, ale naruszenia są oznaczane.
+Ta reguła jest egzekwowana przez przegląd kodu. — nie ma kontroli statycznej, ale naruszenia są oznaczane.
 
 ---
 
-## Schemat bazowy (17 tabel)
+## Schemat podstawowy
 
-`core.ts` definiuje 17 tabel bazowych w `SCHEMA_SQL`. Są one tworzone przez migrację `001_initial_schema.sql` i stanowią główny schemat.
+`core.ts` definiuje tabele podstawowe w `SCHEMA_SQL` i tworzy je podczas otwierania bazy danych, przed uruchomieniem migracji. Migrację `001_initial_schema.sql` rejestruje się zatem jako już zastosowaną.
 
-### Główne tabele (tworzone podczas migracji początkowej)
+### Podstawowe tabele
 
-| Tabela                     | Przeznaczenie                                | Kluczowe kolumny                                                        |
+| Tabela                     | Zamiar                                       | Kluczowe kolumny                                                        |
 | -------------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
 | `provider_connections`     | Dane uwierzytelniające dostawcy (szyfrowane) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Informacje o routingu węzłów dostawcy        | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Ogólny magazyn klucz-wartość                 | `namespace`, `key`, `value`                                             |
+| `provider_nodes`           | Informacje o routingu węzła dostawcy         | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Ogólny sklep KV                              | `namespace`, `key`, `value`                                             |
 | `combos`                   | Definicje kombinacji routingu                | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Klucze API dla bramy                         | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `api_keys`                 | API klucze do bramy                          | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
 | `db_meta`                  | Metadane bazy danych                         | `key`, `value`                                                          |
-| `usage_history`            | Rekordy wykorzystania żądań                  | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Dane żądań i odpowiedzi                      | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Dzienniki żądań proxy                        | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Łańcuchy model–dostawca                      | `model`, `chain`                                                        |
-| `domain_budgets`           | Budżety wydatków dla poszczególnych domen    | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Historia resetowania budżetów                | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Śledzenie kosztów dla poszczególnych domen   | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Stan limitowania częstotliwości dla domen    | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Stan wyłącznika awaryjnego dla każdej domeny | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `usage_history`            | Poproś o zapisy użytkowania                  | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Żądaj ładunków i odpowiedzi                  | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Dzienniki żądań serwera proxy                | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Łańcuchy model-dostawca                      | `model`, `chain`                                                        |
+| `domain_budgets`           | Budżety wydatków na domenę                   | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Historia resetowania budżetu                 | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Śledzenie kosztów na domenę                  | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Stan limitu szybkości domeny                 | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Stan wyłącznika na domenę                    | `name`, `state`, `failure_count`, `last_failure_time`                   |
 | `semantic_cache`           | Pamięć podręczna odpowiedzi LLM              | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Historyczne migawki limitów                  | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `quota_snapshots`          | Historyczne migawki przydziałów              | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | szablony kluczy API                          | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
 ### Dodatkowe tabele (dodane przez późniejsze migracje)
 
-Kolejne migracje dodają między innymi następujące tabele:
+Kolejne migracje dodają tabele takie jak:
 
-- `cli_tool_state` (migracja 011) — stan narzędzia CLI
+- `cli_tool_state` (migracja 011) — CLI stan narzędzia
 - tabele `mcp_*` — audyt serwera MCP
-- tabele `a2a_*` — stan zadań A2A
-- tabele `usage_*` — śledzenie wykorzystania
-- tabele `plugin_*` — system wtyczek
-- `skill_executions` — historia wykonywania umiejętności
-- tabele `memory_*` — system pamięci
-- tabele `compression_*` — system kompresji
-- tabele `webhook_*` — dziennik dostarczania webhooków
-- tabele `acp_*` — Agent Client Protocol
-- tabele `oneproxy_*` — platforma handlowa 1proxy
-- `proxy_assignments` — powiązania zakresów proxy
-- `detailed_call_artifacts` — metadane artefaktów dziennika wywołań
-- `quota_alert_history` — audyt alertów dotyczących limitów
-- `command_code_auth_sessions` — sesje OAuth Command Code
+- tabele `a2a_*` — stan zadania A2A
+- tabele `usage_*` śledzenie użycia —
+- tabele `plugin_*` system wtyczek —
+- `skill_executions` — historia wykonania umiejętności
+- tabele `memory_*` system pamięci —
+- tabele `compression_*` system kompresji —
+- tabele `webhook_*` dziennik dostaw webhooka —
+- `acp_*` tabele — Protokół klienta agenta
+- stoły `oneproxy_*` — 1proxy marketplace
+- `proxy_assignments` — powiązania zakresu proxy
+- `detailed_call_artifacts` — metadane artefaktów dziennika połączeń
+- `quota_alert_history` — audyt alertów dotyczących limitów kwot
+- `command_code_auth_sessions` — Kod polecenia sesje OAuth
 
-Pełna lista ponad 30 tabel znajduje się w `src/lib/db/migrations/`.
+Pełna lista tabel znajduje się w `src/lib/db/migrations/`.
 
 ---
 
@@ -480,7 +481,7 @@ WAL jest domyślnie włączona. W przypadku obciążeń wymagających dużego za
 PRAGMA wal_autocheckpoint = 1000;  -- Checkpoint every 1000 pages
 ```
 
-OmniRoute nie ustawia `journal_size_limit`. Punkt kontrolny przenosi ramki WAL do pliku głównego, ale plik WAL zachowuje największy przydzielony rozmiar. Strażnik `OMNIROUTE_WAL_GUARD_MAX_MB` tylko ostrzega i uruchamia `wal_checkpoint(RESTART)`; nie jest to ograniczenie rozmiaru dysku.
+OmniRoute nie ustawia `journal_size_limit`. Punkt kontrolny przenosi ramki WAL do pliku głównego, ale plik WAL zachowuje największy przydzielony rozmiar. Strażnik `OMNIROUTE_WAL_GUARD_MAX_MB` tylko ostrzega i uruchamia `wal_checkpoint(RESTART)`, które pomija, gdy plik jest otwarty przez pracownika kontroli stanu, `VACUUM` lub odczytu; nie jest to ograniczenie wielkości dysku.
 
 ### Indeksy
 
@@ -518,21 +519,41 @@ sqlite3 ~/.omniroute/storage.sqlite "VACUUM;"
 
 Uruchamiaj co miesiąc w okresach o małym natężeniu ruchu. (tryb WAL zmniejsza potrzebę, ale jej nie eliminuje.)
 
+Serwer uruchamia również sam `VACUUM`, w harmonogramie strony Przechowywanie lub za pomocą jego przycisku (`src/lib/db/vacuumScheduler.ts`). Pełny proces `VACUUM` działa w procesie potomnym, więc żądania i `/healthz` nadal działają, ale SQLite wstrzymuje blokadę zapisu do momentu jej zakończenia:** w międzyczasie zapisuje się niepowodzeniem** , w tym historię użytkowania, dzienniki żądań i ustawienia. Z tego powodu:
+
+- Odświeżone dane uwierzytelniające, wykorzystanie limitu tokenów, wydatki budżetowe oraz czas odnowienia lub ostatni błąd konta są zapisywane po zakończeniu `VACUUM`. Do tego czasu limit nie uwzględnia tego użycia, a konto, które odrzuciło jedno żądanie, może zostać ponowione przy następnym.
+- Limity USD dla poszczególnych klawiszy odczytują historię użytkowania. Jego zapisy są ponawiane przez około 30 sekund, a następnie przerywane, więc większość użycia dłuższego `VACUUM` nigdy się do nich nie liczy.
+- Ostatnie użycie konta lub klucza API, kod PIN sesji i model kombinacji użytej w sesji nie są zapisywane, więc gra okrężna może ponownie wybrać to samo konto.
+- Po `401` żądanie czeka do 30 sekund na `VACUUM`, zanim spróbuje następnego konta.
+- Żądanie zawierające wyłączną dzierżawę połączenia kończy się niepowodzeniem, ponieważ nie można sprawdzić dzierżawy.
+- odświeżenia OAuth są wstrzymywane podczas `VACUUM`, ponieważ niektórzy dostawcy akceptują każdy token odświeżania tylko raz i nie można zapisać nowego. Konto, którego token dostępu wygasa w międzyczasie, nie może być używane do czasu zakończenia `VACUUM`.
+- `VACUUM` zostaje zatrzymana po 24 godzinach. SQLite następnie odrzuca częściową przebudowę.
+- W przypadku bazy danych o wielkości 128 MiB lub większej harmonogram nigdy nie rozpoczyna pełnego `VACUUM`. Rejestruje ostrzeżenie i pozostawia żądanie w oczekiwaniu. Uruchom go ze strony Pamięć masowa w cichym oknie lub uruchom go w trybie offline przy zatrzymanym serwerze, który nie traci żadnych zapisów. Strona najpierw prosi o potwierdzenie.
+- Baza danych, która jest już `auto_vacuum = INCREMENTAL` i nie ma zapisanego żadnego innego trybu, nie potrzebuje pełnego `VACUUM`; harmonogram odzyskuje ograniczoną partię stron o dowolnym rozmiarze.
+- Zapisanie innego trybu `auto_vacuum` nie powoduje odbudowania pliku. Zmiana jest rejestrowana i stosowana przez następne pełne `VACUUM`; do tego czasu strona Przechowywanie pokazuje tryb, którego plik nadal używa. Aby przekonwertować dużą bazę danych w tryb offline:
+
+  ```bash
+  sqlite3 ~/.omniroute/storage.sqlite "PRAGMA auto_vacuum = INCREMENTAL; VACUUM;"
+  ```
+
+- Nowy rozmiar strony jest stosowany przy zapisie tylko poniżej 128 MiB.
+
+Zezwalaj na wolne miejsce na dysku o wielkości około dwukrotnie większej niż baza danych na tymczasową kopię SQLite i plik WAL.
+
 ---
 
-## Kontrola kondycji
+## Kontrola stanu zdrowia
 
-Plik `src/lib/db/healthCheck.ts` udostępnia **diagnostykę kondycji na poziomie bazy danych**:
+zapewnia `src/lib/db/healthCheck.ts`** Diagnostyka stanu na poziomie bazy danych** :
 
-Obie metody wymagają uwierzytelnienia (w przeciwnym razie zwracany jest kod `401`). Metoda `GET` wykonuje tylko diagnostykę, natomiast `POST` uruchamia tę samą kontrolę z włączoną opcją `autoRepair`.
+Oba czasowniki wymagają uwierzytelnienia (w przeciwnym razie `401` ). `GET` tylko diagnozuje; `POST` uruchamia tę samą kontrolę z włączonym `autoRepair`.
 
 ```bash
-GET  /api/db/health   # diagnostyka
-POST /api/db/health   # diagnostyka + naprawa
+GET  /api/db/health   # diagnose
+POST /api/db/health   # diagnose + repair
 ```
 
-Odpowiedzią jest obiekt `DbHealthCheckResult` utworzony przez funkcję `runDbHealthCheck()`
-(`src/lib/db/healthCheck.ts`):
+Odpowiedzią jest `DbHealthCheckResult` wyprodukowana przez `runDbHealthCheck()` (`src/lib/db/healthCheck.ts`):
 
 ```json
 {
@@ -541,7 +562,7 @@ Odpowiedzią jest obiekt `DbHealthCheckResult` utworzony przez funkcję `runDbHe
     {
       "type": "broken_reference",
       "table": "domain_budgets",
-      "description": "Limity domen odwoływały się do kluczy API, które już nie istnieją.",
+      "description": "Domain budgets referenced API keys that no longer exist.",
       "count": 2
     }
   ],
@@ -553,41 +574,43 @@ Odpowiedzią jest obiekt `DbHealthCheckResult` utworzony przez funkcję `runDbHe
 }
 ```
 
-| Pole              | Znaczenie                                                                                                                                                                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `isHealthy`       | Ma wartość `true`, gdy `issues` jest puste. Pole `driver` nigdy nie wpływa na tę wartość.                                                                                                         |
-| `issues[].type`   | Jedna z wartości: `integrity_check_failed`, `broken_reference`, `stale_snapshot`, `invalid_state`.                                                                                                |
-| `repairedCount`   | Liczba wierszy naprawionych podczas tego uruchomienia; zawsze `0`, gdy `autoRepair` ma wartość false.                                                                                             |
-| `backupCreated`   | Określa, czy przed naprawą utworzono kopię zapasową.                                                                                                                                              |
-| `checkedAt`       | Znacznik czasu ISO wspólny dla uruchomienia oraz dla każdej zapisanej przez nie notatki dotyczącej naprawy.                                                                                       |
-| `driver.name`     | Sterownik SQLite obsługujący sprawdzaną bazę danych.                                                                                                                                              |
-| `driver.degraded` | Ma wartość `true`, gdy zapisy nie są trwale przechowywane w pliku bazy danych — w przypadku awaryjnego sterownika WASM `sql.js` (trwałość całego pliku) lub bazy danych przechowywanej w pamięci. |
+| Pole              | Oznaczający                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isHealthy`       | `true` gdy `issues` jest puste. `driver` nigdy nie ma na to wpływu.                                                                          |
+| `issues[].type`   | Jedno z `integrity_check_failed`, `broken_reference`, `stale_snapshot`, `invalid_state`.                                                     |
+| `repairedCount`   | Wiersze naprawione podczas tego przebiegu; zawsze `0` gdy `autoRepair` jest fałszywe.                                                        |
+| `backupCreated`   | Czy przed naprawą wykonano kopię zapasową.                                                                                                   |
+| `checkedAt`       | znacznik czasu ISO współdzielony przez przebieg i każdą zapisaną przez niego notatkę dotyczącą naprawy.                                      |
+| `driver.name`     | sterownik SQLite obsługujący sprawdzaną bazę danych.                                                                                         |
+| `driver.degraded` | `true` gdy zapisy nie są trwale wspierane przez plik bazy danych. — rezerwa `sql.js` WASM (trwałość całego pliku) lub baza danych w pamięci. |
 
-Ten sam ładunek jest zwracany przez narzędzie MCP `omniroute_db_health_check`.
+Ten sam ładunek jest zwracany przez narzędzie `omniroute_db_health_check` MCP.
 
-Uruchom `PRAGMA integrity_check`, aby wykryć uszkodzenia:
+Sprawdzanie odbywa się również przy uruchomieniu i domyślnie co 6 godzin. `OMNIROUTE_DB_HEALTHCHECK_INTERVAL_MS` zmienia interwał; `0` wyłącza sprawdzanie okresowe. Z wyjątkiem uruchomienia w bazie danych poniżej 128 MiB, działa on w procesie potomnym i jest zatrzymywany po 30 minutach. Bazy danych rezerwowych `sql.js` i bazy danych w pamięci nie mają procesu potomnego: tam kontrola blokuje serwer i nie ma limitu czasu. Baza danych `sql.js` o dowolnym rozmiarze jest sprawdzana przed pierwszym żądaniem, chyba że `DB_HEALTHCHECK_STARTUP_DEFERRED_ENABLED` jest włączone. Dziennik pokazuje początek, rozmiar bazy danych, czas trwania i wszelkie znalezione problemy. Przywracanie kopii zapasowej jest odrzucane, gdy trwa sprawdzanie lub `VACUUM`.
+
+Uruchom `PRAGMA integrity_check`, aby wykryć uszkodzenie:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
-# Powinno zostać wyświetlone: ok
+# Should print: ok
 ```
 
-Jeśli zostanie zwrócone cokolwiek innego niż `ok`, **natychmiast przestań używać bazy danych** i przywróć ją z kopii zapasowej.
+Jeśli zwróci coś innego niż `ok`,** natychmiast zaprzestań korzystania z bazy danych** i przywróć z kopii zapasowej.
 
 ---
 
 ## Odzyskiwanie po awarii
 
-### Scenariusz 1: Utrata pliku WAL
+### Scenariusz 1: Utracono plik WAL
 
-Brakuje pliku `-wal`, ale plik `-shm` i główna baza danych są nienaruszone:
+Brakuje pliku `-wal`, ale `-shm` i główny DB są nienaruszone:
 
 ```bash
-# Automatyczne odzyskiwanie przy następnym otwarciu
+# Recovers automatically on next open
 omniroute
 ```
 
-Jeśli SQLite nie może automatycznie odzyskać danych:
+Jeśli SQLite nie może automatycznie odzyskać:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -595,29 +618,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Scenariusz 2: Uszkodzenie pliku głównej bazy danych
+### Scenariusz 2: Uszkodzony główny plik DB
 
 Przywróć z kopii zapasowej:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` jedynie pobiera pełne archiwum `.tar.gz` z działającego serwera
-(`GET /api/db-backups/exportAll`, wymagane poświadczenia operatora); nie przywraca żadnych danych.
+`omniroute sync pull [outPath]` pobiera tylko pełne archiwum `.tar.gz` z działającego serwera (`GET /api/db-backups/exportAll`, wymagane uprawnienia operatora); to niczego nie przywraca.
 
-### Scenariusz 3: Utrata klucza szyfrowania
+### Scenariusz 3: Utracono klucz szyfrujący
 
-**Odzyskanie danych bez klucza nie jest możliwe**. Zaszyfrowane pola są nieczytelne. Dodaj ponownie ręcznie wszystkich dostawców, używając nowych poświadczeń.
+**Brak możliwości odzyskania** bez klucza. Zaszyfrowane pola są nieczytelne. Dodaj ponownie ręcznie wszystkich dostawców, korzystając z nowych poświadczeń.
 
-> **Ograniczenie ryzyka**: Zawsze twórz osobną kopię zapasową klucza szyfrowania, najlepiej w menedżerze haseł lub systemie KMS.
+> **Łagodzenie** : Zawsze twórz kopię zapasową klucza szyfrowania oddzielnie, najlepiej w menedżerze haseł lub KMS.
 
-### Scenariusz 4: Zapełnienie dysku
+### Scenariusz 4: Dysk pełny
 
-SQLite będzie zwracać błędy `SQLITE_FULL`. Zwolnij miejsce na dysku, a następnie wykonaj:
+SQLite zwróci błędy `SQLITE_FULL`. Zwolnij miejsce na dysku, a następnie:
 
 ```bash
-# Wykonaj punkt kontrolny WAL, aby zwolnić miejsce
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -721,7 +743,7 @@ Aby temu zapobiec, zawsze najpierw testuj migracje na kopii bazy danych.
 
 ## Zobacz także
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — tabele użycia
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) tabele użycia —
 - [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — monitorowanie stanu
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — proces wydawania wersji
-- Źródło: `src/lib/db/` (ponad 80 plików, około 25 tys. wierszy kodu)
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — przepływ wydania
+- źródło: `src/lib/db/`

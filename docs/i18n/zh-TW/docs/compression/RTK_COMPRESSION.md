@@ -152,7 +152,7 @@ RTK 會在兩個獨立層級合併重複行：
 
 - 它在任何過濾器、重複資料刪除或截斷之前在原始輸出上運行。接受的摘要直接進入代幣會計和原始輸出保留。
 - 如果有的話，格式來自相關的 shell 指令 (`git diff` / `git show`)，否則來自第一行的 diff 簽章。非 shell 工具、輔助文字和程式碼區塊永遠不會路由到這裡，但有一個例外：本機`Grep`工具（請參閱下面的「搜尋匹配項」），按工具名稱選擇；在回應正文中，只有符合條件的`local_shell_call_output`才是。與以前一樣，標記為`is_error: true`或攜帶`cache_control` Anthropic `tool_result`區塊將原封不動地返回。
-- 返回無法忠實總結的已識別差異**不變**：組合（合併）差異、衝突標記、二進位部分（`Binary files … differ`、 `GIT binary patch`）、宣告行數不符的區塊、字差異輸出（`--word-diff`、 `--color-words`或沒有更改行的區塊）、截斷的部分或尾隨文字。當摘要超過`maxLinesPerResult` / `maxCharsPerResult` （在`effectiveMaxLines`的強度縮放之後，其永遠不會低於一行，因此`0`的`maxLinesPerResult`在這裡是一行預算，與傳統路徑上完全相同）或在令牌中不小於時，同樣適用。
+- 返回無法忠實總結的已識別差異**不變**：組合（合併）差異、衝突標記、二進位部分（`Binary files … differ`、 `GIT binary patch`）、宣告行數不符的區塊、字差異輸出（`--word-diff`、 `--color-words`或沒有更改行的區塊）、截斷的部分或尾隨文字。當摘要超過`maxLinesPerResult` / `maxCharsPerResult` （在`effectiveMaxLines`的強度縮放之後，它永遠不會低於一行，因此`0`的`maxLinesPerResult`在這裡是一行預算；在遺留路徑上，它會削減任何超過一行的輸出，但保留完整的頭部和尾部）或在標記中不小於時，同樣適用。
 - 分析上限：一行輸入超過 512 個KiB、8,192 行或 16 KiB （UTF-8位元組）會跳過解析器並使用舊版RTK；記錄規則`rtk:structural:over-budget` ，以便可以測量發生率。
 - 與命令相符的項目或全域過濾器、任何明確啟用的過濾器或明確停用的匹配過濾器都會保留舊路徑。 `rtkConfig.renderers`允許清單與格式名稱（`git-diff`、 `shell-grep`、 `git-status`、 `docker-logs`、 `json-output`、 `aws`、測試輸出的執行程式名稱以及下面的清單格式）進行比對。
 
@@ -171,7 +171,7 @@ RTK 會在兩個獨立層級合併重複行：
 
 ### 搜尋匹配項（`rg`、 `grep`、 `ag`、本機`Grep`）
 
-`renderSearchMatches` （`renderers/searchMatches.ts`，格式`shell-grep`）總結內容模式搜尋輸出，其中每一行都是`path:line:text` （`rg -n`， `grep -rn`）。每個文件，按照首次看到的順序，它保留路徑、匹配總數、前五個匹配逐字記錄（包括行號）和`(+N omitted)`計數；一行`N matches in M files`標題打開摘要。該命令是從相關的 shell 呼叫（`rg`、 `grep`、 `ag`）中識別的，輸出也必須像匹配列表一樣打開，否則將運行舊路徑。對於`rg`和`grep`該指令還必須要求提供行號（`-n`、 `--line-number`、 `--vimgrep`；最後一個`-n` / `-N` / `--no-line-number`獲勝）：如果沒有它們，數字前綴就是檔案內容，而不是位置，因此輸出回傳不變。
+`renderSearchMatches` （`renderers/searchMatches.ts`，格式`shell-grep`）總結內容模式搜尋輸出，其中每一行都是`path:line:text` （`rg -n`， `grep -rn`）。每個文件，按照首次看到的順序，它保留路徑、匹配總數、前五個匹配逐字記錄（包括行號）和`(+N omitted)`計數；一行`N matches in M files`標題可打開摘要。該命令是從相關的 shell 呼叫（`rg`、 `grep`、 `ag`）中識別的，輸出也必須像匹配列表一樣打開，否則將運行舊路徑。對於`rg`和`grep`該指令還必須要求提供行號（`-n`、 `--line-number`、 `--vimgrep`；最後一個`-n` / `-N` / `--no-line-number`獲勝）：如果沒有它們，數字前綴就是檔案內容，而不是位置，因此輸出回傳不變。
 
 本機`Grep`工具以其工具名稱（不區分大小寫）透過`structural.ts`中的`NATIVE_TOOL_ROUTES`進行路由，因為RTK從不在非 shell 工具上執行 shell 過濾器。內容模式輸出以相同的方式總結；可選的`Found N matches`標頭和`[Showing results with pagination = …]`頁腳被逐字保留，因此信封得以保留。 `files_with_matches`、 count 和「無匹配項」輸出不會像匹配列表一樣打開並保留在舊路徑上。
 
@@ -422,6 +422,8 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 
 兩者都**頭**和**尾巴**每個部分的內容都被保留；當截斷開始時，中間內容將被刪除。嚴重性行和與過濾器的`preserve.*Patterns`匹配的行保留在這些切片之外，並且`[rtk:truncated N lines]`標記在字元傳遞後重新計數，因此文字中的數字始終與缺少的數字匹配。
 
+當`maxLinesPerResult`等於`1`或更大時，縮放後的預算對於完整的頭部和尾部來說太小，最終的上限會按比例縮小，直到它們適合（包括標記線）。嚴重性線仍排在首位，因此包含許多嚴重性線的產出可能會比預算長。這行步驟總是留下第一行和最後一行，所以它的最小結果是三行；字元限制還可以進一步削減。 `0`保留完整的頭部和尾部，並且過濾器自己的`headLines` / `tailLines`永遠不會縮小。
+
 ### 哪些內容保留，哪些內容刪除
 
 | 內容                 | 最小的   | 標準     | 挑釁的   |
@@ -432,7 +434,7 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 | 測試通過（詳細）     | 保留✅   | 🟡崩潰了 | 🟡崩潰了 |
 | 例程輸出（資訊日誌） | 🟡崩潰了 | 🟡崩潰了 | ❌掉落   |
 | 進度條               | 🟡崩潰了 | ❌掉落   | ❌掉落   |
-| 橫幅 / ASCII藝術     | 🟡崩潰了 | ❌掉落   | ❌掉落   |
+| 橫幅 / ASCII art     | 🟡崩潰了 | ❌掉落   | ❌掉落   |
 
 ### 生產線階段的保證
 
@@ -648,7 +650,7 @@ RTK_FILTER_LOADER: filter "my-filter" failed validation:
 1. **始終包含`tests[]`** —他們證明你的過濾器有效並防止回歸
 2. **使用`matchOutput`進行短路**—如果單行說故事，則替換整個區塊
 3. **喜歡`keep`而不是`strip`** —明確的「始終保留」規則比「始終刪除」更安全
-4. **在所有 3 個強度等級進行測試**— `minimal`只會擴大線路預算，因此刪除太多內容的過濾器在那裡同樣可見； `aggressive`應該仍然保留錯誤
+4. **在所有 3 個強度等級進行測試**— `minimal`只會擴大線路預算，因此刪除太多的過濾器在那裡同樣可見； `aggressive`應該仍然保留錯誤
 5. **使用`unless`字段**—保護短路“如果 X 存在則不觸發”
 
 ---

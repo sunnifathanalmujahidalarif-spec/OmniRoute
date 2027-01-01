@@ -4,23 +4,22 @@
 
 ---
 
-**Claude Code** CLI'ını (`claude`) OmniRoute'a — yerel veya uzak bir VPS'e —
-model bazlı profillerle, Codex kurulumunu yansıtacak şekilde yönlendirin.
+Noktayı göster**Claude Kodu** CLI (`claude`), OmniRoute — yerel veya model başına profillere sahip uzak bir VPS —, Codex kurulumunu yansıtır. Yerel önizlemeler, seçili değişiklikler ve kurtarma için [sohbeti çatallayın veya ayrı bir Git çalışma ağacı başlatın](./CLAUDE-WORKTREES.md) konusuna bakın.
 
 ---
 
 ## Hızlı başlangıç
 
 ```bash
-# Claude Code'u yerel bir OmniRoute ile başlatır (etkin bağlamı otomatik algılar)
+# Launch Claude Code against a local OmniRoute (auto-detects the active context)
 omniroute launch
 
-# Uzak bir OmniRoute ile başlatır (`omniroute connect <host>` sonrasında bu işlem otomatiktir)
-omniroute launch --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Against a remote OmniRoute (after `omniroute connect <host>`, this is automatic)
+omniroute launch --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Model bazlı profiller oluşturur, ardından birini başlatır
-omniroute setup-claude            # ~/.claude/profiles/<name>/settings.json dosyasına yazar
-omniroute launch --profile glm52  # OmniRoute üzerinden glm/glm-5.2 kullanan Claude Code
+# Generate per-model profiles, then launch one
+omniroute setup-claude            # writes ~/.claude/profiles/<name>/settings.json
+omniroute launch --profile glm52  # Claude Code using glm/glm-5.2 via OmniRoute
 ```
 
 ---
@@ -38,6 +37,7 @@ Claude Kodu konuşuyor**Anthropic Mesajlar API** ve ortam değişkenlerine sahip
 | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → yerel `/model` seçici, `/v1/models` `claude*`/`anthropic*` modellerini listeler                    |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | Yanıt başına çıkış belirteçlerinin üst sınırı (örn. `65536`)                                             |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | Otomatik sıkıştırma için belirteç eşiği                                                                  |
+| `CLAUDE_CODE_MAX_CONTEXT_TOKENS`             | Claude Code'un tanımadığı bir modelin belirteçlerdeki gerçek bağlam penceresi                            |
 
 > Env değişkenleri okunur** başlangıçta bir kez** — Claude Kodunu değiştirdikten sonra yeniden başlatın.
 
@@ -45,7 +45,7 @@ Sabit bir dize yerine dönen bir kimlik bilgisi için `~/.claude/settings.json` 
 
 Entra ID SSO şu şekilde çalışır: `scripts/cli/omniroute-sso.mjs token` API anahtarı yerine OmniRoute doğruladığı kısa ömürlü bir Entra erişim belirtecini yazdırır. [`docs/security/ENTRA_SSO.md`](../security/ENTRA_SSO.md) bakın.
 
-`omniroute launch` bunların hepsini sizin için ayarlar: aktif bağlamdan temel URL + belirtecini çözer (böylece `omniroute connect <vps>` sonra `omniroute launch` çalışır), sunucunun durumunu kontrol eder ve `claude` komutunu çalıştırır.
+`omniroute launch` bunların hepsini sizin için ayarlar: temel URL + belirtecini aktif bağlamdan çözer (böylece `omniroute connect <vps>` sonra `omniroute launch` çalışır), sunucunun durumunu kontrol eder ve `claude` dosyasını çalıştırır.
 
 ---
 
@@ -55,12 +55,12 @@ OmniRoute her API anahtarının isteklerini şu şekilde gruplandırır:** temsi
 
 Herhangi bir istemci kurulumu olmadan kaydedilenler:
 
-| Alan    | Kaynak                                                                                                                                                         |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Oturum  | `x-claude-code-session-id` başlığı ( `metadata.user_id.session_id` ile aynı değer), oturum başına kararlı                                                      |
-| Proje   | `Primary working directory:` satırı Claude Kodu, kendi ortamında mesaj gönderir; `.claude/worktrees/` altındaki çalışma ağacı klasörleri depo adına çözümlenir |
-| Dal     | git durumundan `Current branch:` Claude Kodu ilk mesajla birlikte gönderilir                                                                                   |
-| Müşteri | `user-agent` (`claude-cli/<version>`)                                                                                                                          |
+| Alan    | Kaynak                                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Oturum  | `x-claude-code-session-id` başlığı ( `metadata.user_id.session_id` ile aynı değer), oturum başına kararlı                                                     |
+| Proje   | `Primary working directory:` satırı Claude Kodu, kendi ortamına mesaj gönderir; `.claude/worktrees/` altındaki çalışma ağacı klasörleri depo adına çözümlenir |
+| Dal     | git durumundan `Current branch:` Claude Kodu ilk mesajla birlikte gönderilir                                                                                  |
+| Müşteri | `user-agent` (`claude-cli/<version>`)                                                                                                                         |
 
 Codex (`<environment_context><cwd>`) ve OpenCode (`x-opencode-session`) aynı şekilde tanınır. Tuşlar** kayıt yok** etkin yalnızca oturum kimliğini ve başlık tarafından sağlanan proje alanlarını korur; İstemden okunan hiçbir şey (yol, dal) saklanmaz.
 
@@ -98,18 +98,21 @@ x-omniroute-project-repo: ${repo}}" command claude "$@"
 
 `sed` ifadesi, uzak URL gömülü tüm kimlik bilgilerini, sorgu dizesini ve parçalarını çıkarır ve zaten `ANTHROPIC_CUSTOM_HEADERS` bulunan başlıklar tutulur. IDE uzantıları Claude Code'u kabuğunuz olmadan başlatır, böylece oturumları çalışma dizinine geri döner.
 
+### Ekip raporları
+
+**Analytics → Ekip Raporları** (`/dashboard/analytics/team-reports`) bu oturumları ekibin API anahtarlarını kim yönetiyorsa özetler: maliyet, belirteçler, üye başına istekler ve hatalar (API anahtarı), proje, müşteri, sağlayıcı, model, hesap ve gün ile en son istekleri içeren oturum listesi. Filtreler from/to tarih-saat penceresini, üyeyi, projeyi, müşteriyi, sağlayıcıyı ve hesabı kapsar ve her tablo CSV olarak sıralanabilir ve dışa aktarılabilir.
+
+Ekip Raporları, Teams gibi oturum açmayı gerektirir.
+
+Sayılar bireysel isteklerden gelir, dolayısıyla bir sağlayıcıdan diğerine düşen bir oturum her ikisine de bölünür ve pencere yalnızca içindeki istekleri sayar. Maliyet, mevcut fiyatlandırma tablosundaki jeton sayılarına göre fiyatlandırılır. Aynı veriler `GET /api/reports/summary`, `GET /api/reports/sessions`, `GET /api/reports/sessions/{id}` ve `GET /api/reports/export?type=…` adreslerindeki yönetim arayanlara da sunulur.
+
 ---
 
-## Keşif takma adları — Claude dışı modelleri `/model` seçicisinde gösterme
+## Discovery takma adları — `/model` seçicide Claude olmayan modelleri yüzeyliyor
 
-Claude Code'un ağ geçidi model keşfi yalnızca `claude` veya `anthropic` ile başlayan
-kimlikleri listeler; bu nedenle `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`
-ayarıyla yerel `/model` seçicisi normalde **yalnızca** OmniRoute'un
-Claude/Anthropic modellerini gösterir — bir `kimi/kimi-k2.6` veya `glm/glm-5.2`,
-sorunsuz şekilde yönlendirilse bile asla görünmez.
+Claude Code'un ağ geçidi modeli keşfi yalnızca `claude` veya `anthropic` ile başlayan kimlikleri listeler; dolayısıyla `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` ile yerel `/model` seçici normalde şunu gösterir:** sadece** OmniRouteClaude/Anthropic modelleri — a `kimi/kimi-k2.6` veya `glm/glm-5.2`, düzgün yönlendirilmesine rağmen asla görünmez.
 
-OmniRoute, etkinleştirilmiş herhangi bir modeli (ve komboyu) bir `claude/…` kimliği
-altında yansıtabilir; böylece model bu filtreden geçer ve seçicide görünür:
+OmniRoute bir `claude/…` kimliği altında etkinleştirilmiş herhangi bir modeli (ve birleşimi) yansıtabilir, böylece bu filtreyi geçer ve seçicide görünür:
 
 ```
 kimi/kimi-k2.6            →  claude/kimi/kimi-k2.6      "Kimi K2.6 (OmniRoute)"
@@ -117,43 +120,21 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 <combo "custo-otimizado"> →  claude/combo/custo-otimizado
 ```
 
-Claude Code'da bunlardan birini seçtiğinizde, OmniRoute yönlendirmeden önce
-`claude/` sarmalayıcısını kaldırarak gerçek kimliğe geri döner — gerçek bir
-`claude/<real-claude-model>` kimliği (asıl Claude OAuth sağlayıcısı) her zaman
-olduğu gibi bırakılır.
+When you pick one of these in Claude Code, OmniRoute strips the `claude/` wrapper back to the real id before routing — a genuine `claude/<real-claude-model>` id (the actual Claude OAuth provider) is always left untouched.
 
-Varsayılan olarak yalnızca temel kimlikler yansıtılır. İsteğe bağlı
-`CATALOG_MIRROR_REFINEMENTS_ENABLED` özellik bayrağı açıkken, kataloğun zaten
-listelediği akıl yürütme çabası varyantları (örn. `codex/gpt-6-sol-high`) diğer
-tüm kimlikler gibi yansıtılır; böylece Claude Code açık bir çaba seviyesi
-seçebilir ve istek yolunun somutlaştıramayacağı yerleşik `auto/*` kimlikleri
-yansıtılmaz. Çaba varyantlarının hiç listelenip listelenmeyeceği yine de
-`OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` tarafından belirlenir — yansıtma,
-temel katalogda bulunmayan bir varyantı asla eklemez.
+Varsayılan olarak yalnızca temel kimlikler yansıtılır. Katılma `CATALOG_MIRROR_REFINEMENTS_ENABLED` özelliği işareti açıkken, kataloğun zaten listelediği muhakeme-çaba değişkenleri (örn. `codex/gpt-6-sol-high`) diğer kimlikler gibi yansıtılır, böylece Claude Kodu açık bir efor düzeyi seçebilir ve istek yolunun gerçekleştiremediği yerleşik `auto/*` kimlikleri yansıtılmaz. Efor değişkenlerinin listelenip listelenmediği hala `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` — tarafından yönetilmektedir, ayna hiçbir zaman temel kataloğun sahip olmadığı bir değişken eklemez.
 
-**Bu özellik varsayılan olarak kapalıdır** ve üç seviyeli bir kapıyla kontrol
-edilir (en özel olan kazanır); böylece sade bir OmniRoute, Claude Code
-kullanmayan istemciler için kataloğunu asla ikiye katlamaz:
+**Bu varsayılan olarak kapalıdır** ve üç seviyeli bir kapı tarafından kontrol edilir (en spesifik kazançlar), dolayısıyla düz bir OmniRoute Claude Kodunu kullanmayan istemciler için kataloğunu asla ikiye katlamaz:
 
-| Seviye    | Nerede                                                                             |
-| --------- | ---------------------------------------------------------------------------------- |
-| Model     | Sağlayıcı ayrıntı sayfası → model bazında "Claude Code'da göster" anahtarı         |
-| Sağlayıcı | Sağlayıcı ayrıntı sayfası → sağlayıcı seviyesinde anahtar (tüm modellerini kapsar) |
-| Genel     | Ayarlar → Özellik Bayrakları → `EXPOSE_CC_DISCOVERY_ALIASES` (varsayılan kapalı)   |
+| Seviye    | Nerede                                                                                  |
+| --------- | --------------------------------------------------------------------------------------- |
+| Modeli    | Sağlayıcı ayrıntı sayfası → model başına " Claude Kodunda Göster" geçişi                |
+| sağlayıcı | Sağlayıcı ayrıntı sayfası → sağlayıcı düzeyinde geçiş (tüm modellerini kapsar)          |
+| Küresel   | Ayarlar → Özellik Bayrakları → `EXPOSE_CC_DISCOVERY_ALIASES` (varsayılan olarak kapalı) |
 
-`EXPOSE_CC_DISCOVERY_ALIASES` ortam değişkeni genel seviyeyi zorla açar ve pano
-üzerinden yapılan geçersiz kılmanın önüne geçer (bu durumda Özellik Bayrakları
-ekranı "ortam değişkeni aracılığıyla etkin" notunu gösterir). Sağlayıcı başına ve
-model başına anahtarlar buradan itibaren ince ayar yapar — örneğin genel kapalı +
-Kimi sağlayıcısı açık ise yalnızca Kimi'nin modelleri gösterilir.
+`EXPOSE_CC_DISCOVERY_ALIASES` ortam değişkeni, genel düzeyi etkinleştirir ve gösterge tablosunun geçersiz kılınmasına göre öncelikli olur (bunu yaptığında Özellik Bayrakları ekranı "ortam değişkeni aracılığıyla etkin" notunu gösterir). Sağlayıcı başına ve model başına geçişler buradan hassaslaştırılır — örneğin global kapalı + Kimi sağlayıcısı açıkken yalnızca Kimi modellerini gösterir.
 
-> ⚠️ **Claude dışı modellerde pencere uyumsuzluğu.** Claude Code, tanımadığı
-> herhangi bir kimlik için 200K bağlam penceresi varsayar (`/v1/models`
-> üzerinden gerçek pencereyi okuyamaz). Daha büyük pencereye sahip bir model için
-> (örn. Kimi K2'nin 256K'sı), otomatik sıkıştırmanın erken tetiklenmemesi adına
-> `CLAUDE_CODE_AUTO_COMPACT_WINDOW` değişkenini modelin gerçek penceresinin
-> altında bir değere ayarlayın. Yukarıdaki oluşturulmuş profiller bunu model
-> başına zaten yapmaktadır.
+> ⚠️** Claude olmayan modellerde pencere uyumsuzluğu.** v2.1.323'ten bu yana Claude Code, tanımadığı herhangi bir kimlik için 1 milyon içerik penceresi olduğunu varsayar. Eski sürümler 200K varsayıyordu. Modelin gerçek penceresi daha küçükse, otomatik sıkıştırma başlamadan önce konuşma bu pencereyi aşabilir. `CLAUDE_CODE_MAX_CONTEXT_TOKENS` `settings.json` `env` bloğundaki gerçek pencereye (örn. `128000`) ayarlayın: `omniroute launch` kabukta dışa aktarılan bir değeri düşürür. OmniRoute pencereyi tanıdığında `/v1/models` onu `context_length` olarak listeler. `claude-` ile başlayan kimlikler için bunun v2.1.324 veya üzeri olması gerekir. `[1m]` içeren kimlikler için bu değişken tek başına yeterli değildir: [hangi kimliklere uygulandığına](https://code.claude.com/docs/en/model-config#which-ids-claude_code_max_context_tokens-applies-to) bakın. `omniroute setup-claude` yazdığı profiller pencereyi katalogdan alır veya hiçbirini listelemiyorsa birkaç modelin yerleşik listesinden alır. Bu değişkeni, bu pencere 200K'nın altında olduğunda ayarlarlar. Aksi takdirde 190.000 jetonla sıkıştırılır ve sabit bırakılır, bu nedenle modelin penceresi bundan daha küçükse bunu kendiniz ayarlayın. Profillerin komutla veya otomatik senkronizasyon yoluyla yeniden oluşturulması, dosyayı yeniden yazar ve eklediğiniz değerin silinmesine neden olur.
 
 ---
 
@@ -173,7 +154,7 @@ Claude araç kartı (** Kontrol Paneli → CLI Kodu** ), bu örnek için tam `se
 
 Temel URL kart tarafından çözümlenendir (yazdığınız özel geçersiz kılma dahil), zaten normalleştirilmiş — `/v1` son eki yok, sonunda eğik çizgi yok.** Anahtar hiçbir zaman işlenmez** : Blok bir yer tutucu gönderir, böylece bir ekran görüntüsü veya yapıştırılan bir parça sızdırılamaz. Anahtarınızı üzerine yapıştırın.
 
-Gerçek bağlam penceresi 200K olmayan herhangi bir model için aynı `env` bloğunun altına `CLAUDE_CODE_AUTO_COMPACT_WINDOW` ekleyin — Claude Kod, tanımadığı her kimlik için 200K olduğunu varsayar, dolayısıyla otomatik sıkıştırma aksi takdirde yanlış noktada tetiklenir (önceki bölümdeki uyarıya bakın). Bloğun sizin için yazmasını sağlamak için doldurun** Otomatik sıkıştırma penceresi (belirteçler, isteğe bağlı)** 0'ın üzerinde bir tam sayı ile; kopyalanan kod parçası daha sonra değişkeni içerir. Alan boş başlar ve yalnızca rakam alır; 0 işaretlenir ve snippet'in dışında bırakılır.
+Modelin gerçek bağlam penceresi 1M'den küçükse, aynı `env` bloğunun altına bu pencereyle `CLAUDE_CODE_MAX_CONTEXT_TOKENS` ekleyin. Claude Kodu, tanımadığı her kimlik için 1M varsayar (önceki bölümdeki uyarıya bakın). Otomatik sıkıştırmanın ne zaman başlayacağını seçmek için `CLAUDE_CODE_AUTO_COMPACT_WINDOW` değerini ayarlayın. Bloğun sizin için bunu yazmasını sağlamak için doldurun** Otomatik sıkıştırma penceresi (belirteçler, isteğe bağlı)** 0'ın üzerinde bir tam sayı ile; kopyalanan kod parçası daha sonra değişkeni içerir. Alan boş başlar ve yalnızca rakam alır; 0 işaretlenir ve snippet'in dışında bırakılır.
 
 Kaynak: `ClaudeGatewayOnboardingBlock` tarafından oluşturulan `src/shared/services/claudeCliConfig.ts::buildClaudeDiscoverySettingsSnippet` (saf oluşturucu, birim testli).
 
@@ -191,13 +172,9 @@ Sağlayıcı sayfasının bağlantı satırındaki `xxxxxxxx…` çipindeki kiml
 
 ## Profiller (`CLAUDE_CONFIG_DIR`)
 
-Claude Code'un **yerleşik profil dosyaları yoktur** (Codex'in `~/.codex/<name>.config.toml` dosyalarının aksine).
-Yaygın kullanılan mekanizma `CLAUDE_CONFIG_DIR`'dır — her profil için ayrı bir yapılandırma
-dizini bulunur ve her birinin kendi `settings.json` dosyası, kimlik bilgileri, geçmişi ve önbelleği vardır.
+Claude Kodu var** yerel profil dosyası yok** ( Codex `~/.codex/<name>.config.toml` farklı olarak). Deyimsel mekanizma, her biri kendi `settings.json`, kimlik bilgilerine, geçmişine ve önbelleğine sahip olan, profil başına ayrı bir yapılandırma dizini olan `CLAUDE_CONFIG_DIR` —.
 
-`omniroute setup-claude`, canlı `/v1/models` kataloğunu alır ve
-`~/.claude/profiles/<name>/settings.json` konumuna model başına bir profil yazar; bunu yaparken
-**`setup-codex` ile aynı adları** (`glm52`, `kimi-k27`, `deepseek-pro`, …) yeniden kullanır:
+`omniroute setup-claude` canlı `/v1/models` kataloğunu getirir ve `~/.claude/profiles/<name>/settings.json` model başına bir profil yazar.** `setup-codex` ile aynı isimler** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -214,41 +191,30 @@ dizini bulunur ve her birinin kendi `settings.json` dosyası, kimlik bilgileri, 
 }
 ```
 
-> **Kimlik doğrulama belirteci hiçbir zaman profile yazılmaz.** Başlatmak için
-> `omniroute launch --profile <name>` komutunu kullanın (etkin bağlamdaki `ANTHROPIC_AUTH_TOKEN`
-> değerini enjekte eder) veya `ANTHROPIC_AUTH_TOKEN` değerini kendiniz dışa aktarıp
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` komutunu çalıştırın.
+> **Kimlik doğrulama belirteci hiçbir zaman profile yazılmaz.** `omniroute launch --profile <name>` ile başlatın (aktif bağlamdan `ANTHROPIC_AUTH_TOKEN` enjekte eder) veya `ANTHROPIC_AUTH_TOKEN` kendiniz dışa aktarın ve `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` çalıştırın.
 
-**Model keşfinden sonra otomatik eşitleme (isteğe bağlı).** OmniRoute, sağlayıcı model
-eşitlemesi canlı kataloğu her değiştirdiğinde aynı `~/.claude/profiles/<name>/settings.json`
-dosyalarını otomatik olarak yeniden oluşturabilir; böylece yeni/yeniden adlandırılmış modeller,
-komutu tekrar çalıştırmaya gerek kalmadan profil edinir. Bu özellik **varsayılan olarak kapalıdır**:
-**CLI Code panosundan** etkinleştirin ("CLI profilini otomatik eşitleme" → Claude Code) veya
-`OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` olarak ayarlayın (varsayılan olarak etkin olan
-`CLI_ALLOW_CONFIG_WRITES` ayarını da dikkate alır). Etkinleştirildiğinde yalnızca profil
-dosyalarını yazar; etkin/varsayılan Claude yapılandırmanızı, kimlik doğrulamanızı veya
-`~/.claude/settings.json` dosyasını hiçbir zaman değiştirmez.
+**Model keşfinden sonra otomatik senkronizasyon (katılma).** OmniRoute bir sağlayıcı modeli senkronizasyonu canlı katalog — değiştirdiğinde aynı `~/.claude/profiles/<name>/settings.json` dosyalarını otomatik olarak yeniden oluşturabilir, böylece new/renamed modelleri, komutu yeniden çalıştırmadan profilleri alır. öyle** varsayılan olarak kapalı** : seçeneğinden değiştirin**CLI Kodu kontrol paneli** ("CLI profile auto-sync" → Claude Code) veya `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` ayarlayın (aynı zamanda varsayılan olarak açık olan `CLI_ALLOW_CONFIG_WRITES` de kabul eder). Etkinleştirildiğinde yalnızca profil dosyalarını yazar; active/default Claude config'inizi, auth'unuzu veya `~/.claude/settings.json` asla değiştirmez.
 
-### Profilleri oluşturma + kullanma
+### Profilleri kullanarak + oluşturma
 
 ```bash
-# Yerel OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# Uzak VPS (VPS URL'sini her profile yerleştirir)
-omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Remote VPS (bakes the VPS URL into every profile)
+omniroute setup-claude --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Yalnızca bazı sağlayıcılar
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Ayrıca bu ana makinede algılanmayan yerel CLI sağlayıcıları (zcode, auggie,
-# devin-cli-agentic, codex-app-server) için de profil yaz (yerel hedefte varsayılan olarak atlanır)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Yazmadan önizle
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Bir profili başlat
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 
@@ -289,6 +255,8 @@ Tam bir araç tanımı taşıyan bir konuşma ortası `tool_addition` Anthropic 
 **Claude Kodu ağ geçidini yok sayar** — `ANTHROPIC_BASE_URL` sahip olduğunu doğruladı** hayır `/v1`** ve `claude` yeniden başlatın (env başlangıçta bir kez okunur). `omniroute launch` bunu sizin için halleder.
 
 **`/model` seçici boş / ağ geçidi modelleri eksik** — Claude Code v2.1.219 + ve `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` ihtiyacı var. Seçicide yalnızca `claude*` / `anthropic*` modeli IDs görünür; `ANTHROPIC_MODEL=<id>` ile başka herhangi bir modeli zorlayın (profillerin yaptığı budur).
+
+**`⚠ Model "…" isn't recognized · context assumed to be 1m tokens`** — Claude Kodundan gelen bir hata değil, OmniRoute Kodundan gelen bir bildirim. Claude Code'un bilmediği kombinasyonlar ve diğer kimlikler için görünür ve istek yine de bu kimlikle gönderilir. Modelin gerçek penceresi 1M'den küçükse, `settings.json` `env` bloğunda `CLAUDE_CODE_MAX_CONTEXT_TOKENS` buna ayarlayın; bildirim kaybolur. `claude-` ile başlayan veya `[1m]` içeren kimliklerin ekstra koşulları vardır: bkz.** Pencere uyuşmazlığı** yukarıda uyarı var.
 
 **`400 Ambiguous model 'claude-…'`** — Claude Kodu her zaman gönderir** öneksiz** IDs modeli (örn. `claude-opus-4-8`), yani hem Claude Kodu (`cc/…`) hem de Claude (`claude/…`) sağlayıcıları bağlandığında çıplak kimlik iki yolla eşleşir ve OmniRoute tahmin etmeyi reddeder. Her iki şekilde de düzeltin: ön ekli bir kimliği `ANTHROPIC_MODEL=cc/claude-opus-4-8` ile sabitleyin veya açın**Claude Kodu varsayılanı** Claude Code sağlayıcı sayfasındaki geçiş — veya bunun yerine çıplak `claude-*` IDs Claude Code'a yönlendiren `OMNIROUTE_PREFER_CLAUDE_CODE_FOR_UNPREFIXED_CLAUDE_MODELS=true` (varsayılan olarak kapalı; bkz. [Environment](../reference/ENVIRONMENT.md) ) —. Açık sağlayıcı önekleri her zaman kazanır. Her ikisi de bağlı olmadığında, `claude-sonnet-4-6` gibi tireli bir kimlik, diğer sağlayıcıların noktalı listesiyle de (`claude-sonnet-4.6`) eşleşir: ona hizmet veren aktif bir sağlayıcı, isteği alır. Birkaç kişi bunu yaptığında, Anthropic bunlardan biriyse bunu alır, aksi halde ilk bağladığınız sağlayıcı alır, diğerleri yük devretme hedefleri olarak alır ( [çıplak bir model kimliğinin sağlayıcısını nasıl seçtiği](../OMNIROUTE_PROVIDER_FAILOVER.md#how-a-bare-model-id-picks-its-provider) ). Aynı milisaniyede oluşturulan bağlantılar katalog sırasını korur.
 

@@ -170,7 +170,7 @@ refactor(db): consolidate rate limit tables
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -228,7 +228,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 
 Նախքան PR բացելը, օգտագործեք [Contribution Golden Path-ը](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) ՝ ձեր փոխածի համար կենտրոնացված օղակը գործարկելու համար: Ամբողջ միավորի փաթեթը (հատված CI ով, տե՛ս [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ), Vitest, ծածկույթի հատակը և զրահը (տես վերևում գտնվող «Ծածկույթի նշումները») և արտադրության կառուցումը CI ի պատասխանատվությունն է, — դրանք տեղական գործարկելը ազդանշան չի տալիս, որ PR ստուգումները արդեն չեն տա ձեզ, իսկ ավելի փոքր մեքենաներում այն կարող է հագեցնել հյուրընկալողը (#8084):
 
-- Գործարկեք փորձնական ֆայլերը, որոնք ծածկում են ձեր փոփոխությունը՝ `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- Գործարկեք փորձնական ֆայլերը, որոնք ծածկում են ձեր փոփոխությունը՝ `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - Run `npm run lint`
 - Ներառեք կամ թարմացրեք ավտոմատ թեստերը նույն PR ում, երբ արտադրության ծածկագիրը փոխվում է
 - `node:test` ֆայլերում դրեք ամեն վերին մակարդակի `await` (օրինակ՝ `await import(...)`) առաջին `test()` / `describe()` առաջ: `--test-force-exit` տակ, այն հետո գրանցված թեստերը երբեք չեն կարող լուռ գործարկել (#18045, ուժի մեջ է `npm run check:test-tla-order` կողմից)
@@ -240,7 +240,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 - Մատակարարի թարգմանիչներ և ձևաչափի փոխակերպում
 - Փոխարժեքի սահմանափակում, անջատիչ և ճկունություն
 - Իմաստային քեշ, անզորություն, առաջընթացի հետևում
-- Տվյալների բազայի գործառնություններ և սխեման (21 DB մոդուլ)
+- Տվյալների բազայի գործառնություններ և սխեման
 - OAuth հոսքերը և նույնականացումը
 - API վերջնակետի վավերացում (Zod v4)
 - MCP սերվերի գործիքներ և շրջանակի կիրարկում
@@ -296,7 +296,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -314,7 +314,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -399,17 +399,17 @@ docs/
    npm run quality:evidence-stub -- --provider '<id>' --model '<id>' --url '<url>' --source-type public-page
    ```
 
-   JSON ավելացրեք `evidence` զանգվածին `config/quality/free-catalog-evidence.json` ում՝ փոխարինելով այդ տողի ցանկացած մուտք: Լրացրեք յուրաքանչյուր `TODO` աղբյուրի քաղվածքով, եթե պահանջվում է, ամփոփումով, սահմանափակումներով և ձեր անունով կամ GitHub բռնակով: Հեռացրեք տողի հին բանալին `debt` ից, եթե առկա է: Հեռացրեք IDs մոդելի հնացած գրառումները, որոնք հեռացվել, վերանվանվել կամ նշվել են `discontinued`:
+   JSON ավելացրեք `evidence` զանգվածին `config/quality/free-catalog-evidence.json` ում՝ փոխարինելով այդ տողի ցանկացած մուտք: Լրացրեք յուրաքանչյուր `TODO` աղբյուրի քաղվածքով, եթե պահանջվում է, ամփոփում, սահմանափակումներ և ձեր անունը կամ GitHub բռնակը: Հեռացրեք տողի հին բանալին `debt` ից, եթե առկա է: Հեռացրեք IDs մոդելի հնացած գրառումները, որոնք հեռացվել, վերանվանվել կամ նշվել են `discontinued`:
 
 4. Նույն PR ում թարմացրեք մատակարարի հետաքննությունը `scripts/quality/catalog-drift/manifest.json` ում: Թարմացրեք ակնկալվող արտահայտությունը կամ JSON պնդումը, `excerpt.sha256_16` և `backs` ըստ անհրաժեշտության: Ավելացրեք հետաքննություն, եթե մատակարարը չունի: Օգտագործեք հանրային GET էջի կամ API մատակարարի սեփական տիրույթում: Եթե այսօրվա աղբյուրը հակասում է կատալոգին, և շտկումը պետք է սպասել, մի փոխեք `backs` թաքցնելու համար: Այդպես ասեք թողարկման մեջ և PR նկարագրության մեջ։ Եթե խնդիրն ավարտվելուց հետո զոնդը դեռ հայտնաբերում է նույն փոփոխությունը, դետեկտորը մեկնաբանում է, որ զոնդը դեռ տեսնում է հին ելակետը:
 5. Գործարկել երկու ստուգումները:
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
-6. Բացեք PR ն և ավելացրեք `Closes #<issue>` դրա նկարագրությանը:
+6. Բացեք PR և ավելացրեք `Closes #<issue>` դրա նկարագրությանը:
 
 [Հաղորդեք անվճար պլանի փոփոխության մասին](https://github.com/cheaper-inference/OmniRoute/issues/new?template=free_tier_change.yml) : Երբ խնդիրների գրումը միացված է, ամենօրյա դետեկտորը բացում է `catalog-drift` խնդիրները, որոնք յուրաքանչյուրը կարող է վերցնել:
 

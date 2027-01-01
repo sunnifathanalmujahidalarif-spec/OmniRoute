@@ -4,13 +4,13 @@
 
 ---
 
-OmniRoute üç özel kontrol paneli sayfasına yayılmış üç kategorideki CLI araçlarıyla bütünleşir:
+OmniRoute üç özel kontrol paneli sayfasına yayılmış üç CLI aracı kategorisiyle bütünleşir:
 
-| Sayfa                | Rota                    | Konsept                                                                               | Saymak                |
-| -------------------- | ----------------------- | ------------------------------------------------------------------------------------- | --------------------- |
-| **CLI Kodu**         | `/dashboard/cli-code`   | OmniRoute işaret ettiğiniz kodlama araçları (İstemci → CLI → OmniRoute → Sağlayıcısı) | 26                    |
-| **CLI Temsilcileri** | `/dashboard/cli-agents` | OmniRoute işaret ettiğiniz otonom aracılar (aynı akış, daha geniş kapsam)             | 11                    |
-| **ACP Temsilcileri** | `/dashboard/acp-agents` | OmniRoute stdio/ACP aracılığıyla arka uç olarak ortaya çıktığı CLIs (ters akış)       | kayıt defterine bakın |
+| Sayfa                | Rota                    | Konsept                                                                             | Saymak                |
+| -------------------- | ----------------------- | ----------------------------------------------------------------------------------- | --------------------- |
+| **CLI Kodu**         | `/dashboard/cli-code`   | OmniRoute işaret ettiğiniz kodlama araçları (İstemci → CLI → OmniRoute → Sağlayıcı) | 25                    |
+| **CLI Temsilcileri** | `/dashboard/cli-agents` | OmniRoute işaret ettiğiniz otonom aracılar (aynı akış, daha geniş kapsam)           | 11                    |
+| **ACP Temsilcileri** | `/dashboard/acp-agents` | OmniRoute stdio/ACP aracılığıyla arka uç olarak ortaya çıktığı CLIs (ters akış)     | kayıt defterine bakın |
 
 Eski rotalar 308 aracılığıyla yeniden yönlendirilir: `/dashboard/cli-tools` → `/dashboard/cli-code`, `/dashboard/agents` → `/dashboard/acp-agents`.
 
@@ -105,7 +105,7 @@ yüzeye eklenip diğerlerine eklenmeyen bir hedef, sessizce sapmaya yol açmak y
 
 ---
 
-## 1. CLI Code Kataloğu (28 araç)
+## 1. CLI Code Kataloğu (30 araç)
 
 `/dashboard/cli-code` görünen tüm araçlar. `baseUrlSupport: none` sahip olanlar, özel bir taban URL yerine MITM veya manuel kılavuz aracılığıyla bağlanır:
 
@@ -133,6 +133,8 @@ yüzeye eklenip diğerlerine eklenmeyen bir hedef, sessizce sapmaya yol açmak y
 | ezmek             | Ezmek                     | OSS (Cazibe)          | tam dolu       | gelenek         | YANLIŞ       |
 | Qwen              | Qwen Kodu                 | Alibaba               | tam dolu       | rehber          | doğru        |
 | Açık claude       | OpenClaude                | Gitlawb (OSS)         | tam dolu       | rehber          | YANLIŞ       |
+| atom kodu         | AtomCode                  | AtomGit (OSS)         | tam dolu       | rehber          | YANLIŞ       |
+| mistral havası    | Mistral Vibe CLI          | Mistral AI            | tam dolu       | gelenek         | doğru        |
 | zed               | Zed                       | Zed endüstrileri      | tam dolu       | rehber          | YANLIŞ       |
 | imleç             | Cursor                    | Herhangi bir küre     | hiçbiri        | rehber          | YANLIŞ       |
 | yerçekimine karşı | Antigravity               | Google                | hiçbiri        | evet            | YANLIŞ       |
@@ -141,6 +143,7 @@ yüzeye eklenip diğerlerine eklenmeyen bir hedef, sessizce sapmaya yol açmak y
 | gelenek           | Özel CLI                  | —                     | tam dolu       | özel oluşturucu | YANLIŞ       |
 
 `baseUrlSupport: "partial"` içeren araçlar, kontrol paneli kartında "⚠ Base URL parcial" rozetini gösterir.
+
 ---
 
 ## 2. CLI Acenteler Kataloğu (11 araç)
@@ -724,7 +727,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` API önceliklidir ve bu nedenle etkin yerel veya uzak bağlama karşı çalışır. Kimlik bilgisi girişi `--credential-stdin` veya `--credential-env` kullanmalıdır; `--dry-run --json` yalnızca düzeltilmiş raporları bildirir presence/shape. `providers available` OmniRoute kataloğunu okur; `providers list/test/test-all/validate` yerel SQLite davranışını korur ve sunucunun çalışmasını gerektirmez.
+`providers add/import/auth/edit/remove` API önceliklidir ve bu nedenle etkin yerel veya uzak bağlama karşı çalışır. Kimlik bilgisi girişi `--credential-stdin` veya `--credential-env` kullanmalıdır; `--dry-run --json` yalnızca düzeltilmiş raporları bildirir presence/shape. `providers available` OmniRoute kataloğunu okur; `providers list/test/test-all/validate` bu makinenin veritabanını okur ve sunucunun çalışmasını gerektirmez. Uzak bir sunucu için bkz. [Makinenizde kalan komutlar](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 OpenAI uyumlu veya Antropik uyumlu özel bir düğüm için, kimlik bilgilerini `omniroute keys add "$NODE_ID" --stdin` kullanarak `omniroute nodes add` tarafından döndürülen ID düğümüne ekleyin. Bu, aktif bağlam için çalışan bir sunucu ve yönetim kimlik doğrulaması gerektirir. CLI, düğümü doğrulayan ve uç nokta ayarlarını bağlantıya kopyalayan `POST /api/providers` kullanır. Eksik bir düğüm, yetkilendirme hatası veya kullanılamayan bir sunucu, yerel bir geri dönüş kimlik bilgisi oluşturulmadan bir hata döndürür.
 

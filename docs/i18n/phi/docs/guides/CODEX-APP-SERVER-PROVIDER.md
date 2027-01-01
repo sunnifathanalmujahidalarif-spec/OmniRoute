@@ -65,7 +65,7 @@ Ang isang nakumpirmang pag-reset ay hindi na-clear ang lokal na quota cooldown n
 
 Ipadala `persistent_mode: true` (o `reasoning.effort: "persistent"`) sa `POST /v1/responses` upang hayaan ang isang turn na tumakbo nang hanggang 24 na oras. Ang app-server ay dapat magpatakbo Codex CLI 0.178.0 o mas bago, naka-sign in, at ilista `persistent` sa mga sinusuportahang pagsisikap ng modelo. Kung hindi, ang kahilingan ay nabigo sa isang `persistent_*` error code bago magsimula ang pagliko.
 
-Sa isang kahilingang hindi nag-stream, magdagdag ng `background: true` para makakuha ng response id habang patuloy na tumatakbo ang turn. Gamitin ang id na iyon para basahin ang status, kanselahin ang pagliko o patnubayan ito. Tingnan [ang Background at Persistent na mga tugon](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Ipadala ang kahilingan gamit ang `stream: true`. Ang isang non-streaming na kahilingan na may `background: true` ay nabigo sa 502 habang ang pagliko ay patuloy na tumatakbo, at ang isang pagtakbo na pagliko ay hindi pa maaaring basahin, kanselahin o patnubayan ng id. Tingnan [ang Background at Persistent na mga tugon](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Mga senaryo ng deployment
 

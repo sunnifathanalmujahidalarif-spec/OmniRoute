@@ -20,7 +20,7 @@ OmniRoute **objedinjuje** konfigurirane veze u jednu krajnju tačku. I dalje se 
 
 ### Ponavljajući pristup, pristup bez ključa ili neograničeni pristup
 
-Ovi provajderi imaju ponavljajuću, bez ključa ili neograničenu putanju slobodnog pristupa u revidiranom katalogu. “Neograničeno” znači da nema objavljenog ograničenja tokena; i dalje se mogu primjenjivati ograničenja stope, konkurentnosti, računa, regionalne politike i politike:
+Ovi dobavljači imaju ponavljajuću putanju slobodnog pristupa, bez ključa ili neograničenu putanju slobodnog pristupa u revidiranom katalogu. “Neograničeno” znači da nema objavljenog ograničenja tokena; i dalje se mogu primjenjivati ograničenja stope, konkurentnosti, računa, regiona i politike:
 
 | Provajder         | Modeli                                                                             | Kvota                                                                                                          | Kako se povezati                                                    |
 | ----------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ Ovi provajderi imaju ponavljajuću, bez ključa ili neograničenu putanju slobod
 
 ### Grantovi za registraciju i krediti za specifične provajdere
 
-Ovi provajderi nude grantove za registraciju ili promotivne kredite, u skladu sa svojim pravilima podobnosti. Kao što je potvrđeno 2026-10-08, [Cerebras cijene](https://www.cerebras.ai/pricing) zahtijevaju način plaćanja za jednokratni kredit od 5 USD koji ističe nakon 30 dana; to nije ponavljajuća kvota tokena. [Ograničenja stope Gemini](https://ai.google.dev/gemini-api/docs/rate-limits) variraju u zavisnosti od projekta, modela i nivoa, tako da se ne pretvaraju u garantovanu mjesečnu donaciju za token.
+Ovi provajderi nude grantove za registraciju ili promotivne kredite, u skladu sa svojim pravilima podobnosti. Kao što je potvrđeno 2026-10-08, [Cerebras cijene](https://www.cerebras.ai/pricing) zahtijevaju način plaćanja za jednokratni kredit od 5 USD koji ističe nakon 30 dana; to nije ponavljajuća kvota tokena. [Ograničenja stope Gemini](https://ai.google.dev/gemini-api/docs/rate-limits) variraju u zavisnosti od projekta, modela i nivoa, tako da se ne pretvaraju u zagarantovanu mjesečnu dodjelu tokena.
 
 | Provajder     | Besplatni krediti                                                                       | Modeli                      | Kako doći                                                       |
 | ------------- | --------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------- |
@@ -45,8 +45,8 @@ Ovi provajderi nude grantove za registraciju ili promotivne kredite, u skladu sa
 
 Ovi provajderi imaju** slobodni nivoi** sa određenim ograničenjima:
 
-| Provajder                       | Free Limit                                                                                           | Modeli                                 | Najbolje za |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------- | ----------- |
+| Provajder                       | Free Limit                                                                                           | Najbolje za                            |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | **GitHub Models**               | Revidirani zajednički fond procjenjuje ~ 18M tokens/month                                            | Široka evaluacija modela               |
 | **Hugging Face**                | Mali periodični mjesečni bazen                                                                       | Eksperimenti i raznolikost modela      |
 | **OpenRouter besplatni modeli** | Zajednički bazen ograničen na zahtjeve; opciono jednokratno dopunjavanje povećava periodični dodatak | Široki rezervni katalog                |

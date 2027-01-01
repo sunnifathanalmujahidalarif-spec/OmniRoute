@@ -104,7 +104,8 @@ Pemutaran ulang diaktifkan ketika `requiresReasoningReplay(provider, model)` men
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 melestarikan_thinking; varian `-nothink` tetap dikecualikan)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -159,9 +160,10 @@ Cache memperlihatkan dua titik akhir di bawah `src/app/api/cache/reasoning/route
 - **Pembersihan:** `cleanupReasoningCache()` membersihkan entri memori yang kedaluwarsa dan menjalankan `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Pekerja pemeriksaan kesehatan menghubungi ini secara berkala.
 - **Pemulihan kerusakan:** Setelah restart, memori kosong tetapi DB masih menyimpan entri yang belum kedaluwarsa. Pencarian pertama untuk `tool_call_id` tertentu adalah DB hit; pencarian selanjutnya adalah memory hits.
 - **Catatan peningkatan:** entri tetap ada sebelum perubahan namespace provider/model menggunakan intisari sebelumnya dan tidak lagi cocok; mereka tetap berada di SQLite sampai 2 jam TTL habis dan kemudian dibersihkan.
-- **Tanpa alasan, tanpa cache:** `cacheReasoningFromAssistantMessage` mengembalikan `0` ketika pesan asisten tidak memiliki bidang `reasoning_content` / `reasoning`, jadi tanggapan tanpa berpikir tidak memerlukan biaya apa pun.
+- **Tanpa alasan, tanpa cache:** `cacheReasoningFromAssistantMessage` mengembalikan `0` ketika pesan asisten tidak memiliki bidang `reasoning_content` / `reasoning`, jadi respons tanpa berpikir tidak memerlukan biaya apa pun.
 - **Menulis juga terjaga keamanannya:** kedua situs panggilan di `chatCore.ts` (non-streaming dan streaming) hanya memanggil `cacheReasoningFromAssistantMessage()` ketika `requiresReasoningReplay(provider, model)` adalah `true` — predikat yang sama pemeriksaan sisi baca. Penginstalan yang tidak pernah menyentuh penyedia replay berhenti membayar untuk penulisan, pembaruan indeks, dan try/catch pada setiap respons yang mengandung alasan.
 - **Penyedia tidak ketat:** Jika `requiresReasoningReplay` adalah `false` dan format targetnya adalah OpenAI, penerjemahnya** strip** bidang `reasoning_content` apa pun dari pesan keluar — OpenAI Penyelesaian Obrolan tidak menerimanya.
+- **Pelestarian oportunistik Qwen4:** Default `preserve_thinking` Qwen4 aktif, dan NVIDIA/Inferway menerima `reasoning_content` bergema kembali pada pergantian alat tindak lanjut. Model ini menyimpan client/translated nyata atau alasan yang ditangkap pada riwayat alat berformat OpenAI dan memutar ulang pemikiran yang disimpan dalam cache pada riwayat alat target Claude, sementara varian `-nothink` tetap dikecualikan dan host non-ketat tidak menerima placeholder sintetis pada cache yang hilang untuk salah satu format target.
 
 ## Kepemilikan Penalaran Muse Buram
 

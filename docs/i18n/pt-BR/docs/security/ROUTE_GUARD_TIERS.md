@@ -44,7 +44,7 @@ Essas rotas geram processos filhos ou executam código de tempo de execução. E
 | `/api/middleware/`                                                                                       | Código do operador do middleware do usuário — loads/executes em processo                                  |
 | `/api/system/version`                                                                                    | Atualização automática (somente POST ; isento de GET/HEAD/OPTIONS ) — gera `git checkout` + `npm install` |
 | `/api/db-backups/exportAll`                                                                              | Gera `tar` para o arquivo de exportação                                                                   |
-| `/api/local/`                                                                                            | Lançadores locais com 1 clique (Redis hoje) — gera podman/docker                                          |
+| `/api/local/`                                                                                            | Iniciadores locais com 1 clique (Redis hoje) — gera podman/docker                                         |
 | `/api/headroom/start`, `/api/headroom/stop`                                                              | Ciclo de vida do proxy Headroom — gera python CLI / sinaliza PID                                          |
 | `/api/jobs`, `/api/jobs/`                                                                                | O controle do executor de trabalho — executa trabalho agendado no lado do host                            |
 | `/api/oauth/cursor/auto-import`                                                                          | `execFile("which", ["cursor"])` antes de importar créditos                                                |
@@ -119,7 +119,7 @@ Uma nova rota de leitura que investiga o host segue o mesmo padrão ou é classi
 
 **Aplicado por:** `isAlwaysProtectedPath(path)` → pular desvio `requireLogin=false`** Ignorar:** Nenhum quando `requireLogin=false`; JWT sempre obrigatório
 
-Essas rotas são destrutivas ou irreversíveis. Allowing them in a "no-password" install would mean anyone on the same LAN could wipe the database or kill the server process.
+Essas rotas são destrutivas ou irreversíveis. Permiti-los em uma instalação "sem senha" significaria que qualquer pessoa no mesmo LAN poderia limpar o banco de dados ou encerrar o processo do servidor.
 
 | Caminho                                   | Razão                                                           |
 | ----------------------------------------- | --------------------------------------------------------------- |
@@ -131,6 +131,7 @@ Essas rotas são destrutivas ou irreversíveis. Allowing them in a "no-password"
 | `/api/providers/health-autopilot/actions` | Executa ações de correção do piloto automático                  |
 | `/api/settings/obsidian`                  | Cunha créditos WebDAV reutilizáveis para qualquer raiz do vault |
 | `/api/relay/tokens`                       | Cunha, lista, edita e revoga tokens de retransmissão            |
+| `/api/cli/tokens`                         | Cria, lista e revoga tokens de acesso CLI                       |
 | `/api/agent-skills/generate`              | Grava e remove pastas de habilidades no host                    |
 | `/api/skills/marketplace/install`         | Instala uma habilidade global para cada chave                   |
 | `/api/skills/skillssh/install`            | Instala uma habilidade global para cada chave                   |
@@ -143,13 +144,13 @@ Essas rotas são destrutivas ou irreversíveis. Allowing them in a "no-password"
 
 **Resposta sobre violação:** `401 Authentication required`
 
-`/api/settings/obsidian` cobre seu filho `/webdav` : `POST` aponta o serviço de arquivo WebDAV — servido pela camada Node personalizada antes de Next.js, fora deste pipeline — em uma raiz escolhida pelo chamador e ecoa credenciais básicas recém-criadas, `DELETE` as rotaciona e o pai `POST` armazena o token Obsidian REST API. GHSA-62vw apenas mascarou a revelação da senha `GET` ; the issuance was still on the fail-open tier (GHSA-7pq4-8pvv-rx7r). `enableObsidianVaultSync()` additionally refuses a vault that is, sits inside, or contains the data directory.
+`/api/settings/obsidian` cobre seu filho `/webdav` : `POST` aponta o serviço de arquivo WebDAV — servido pela camada Node personalizada antes de Next.js, fora deste pipeline — em uma raiz escolhida pelo chamador e ecoa credenciais básicas recém-criadas, `DELETE` as rotaciona e o pai `POST` armazena o token Obsidian REST API. GHSA-62vw apenas mascarou a revelação da senha `GET` ; a emissão ainda estava no nível fail-open (GHSA-7pq4-8pvv-rx7r). `enableObsidianVaultSync()` também recusa um cofre que esteja dentro ou contenha o diretório de dados.
 
-#### Credential exports and restores are operator-only
+#### As exportações e restaurações de credenciais são apenas para operadores
 
 A camada acima decide apenas se _alguma_ credencial é necessária. As rotas que baixam as credenciais armazenadas adicionam uma segunda verificação no manipulador: `GET /api/settings/export-json` (conexões de provedor descriptografadas e chaves API brutas), `GET /api/db-backups/export` (o arquivo SQLite ) e `GET /api/db-backups/exportAll` (o arquivo completo) chamam `requireOperatorCredential()` (`src/lib/api/operatorCredential.ts`). Ele aceita uma sessão de painel, o assunto CLI local ou uma instância com login desabilitado e responde `403` a chaves API de qualquer escopo (incluindo `manage` e `admin`) e a tokens de acesso `oma_`. As contrapartes destrutivas mantêm o mesmo limite: `POST /api/db-backups/import` ( `.sqlite` carregado, `dryRun=true` incluído), `POST /api/db-backups` (restaurar um backup armazenado por id) e `POST /api/settings/import-json` (restauração JSON herdada) substituem o banco de dados ativo ou todo o conjunto settings/connections/API-key, portanto, uma credencial de máquina também não pode acioná-los. A destruição de pontos de restauração mantém o mesmo limite: `DELETE /api/db-backups` (limpeza — mantém os N/drop mais recentes anteriores a D dias) e `PATCH /api/db-backups` (configurações de retenção), porque a retenção persistente é exatamente o que `cleanupDbBackups()` se aplica após cada backup automático (`src/lib/db/backup.ts`), portanto, uma credencial de máquina que pudesse salvar `keepLatest: 1` removeria tudo no próximo instantâneo. Listar e criar backups (`GET`/`PUT /api/db-backups`) mantém a autenticação de gerenciamento comum. A emissão de token de sincronização (`POST /api/sync/tokens`) usa o mesmo auxiliar, além do token de serviço interno de loopback confiável.
 
-### Fresh-install bootstrap is loopback-only — by real peer, not `Host`
+### O bootstrap de instalação nova é — somente loopback por peer real, não `Host`
 
 Sem senha de gerenciamento configurada (e sem `INITIAL_PASSWORD`), `isAuthRequired()` em `src/shared/utils/apiAuth.ts` mantém o bootstrap anônimo aberto** apenas para pares de loopback** . O loopback é decidido a partir dos sinais de peer confiáveis, na ordem: o peer TCP real com carimbo de token (`PEER_IP_HEADER` + `VIA_PROXY_HEADER`, o que a política vê), o veredicto `AUTHZ_HEADER_PEER_LOCALITY` do próprio pipeline (o que os manipuladores de rota veem, confiável apenas enquanto `OMNIROUTE_PEER_STAMP_TOKEN` está definido) ou um peer de soquete real para chamadores diretos. `Host` / `nextUrl.hostname` nunca são consultados e a gravação da primeira senha (`POST /api/settings/require-login`) está sob a mesma restrição, em vez de aberta a todos os pares da rede (GHSA-7pq4-8pvv-rx7r). `managementPolicy` transmite seu próprio veredicto `peerContext` explicitamente, de modo que os cabeçalhos da solicitação ORIGINAL (pré-strip) nunca decidem isso.
 

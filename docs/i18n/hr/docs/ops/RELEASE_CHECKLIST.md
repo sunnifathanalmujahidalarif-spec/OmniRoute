@@ -181,7 +181,7 @@ Prijelomne promjene: dodajte `BREAKING CHANGE:` podnožje ili `!` nakon opsega (
 - [ ] Ako su se izvorni engleski dokumenti promijenili, pokrenite `npm run i18n:run` (zahtijeva `OMNIROUTE_TRANSLATION_API_KEY` u `.env`) prije označavanja
 - [ ] Doprinosi prijevoda mogu se odgoditi za sljedeće izdanje ako su manji (trag u CHANGELOG)
 
-### Migracije baze podataka
+### Migracije baza podataka
 
 - [ ] Ako `src/lib/db/migrations/` ima nove datoteke:
   - [ ] Svaka migracija je idempotentna (`CREATE TABLE IF NOT EXISTS`, itd.)
@@ -251,6 +251,7 @@ Pokrenite NOT `npm run build` nakon čega slijedi zasebni `npm run build:cli` za
   - Otvara GitHub izdanje s tijelom dnevnika promjena
   - Priključuje Electron instalatere (ako su ugrađeni)
 - [ ] Ili ručno:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -279,7 +280,7 @@ Implementirajte vještine koristite lagani rsync tijek — no `npm pack`, no `np
   - Snima WebP screenshots/recordings novih značajki
   - Prilaže se bilješkama o izdanju / postu na blogu
 - [ ] Ažurirajte GitHub rasprave / Discord s najavom izdanja
-- [ ] Otvorite prekretnicu za sljedeću verziju
+- [ ] Otvaranje prekretnice za sljedeću verziju
 - [ ] Ako je kritično: prikvačite raspravu ili objavite u `news.json` za banner unutar aplikacije
 
 ### Radarska javna lansirna vrata
@@ -335,34 +336,25 @@ Prije objave bilo kojeg izdanja koje uključuje promjene ugrađenih usluga provj
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` vraća `403 LOCAL_ONLY`
 - [ ] Odgovori s pogreškama iz `/api/services/*` ne sadržavaju `err.stack` ni apsolutne putanje datoteka
 
-## Provjere za v3.8.0+
+## v3.8.0 + provjere
 
-Prije objave bilo kojeg izdanja v3.8.x provjerite i sljedeće stavke:
+Prije slanja bilo kojeg izdanja v3.8.x provjerite ove dodatne stavke:
 
-- [ ] `omniroute --tray` pokreće se na sustavu macOS (systray2 je instaliran u `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` pokreće se na sustavu Linux (zahtijeva DISPLAY; razumljiva pogreška ako nije postavljen)
-- [ ] `omniroute --tray` pokreće se na sustavu Windows (PowerShell NotifyIcon, bez dodatnih binarnih datoteka)
-- [ ] `omniroute config tray enable` stvara unos za automatsko pokretanje; onemogućavanje ga uklanja
-- [ ] `npm install -g omniroute@<this-version>` izvršava postinstall bez fatalnog izlaza
-- [ ] Putanja ažuriranja zadržava neobavezne ovisnosti: `omniroute update --apply` i automatski program za ažuriranje
-      pokreću `npm install -g … --include=optional` kako bi `optionalDependencies` (better-sqlite3,
-      keytar, tls-client i llmlingua SLM skup: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) ostali prisutni nakon ažuriranja. Ultra SLM razina `modelPath` također zahtijeva
-      tinybert model, koji se pri prvoj upotrebi automatski preuzima u `${DATA_DIR}/models/llmlingua`. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) zatim smješta neobavezno zatvaranje SLM-a u
-      `dist/node_modules` kako bi radni proces razriješio JEDNU instancu `@huggingface/transformers` ^4.2.0
-      — samostalno praćenje uključuje samo transformers, a ne dinamički uvezene
-      neobavezne ovisnosti, pa bi bez toga radni proces učitao llmlingua-2 uz transformers iz korijena
-      i SLM razina bi neprimjetno prešla u način otvorenog neuspjeha.
-- [ ] `omniroute status` radi bez `.env` (putanja CLI tokena, samo povratna petlja)
-- [ ] `curl http://localhost:20128/api/shutdown` vraća 401 (ruta koja je uvijek zaštićena)
+- [ ] `omniroute --tray` se pokreće na macOS (systray2 instaliran u `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` se pokreće na Linux (zahtijeva DISPLAY; graciozna pogreška ako nije postavljeno)
+- [ ] `omniroute --tray` se pokreće na Windows (PowerShell NotifyIcon, bez dodatnih binarnih datoteka)
+- [ ] `omniroute config tray enable` stvara unos za automatsko pokretanje; onesposobi ga uklanja
+- [ ] `npm install -g omniroute@<this-version>` radi nakon instalacije bez kobnog izlaza
+- [ ] Putanja ažuriranja zadržava neobavezne deps: `omniroute update --apply` i program za automatsko ažuriranje pokreću `npm install -g … --include=optional` tako da `optionalDependencies` (better-sqlite3, keytar i llmlingua SLM stog: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) preživi ažuriranje. Niz ultra `modelPath` SLM također treba model tinybert koji se automatski preuzima na `${DATA_DIR}/models/llmlingua` pri prvoj upotrebi. Postinstall (`scripts/build/colocateOptionals.mjs`) zatim smješta SLM izborno zatvaranje u `dist/node_modules` tako da radnik razrješava SINGLE `@huggingface/transformers` ^4.3.2 instancu — samostalno praćenje povezuje samo transformatore, a ne dinamički uvezene opcije, tako da bi bez toga radnik učitao llmlingua-2 prema korijenskim transformatorima i SLM razina bi se tiho otvorila.
+- [ ] `omniroute status` radi bez `.env` (CLI tokena, samo povratna petlja)
+- [ ] `curl http://localhost:20128/api/shutdown` vraća 401 (uvijek zaštićena ruta)
 - [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` vraća 401 (zaštita povratne petlje)
-- [ ] SQLite izvršno okruženje pri prvom pokretanju razrješava se na `bundled` (ugrađena binarna datoteka valjana je za platformu)
-- [ ] SQLite izvršno okruženje vraća se na `runtime` kada se izbriše `node_modules/better-sqlite3`
-- [ ] Pametni MCP filtar sažima stvarni izlaz `playwright-mcp browser_snapshot` (smanjenje ≥50%)
-- [ ] Svih 10 datoteka `skills/omniroute*/SKILL.md` javno su dostupne putem neobrađenog GitHub URL-a
-- [ ] Čarobnjak za uvođenje prikazuje korak obilaska razina „Kako radi” pri novom postavljanju
-- [ ] Widget pokrivenosti razina na početnoj nadzornoj ploči prikazuje broj konfiguriranih/aktivnih stavki
+- [ ] SQLite runtime rješava se u `bundled` pri prvom pokretanju (binarni paket vrijedi za platformu)
+- [ ] SQLite runtime vraća se na `runtime` kada se `node_modules/better-sqlite3` izbriše
+- [ ] Pametni MCP filtar komprimira stvarni `playwright-mcp browser_snapshot` izlaz (≥ smanjenje od 50%)
+- [ ] Svih 10 `skills/omniroute*/SKILL.md` datoteka javno je dostupno putem raw GitHub URL
+- [ ] Čarobnjak za integraciju prikazuje korak obilaska razine "Kako to radi" na novoj postavci
+- [ ] Widget pokrivenosti razine nadzorne ploče na početnoj stranici prikazuje configured/active brojeve
 
 ---
 

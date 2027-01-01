@@ -59,7 +59,9 @@ Google Cloud Code / Antigravity ត្រឡប់វាជា `403 VALIDATION_R
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,17 +72,19 @@ upstream error response
 ```
 
 - ការប្រកួតគឺ ក** ខ្សែអក្សររងដែលមិនប្រកាន់អក្សរតូចធំ** ស្វែងរកការឆ្លើយតប** រាងកាយ** (`isAccountDeactivated`, `accountFallback.ts`) ។
-- ការបញ្ចប់ `banned` ជាអចិន្ត្រៃយ៍នឹងឆេះនៅលើតួសញ្ញាហាមឃាត់នៅស្ថានភាព HTTP ណាមួយ។** លើកលែងតែ 408, 429 និង 5xx** (ស្ថានភាពបណ្តោះអាសន្នដែលគ្រាន់តែដកស្រង់ឃ្លាហាមឃាត់មិនមែនជាការហាមឃាត់) តាមរយៈ `markAccountUnavailable` → `checkFallbackError`។ តូចចង្អៀត**`deactivated`** ស្លាក (`isActive=false` នៅពេលដែលការតភ្ជាប់មិនមានគ្រាប់ចុច API ទំនេរ) ត្រូវបានសរសេរដោយផ្លូវ `chatCore.ts` ខាងក្នុង**HTTP 401/403** (ចាត់ថ្នាក់តាមរយៈ `classifyProviderError` → `ACCOUNT_DEACTIVATED`) ។ ចំណាំផ្លូវ `markAccountUnavailable()` សរសេរស្ថានភាពស្ថានីយ _different_ —**`expired`** — សម្រាប់សញ្ញា `ACCOUNT_DEACTIVATED` ដូចគ្នា (តាមរយៈ `resolveTerminalConnectionStatus`) ដូច្នេះការហាមឃាត់ដូចគ្នាអាចលេចចេញជា `deactivated` ឬ `expired` អាស្រ័យលើផ្លូវណាដែលគ្រប់គ្រងការឆ្លើយតប។ (សេចក្តីអធិប្បាយកូដចាស់និយាយថា "នៅពេលដែលតួ 401 មានខ្សែអក្សរទាំងនេះ" — ដែលបង្ហាញពីអាកប្បកិរិយាបច្ចុប្បន្ន។ )
+- ក** ភ្ជាប់មកជាមួយ** ពាក្យគន្លឹះរាប់តែនៅក្នុងពាក្យផ្ទាល់របស់អ្នកផ្តល់សេវាប៉ុណ្ណោះ។ ទំព័រ HTML ចេញមកពីប្រូកស៊ី ឬ CDN នៅចំពោះមុខអ្នកផ្តល់សេវា ដូច្នេះវាមិនមែនជាសាលក្រមទេ។ ពាក្យគន្លឹះដែលកំហុសកើតឡើងម្តងទៀតរវាងសម្រង់ (`Unknown value: '...'`) មិនមែនជាមួយទេ។** ផ្ទាល់ខ្លួន** ពាក្យគន្លឹះក៏មិនមានករណីលើកលែងដែរ។
+- ការបញ្ចប់ `banned` ជាអចិន្ត្រៃយ៍នឹងឆេះនៅលើតួសញ្ញាហាមឃាត់នៅស្ថានភាព HTTP ណាមួយ។** លើកលែងតែ 408, 429 និង 5xx** (ស្ថានភាពបណ្តោះអាសន្នដែលគ្រាន់តែដកស្រង់ឃ្លាហាមឃាត់មិនមែនជាការហាមឃាត់) តាមរយៈ `markAccountUnavailable` → `checkFallbackError`។ តូចចង្អៀត**`deactivated`** ស្លាកត្រូវបានសរសេរដោយផ្លូវ `chatCore.ts` ក្នុងបន្ទាត់នៅលើ**HTTP 401/403** (ចាត់ថ្នាក់តាមរយៈ `classifyProviderError` → `ACCOUNT_DEACTIVATED`) នៅពេលដែលការតភ្ជាប់មិនមានគ្រាប់ចុច API ទំនេរ ហើយការកំណត់ខាងលើបិទវា។ ជាមួយនឹងការកំណត់បិទ ឬនៅក្រៅវិសាលភាពរបស់វា ផ្លូវនោះសរសេរ `banned` ហើយទុក `isActive` ដូចវាដែរ។ ចំណាំផ្លូវ `markAccountUnavailable()` សរសេរស្ថានភាពស្ថានីយ _different_ —**`expired`** — សម្រាប់សញ្ញា `ACCOUNT_DEACTIVATED` ដូចគ្នា (តាមរយៈ `resolveTerminalConnectionStatus`) ដូច្នេះការហាមឃាត់ដូចគ្នាអាចលេចចេញជា `deactivated` ឬ `expired` អាស្រ័យលើផ្លូវណាដែលគ្រប់គ្រងការឆ្លើយតប។ (សេចក្តីអធិប្បាយកូដចាស់និយាយថា "នៅពេលដែលតួ 401 មានខ្សែអក្សរទាំងនេះ" — ដែលបង្ហាញពីអាកប្បកិរិយាបច្ចុប្បន្ន។ )
 - ការភ្ជាប់ `banned` ត្រូវបានដកចេញពីការជ្រើសរើសគ្រប់ទីកន្លែងដែលស្ថានភាពស្ថានីយត្រូវបានត្រង (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`)។
 
-## វិសាលភាព — provider ណាខ្លះត្រូវបានស្កេន
+## វិសាលភាព — ដែលអ្នកផ្តល់សេវាត្រូវបានស្កេន
 
-**Provider ទាំងអស់។** ការត្រួតពិនិត្យនេះដំណើរការនៅក្នុង pipeline គ្រប់គ្រងកំហុសទូទៅ ដែលរាល់ upstream request ដែលបរាជ័យត្រូវឆ្លងកាត់ — វា **មិនត្រូវបាន** កំណត់ឱ្យប្រើតែជាមួយ scraper សម្រាប់ OAuth/subscription ទេ។ ស្ថានភាព terminal ដែលបានមកពីលទ្ធផលនេះ គឺសម្រាប់ **connection** នីមួយៗ មិនមែនសម្រាប់ provider នីមួយៗទេ។
+**អ្នកផ្តល់សេវាទាំងអស់។** ការត្រួតពិនិត្យដំណើរការនៅក្នុងបំពង់គ្រប់គ្រងកំហុសទូទៅ ដែលរាល់សំណើរខាងលើដែលបរាជ័យ ហូរតាម — វាគឺជា** ទេ។** ច្រកទ្វារទៅម៉ាស៊ីនអេតចាយ OAuth/subscription ។ ស្ថានភាពស្ថានីយលទ្ធផលគឺ per** ការតភ្ជាប់** មិនមែនសម្រាប់អ្នកផ្តល់សេវាទេ។
 
-ទោះជាយ៉ាងណា _string_ ដែលមានស្រាប់ ត្រូវបានតម្រង់ទៅរក provider ប្រភេទ subscription/OAuth ដែលមានហានិភ័យនៃការហាមឃាត់ពិតប្រាកដ (ChatGPT Web Codex, Claude Web, Codex, Muse Spark,
-Antigravity)។ Provider ដែលប្រើ API key នឹងធ្វើឱ្យ detector ដំណើរការ លុះត្រាតែ error body របស់វាមាន substring មួយក្នុងចំណោម substring ទាំងនោះតាមតួអក្សរជាក់ស្តែង។
+ដែលបាននិយាយថា _strings_ ដែលភ្ជាប់មកជាមួយគឺតម្រង់ឆ្ពោះទៅរកអ្នកផ្តល់សេវា subscription/OAuth ជាមួយនឹងហានិភ័យបម្រាមពិតប្រាកដ (ChatGPT Web Codex, Claude Web , Codex, Muse Spark , Antigravity)។ អ្នកផ្តល់សេវា API-key នឹងដំណើរការឧបករណ៍ចាប់តែប៉ុណ្ណោះ ប្រសិនបើតួនៃកំហុសរបស់វាមានខ្សែអក្សររងមួយក្នុងន័យន័យធៀប។
 
-`autoDisableBannedScope` (`all` | `subscription`, លំនាំដើម `all`) គ្រប់គ្រងថាតើ match មួយនឹងប្តូរ `isActive=false` ផងដែរឬអត់។ `subscription` មានន័យថា seat ប្រភេទ login (subscription បង់ប្រាក់ និង account ឥតគិតថ្លៃ រួមទាំង session ដែលប្រើ web-cookie)។ វានៅតែកត់ត្រា `testStatus=banned` សម្រាប់ API key ដែលបង់ប្រាក់ជាមុន ប៉ុន្តែទុកវានៅក្នុង routing pool។ ការរចនាដែលប្រើប្រាស់បានយូរអង្វែង គឺជា override សម្រាប់ provider នីមួយៗ និង account នីមួយៗ; enum សកលគឺជាកំណែដំបូង។
+`autoDisableBannedScope` (`all` | `subscription`, `all` លំនាំដើម ) គ្រប់គ្រងថាតើការប្រកួតក៏ត្រឡប់ `isActive=false` ដែរ។ `subscription` មានន័យថាកន្លែងអង្គុយដែលមានរចនាប័ទ្មចូល (ការជាវដែលបានបង់ប្រាក់ និងគណនីឥតគិតថ្លៃ រួមទាំងវគ្គខូឃីគេហទំព័រ)។ វានៅតែកត់ត្រា `testStatus=banned` សម្រាប់គ្រាប់ចុច API បង់ប្រាក់ជាមុន ប៉ុន្តែទុកវានៅក្នុងក្រុមកំណត់ផ្លូវ។ ការរចនាជាប់លាប់គឺជាការបដិសេធក្នុងមួយអ្នកផ្តល់សេវា និងក្នុងមួយគណនី។ enum សកលគឺជាការកាត់ដំបូង។
+
+ជាមួយនឹងការបិទ `autoDisableBannedAccounts` (លំនាំដើម) ឬនៅខាងក្រៅវិសាលភាព គណនីដែលបដិសេធនឹងរក្សា `isActive=true`។ វានៅតែមិនមានចរាចរណ៍ទេ ពីព្រោះស្ថានភាព `banned` តែឯងមិនរាប់បញ្ចូលវាពីការជ្រើសរើស ហើយការធ្វើតេស្តសុខភាពអត្តសញ្ញាណតាមកាលកំណត់រំលងវា៖ ការធ្វើតេស្តបញ្ជាក់អត្តសញ្ញាណដែលឆ្លងកាត់មិនបង្ហាញថាចរន្តខាងលើបានដកការបដិសេធនោះទេ។ ការងារផ្ទៃខាងក្រោយដែលហៅប្រភពខាងលើដោយខ្លួនឯង (ការធ្វើសមកាលកម្មគំរូ ការពិនិត្យសុខភាពគំរូ កូតា pings និងការភ្ញាក់ឡើង កំណត់ឥណទានឡើងវិញ ការឆែកចូលប្រចាំថ្ងៃ) រំលងគណនី `banned` ផងដែរ។ ការធ្វើឱ្យស្រស់ថូខឹន ការធ្វើតេស្តការតភ្ជាប់បរាជ័យ ឬការធ្វើឱ្យត្រជាក់ថ្មីមិនជំនួសស្ថានភាព `banned` នៃគណនីដែលត្រូវបានទុកចោលនោះទេ។
 
 ## ពាក្យគន្លឹះហាមឃាត់ផ្ទាល់ខ្លួន
 
@@ -94,21 +98,15 @@ Antigravity)។ Provider ដែលប្រើ API key នឹងធ្វើឱ�
 
 សូមប្រើឃ្លាវែងបំផុតដែលមិនមានភាពស្រពិចស្រពិល ដែល provider បញ្ជូនត្រឡប់មកវិញនៅពេលមានការហាមឃាត់ពិតប្រាកដ។ នៅពេលមិនប្រាកដ សូមពិនិត្យមើល `lastError` របស់ connection ជាមុនសិន បន្ទាប់មកបន្ថែមពាក្យពេចន៍ពិតប្រាកដនោះ។
 
-## ការសង្គ្រោះ connection ដែលត្រូវបានសម្គាល់
+## កំពុងស្ដារការតភ្ជាប់ដែលបានដាក់ទង់
 
-ស្ថានភាព terminal `banned` / `deactivated` **មិនដែលសង្គ្រោះដោយស្វ័យប្រវត្តិទេ** (ពួកវាត្រូវបានដកចេញពី proactive-recovery tick — មានតែ cooldown `unavailable` ប៉ុណ្ណោះដែលសង្គ្រោះដោយខ្លួនឯង)។ Operator ត្រូវតែសម្អាតពួកវាដោយផ្ទាល់៖
+ស្ថានីយ `banned` / `deactivated` រដ្ឋ** មិនដែលងើបឡើងវិញដោយស្វ័យប្រវត្តិទេ។** (ពួកវាមិនត្រូវបានរាប់បញ្ចូលពីសញ្ញាធីក — សម្រាប់ការស្តារឡើងវិញដោយប្រយោល មានតែ `unavailable` cooldowns វិញដោយខ្លួនឯង)។ ប្រតិបត្តិករត្រូវតែជម្រះពួកវាឱ្យច្បាស់លាស់៖
 
-1. **សាកល្បង connection ឡើងវិញ** — សកម្មភាព **Test** នៅលើ dashboard
-   (`POST /api/providers/{id}/test`); probe ដែលជោគជ័យនឹងកំណត់ `testStatus` ឡើងវិញទៅជា
-   `active` និងសម្អាត field កំហុស។
-2. **ផ្ទៀងផ្ទាត់អត្តសញ្ញាណឡើងវិញ / កែសម្រួល credential** — សម្រាប់ OAuth provider សូមដំណើរការ login
-   / refresh flow ឡើងវិញ; route សម្រាប់បង្កើត/នាំចូល provider នឹងកំណត់ `isActive = true`។
-3. **បើក connection ឡើងវិញ** — ប្រសិនបើ auto-disable បានកំណត់ `isActive = false`
-   (scope `all` ឬ `subscription` សម្រាប់ connection ប្រភេទ OAuth/cookie/session)
-   សូមបើកវាឡើងវិញ បន្ទាប់ពីជួសជុល account រួច។
+1. **សាកល្បងការតភ្ជាប់ឡើងវិញ** — ផ្ទាំងគ្រប់គ្រង** សាកល្បង** សកម្មភាព (`POST /api/providers/{id}/test`); ការស៊ើបអង្កេតជោគជ័យកំណត់ `testStatus` ឡើងវិញទៅ `active` ហើយសម្អាតវាលកំហុស។
+2. **ផ្ទៀងផ្ទាត់ឡើងវិញ / កែសម្រួលព័ត៌មានបញ្ជាក់អត្តសញ្ញាណ** — សម្រាប់អ្នកផ្តល់សេវា OAuth, ចូលម្តងទៀត; សម្រាប់អ្នកផ្តល់សេវា API-key សូមរក្សាទុកសោថ្មី។ អ្នកផ្តល់សេវា create/import កំណត់ផ្លូវ `isActive = true`។ ការធ្វើឱ្យស្រស់ថូខឹនតែម្នាក់ឯងមិនសម្អាតគណនីដែលទុកចោលនោះទេ។
+3. **បើកការភ្ជាប់ឡើងវិញ** — ប្រសិនបើការកំណត់ `isActive = false` បិទដោយស្វ័យប្រវត្តិ (វិសាលភាព `all` ឬ `subscription` សម្រាប់ការតភ្ជាប់ OAuth/cookie/session ) បិទបើកវាឡើងវិញបន្ទាប់ពីជួសជុលគណនី។ ប្រសិនបើគណនីត្រូវបានបើក បិទវាហើយបើកម្តងទៀត។ វិធីណាក៏ដោយ ការធ្វើតេស្តបញ្ជាក់អត្តសញ្ញាណតាមកាលកំណត់បន្ទាប់អាចជម្រះស្ថានភាព លើកលែងតែនៅលើគណនី Kimi ការសរសេរកូដ ដែលការបដិសេធមិនមានការធ្វើតេស្តការតភ្ជាប់ត្រូវបានជម្រះ។
 
-មិនមានប៊ូតុង "clear ban flag" ដាច់ដោយឡែកទេ — ការសង្គ្រោះគឺការសាកល្បងឡើងវិញ ការផ្ទៀងផ្ទាត់អត្តសញ្ញាណឡើងវិញ ឬការបើកឡើងវិញ ដែលស្របតាមច្បាប់ស្ថានភាព terminal ទូទៅនៅក្នុង
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md)។
+មិនមានប៊ូតុង "clear ban flag" ដាច់ដោយឡែកពីគ្នាទេ ប៊ូតុង — recovery គឺធ្វើតេស្តឡើងវិញ ផ្ទៀងផ្ទាត់ឡើងវិញ ឬបើកដំណើរការឡើងវិញ ដែលផ្គូផ្គងនឹងច្បាប់នៃស្ថានីយទូទៅនៅក្នុង [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md) ។
 
 ## ការញែក probe ដាច់ដោយឡែក (ការសាកល្បង model ទាំងអស់)
 
@@ -151,12 +149,12 @@ Fail-safe៖ ប្រសិនបើការស្វែងរក flag ឬ set
 
 ## ឯកសារប្រភព
 
-| ចំណុចពាក់ព័ន្ធ                                        | ឯកសារ                                                                                                         |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| តារាងសញ្ញា + ការផ្គូផ្គង                              | `open-sse/services/accountFallback.ts`                                                                        |
-| ការកំណត់ស្ថានភាពចុងក្រោយ / ការរក្សាទុក                | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
-| វិសាលភាពនៃការបិទដោយស្វ័យប្រវត្តិ                      | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
-| ការចាត់ថ្នាក់ក្នុងបន្ទាត់                             | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
+| ចំណុចពាក់ព័ន្ធ                                  | ឯកសារ                                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| តារាងសញ្ញា + ការផ្គូផ្គង                       | `open-sse/services/accountFallback.ts`                                                                        |
+| ការកំណត់ស្ថានភាពចុងក្រោយ / ការរក្សាទុក            | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
+| វិសាលភាពនៃការបិទដោយស្វ័យប្រវត្តិ                  | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
+| ការចាត់ថ្នាក់ក្នុងបន្ទាត់                         | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
 | ការមិនរាប់បញ្ចូលការស្ដារឡើងវិញសម្រាប់ស្ថានភាពចុងក្រោយ | `src/lib/quota/connectionRecovery.ts`                                                                         |
-| ការផ្ទុកពាក្យគន្លឹះផ្ទាល់ខ្លួននៅពេលដំណើរការ           | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
-| ចំណុចប្រទាក់អ្នកប្រើសម្រាប់ការកំណត់                   | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |
+| ការផ្ទុកពាក្យគន្លឹះផ្ទាល់ខ្លួននៅពេលដំណើរការ          | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
+| ចំណុចប្រទាក់អ្នកប្រើសម្រាប់ការកំណត់                  | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |

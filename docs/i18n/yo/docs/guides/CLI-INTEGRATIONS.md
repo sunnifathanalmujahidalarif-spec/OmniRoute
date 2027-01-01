@@ -6,17 +6,16 @@
 
 Fun ifihan ti o ṣee ṣe pinpin, awọn agbegbe ọmọde ihamọ ati iṣeto Gemini ti o tẹpẹlẹ, wo [awọn adehun ifilọlẹ CLI](./CLI-LAUNCH-CONTRACTS.md).
 
-OmniRoute gbe idile ti awọn pipaṣẹ `setup-*` kan ti o tunto koodu CLI kan (Codex, koodu Claude, OpenCode, Cline,…) lati lo OmniRoute bi — ẹhin rẹ nitorina ohun elo naa sọrọ si** ọkan** ipari ati awọn ọna OmniRoute si olupese ti o tọ pẹlu idapada-laifọwọyi. Awọn aṣẹ atunto lo agbegbe ti nṣiṣe lọwọ tabi ipo OmniRoute latọna jijin ati tunto irinṣẹ naa lori** tirẹ** ẹrọ. Awọn ilana ti o da lori katalogi gba awọn awoṣe lati olupin; Awọn ilana awoṣe ẹyọkan gba `--model` tabi tọ fun awoṣe ID kan. Bọtini API jẹ itọkasi nipasẹ oniyipada ayika nibikibi ti ohun elo ba ṣe atilẹyin. Awọn aṣẹ ti o tẹsiwaju faili agbegbe ohun elo ni a ṣe akiyesi ni isalẹ.
+OmniRoute gbe idile ti awọn pipaṣẹ `setup-*` kan ti o tunto koodu CLI kan (Codex, koodu Claude, OpenCode, Cline,…) lati lo OmniRoute bi — ẹhin rẹ nitorina ohun elo naa sọrọ si** ọkan** ipari ati awọn ọna OmniRoute si olupese ti o tọ pẹlu idapada-laifọwọyi. Awọn aṣẹ atunto lo agbegbe ti nṣiṣe lọwọ tabi ipo OmniRoute latọna jijin ati tunto irinṣẹ naa lori** tirẹ** ẹrọ. Awọn ilana ti o da lori katalogi gba awọn awoṣe lati olupin; Awọn ilana awoṣe ẹyọkan gba `--model` tabi tọ fun awoṣe ID kan. Bọtini API jẹ itọkasi nipasẹ oniyipada ayika nibikibi ti ohun elo ba ṣe atilẹyin. Awọn aṣẹ ti o tẹsiwaju faili agbegbe-irinṣẹ jẹ akiyesi ni isalẹ.
 
 Katalogi ati awọn aṣẹ adaṣe bo awọn iru irinṣẹ ti o yatọ:
 
-| Dada                           | Ka               | Ohun ti o tumo si                                                                                                              |
-| ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Katalogi irinṣẹ                | 39               | Awọn irinṣẹ ifaminsi ti a gbasilẹ ati awọn aṣoju, pẹlu afọwọṣe ati awọn iṣọpọ IDE                                              |
-| `omniroute setup-omp`          | Oh My Pi (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`, bọtini nipasẹ env-var NAME) + `modelRoles` dapọ si `~/.omp/agent/config.yml` | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | Mejeeji |
-| `omniroute run <target>`       | 8                | Ṣe ifilọlẹ awọn oluyipada ti o pese aaye ipari ibi-afẹde, awọn iwe-ẹri ati awoṣe                                               |
-| `omniroute configure <target>` | 12               | Awọn ilana atunto ibaraenisepo ṣe atilẹyin nipasẹ awọn aṣẹ `setup-*`                                                           |
-| `setup-*` ase                  | 16               | Awọn aṣẹ iṣeto ti a forukọsilẹ, pẹlu iṣeto olootu guided/manual                                                                |
+| Dada                           | Ka  | Ohun ti o tumo si                                                                 |
+| ------------------------------ | --- | --------------------------------------------------------------------------------- |
+| Katalogi irinṣẹ                | 39  | Awọn irinṣẹ ifaminsi ti a gbasilẹ ati awọn aṣoju, pẹlu afọwọṣe ati awọn iṣọpọ IDE |
+| `omniroute run <target>`       | 8   | Ṣe ifilọlẹ awọn oluyipada ti o pese aaye ipari ibi-afẹde, awọn iwe-ẹri ati awoṣe  |
+| `omniroute configure <target>` | 12  | Awọn ilana atunto ibaraenisepo ṣe atilẹyin nipasẹ awọn aṣẹ `setup-*`              |
+| `setup-*` ase                  | 16  | Awọn aṣẹ iṣeto ti a forukọsilẹ, pẹlu iṣeto olootu guided/manual                   |
 
 Awọn iṣiro ṣe afihan [ifihan irinṣẹ](../../config/cli-tools-manifest.json) ati [iforukọsilẹ aṣẹ](../../bin/cli/commands/registry.mjs) ni 2026-11-17. Akọsilẹ katalogi ko tumọ si ohun ti nmu badọgba ifilọlẹ. Wo [atokọ irinṣẹ CLI](../reference/CLI-TOOLS.md) fun akojo oja ni kikun.
 
@@ -67,6 +66,7 @@ Gbogbo aṣẹ lola awọn** ti nṣiṣe lọwọ o tọ** (ṣeto pẹlu `omni
 | `omniroute setup-gemini`   | Gemini CLI (ilu abinibi Gemini API) | `~/.gemini/settings.json` — auth yiyan ati awoṣe; bọtini `~/.gemini/.env` —, gbongbo olupin ati agbegbe Gemini                                                          | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | Mejeeji                 |
 | `omniroute setup-5dive`    | 5dive (ọkọ oju-omi kekere aṣoju)    | Ko si ohun labẹ `$HOME` — kikọ a 5dive** profaili auth** (`/var/lib/5dive/auth-profiles/<name>/`) nipasẹ `5dive agent auth set`; root-nikan, nṣiṣẹ lori agbalejo titobi | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | Mejeeji                 |
 | `omniroute setup-whycodes` | WhyCodes                            | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); ona ni `$WHYCODES_HOME/config.toml` tabi `~/.whycodes/config.toml`                                | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | Mejeeji                 |
+| `omniroute setup-omp`      | Oh My Pi (`omp`)                    | `~/.omp/agent/models.yml` (`providers.omniroute`, bọtini nipasẹ env-var NAME) + `modelRoles` dapọ si `~/.omp/agent/config.yml`                                          | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | Mejeeji                 |
 | `omniroute run <target>`   | Ifilọlẹ asiko ṣiṣe (gbogboogbo)     | Ko si ohun — spawn `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` pẹlu awọn ọtun env ati args; Qwen ati Gemini lo ile ti o ya sọtọ fun igba diẹ | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | Mejeeji                 |
 | `omniroute launch`         | Claude koodu                        | Ko si ohun — spawn `claude` pẹlu `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` itasi                                                                                      | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | Mejeeji                 |
 | `omniroute launch <tool>`  | Eyikeyi ohun elo ifilọlẹ            | Ko si ohun ti o wa ninu atunto tirẹ: atunto ifilọlẹ fun igbakọọkan ni dir temp dir ikọkọ, ami igba kan                                                                  | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | Mejeeji                 |
@@ -78,7 +78,7 @@ Awọn akọsilẹ lori awọn asia (ti jẹri ni orisun aṣẹ):
 - `--only <patterns>` — koma-ya awọn gbolohun ọrọ; tọju IDs awoṣe nikan ti o baamu (fun apẹẹrẹ `--only glm,kimi`). Wa lori `setup-codex`, `setup-claude`, `setup-opencode`, `setup-continue`, `setup-cursor`, `setup-crush`, `setup-zed`.
 - `--dry-run` — tẹjade deede ohun ti yoo kọ laisi fifọwọkan eto faili naa. Wa lori gbogbo aṣẹ `setup-*`** ayafi** `setup-cursor` (eyiti ko kọ faili rara).
 - `--model <id>` — nilo (tabi mu ibaraenisepo) fun awọn irinṣẹ ti ko ni aṣawari adaṣe awoṣe: Cline, Kilo, Roo, Goose, Qwen, Gemini, Aider, 5dive, WhyCodes. Awọn irinṣẹ wọnyẹn tun gba `--yes` fun awọn ṣiṣe ti kii ṣe ibaraenisepo (eyiti o nilo `--model`). `setup-opencode` gba `--model` lati ṣeto aiyipada oke-ipele awoṣe. `setup-omp` ni aṣawari aifọwọyi awoṣe, nitorinaa ko si asia ti o nilo: `--model` pin si ipa `default` ati `--role <name>=<id[:thinking]>` (atunṣe, tabi `--roles-all`) dapọ awọn pinni ipa-kọọkan sinu `modelRoles`; awọn iye `@alias` jẹ itọka ninu YAML kikọ.
-- `--model <id>` lori `omniroute run` n tẹle ọna ẹrọ onirin ibi-afẹde kọọkan (`bin/cli/cli-manifest.mjs`):** oluranlowo** gba `--model openai/<id>`, ati** ṣii koodu** ati** omp** gba `--model omniroute/<id>` (ìpele ti wa ni afikun nikan nigbati id ko ba ti gbe e);** qwen** ati** gemini** gba id verbatim;** claude** gba nipasẹ `ANTHROPIC_MODEL`,** gussi** nipasẹ `GOOSE_MODEL`,** whycodes** nipasẹ `-P omniroute -m <id>`, ati** codex** nipasẹ `-c model_providers.omniroute.*` args.**Qwen nikan ni ibi-afẹde ṣiṣe ti lile-nbeere `--model`** — `omniroute run qwen` laisi rẹ jade `2` pẹlu aṣiṣe ti o fojuhan.
+- `--model <id>` lori `omniroute run` n tẹle ọna ẹrọ onirin ibi-afẹde kọọkan (`bin/cli/cli-manifest.mjs`):** oluranlowo** gba `--model openai/<id>`, ati** ṣii koodu** ati** omp** gba `--model omniroute/<id>` (ìpele ti wa ni afikun nikan nigbati id ko ba ti gbe e);** qwen** ati** gemini** gba id ni lọrọ ẹnu;** claude** gba nipasẹ `ANTHROPIC_MODEL`,** gussi** nipasẹ `GOOSE_MODEL`,** whycodes** nipasẹ `-P omniroute -m <id>`, ati** codex** nipasẹ `-c model_providers.omniroute.*` args.**Qwen nikan ni ibi-afẹde ṣiṣe ti lile-nbeere `--model`** — `omniroute run qwen` laisi rẹ jade `2` pẹlu aṣiṣe ti o fojuhan.
 - `--port <port>` — ibudo OmniRoute agbegbe (aiyipada `20128`, aibikita nigbati a ṣeto `--remote` ). Wa lori gbogbo `setup-*` ati awọn ifilọlẹ mejeeji.
 - awọn koodu ijade `omniroute run` : koodu ijade ti ọmọ ti CLI ti wa ni ikede ni ọrọ-ọrọ; `2` = awọn ariyanjiyan aitọ (afojusun ti ko ni atilẹyin, sonu `--model` ti o nilo, oluso apoti); `127` = alakomeji afojusun ko si ni `PATH`; `130`/`143`/`129` nigbati ifilọlẹ ba pari nipasẹ `SIGINT`/`SIGTERM`/`SIGHUP`; `1` = ikuna ifilọlẹ asiko asiko miiran.
 - Awọn ifilọlẹ meji naa (`launch`, `launch-codex`) gba `--profile <name>` lati yan profaili kan ti a kọ nipasẹ `setup-claude` / `setup-codex`, pẹlu pass-nipasẹ args fun alakomeji `claude` / `codex` labẹ.
@@ -95,11 +95,11 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` lọwọlọwọ ṣe aṣoju si awọn ilana idanwo fun `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes`, ati `omp`. IDE-nikan, MITM, ati awọn titẹ sii katalogi itọsona nikan duro `setup-*`/awọn ṣiṣan afọwọṣe ati pe ko ṣe afihan bi awọn ibi-afẹde ifilọlẹ.
+`configure` lọwọlọwọ ṣe aṣoju si awọn ilana idanwo fun `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes`, ati `omp`. IDE-nikan, MITM, ati awọn titẹ sii katalogi itọsọna-nikan duro ṣina `setup-*` /manual ti o han gbangba ko si ṣe afihan bi awọn ibi-afẹde ifilọlẹ.
 
 > `setup-opencode` ni** lightweight openai-ibaramu** OpenCode Integration. Isopọpọ ohun itanna kan tun wa — `omniroute setup opencode` — eyiti o fi `@omniroute/opencode-plugin` sori ẹrọ. Wọn ti wa ni orisirisi awọn ofin; tabili loke awọn iwe aṣẹ `setup-opencode`.
 >
-> Ohun itanna naa wa ni awọn idii meji, ọkan fun OpenCode pataki, nitori awọn agberu meji n reti awọn aaye titẹsi oriṣiriṣi: `@omniroute/opencode-plugin` fun OpenCode v1 ati `@omniroute/opencode-plugin-v2` fun OpenCode v2. Apoti v2 jẹ tuntun (`0.1.0`) ati tẹle iwe adehun agbalejo ti o tun nlọ, nitorinaa o ka apẹrẹ awọn irugbin OpenCode sinu iwe katalogi dipo ki o ro ọkan. Fi sii nipa fifi titẹ sii `plugins` kan kun si `opencode.json`; `omniroute setup opencode` tun fi sori ẹrọ package v1. Awọn aṣayan ati aṣẹ wiwa iwe-ẹri wa ninu package README.
+> Ohun itanna naa wa ni awọn idii meji, ọkan fun OpenCode pataki, nitori awọn agberu meji n reti awọn aaye iwọle oriṣiriṣi: `@omniroute/opencode-plugin` fun OpenCode v1 ati `@omniroute/opencode-plugin-v2` fun OpenCode v2. Apopọ v2 jẹ tuntun (`0.1.0`) ati tẹle iwe adehun agbalejo ti o tun nlọ, nitorinaa o ka apẹrẹ awọn irugbin OpenCode sinu iwe katalogi dipo ki o ro ọkan. Fi sii nipa fifi titẹ sii `plugins` kan kun si `opencode.json`; `omniroute setup opencode` tun fi sori ẹrọ package v1. Awọn aṣayan ati aṣẹ wiwa iwe-ẹri wa ninu package README.
 
 ---
 
@@ -112,7 +112,7 @@ OpenCode 2.x (ṣayẹwo lori 2.4.5) ka ohun iyan `compatibility` Àkọsílẹ 
 | `reasoningField: "reasoning_content"` | Awọn awoṣe ero ti o nilo ero ero wọn firanṣẹ pada, gẹgẹbi DeepSeek, Kimi | OpenCode firanṣẹ aaye ero lori gbogbo ifiranṣẹ oluranlọwọ iṣaaju. Eyi tun tan-an `requireReasoning`, eyiti OpenCode ti tan tẹlẹ fun awọn ids awoṣe DeepSeek. OmniRoute ntọju `reasoning_content` lori awọn iyipada ipe irinṣẹ iṣaaju fun awọn olupese ti o nilo rẹ.                                                                       |
 | `supportsPromptCacheKey: true`        | Awọn awoṣe ti oke gba `prompt_cache_key`                                 | OpenCode lẹhinna firanṣẹ `prompt_cache_key` iduroṣinṣin kan. OmniRoute ntọju bọtini kan ti alabara ti firanṣẹ dipo ṣiṣe tirẹ, lo bi bọtini ibaramu nigbati konbo ba paṣẹ awọn ibi-afẹde fun awọn deba kaṣe, ati pe o tọju ni ara kika OpenAI. O ju bọtini silẹ fun NVIDIA NIM. Fi silẹ ni aifọwọyi nigbati oke naa kọ awọn aaye ara aimọ. |
 
-`cacheFormat` ko ni ipa fun awọn awoṣe Claude ti o ṣiṣẹ nipasẹ OmniRoute ni ipo aiyipada. OmniRoute gbe awọn aaye ifasilẹ kaṣe tirẹ sori awọn ibeere Claude ati ju awọn ami ami `cache_control` silẹ ti OpenCode ṣe afikun, nitori pe o tọju awọn asami alabara nikan fun koodu Claude (ati fun awọn asami ti o han gbangba lori awọn ibi-afẹde DigitalOcean ). Eto `Always Preserve Client Cache` yipada iyẹn fun awọn olupese ti o gba awọn asami ọna kika OpenAI.
+`cacheFormat` ko ni ipa fun awọn awoṣe Claude ti o ṣiṣẹ nipasẹ OmniRoute ni ipo aiyipada. OmniRoute gbe awọn aaye ifasilẹ kaṣe tirẹ sori awọn ibeere Claude ati ju awọn ami ami `cache_control` ti OpenCode ṣe afikun, nitori lori awọn ibi-afẹde ọna kika Claude o tọju awọn asami alabara nikan fun koodu Claude (ati fun awọn asami ti o han gbangba lori awọn ibi-afẹde DigitalOcean ). Awọn ibi-afẹde ti o gba awọn asami ọna kika OpenAI, gẹgẹbi awọn awoṣe Bedrock ati OpenRouter `anthropic/*`, tọju awọn asami ti gbogbo alabara.
 
 ```json
 {
@@ -194,36 +194,34 @@ omniroute run claude -- --print-system-prompt "review this diff"
 
 ---
 
-## Ìlò láti ọ̀nà jíjìn
+## Lilo latọna jijin
 
-Darí àṣẹ ìṣètò èyíkéyìí sí OmniRoute jíjìn kan pẹ̀lú `--remote` + `--api-key`. A máa
-ń gba àkójọ náà láti ẹ̀rọ jíjìn; a ó sì kọ àtòpọ̀ náà sórí ẹ̀rọ abẹ́lé rẹ.
+Tọkasi aṣẹ iṣeto eyikeyi ni OmniRoute latọna jijin pẹlu `--remote` + `--api-key`. Awọn katalogi ti wa ni kíkójáde lati awọn latọna; atunto ti kọ lori ẹrọ agbegbe rẹ.
 
 ```bash
-# OpenCode lòdì sí VPS jíjìn kan, pa àwọn awoṣe glm/kimi nìkan mọ́
-omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key oma_live_xxx \
+# OpenCode against a remote VPS, keep only glm/kimi models
+omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key sk-xxx \
   --only glm,kimi
-opencode -m omniroute/glm/glm-5.2 "..."   # kọ́kọ́ ṣe export OMNIROUTE_API_KEY
+opencode -m omniroute/glm/glm-5.2 "..."   # export OMNIROUTE_API_KEY first
 
-# Àwọn prófáìlì Codex láti àkójọ jíjìn kan
-omniroute setup-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Codex profiles from a remote catalog
+omniroute setup-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Ṣe ìfilọ́lẹ̀ CLI kan tààrà lòdì sí ẹ̀rọ jíjìn náà
-omniroute launch       --remote http://192.168.0.15:20128 --api-key oma_live_xxx
-omniroute launch-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Launch a CLI straight against the remote
+omniroute launch       --remote http://192.168.0.15:20128 --api-key sk-xxx
+omniroute launch-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 ```
 
-Dípò fífi `--remote`/`--api-key` ránṣẹ́ ní gbogbo ìgbà, wọlé lẹ́ẹ̀kan, kí o sì jẹ́ kí
-**àyíká tó ń ṣiṣẹ́** pèsè wọn ní aládàáṣe:
+Dipo gbigbe `--remote`/`--api-key` ni gbogbo igba, wọle lẹẹkan ki o jẹ ki awọn** ti nṣiṣe lọwọ o tọ** pese wọn laifọwọyi:
 
 ```bash
-omniroute connect 192.168.0.15        # ṣẹ̀dá tọ́kìnì tí a fi ààlà sí, ó sì tọ́jú àyíká náà
-omniroute setup-codex                 # ← ó ti ń lo àkójọ jíjìn báyìí
-omniroute setup-opencode              # ← bákan náà
-omniroute launch                      # ← Claude Code lòdì sí ẹ̀rọ jíjìn náà
+omniroute connect 192.168.0.15        # mints a scoped token, stores the context
+omniroute setup-codex                 # ← now uses the remote catalog
+omniroute setup-opencode              # ← same
+omniroute launch                      # ← Claude Code against the remote
 ```
 
-Wo [Ìpo Jíjìn](./REMOTE-MODE.md) fún àwọn àyíká, àwọn ààlà, àti ìṣàkóso tọ́kìnì.
+Wo [Ipo Latọna jijin](./REMOTE-MODE.md) fun awọn ipo, awọn aaye, ati iṣakoso ami.
 
 ---
 

@@ -6,11 +6,13 @@
 
 > **TL;DR** — три команды, одна локальная конечная точка, нулевая ежемесячная плата. Никакого выставления счетов SaaS, никакой мультитенантной изоляции, никакого размещенного перехода для обработки запросов. Ваши запросы перейдут прямо к выбранному вами поставщику.
 
+<!-- -->
+
 > **Примечание к версии:** этот поток применяется из** v3.8.51** на. Два файла, которые он использует (`docker-compose.selfhost.yml` и `.env.selfhost.example`), отсутствуют в теге v3.8.50 или более ранней версии. В версии 3.8.50 вместо этого используйте [поток `docker run` с одним контейнером, описанный в Руководстве Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ OmniRoute предлагает сложную версию `docker-compose.yml` 
 
 ## Шаг 1. Настройка — (1 минута).
 
-Загрузите два файла самостоятельного размещения в пустой каталог, прикрепив их к тегу выпуска, и создайте `.env` из шаблона:
+Загрузите два файла собственного хостинга в пустой каталог и создайте `.env` на основе шаблона. В ветке `main` хранится последняя версия:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Извлекает `cheaperinference/omniroute:latest` (мультиархивный AMD64 + ARM64, ~ 530 MB со сжатием) и `redis:8.8.5-alpine`, запускает оба и ожидает работоспособности Redis перед загрузкой приложения.
+Извлекает `cheaperinference/omniroute:latest` (мультиархивный AMD64 + ARM64, ~ 530 MB со сжатием) и `redis:8.8.6-alpine`, запускает оба и ожидает работоспособности Redis перед загрузкой приложения.
 
 ### Шаг 3. Проверка — (30 с)
 
@@ -151,7 +153,7 @@ OMNIROUTE_MEMORY_MB=4096
 Предпочитаете двоичный файл вместо Docker? Пакет npm представляет собой тот же код:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **Не** переверните `APP_BIND_HOST=0.0.0.0` пока `REQUIRE_API_KEY=false`. При этом на каждом интерфейсе LAN/WAN публикуется открытый прокси-сервер `/v1` — любой в сети может сжечь квоты вашего провайдера. Порядок фиксирован:
 
-1. Установите `REQUIRE_API_KEY=true` в `.env`.
+1. Установите `REQUIRE_API_KEY=true` в `.env`, затем перезапустите OmniRoute: он читает этот файл только при запуске. С помощью Docker Compose запустите `docker compose -f docker-compose.selfhost.yml up -d` еще раз, поскольку `docker restart` сохраняет старое значение.
 2. Создайте пароль для входа в мастере регистрации (см. выше) и войдите в систему.
 3. _Только тогда_ установите `APP_BIND_HOST=0.0.0.0` (или поставьте впереди обратный прокси-сервер, обеспечивающий аутентификацию, и сохраните петлю).
 
@@ -184,15 +186,23 @@ npm run build && npm start
 
 - **Каталог данных** : `./data` (привязка к `/app/data`). Здесь хранятся все SQLite DBs, миграции, контрольный журнал и зашифрованные ключи поставщика.
 - **Резервные копии** : автоматическое резервное копирование SQLite включено по умолчанию (`DISABLE_SQLITE_AUTO_BACKUP` не настроен → включен). Для моментального снимка вручную:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Восстановите с помощью `./bin/restore-data.sh`.
-- **Сброс пароля панели управления** :
+
+- **Сброс пароля панели управления** (v3.8.57 или новее):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Через несколько секунд вы сможете войти в систему с новым паролем. Более старые изображения, npm и настольное приложение см. в [разделе «Забыли пароль панели управления»](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Сбросить политики** (routing/failover/quota к заводским настройкам):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ npm run build && npm start
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Файлы собственного хоста находятся не в вашем текущем каталоге. Сначала загрузите их (см. [Шаг 1](#step-1--configure-1-min) ); они поставляются начиная с версии 3.8.51, поэтому прикрепленный тегом URLs не существует для версии 3.8.50 или более ранней. В версии 3.8.50 используйте [поток `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Файлы собственного хоста находятся не в вашем текущем каталоге. Сначала загрузите их (см. [Шаг 1](#step-1--configure-1-min) ). Они предназначены для версии 3.8.51 и новее. В версии 3.8.50 используйте [поток `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -243,7 +253,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 <details>
 <summary><code>EACCES: permission denied</code> пишет в <code>/app/data</code></summary>
 
-`docker-compose.selfhost.yml` по умолчанию привязывает `./data:/app/data`, поэтому контейнер наследует владение каталогом хоста. Некоторые платформы управляемого развертывания запускают демон Docker от имени пользователя root, в то время как процесс контейнера выполняется от имени непривилегированного пользователя, что может вызвать `EACCES` при первой записи.
+`docker-compose.selfhost.yml` по умолчанию привязывает `./data:/app/data`, поэтому контейнер наследует владение каталогом хоста. Некоторые платформы управляемого развертывания запускают демон Docker от имени пользователя root, а процесс контейнера выполняется от имени непривилегированного пользователя, что может вызвать `EACCES` при первой записи.
 
 Два способа исправить это, не меняя документированного значения по умолчанию:
 

@@ -131,6 +131,7 @@ Tieto cesty sú deštruktívne alebo nezvratné. Povoliť im inštaláciu bez he
 | `/api/providers/health-autopilot/actions` | Vykonáva nápravné akcie autopilota                                     |
 | `/api/settings/obsidian`                  | Mincovne opakovane použiteľné WebDAV credy pre akýkoľvek koreň trezoru |
 | `/api/relay/tokens`                       | Mintuje, uvádza, upravuje a ruší tokeny prenosu                        |
+| `/api/cli/tokens`                         | Vytvára, uvádza a ruší prístupové tokeny CLI                           |
 | `/api/agent-skills/generate`              | Zapisuje a orezáva zložky zručností na hostiteľovi                     |
 | `/api/skills/marketplace/install`         | Inštaluje globálnu zručnosť pre každý kľúč                             |
 | `/api/skills/skillssh/install`            | Inštaluje globálnu zručnosť pre každý kľúč                             |

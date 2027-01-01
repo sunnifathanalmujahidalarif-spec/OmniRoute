@@ -470,6 +470,16 @@ Bifröst là một chương trình phụ trợ chuyển tiếp Go AI-gateway (`@
 
 **Định tuyến hệ thống dây điện:** Khi `BIFROST_BASE_URL` không được đặt và phiên bản Biblast được giám sát đang chạy, `getBifrostRoutingConfig()` (trong `routingBackend.ts`) sẽ tự động sử dụng `http://127.0.0.1:{port}` làm cơ sở chuyển tiếp URL. `BIFROST_BASE_URL` env rõ ràng luôn được ưu tiên.
 
+**Các yêu cầu vẫn nằm trong quy trình gốc:** Bifröst chọn tài khoản nhà cung cấp của riêng mình. Các yêu cầu cần tài khoản hoặc hồ sơ của OmniRoute được chính OmniRoute phục vụ. Trên `/v1/chat/completions` và `/v1/messages` chúng mang tiêu đề `X-Routing-Fallback: bifrost-ineligible`, kể cả khi `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- công tắc biên tập đang bật (yêu cầu PII, phản hồi PII hoặc thông tin xác thực);
+- một hook yêu cầu trước toàn cầu hoặc một plugin đang hoạt động;
+- khóa đã đăng xuất hoặc yêu cầu mang theo `x-omniroute-no-log`;
+- mô hình là một tổ hợp hoặc một tuyến `auto`, hoặc khóa hoặc yêu cầu sửa một mô hình khác;
+- Khóa API có các tài khoản được phép hoặc ưu tiên, proxy gửi đi, nhóm hạn ngạch, giới hạn số phiên đồng thời, ngân sách (của chính nó, của nhóm hoặc của nhóm), giới hạn mã thông báo hoặc hạn ngạch khóa mỗi phút hoặc hàng tháng.
+
+Yêu cầu như vậy cần có tài khoản nhà cung cấp ở OmniRoute; một tài khoản chỉ tồn tại trong cấu hình Bifröst sẽ không phục vụ nó. Các mô hình, điểm cuối, lịch trình và giới hạn yêu cầu của một khóa đều được kiểm tra trước khi gọi sidecar.
+
 ---
 
 ### 4.5 Điểm cuối Dario (12 tuyến)
@@ -523,17 +533,17 @@ LLMLingua là một gói `@atjsh/llmlingua-2` sidecar nén nhanh chóng (mô hì
 
 sing-box có hình dạng điểm cuối giống như tuyến đường Mux — no `rotate-key`, không tiêm phím API (`needsApiKey: false` in `bootstrap.ts`). Nó chỉ được quản lý vòng đời: không bao giờ là nhà cung cấp routing/LLM. `install()` tải xuống tệp nhị phân phát hành GitHub chính thức (`SagerNet/sing-box`) cho phiên bản được ghim (`SINGBOX_PINNED_VERSION` trong `src/lib/services/installers/singbox.ts`) và xác minh SHA256 của nó dựa trên tổng kiểm tra được đưa vào cùng một tệp trước khi ghi nó vào đĩa — bất kỳ phiên bản nào được yêu cầu khác đều bị từ chối.
 
-| Phương pháp | Con đường                                    | Sự miêu tả                                                              |
-| ----------- | -------------------------------------------- | ----------------------------------------------------------------------- |
-| `POST`      | `/api/services/singbox/install`              | Tải xuống + xác minh bản phát hành hộp hát được ghim                    |
-| `POST`      | `/api/services/singbox/start`                | Bắt đầu hộp hát (`sing-box run -c config.json`)                         |
-| `POST`      | `/api/services/singbox/stop`                 | Dừng hộp hát                                                            |
-| `POST`      | `/api/services/singbox/restart`              | Khởi động lại hộp hát                                                   |
-| `POST`      | `/api/services/singbox/update`               | Re-verify/reinstall bản phát hành được ghim                             |
-| `GET`       | `/api/services/singbox/status`               | Trạng thái + DB trực tiếp                                               |
-| `POST`      | `/api/services/singbox/auto-start`           | Chuyển đổi tự động khởi động                                            |
-| `POST`      | `/api/services/singbox/auto-restart-adopted` | Chuyển đổi tự động khởi động lại cho quy trình đã được áp dụng (có sẵn) |
-| `GET`       | `/api/services/singbox/logs`                 | đuôi nhật ký SSE (thông qua tuyến động `[name]/logs` được chia sẻ)      |
+| Phương pháp | Con đường                                    | Sự miêu tả                                                                |
+| ----------- | -------------------------------------------- | ------------------------------------------------------------------------- |
+| `POST`      | `/api/services/singbox/install`              | Tải xuống + xác minh bản phát hành hộp hát được ghim                      |
+| `POST`      | `/api/services/singbox/start`                | Bắt đầu hộp hát (`sing-box run -c config.json`)                           |
+| `POST`      | `/api/services/singbox/stop`                 | Dừng hộp hát                                                              |
+| `POST`      | `/api/services/singbox/restart`              | Khởi động lại hộp hát                                                     |
+| `POST`      | `/api/services/singbox/update`               | Re-verify/reinstall bản phát hành được ghim                               |
+| `GET`       | `/api/services/singbox/status`               | Trạng thái + DB trực tiếp                                                 |
+| `POST`      | `/api/services/singbox/auto-start`           | Chuyển đổi tự động khởi động                                              |
+| `POST`      | `/api/services/singbox/auto-restart-adopted` | Chuyển đổi tự động khởi động lại cho quy trình đã được thông qua (có sẵn) |
+| `GET`       | `/api/services/singbox/logs`                 | đuôi nhật ký SSE (thông qua tuyến động `[name]/logs` được chia sẻ)        |
 
 **hệ thống dây điện TPROXY :** `ensureSingboxTproxy()` (`src/mitm/tproxy/setup.ts`) ghi `config.json` và khởi động trình giám sát trước khi `applyTproxy()` cài đặt các quy tắc tường lửa TPROXY. Nếu người giám sát bị thiếu hoặc không đạt được `running` thì hiện tại nó sẽ ghi nhật ký ở mức lỗi (thay vì âm thầm nuốt lỗi) để người vận hành có thể biết các quy tắc TPROXY đã được áp dụng mà không có người nghe đang làm việc đằng sau chúng.
 

@@ -65,7 +65,7 @@ En bekræftet nulstilling rydder ikke OmniRoute lokale kvoteafkøling for forbin
 
 Send `persistent_mode: true` (eller `reasoning.effort: "persistent"`) til `POST /v1/responses` for at lade en tur køre i op til 24 timer. App-serveren skal køre Codex CLI 0.178.0 eller nyere, være logget ind og angive `persistent` blandt modellens understøttede indsats. Ellers mislykkes anmodningen med en `persistent_*` fejlkode, før turen starter.
 
-På en ikke-streaming-anmodning skal du tilføje `background: true` for at få et svar-id tilbage, mens turen fortsætter. Brug det id til at læse status, annullere svinget eller styre det. Se [Baggrund og vedvarende svar](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Send anmodningen med `stream: true`. En ikke-streaming-anmodning med `background: true` mislykkes med 502, mens svinget bliver ved med at køre, og et kørende sving kan ikke læses, annulleres eller styres af id endnu. Se [Baggrund og vedvarende svar](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Implementeringsscenarier
 

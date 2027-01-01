@@ -6,11 +6,13 @@
 
 > **TL;DR** — три команди, одна локальна кінцева точка, нульова місячна плата. Немає виставлення рахунків SaaS, немає ізоляції кількох орендарів, немає переходу швидкої обробки на хості. Ваші підказки надходять прямо до вибраного вами постачальника.
 
+<!-- -->
+
 > **Примітка до версії:** цей потік застосовується від** v3.8.51** на. Два файли, які він використовує (`docker-compose.selfhost.yml` і `.env.selfhost.example`), не належать до версії 3.8.50 чи будь-якого ранішого тегу. На версії 3.8.50 замість цього використовуйте одноконтейнерний [потік `docker run` у посібнику Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ OmniRoute постачає складний `docker-compose.yml` з профіл
 
 ## Крок 1 Налаштування — (1 хв)
 
-Завантажте два файли самостійного розміщення в порожній каталог, прикріплений до тегу випуску, і створіть свій `.env` з шаблону:
+Завантажте два файли самостійного розміщення в порожній каталог і створіть свій `.env` з шаблону. Філія `main` містить останній випуск:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Витягує `cheaperinference/omniroute:latest` (з кількома арками AMD64 + ARM64, ~ 530 MB стиснутий) і `redis:8.8.5-alpine`, запускає обидва й чекає, поки Redis стане справним, перш ніж програма завантажиться.
+Витягує `cheaperinference/omniroute:latest` (з кількома арками AMD64 + ARM64, ~ 530 MB стиснутий) і `redis:8.8.6-alpine`, запускає обидва й чекає, поки Redis стане справним, перш ніж програма завантажиться.
 
 ### Крок 3 перевірка — (30 с)
 
@@ -151,11 +153,11 @@ OMNIROUTE_MEMORY_MB=4096
 Віддаєте перевагу двійковому файлу перед Docker? Пакет npm має той самий код:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
-Це запускає автономний сервер Next.js безпосередньо на вашому хості, на тих самих портах. Він зберігає свої дані та свій `.env` у `~/.omniroute` за замовчуванням (коли `~/.omniroute` не існує: `%APPDATA%\omniroute` на Windows або `$XDG_CONFIG_HOME/omniroute`, коли ця змінна встановлена; `$DATA_DIR` перевизначає все це), а не в каталозі `./data` потік Docker монтується. Використовуйте його, якщо не можете запустити Docker (наприклад, заблокований VM). Наведений вище шлях до контейнера є рекомендованим за замовчуванням, оскільки він об’єднує точний час виконання, з яким тестувалося зображення.
+Це запускає автономний сервер Next.js безпосередньо на вашому хості, на тих самих портах. Він зберігає свої дані та свій `.env` у `~/.omniroute` за замовчуванням (коли `~/.omniroute` не існує: `%APPDATA%\omniroute` на Windows або `$XDG_CONFIG_HOME/omniroute`, коли ця змінна встановлена; `$DATA_DIR` перевизначає все це), а не в каталозі `./data` потік Docker монтується. Використовуйте його, якщо не можете запустити Docker (наприклад, заблокований VM). Наведений вище шлях до контейнера є рекомендованим за замовчуванням, оскільки він об’єднує точний час виконання, у якому було протестовано зображення.
 
 З джерела (лише розробка — а не шлях розгортання):
 
@@ -170,9 +172,9 @@ npm run build && npm start
 
 ## Вихід за межі локального хосту
 
-**не треба** flip `APP_BIND_HOST=0.0.0.0` while `REQUIRE_API_KEY=false`. Це публікує відкритий проксі `/v1` на кожному інтерфейсі LAN/WAN — будь-хто в мережі може спалити квоти вашого постачальника. Порядок фіксований:
+**Не варто** flip `APP_BIND_HOST=0.0.0.0` while `REQUIRE_API_KEY=false`. Це публікує відкритий проксі `/v1` на кожному інтерфейсі LAN/WAN — будь-хто в мережі може спалити квоти вашого постачальника. Порядок фіксований:
 
-1. Встановити `REQUIRE_API_KEY=true` в `.env`.
+1. Встановіть `REQUIRE_API_KEY=true` у `.env`, а потім перезапустіть OmniRoute: він читає цей файл лише під час запуску. З Docker Compose знову запустіть `docker compose -f docker-compose.selfhost.yml up -d`, оскільки `docker restart` зберігає старе значення.
 2. Створіть пароль для входу в майстер реєстрації (див. вище) і ввійдіть.
 3. _Тільки тоді_ встановіть `APP_BIND_HOST=0.0.0.0` (або встановіть зворотний проксі-сервер із автентифікацією попереду та збережіть loopback).
 
@@ -184,15 +186,23 @@ npm run build && npm start
 
 - **Дані реж** : `./data` (підключено до `/app/data`). Усі SQLite DBs, міграції, контрольний журнал і зашифровані ключі постачальника знаходяться тут.
 - **Резервні копії** : автоматичне резервне копіювання SQLite увімкнено за замовчуванням (`DISABLE_SQLITE_AUTO_BACKUP` не налаштовано, → увімкнено). Для ручного знімка:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Відновити за допомогою `./bin/restore-data.sh`.
-- **Скинути пароль інформаційної панелі** :
+
+- **Скинути пароль інформаційної панелі** (версія 3.8.57 або новіша):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Через кілька секунд ви зможете увійти з новим паролем. Для старіших зображень, npm і програми для настільних комп’ютерів див. розділ [«Забули пароль панелі інструментів»](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Скинути правила** (routing/failover/quota до заводських налаштувань):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ npm run build && npm start
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Файли власного розміщення відсутні у вашому поточному каталозі. Спочатку завантажте їх (див. [Крок 1](#step-1--configure-1-min) ); вони постачаються з версії 3.8.51, тому URLs із закріпленим тегом не існує для версії 3.8.50 або ранішої. У версії 3.8.50 використовуйте [потік `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Файли власного розміщення відсутні у вашому поточному каталозі. Спочатку завантажте їх (див. [Крок 1](#step-1--configure-1-min) ). Вони призначені для версії 3.8.51 і новіших. У версії 3.8.50 використовуйте [потік `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -249,7 +259,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 
 - **`chown` хост реж** користувачеві контейнера, тому монтування прив’язки доступне для запису. Образ запускається від імені користувача `node` (UID/GID 1000): `sudo chown -R 1000:1000 ./data`.
 - **Увімкніть іменований том, яким керує Docker** замість монтування прив’язки: у `docker-compose.selfhost.yml` закоментуйте рядок `- ./data:/app/data` і розкоментуйте альтернативу `- omniroute-data:/app/data` прямо під ним, а також запис `omniroute-data:` під `volumes:` верхнього рівня. Зауважте, що це змінює місце зберігання ваших даних:
-  - починається новий іменований том** порожній** — під час існуючої інсталяції, спочатку скопіюйте в неї `./data`, інакше OmniRoute завантажиться як новий екземпляр;
+  - починається новий іменований том** порожній** — на наявній інсталяції, спочатку скопіюйте `./data` у неї, або OmniRoute завантажиться як новий екземпляр;
   - `bin/snapshot-data.sh` та `bin/restore-data.sh` read/write `./data` безпосередньо на хості, тому вони не бачитимуть вміст іменованого тому, якщо ви не створите його резервну копію окремо, наприклад:
 
     ```bash
@@ -263,7 +273,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 <summary>Постачальники файлів cookie (Gemini Web, Claude Turnstile) не працюють
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-Образ `base` постачається без Chromium. Створення самостійного хосту використовує опубліковане зображення `base`. Для постачальників веб-файлів cookie перейдіть до повного створення за допомогою профілю `web` (який об’єднує Playwright/Chromium):
+Образ `base` поставляється без Chromium. Створення самостійного хосту використовує опубліковане зображення `base`. Для постачальників веб-файлів cookie перейдіть до повного створення за допомогою профілю `web` (який об’єднує Playwright/Chromium):
 
 ```bash
 docker compose --profile web up -d

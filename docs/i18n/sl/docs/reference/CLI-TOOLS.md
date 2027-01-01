@@ -4,11 +4,11 @@
 
 ---
 
-OmniRoute se integrira s tremi kategorijami orodij CLI, razporejenih na treh namenskih straneh nadzorne plošče:
+OmniRoute se integrira s tremi kategorijami orodij CLI, razporejenih po treh namenskih straneh nadzorne plošče:
 
 | Stran        | Pot                     | Koncept                                                                                    | štetje        |
 | ------------ | ----------------------- | ------------------------------------------------------------------------------------------ | ------------- |
-| **kode CLI** | `/dashboard/cli-code`   | Orodja za kodiranje, ki jih usmerite na OmniRoute (odjemalec → CLI → OmniRoute → ponudnik) | 26            |
+| **kode CLI** | `/dashboard/cli-code`   | Orodja za kodiranje, ki jih usmerite na OmniRoute (odjemalec → CLI → OmniRoute → ponudnik) | 25            |
 | **CLI**      | `/dashboard/cli-agents` | Avtonomni agenti, ki jih usmerite na OmniRoute (isti tok, širši obseg)                     | 11            |
 | **ACP**      | `/dashboard/acp-agents` | CLIs, da se OmniRoute pojavi kot zaledje prek stdio/ACP (obraten tok)                      | glej register |
 
@@ -105,7 +105,7 @@ površini brez drugih, povzroči neuspeh zbirke preizkusov, namesto da bi prišl
 
 ---
 
-## 1. Katalog kode CLI (28 orodij)
+## 1. Katalog kode CLI (30 orodij)
 
 Vsa orodja, ki se pojavljajo v `/dashboard/cli-code`. Tisti z `baseUrlSupport: none` so povezani prek MITM ali ročnega vodnika namesto osnovnega URL po meri:
 
@@ -133,6 +133,8 @@ Vsa orodja, ki se pojavljajo v `/dashboard/cli-code`. Tisti z `baseUrlSupport: n
 | zdrobiti        | Zdrobite                     | OSS (čar)                 | poln           | po meri           | lažno        |
 | qwen            | koda Qwen                    | Alibaba                   | poln           | vodnik            | res          |
 | openclaude      | OpenClaude                   | Gitlawb (OSS)             | poln           | vodnik            | lažno        |
+| atomcode        | AtomCode                     | AtomGit (OSS)             | poln           | vodnik            | lažno        |
+| maestral-vibe   | Mistral Vibe CLI             | Mistral AI                | poln           | po meri           | res          |
 | zed             | Zed                          | Zed Industries            | poln           | vodnik            | lažno        |
 | kazalec         | Cursor                       | Anysphere                 | nič            | vodnik            | lažno        |
 | antigravitacija | Antigravity                  | Google                    | nič            | mitm              | lažno        |
@@ -141,6 +143,7 @@ Vsa orodja, ki se pojavljajo v `/dashboard/cli-code`. Tisti z `baseUrlSupport: n
 | po meri         | CLI                          | —                         | poln           | graditelj po meri | lažno        |
 
 Orodja z `baseUrlSupport: "partial"` prikazujejo značko »⚠ Base URL parcial« na kartici nadzorne plošče.
+
 ---
 
 ## 2. Katalog agentov CLI (11 orodij)
@@ -724,7 +727,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` so najprej API-ji in zato delujejo proti aktivnemu lokalnemu ali oddaljenemu kontekstu. Vnos poverilnice mora uporabljati `--credential-stdin` ali `--credential-env`; `--dry-run --json` poroča le redigirano presence/shape. `providers available` bere katalog OmniRoute ; `providers list/test/test-all/validate` ohranijo svoje lokalno vedenje SQLite in ne zahtevajo, da strežnik deluje.
+`providers add/import/auth/edit/remove` so najprej API-ji in zato delujejo proti aktivnemu lokalnemu ali oddaljenemu kontekstu. Vnos poverilnice mora uporabljati `--credential-stdin` ali `--credential-env`; `--dry-run --json` poroča le redigirano presence/shape. `providers available` bere katalog OmniRoute ; `providers list/test/test-all/validate` bere bazo podatkov tega stroja in ne zahteva, da strežnik deluje. Za oddaljeni strežnik glejte [Ukazi, ki ostanejo na vašem računalniku](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Za vozlišče po meri, združljivo z OpenAI ali Anthropic, pripnite poverilnice vozlišču ID ki ga vrne `omniroute nodes add`, z uporabo `omniroute keys add "$NODE_ID" --stdin`. To zahteva delujoč strežnik in preverjanje pristnosti upravljanja za aktivni kontekst. CLI uporablja `POST /api/providers`, ki potrdi vozlišče in kopira njegove nastavitve končne točke v povezavo. Manjkajoče vozlišče, napaka avtorizacije ali nedosegljiv strežnik vrne napako brez ustvarjanja lokalne nadomestne poverilnice.
 
@@ -748,7 +751,7 @@ omniroute auth export --force --format env               # Emit OMNIROUTE_<PROVI
 omniroute auth export --force --out creds.json           # Write to a file (created with 0600 permissions)
 ```
 
-`auth export` je** samo lokalno** (neposredno branje SQLite, brez poti HTTP ) in namerno prints/writes** golo besedilo** `apiKey`/`accessToken`/`refreshToken`/`idToken` vrednosti —, ki je značilnost, ne napaka. Nič se ne prebere iz baze podatkov in nič se ne dešifrira brez `--force`. Opozorilna pasica stderr se vedno natisne, preden se odda golo besedilo. Zahteva nastavitev `STORAGE_ENCRYPTION_KEY`. Polje, ki ga ni mogoče dešifrirati (zastarel ključ, poškodovano šifrirano besedilo), se prijavi kot `<field>DecryptFailed: true` namesto da bi prekinil celoten izvoz ali razkril osnovno napako.
+`auth export` je** samo lokalno** (neposredno branje SQLite, brez poti HTTP ) in namerno prints/writes** golo besedilo** `apiKey`/`accessToken`/`refreshToken`/`idToken` vrednosti —, ki je funkcija, ne hrošč. Nič se ne prebere iz baze podatkov in nič se ne dešifrira brez `--force`. Opozorilna pasica stderr se vedno natisne, preden se odda golo besedilo. Zahteva nastavitev `STORAGE_ENCRYPTION_KEY`. Polje, ki ga ni mogoče dešifrirati (zastarel ključ, poškodovano šifrirano besedilo), se prijavi kot `<field>DecryptFailed: true` namesto da bi prekinil celoten izvoz ali razkril osnovno napako.
 
 ### Drugi podukazi
 
@@ -792,12 +795,12 @@ omniroute completion                   # Generate shell completion
 
 | Zastava             | Opis                                                  |
 | ------------------- | ----------------------------------------------------- |
-| `--no-open`         | Ne odpirajte samodejno brskalnika ob zagonu           |
+| `--no-open`         | Ne odpirajte brskalnika samodejno ob zagonu           |
 | `--port <n>`        | Preglasi vrata API (privzeto 20128)                   |
 | `--mcp`             | Zaženi kot strežnik MCP preko stdio (za IDEs)         |
 | `--non-interactive` | način CI (brez pozivov; bere iz env/flags)            |
-| `--json`            | Strojno berljiv izpis JSON (zdravnik, ponudniki itd.) |
-| `--help`, `-h`      | Prikaži pomoč za posamezne ukaze                      |
+| `--json`            | Strojno berljiv izhod JSON (zdravnik, ponudniki itd.) |
+| `--help`, `-h`      | Pokaži pomoč za posamezne ukaze                       |
 | `--version`, `-v`   | Natisnite nameščeno različico                         |
 
 ---

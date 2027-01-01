@@ -15,6 +15,7 @@
 - [تصلب الحاوية](#container-hardening)
 - [تكوين أدوات CLI المضيفة عند تشغيل OmniRoute في Docker](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
 - [Redis Sidecar](#redis-sidecar)
+- [Qdrant Sidecar](#qdrant-sidecar)
 - [تأليف الإنتاج](#production-compose)
 - [مراحل ملف الإرساء](#dockerfile-stages)
 - [متغيرات البيئة الحرجة](#critical-environment-variables)
@@ -115,39 +116,29 @@ docker compose --profile base up -d
 
 يظل حامل `/app/data` الحالي قابلاً للكتابة. اختبر عبء العمل الخاص بك قبل استخدام هذا التجاوز في الإنتاج، لأنه قد يحتاج إلى الكتابة إلى مسارات أخرى.
 
-## تهيئة أدوات CLI على المضيف عند تشغيل OmniRoute في Docker
+## تكوين أدوات CLI المضيفة عند تشغيل OmniRoute في Docker
 
-تكتب الأوامر `omniroute setup-codex` و`setup-claude` و`config set <tool>` وزر
-**حفظ الإعدادات** في لوحة المعلومات جميعها ملفات مثل `~/.codex/*.config.toml`. ولا يكون لهذه المسارات
-معنى إلا على الجهاز الذي تعمل عليه واجهة CLI فعليًا. إذا شغّلتها داخل
-الحاوية، فستتم الكتابة في المجلد الرئيسي الخاص بالحاوية (`/home/node` —
-إذ تعمل الصورة باستخدام `USER node`)، حيث لن تقرأها أي أداة CLI على المضيف مطلقًا، كما ستُحذف
-بمجرد إعادة إنشاء الحاوية.
+`omniroute setup-codex` و `setup-claude` و `config set <tool>` ولوحة القيادة** حفظ التكوين** زر جميع ملفات الكتابة مثل `~/.codex/*.config.toml`. هذه المسارات تعني فقط شيئًا ما على الجهاز حيث يتم تشغيل CLI بالفعل. قم بتشغيلها داخل الحاوية وتهبط الكتابة في منزل الحاوية (`/home/node` — the image run `USER node`)، حيث لن يقرأها أي مضيف CLI على الإطلاق وحيث يتم التخلص منها لحظة إعادة إنشاء الحاوية.
 
-يكتشف OmniRoute ذلك ويرفض الكتابة مع عرض إرشادات بدلًا من
-الإبلاغ عن نجاح لا يمكنك الاستفادة منه: تخرج واجهة CLI بالرمز `2`، وتستجيب API بالرمز `422`
-مع `containerEphemeralTarget: true`.
+يكتشف OmniRoute ذلك ويرفض الكتابة بالتعليمات بدلاً من الإبلاغ عن نجاح لا يمكنك استخدامه: يخرج CLI من `2`، ويجيب API على `422` بـ `containerEphemeralTarget: true`.
 
-### موصى به: شغّل واجهة CLI على المضيف وOmniRoute داخل Docker
+### موصى به: قم بتشغيل CLI على المضيف، OmniRoute في Docker
 
-توفّر الحاوية API، بينما تهيّئ واجهة CLI أدوات المضيف.
+الحاوية تخدم API. يقوم CLI بتكوين أدوات المضيف الخاصة بك.
 
 ```bash
 docker compose --profile base up -d
 
-npm install -g omniroute
-omniroute connect http://localhost:20128   # وجّه واجهة CLI إلى الحاوية
-omniroute setup-codex                      # يكتب في ~/.codex الفعلي على مضيفك
+npm install -g --ignore-scripts --include=optional omniroute
+omniroute connect http://localhost:20128   # point the CLI at the container
+omniroute setup-codex                      # writes the real ~/.codex on your host
 ```
 
-هذا هو الخيار الصحيح عندما تعمل Codex أو Claude Code أو Cursor أو أدوات مشابهة على
-حاسوبك المحمول — وهو الإعداد المعتاد.
+هذا هو الاختيار الصحيح عند تشغيل Codex أو Claude Code أو Cursor أو ما شابه ذلك على الكمبيوتر المحمول الخاص بك — وهو الإعداد المعتاد.
 
-### بديل: اربط مجلدات إعدادات المضيف (`host` profile)
+### البديل: ربط تثبيت دليل تكوين المضيف (ملف تعريف `host` )
 
-إذا أردت أن تكتب الحاوية نفسها إعدادات المضيف، فاربط
-المجلدات داخلها ووجّه `CLI_CONFIG_HOME` إلى جذر نقطة الربط. يقوم ملف التعريف `host`
-بذلك بالفعل:
+إذا كنت تريد أن تقوم الحاوية نفسها بكتابة تكوين المضيف الخاص بك، فقم بتثبيت الدلائل فيه وقم بتوجيه `CLI_CONFIG_HOME` إلى جذر التثبيت. يقوم ملف تعريف `host` بهذا بالفعل:
 
 ```yaml
 environment:
@@ -158,44 +149,19 @@ volumes:
   - ~/.claude:/host-home/.claude:rw
 ```
 
-ربط المجلد هو ما يجعل المسار موثوقًا: يقرأ OmniRoute
-`/proc/self/mountinfo` ويسمح بالكتابة في المسارات المرتبطة (وكذلك في المجلدات
-التي تكون مجلداتها الفرعية نقاط ربط، وهو بالضبط شكل `/host-home` أعلاه)، مع
-استمراره في رفض المسارات غير المرتبطة.
+ربط الربط هو ما يجعل المسار جديرًا بالثقة: OmniRoute يقرأ `/proc/self/mountinfo` ويسمح بالكتابة على المسارات المحملة (وإلى الدلائل التي يتم تثبيت أبنائها، وهو بالضبط شكل `/host-home` أعلاه) بينما لا يزال يرفض المسارات غير المحملة.
 
-### مخرج طوارئ: هيّئ أدوات CLI الخاصة بالحاوية نفسها (استخدمه باعتدال)
+### فتحة الهروب: قم بتكوين CLIs الخاصة بالحاوية (استخدمها باعتدال)
 
-عندما تكون أدوات CLI موجودة فعلًا داخل الحاوية (ملف التعريف `cli`)، تكون الكتابة
-مقصودة. مرّر `--allow-container-write` إلى أي أمر `setup-*`، أو عيّن
-`OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` للخادم. ستتم الكتابة
-مع تحذير بأنها لن تبقى بعد زوال الحاوية.
+عندما تكون CLIs موجودة بالفعل داخل الحاوية (ملف تعريف `cli` )، تكون الكتابة مقصودة. قم بتمرير `--allow-container-write` إلى أي أمر `setup-*` ، أو قم بتعيين `OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` للخادم. تستمر الكتابة مع تحذير بأنها لن تنجو من الحاوية.
 
-> **تحذير أمني — ملف التعريف `cli` + ربط `docker.sock`.**
-> يربط ملف التعريف `cli` المسار `/var/run/docker.sock` لكي يتمكن
-> محدّث الحاوية التلقائي من إعادة إنشاء الحزمة عبر برنامج Docker الخفي على المضيف
-> (يتحقق `src/lib/system/autoUpdate.ts` من وجود ذلك المقبس ويتجاوز
-> مسار Docker عند غيابه). يُعد ذلك المقبس **حد ثقة بصلاحيات root على
-> المضيف**: فأي شيء يمكنه الوصول إليه يستطيع التحكم في برنامج Docker الخفي على المضيف
-> بصلاحيات root — ويمكنه إنشاء أي حاوية على المضيف وفحصها وإيقافها وإزالتها.
-> الآثار المترتبة:
+> **تحذير أمني — `cli` Profile + `docker.sock` Mount.** يربط ملف تعريف `cli` `/var/run/docker.sock` حتى يتمكن المُحدِّث التلقائي داخل الحاوية من إعادة إنشاء المكدس من البرنامج الخفي للمضيف (يقوم `src/lib/system/autoUpdate.ts` بالتحقيق في هذا المقبس ويتخطى مسار Docker عندما يكون غائبًا). هذا المقبس هو** حدود ثقة جذر المضيف** : أي شيء يمكن أن يصل إليه يقود البرنامج الخفي Docker للمضيف كجذر — ويمكنه إنشاء أي حاوية على المضيف وفحصها وإيقافها وإزالتها. تداعيات:
 >
-> 1. **لا تكشف مطلقًا منفذ ملف التعريف `cli` للشبكة.** انشره
->    على `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`)
->    — إذ إن إتاحة ملف التعريف `cli` عبر الشبكة المحلية تحوّل أي ثغرة RCE على مستوى لوحة المعلومات إلى
->    اختراق كامل للمضيف.
-> 2. **لا تربط أي مجلدات إضافية من المضيف بملف التعريف `cli`.**
->    يمنح مقبس Docker مع أي ربط إضافي الحاوية صلاحية كاملة
->    للقراءة والكتابة في نظام ملفاتك وإعدادات المضيف. إذا احتجت إلى أن تتمكن أداة من
->    رؤية مشروع، فشغّلها محليًا باستخدام ملف CLI التنفيذي — ولا تربط المشروع
->    بحاوية `cli`.
+> 1. **لا تعرض مطلقًا منفذ ملف تعريف `cli` للشبكة.** قم بنشره على `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`) — يعمل ملف تعريف `cli` الذي يمكن الوصول إليه عبر شبكة LAN على تحويل أي RCE على مستوى لوحة المعلومات إلى تسوية كاملة للمضيف. 2.** لا تربط أي أدلة مضيفة إضافية في ملف تعريف `cli`.** يمنح مقبس Docker بالإضافة إلى أي تركيب إضافي الحاوية read/write الكاملة لنظام الملفات وتكوين المضيف. إذا كنت بحاجة إلى أداة لرؤية مشروع ما، فقم بتشغيلها محليًا باستخدام CLI الثنائي — ولا تقم بتثبيتها في حاوية `cli`.
 >
-> إذا لم تكن بحاجة إلى التحديث التلقائي من داخل الحاوية، فلا تفعّل ملف التعريف `cli`
-> (`COMPOSE_PROFILES=core,redis` أو صيغة أقصر). لا تربط ملفات التعريف الأخرى
-> مقبس Docker.
+> إذا لم تكن بحاجة إلى التحديث التلقائي داخل الحاوية، فاترك ملف تعريف `cli` معطلاً (`COMPOSE_PROFILES=core,redis` أو أقصر). لا تقم ملفات التعريف الأخرى بتثبيت مقبس Docker.
 >
-> راجع `docs/security/MITM-TPROXY-DECRYPT.md` (ضمن git؛ غير مضمّن في `/docs`) للاطلاع على نموذج التهديد ذي الصلة
-> المتعلق بهجمات MITM، و`docs/security/SUPPLY_CHAIN.md` للاطلاع على
-> سلسلة مصدر الملفات التنفيذية `codex`/`claude-code`/`droid`/`openclaw`.
+> راجع `docs/security/MITM-TPROXY-DECRYPT.md` (git؛ غير مجمعة في `/docs`) للتعرف على نموذج التهديد ذي الصلة حول MITM، و `docs/security/SUPPLY_CHAIN.md` لسلسلة المصدر الثنائي `codex`/`claude-code`/`droid`/`openclaw`.
 
 ## حاوية Redis الجانبية
 
@@ -229,6 +195,49 @@ volumes:
 docker compose up -d --scale redis=0
 ```
 
+## Qdrant Sidecar
+
+يقوم ملف تعريف `memory` بتشغيل Qdrant كمخزن متجه اختياري. راجع [نظام الذاكرة](../frameworks/MEMORY.md) لمعرفة متى يتم استخدامه.
+
+لا يحتاج التثبيت الجديد إلى أي خطوة إضافية: يقوم `docker compose --profile memory up -d` بإنشاء مجلد فارغ.
+
+### ترقية حجم Qdrant الموجود
+
+لا يدعم Qdrant تخطي الإصدارات الثانوية على عقدة واحدة: كل بداية تقوم بترحيل وحدة التخزين من العقدة الثانوية السابقة. يمكن أن يتوقف بدء الصورة الحالية على مجلد أقدم عند بدء التشغيل باستخدام `Failed to read segment state`. قم بتمرير وحدة تخزين `omniroute-qdrant-data` عبر أحدث تصحيح لكل إصدار ثانوي قبل بدء ملف الإنشاء الجديد.
+
+1. أوقف السيارة الجانبية واحفظ نسخة من المجلد في الدليل الحالي:
+
+   ```bash
+   docker compose --profile memory rm --stop --force qdrant
+   docker run --rm --entrypoint tar \
+     -v omniroute-qdrant-data:/qdrant/storage:ro -v "$PWD:/backup" \
+     docker.io/qdrant/qdrant:v1.17.1 czf /backup/qdrant-storage.tgz -C /qdrant/storage .
+   ```
+
+2. ابدأ كل إصدار مرة واحدة بالترتيب. تتوقف الحلقة عند الإصدار الأول الذي لم يبدأ أو لم يصبح جاهزًا:
+
+   ```bash
+   for version in v1.17.1 v1.18.3 v1.19.2 v1.20.4; do
+     if ! docker run -d --name qdrant-upgrade -p 127.0.0.1:6333:6333 \
+       -v omniroute-qdrant-data:/qdrant/storage "docker.io/qdrant/qdrant:$version"; then
+       echo "Qdrant $version did not start. Free port 6333 and remove any leftover qdrant-upgrade container."
+       break
+     fi
+     if ! timeout 300 bash -c 'until curl -fs -o /dev/null http://127.0.0.1:6333/readyz; do sleep 2; done'; then
+       docker logs --tail 50 qdrant-upgrade
+       echo "Qdrant $version did not become ready"
+       break
+     fi
+     docker stop qdrant-upgrade && docker rm qdrant-upgrade
+   done
+   ```
+
+3. ابدأ تشغيل السيارة الجانبية مرة أخرى: `docker compose --profile memory up -d`.
+
+تخطي الإصدارات التي تم تشغيل وحدة التخزين الخاصة بك عليها بالفعل. OmniRoute v3.8.55 والإصدارات السابقة التي تم شحنها Qdrant v1.12.4، وv3.8.56 التي تم شحنها v1.17.1؛ تبدأ الحلقة عند الإصدار v1.17.1 لأنها تفتح مساحة تخزين مكتوبة بواسطة الإصدار v1.12.4.
+
+إذا فشلت إحدى الخطوات، قم بإزالة حاوية `qdrant-upgrade` واستعد `qdrant-storage.tgz` إلى وحدة التخزين قبل المحاولة مرة أخرى. يستمر OmniRoute في العمل في هذه الأثناء: يعود الاسترجاع إلى المتجر المحلي عندما يتعذر الوصول إلى Qdrant.
+
 ## تأليف الإنتاج
 
 للحصول على لقطة إنتاج معزولة تعمل جنبًا إلى جنب مع المطور، استخدم `docker-compose.prod.yml`.
@@ -239,7 +248,7 @@ docker compose up -d --scale redis=0
 | منفذ لوحة القيادة الافتراضي | `PROD_DASHBOARD_PORT=20130` (تم تعيينه إلى `${DASHBOARD_PORT:-20128}` الداخلي)     |
 | منفذ API الافتراضي          | `PROD_API_PORT=20131`                                                              |
 | صورة                        | `omniroute:prod` (مبني من هدف `runner-cli` )                                       |
-| حاوية Redis                 | `omniroute-redis-prod` (`redis:8.8.5`، مجلد `redis-prod-data` مخصص)                |
+| حاوية Redis                 | `omniroute-redis-prod` (`redis:8.8.6`، مجلد `redis-prod-data` مخصص)                |
 | حجم البيانات                | `omniroute-prod-data` (مسمى، مستمر عبر عمليات إعادة البناء)                        |
 | الفحوصات الصحية             | `node healthcheck.mjs` + `redis-cli ping`، مع `depends_on` بوابات على Redis health |
 
@@ -277,15 +286,28 @@ docker build --target runner-cli  -t omniroute:cli  .
 docker build --target runner-web  -t omniroute:web  .
 ```
 
+### نسخة مقواة (DHI).
+
+`Dockerfile.hardened` هي صورة اختيارية لعمليات نشر الوكيل فقط. يقوم بنسخ تطبيق OmniRoute من صورة `runner-base` إلى عقدة Docker Hardened Images (DHI) المثبتة في وقت التشغيل ويعمل كـ UID/GID `1000:1000`. المتغير ليس لديه علامة منشورة حتى الآن. قم بإنشائه محليًا بعد تسجيل الدخول إلى `dhi.io`.
+
+```bash
+docker login dhi.io
+docker build -f Dockerfile.hardened \
+  --build-arg OMNIROUTE_IMAGE=ghcr.io/cheaper-inference/omniroute:next \
+  -t omniroute:hardened .
+```
+
+يتم شحن وقت التشغيل بدون Shell أو npm أو libsecret أو موفر مجمع CLIs. لا تتوفر الميزات التي تقوم بتشغيل CLIs، أو تثبيت الخدمات المضمنة عبر npm، أو قراءة سلسلة المفاتيح Linux عبر libsecret، أو تشغيل الأوامر من خلال `sh`. إعادة البناء وإعادة النشر من المضيف لتحديث الصورة. لا يمكن للوحة المعلومات تحديثها في مكانها. تتخطى الصورة `check-permissions.sh`، لذلك لا تحذر من وجود حجم بيانات غير قابل للكتابة أو تطبق تغييرات المسار الأساسي في وقت التشغيل.
+
 ### موارد وقت البناء
 
 تتحكم ثلاث وسيطات بناء في تكلفة مرحلة `builder`. إنها وقت البناء فقط — `OMNIROUTE_MEMORY_MB` (أدناه) عبارة عن مقبض منفصل لوقت التشغيل.
 
-| بناء الوسيط                 | تقصير  | تأثير                                                                          |
-| --------------------------- | ------ | ------------------------------------------------------------------------------ |
-| `OMNIROUTE_USE_TURBOPACK`   | `0`    | يتم إنشاء `0` باستخدام حزمة الويب: ذاكرة ذروة أقل، وأبطأ. `1` يختار Turbopack. |
-| `OMNIROUTE_BUILD_MEMORY_MB` | `6144` | سقف كومة V8 (`--max-old-space-size`) لل `next build` المولد.                   |
-| `OMNIROUTE_BUILD_WORKERS`   | `2`    | يغذي `CIRCLE_NODE_TOTAL`; التالي يشتق `workers = N - 1` لجمع بيانات الصفحة.    |
+| بناء الوسيط                 | تقصير  | تأثير                                                                                 |
+| --------------------------- | ------ | ------------------------------------------------------------------------------------- |
+| `OMNIROUTE_USE_TURBOPACK`   | `0`    | يتم إنشاء `0` باستخدام حزمة الويب: ذاكرة ذات ذروة منخفضة، وأبطأ. `1` يختار Turbopack. |
+| `OMNIROUTE_BUILD_MEMORY_MB` | `6144` | سقف كومة V8 (`--max-old-space-size`) لل `next build` المولد.                          |
+| `OMNIROUTE_BUILD_WORKERS`   | `2`    | يغذي `CIRCLE_NODE_TOTAL`; التالي يشتق `workers = N - 1` لجمع بيانات الصفحة.           |
 
 `OMNIROUTE_BUILD_WORKERS` هو الذي يرفع على بناء كبير وهو الذي يشتبه عندما يموت بناء مقيد** بعد** `✓ Compiled successfully`. كل عامل لبيانات الصفحة هو عملية خاصة به، وكذلك الأمر بالنسبة للأصل `next build` نفسه؛ قام إعادة إنتاج VPS مباشر (الإصدار #7518) بقياس ذروة RSS لكل عملية عند ~ 4.5 GB بشكل مستقل عن علامة `NODE_OPTIONS` الكومة (يجمع Turbopack في ذاكرة native/Rust خارج كومة V8). تم تحديد الحجم الافتراضي لـ `2` (عامل → 1، وإجمالي عمليتين) لـ 16 GB / 4 vCPU التي تستضيفها GitHub والتي يستخدمها خط أنابيب النشر. في `8` (→ 7 عاملين) نفدت ذاكرة هذا العداء وفشل buildkit في الخطوة مع `ResourceExhausted: ... cannot allocate memory`؛ لا يزال `3` (عاملو → 2) غير مناسب بمجرد قياس RSS لكل عملية بشكل مباشر بدلاً من الاستدلال عليه. يقوم `tests/unit/docker-build-memory-budget.test.ts` بإجراء العمليات الحسابية مقابل الرقم المُقاس ويفشل إذا تجاوز أي من المقبضين حجم العداء.
 
@@ -309,7 +331,7 @@ docker build --target runner-base \
 
 ### افتراضيات وقت التشغيل
 
-الإعدادات الافتراضية التي تم تصديرها بواسطة `runner-base`: `PORT=20128`، `HOSTNAME=0.0.0.0`، `OMNIROUTE_MEMORY_MB=1024`، `NODE_OPTIONS=--max-old-space-size=1024`، `DATA_DIR=/app/data`، `OMNIROUTE_MIGRATIONS_DIR=/app/migrations`.
+الافتراضيات التي تم تصديرها بواسطة `runner-base`: `PORT=20128`، `HOSTNAME=0.0.0.0`، `OMNIROUTE_MEMORY_MB=1024`، `NODE_OPTIONS=--max-old-space-size=1024`، `DATA_DIR=/app/data`، `OMNIROUTE_MIGRATIONS_DIR=/app/migrations`.
 
 سلوك الذاكرة في Docker:
 
@@ -409,7 +431,7 @@ services:
 
 دورة حياة عملية تقارير `/healthz` (`ok` / `starting` / `stopping`). `/livez` عملية حية فقط (200 عندما يتمكن المعالج من التشغيل؛ ولا ينتظر الاستعداد). لا يزال كلاهما يعملان على نفس حلقة حدث العقدة مثل معالجة الطلب، لذا فإن الكتالوج المرتبط بوحدة المعالجة المركزية أو عمل الضغط يمكن أن يؤخرهما — مشغول ≠ ميت. تفضل حيوية TCP إذا انتهت مهلة تحقيقات HTTP. إرشادات التحقيق الكاملة: [دليل المراقبة توصيات مسبار — Kubernetes](../ops/MONITORING_GUIDE.md#kubernetes-probe-recommendations).
 
-## Docker يؤلف مع العلبة (HTTPS Auto-TLS)
+## Docker يؤلف مع Caddy (HTTPS Auto-TLS)
 
 يمكن كشف OmniRoute بشكل آمن باستخدام توفير SSL التلقائي الخاص بـ Caddy. تأكد من أن سجل DNS A الخاص بمجالك يشير إلى IP الخاص بخادمك.
 

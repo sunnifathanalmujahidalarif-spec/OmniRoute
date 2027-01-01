@@ -6,11 +6,13 @@
 
 > **TL;DR** — três comandos, um endpoint local, zero taxas mensais. Sem cobrança SaaS, sem isolamento multi-tenant, sem salto de processamento de prompt alojado. Os seus pedidos vão diretamente para o provedor que escolher.
 
+<!-- -->
+
 > **Nota da versão:** este fluxo aplica-se a partir de** v3.8.51** sobre. Os dois ficheiros que utiliza (`docker-compose.selfhost.yml` e `.env.selfhost.example`) não estão na v3.8.50 nem em qualquer tag anterior. Na v3.8.50, utilize o [fluxo `docker run` de contentor único no Guia Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Não é necessário nenhum conjunto de ferramentas de construção, nenhum Node,
 
 ## Passo 1 Configuração — (1 min)
 
-Descarregue os dois ficheiros de auto-host para um diretório vazio, fixado na tag de lançamento, e crie o seu `.env` a partir do modelo:
+Descarregue os dois ficheiros de auto-host para um diretório vazio e crie o seu `.env` a partir do modelo. A branch `main` contém a versão mais recente:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ As outras variáveis (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_M
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Puxa `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB comprimido) e `redis:8.8.5-alpine`, inicia ambos e espera que Redis esteja íntegro antes de a aplicação arrancar.
+Puxa `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB comprimido) e `redis:8.8.6-alpine`, inicia ambos e espera que Redis esteja íntegro antes de a aplicação arrancar.
 
 ### Passo 3: verificação — (30 s)
 
@@ -151,7 +153,7 @@ A memória é um V8 heap tecto; os buffers nativos (SQLite, ONNX, better-sqlite3
 Prefere um binário em vez de Docker? O pacote npm tem o mesmo código:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **Não** vire `APP_BIND_HOST=0.0.0.0` enquanto `REQUIRE_API_KEY=false`. Isto publica um proxy `/v1` aberto em cada interface LAN/WAN — qualquer pessoa na rede pode queimar as suas quotas de fornecedor. A ordem é fixa:
 
-1. Defina `REQUIRE_API_KEY=true` em `.env`.
+1. Defina `REQUIRE_API_KEY=true` em `.env` e reinicie OmniRoute: lê este ficheiro apenas quando é iniciado. Com Docker Compose, execute novamente `docker compose -f docker-compose.selfhost.yml up -d`, porque `docker restart` mantém o valor antigo.
 2. Crie a palavra-passe de início de sessão no assistente de integração (ver acima) e inicie sessão.
 3. _Só depois_ defina `APP_BIND_HOST=0.0.0.0` (ou coloque um proxy reverso com aplicação de autenticação à frente e mantenha o loopback).
 
@@ -184,15 +186,23 @@ Para o domínio TLS /a, execute Caddy ou Traefik à frente e deixe `APP_BIND_HOS
 
 - **Diretório de dados** : `./data` (montado em ligação a `/app/data`). Todos SQLite DBs, migrações, audit trail e chaves de fornecedor encriptadas residem aqui.
 - **Cópias de segurança** : o backup automático SQLite está ativado por defeito (`DISABLE_SQLITE_AUTO_BACKUP` não está definido como → ativado). Para um instantâneo manual:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Restaure com `./bin/restore-data.sh`.
-- **Repor a senha do painel** :
+
+- **Repor a senha do painel** (v3.8.57 ou posterior):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Alguns segundos depois pode fazer login com a nova palavra-passe. Para imagens mais antigas, npm e aplicação de ambiente de trabalho, consulte [Esqueci-me da palavra-passe do painel](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Redefinir políticas** (routing/failover/quota para os padrões de fábrica):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Para o domínio TLS /a, execute Caddy ou Traefik à frente e deixe `APP_BIND_HOS
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Os ficheiros de auto-host não estão no seu diretório atual. Descarregue-os primeiro (veja [Passo 1](#step-1--configure-1-min) ); são fornecidos a partir da v3.8.51, pelo que o URLs fixado por tag não existe para a v3.8.50 ou anterior. Na v3.8.50 utilize o [fluxo `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Os ficheiros de auto-host não estão no seu diretório atual. Transfira-os primeiro (consulte [a Etapa 1](#step-1--configure-1-min) ). São para a v3.8.51 e posteriores. Na v3.8.50 utilize o [fluxo `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -263,7 +273,7 @@ Duas formas de corrigir isto, sem alterar o padrão documentado:
 <summary>Os fornecedores de cookies Web (Gemini Web, Claude Turnstile) falham com
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-A imagem `base` é fornecida sem Chromium. A composição do auto-host utiliza a imagem `base` publicada. Para fornecedores de cookies web, mude para a composição completa com o perfil `web` (que agrupa Playwright/Chromium):
+A imagem `base` é fornecida sem Chromium. A composição do auto-host utiliza a imagem publicada `base`. Para fornecedores de cookies web, mude para a composição completa com o perfil `web` (que agrupa Playwright/Chromium):
 
 ```bash
 docker compose --profile web up -d

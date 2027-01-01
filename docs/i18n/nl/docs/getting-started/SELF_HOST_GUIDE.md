@@ -6,11 +6,13 @@
 
 > **TL;DR** — drie opdrachten, één lokaal eindpunt, nul maandelijkse kosten. Geen SaaS facturering, geen isolatie van meerdere tenants, geen gehoste hop voor promptverwerking. Uw prompts gaan rechtstreeks naar de provider die u kiest.
 
+<!-- -->
+
 > **Versieopmerking:** deze stroom geldt vanaf** v3.8.51** op. De twee bestanden die het gebruikt (`docker-compose.selfhost.yml` en `.env.selfhost.example`) bevinden zich niet in v3.8.50 of een eerdere tag. Gebruik in v3.8.50 in plaats daarvan de [`docker run` -stroom met één container in de Docker handleiding](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Geen build toolchain, geen knooppunt, geen git-kloon vereist: je downloadt twee 
 
 ## Stap 1 — configureren (1 min)
 
-Download de twee zelf-hostbestanden naar een lege map, vastgemaakt aan de releasetag, en maak uw `.env` op basis van de sjabloon:
+Download de twee zelf-hostbestanden naar een lege map en maak uw `.env` op basis van de sjabloon. De `main` tak bevat de nieuwste release:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ De andere variabelen (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_M
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Haalt `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB gecomprimeerd) en `redis:8.8.5-alpine` op, start beide en wacht tot Redis gezond is voordat de app opstart.
+Haalt `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB gecomprimeerd) en `redis:8.8.6-alpine` op, start beide en wacht tot Redis gezond is voordat de app opstart.
 
 ### Stap 3 — Verifiëren (30 s)
 
@@ -151,7 +153,7 @@ Geheugen is een V8-hoopplafond; native buffers (SQLite, ONNX, better-sqlite3) zi
 Liever een binair bestand dan Docker? Het npm-pakket is dezelfde code:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,11 +174,11 @@ npm run build && npm start
 
 **Niet doen** draai `APP_BIND_HOST=0.0.0.0` om terwijl `REQUIRE_API_KEY=false`. Dat publiceert een open `/v1` proxy op elke LAN/WAN interface — iedereen op het netwerk uw providerquota kan verbranden. De volgorde staat vast:
 
-1. Stel `REQUIRE_API_KEY=true` in `.env`.
+1. Stel `REQUIRE_API_KEY=true` in `.env` in en start OmniRoute opnieuw: het leest dat bestand alleen wanneer het start. Met Docker Compose voer je `docker compose -f docker-compose.selfhost.yml up -d` opnieuw uit, omdat `docker restart` de oude waarde behoudt.
 2. Maak het inlogwachtwoord aan in de onboardingwizard (zie hierboven) en log in.
 3. _Alleen dan_ stel `APP_BIND_HOST=0.0.0.0` in (of plaats een auth-afdwingende reverse proxy vooraan en behoud loopback).
 
-Voor TLS /a-domein voer je Caddy of Traefik vooraan uit en laat `APP_BIND_HOST` staan op `127.0.0.1`. Zie de [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) en [Cloudflare Quick Tunnel-](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel) secties voor het kopiëren en plakken van reverse-proxy-configuraties.
+Voor TLS /a-domein voer je Caddy of Traefik vooraan uit en laat `APP_BIND_HOST` op `127.0.0.1` staan. Zie de [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) en [Cloudflare Quick Tunnel-](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel) secties voor het kopiëren en plakken van reverse-proxy-configuraties.
 
 ---
 
@@ -184,15 +186,23 @@ Voor TLS /a-domein voer je Caddy of Traefik vooraan uit en laat `APP_BIND_HOST` 
 
 - **Gegevens richt** : `./data` (gekoppeld aan `/app/data`). Alle SQLite DBs, migraties, audittrails en gecodeerde providersleutels bevinden zich hier.
 - **Back-ups** : SQLite automatische back-up is standaard ingeschakeld (`DISABLE_SQLITE_AUTO_BACKUP` is uitgeschakeld en → is ingeschakeld). Voor een handmatige momentopname:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Herstel met `./bin/restore-data.sh`.
-- **Reset het dashboardwachtwoord** :
+
+- **Reset het dashboardwachtwoord** (v3.8.57 of hoger):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Enkele seconden later kunt u inloggen met het nieuwe wachtwoord. Voor oudere afbeeldingen, npm en de desktop-app, zie [Dashboardwachtwoord vergeten](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Beleid opnieuw instellen** (routing/failover/quota naar fabrieksinstellingen):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Voor TLS /a-domein voer je Caddy of Traefik vooraan uit en laat `APP_BIND_HOST` 
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-De zelf-hostbestanden bevinden zich niet in uw huidige map. Download ze eerst (zie [stap 1](#step-1--configure-1-min) ); ze worden verzonden vanaf v3.8.51, dus de aan de tag vastgezette URLs bestaat niet voor v3.8.50 of eerder. Gebruik op v3.8.50 de [`docker run` stroom](../guides/DOCKER_GUIDE.md#quick-run).
+De zelf-hostbestanden bevinden zich niet in uw huidige map. Download ze eerst (zie [Stap 1](#step-1--configure-1-min) ). Ze zijn voor v3.8.51 en hoger. Gebruik op v3.8.50 de [`docker run` stroom](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

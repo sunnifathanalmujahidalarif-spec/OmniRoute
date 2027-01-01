@@ -25,13 +25,13 @@
 ### npm (பரிந்துரைக்கப்படுகிறது)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 டாஷ்போர்டு `http://localhost:20128` இல் திறக்கப்படும் மற்றும் API அடிப்படை URL `http://localhost:20128/v1` ஆகும்.
 
-> **npm பயனர்கள்:** நிறுவல் ஸ்கிரிப்டுகள் தடுக்கப்பட்டதாக npm எச்சரித்தால் (எ.கா., `omniroute`, `better-sqlite3`), [பிழையறிந்து — npm நிறுவல்-ஸ்கிரிப்டுகள் தடுக்கப்பட்டதைப்](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install) பார்க்கவும்.
+> **npm பயனர்கள்:** கட்டளை ஸ்கிரிப்ட்களை வேண்டுமென்றே நிறுவுவதைத் தவிர்க்கிறது. தொகுப்புகள் ஏற்கனவே முன்பே கட்டமைக்கப்பட்ட நேட்டிவ் கோப்புகளைக் கொண்டுள்ளன. அவற்றை எவ்வாறு சரிபார்க்க வேண்டும் என்பதற்கு, [npm நிறுவல்-ஸ்கிரிப்ட்கள் தடுக்கப்பட்டுள்ளன என்பதைப்](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install) பார்க்கவும்.
 
 ### pnpm
 
@@ -59,6 +59,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 ```
 
 > **Windows குறிப்பு:** முன்னிருப்பாக, மரபு `%USERPROFILE%\.omniroute` கோப்பகம் இல்லாதபோது OmniRoute `%APPDATA%\omniroute` பயன்படுத்துகிறது. வேறொரு தரவு அடைவு இருப்பிடத்தைத் தேர்வுசெய்ய `DATA_DIR` அமைக்கவும்.
+
+<!-- -->
 
 > **குறிப்பு:** `npm install` முதல் ஓட்டத்தில் `.env.example` இலிருந்து `.env` தானாக உருவாக்குகிறது. அடுத்தடுத்த நிறுவல்கள் ஏற்கனவே உள்ள `.env` மேலெழுதாது, எனவே தனிப்பயனாக்கங்கள் பாதுகாக்கப்படும். மீண்டும் விதைக்க, மீண்டும் இயங்கும் முன் `.env` நீக்கவும்.
 
@@ -90,7 +92,7 @@ omniroute setup --non-interactive
 omniroute providers test-batch
 ```
 
-env vars (`INITIAL_PASSWORD`, `OMNIROUTE_WS_BRIDGE_SECRET`, முதலியன) உடன் இணைந்து, OmniRoute நிகழ்வை முழுமையாக ஸ்கிரிப்ட் செய்ய இது உங்களை அனுமதிக்கிறது.
+env vars (`INITIAL_PASSWORD`, `OMNIROUTE_WS_BRIDGE_SECRET`, முதலியன) உடன் இணைந்து, இது OmniRoute நிகழ்வை முழுமையாக ஸ்கிரிப்ட் செய்யக்கூடியதாக மாற்ற உங்களை அனுமதிக்கிறது.
 
 ### CLI விருப்பங்கள்
 
@@ -118,7 +120,7 @@ omniroute setup --non-interactive --add-provider --provider openai --api-key "$O
 omniroute setup --non-interactive --add-provider --provider openai --api-key "$OPENAI_API_KEY" --test-provider
 ```
 
-டாஷ்போர்டைத் திறக்காமல் உள்ளூர் கண்டறிதல்களை இயக்கவும்:
+டாஷ்போர்டைத் திறக்காமல் உள்ளூர் கண்டறிதலை இயக்கவும்:
 
 ```bash
 omniroute doctor
@@ -140,46 +142,48 @@ omniroute providers validate
 
 ---
 
-## CLI கருவி உள்ளமைவு
+## CLI கருவி கட்டமைப்பு
 
-### 1) வழங்குநர்களை இணைத்து API விசையை உருவாக்குதல்
+### 1) வழங்குநர்களை இணைத்து API விசையை உருவாக்கவும்
 
-1. Dashboard → `Providers` என்பதைத் திறந்து, குறைந்தது ஒரு வழங்குநரையாவது (OAuth அல்லது API விசை) இணைக்கவும்.
-2. Dashboard → `Endpoints` என்பதைத் திறந்து, ஒரு API விசையை உருவாக்கவும்.
-3. (விருப்பத்திற்குரியது) Dashboard → `Combos` என்பதைத் திறந்து, உங்கள் மாற்றுக் காப்புச் சங்கிலியை அமைக்கவும்.
+1. டாஷ்போர்டை → `Providers` திறந்து குறைந்தபட்சம் ஒரு வழங்குநரை (OAuth அல்லது API விசை) இணைக்கவும்.
+2. டாஷ்போர்டைத் திறந்து → `Endpoints` மற்றும் ஒரு API விசையை உருவாக்கவும்.
+3. (விரும்பினால்) டாஷ்போர்டைத் திறந்து → `Combos` மற்றும் உங்கள் ஃபால்பேக் செயினை அமைக்கவும்.
 
-### 2) உங்கள் நிரலாக்கக் கருவியைச் சுட்டிக்காட்டுதல்
-
-```txt
-அடிப்படை URL: http://localhost:20128/v1
-API விசை:     [Endpoint பக்கத்திலிருந்து நகலெடுக்கவும்]
-மாதிரி:       if/qwen3.8-max-preview (அல்லது ஏதேனும் provider/model முன்னொட்டு)
-```
-
-உங்கள் எடிட்டரால் `Authorization: Bearer ...` என்பதை அனுப்ப முடியாவிட்டால், அதற்குப் பதிலாக டோக்கன் சேர்க்கப்பட்ட இணக்கத்தன்மை அடிப்படையைப் பயன்படுத்தவும்:
+### 2) உங்கள் குறியீட்டு கருவியை சுட்டிக்காட்டவும்
 
 ```txt
-அடிப்படை URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-மாதிரிகள் URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-அரட்டை URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-Ollama குறிச்சொற்கள் URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode மற்றும் OpenAI-இணக்கமான SDK-களுடன் செயல்படும்.
+உங்கள் எடிட்டரால் `Authorization: Bearer ...` அனுப்ப முடியாவிட்டால், அதற்குப் பதிலாக டோக்கனைஸ் செய்யப்பட்ட இணக்கத் தளத்தைப் பயன்படுத்தவும்:
 
-#### `setup-*` மூலம் தானாக உள்ளமைத்தல்
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
 
-அடிப்படை URL மற்றும் விசையை கைமுறையாக ஒட்டுவதற்குப் பதிலாக, நேரடி மாதிரிப் பட்டியலிலிருந்து ஒவ்வொரு கருவிக்கும் உரிய உள்ளமைவை OmniRoute எழுத அனுமதிக்கவும். ஒவ்வொரு கருவிக்கும் ஒரு கட்டளை:
+கோரிக்கை பதிவு மற்றும் பயன்பாட்டு வரலாறு ஆகியவை இந்த பாதைகளை விசையின் இடத்தில் `[redacted]` உடன் சேமிக்கின்றன. OmniRoute க்கு முன்னால் உள்ள ஒரு தலைகீழ் ப்ராக்ஸி அல்லது அணுகல் பதிவு இன்னும் முழு URL ஐப் பார்க்கிறது, எனவே எடிட்டர் அதை அனுப்பும் போதெல்லாம் `Authorization` தலைப்பை விரும்பவும்.
+
+Claude குறியீடு, Codex CLI, Cursor, Cline, OpenClaw, OpenCode, மற்றும் OpenAI- இணக்கமான SDKs உடன் வேலை செய்கிறது.
+
+#### `setup-*` உடன் தானாக கட்டமைக்கவும்
+
+அடிப்படை URL மற்றும் விசையை கையால் ஒட்டுவதற்குப் பதிலாக, நேரடி மாதிரி அட்டவணையில் இருந்து ஒவ்வொரு கருவியின் சொந்த கட்டமைப்பையும் OmniRoute எழுதட்டும். ஒரு கருவிக்கு ஒரு கட்டளை:
 
 ```bash
-omniroute setup-codex        # ~/.codex/<name>.config.toml சுயவிவரங்கள்
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (OpenAI-இணக்கமானது)
-omniroute setup-cline        # Cline CLI + VS Code நீட்டிப்பு அமைப்புகள்
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # Cursor பயன்பாட்டிற்குள் செய்ய வேண்டிய படிகளை அச்சிடும்
-omniroute setup-roo          # Roo Code இறக்குமதி + autoImport சுட்டி
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -187,11 +191,11 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-ஒரு உள்ளூர் கருவியை **தொலைநிலை** OmniRoute-க்கு எதிராக உள்ளமைக்க, ஒவ்வொன்றும் `--remote <url> --api-key <key>` என்பதை ஏற்கின்றன; முன்னோட்டமிட `--dry-run` என்பதையும் ஏற்கின்றன. சரியான env செலுத்தப்பட்ட நிலையில், எந்த உள்ளமைவையும் எழுதாமல் ஒரு CLI-ஐத் தொடங்க, பொதுவான தொடக்கியைப் பயன்படுத்தவும்: `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); முந்தைய ஒவ்வொரு கருவிக்குமான தொடக்கிகளான `omniroute launch` (Claude Code) மற்றும் `omniroute launch-codex` (Codex) ஆகியவையும் தொடர்ந்து கிடைக்கின்றன.
+ஒரு உள்ளூர் கருவியை a க்கு எதிராக உள்ளமைக்க ஒவ்வொன்றும் `--remote <url> --api-key <key>` ஏற்றுக்கொள்கிறது** தொலைவில்** முன்னோட்டத்திற்கு OmniRoute, பிளஸ் `--dry-run`. சரியான env உட்செலுத்தப்பட்ட மற்றும் கட்டமைப்பு எதுவும் எழுதப்படாத ஒரு CLI தொடங்க, பொதுவான துவக்கி `omniroute run <target>` பயன்படுத்தவும் (கிளாட், கோடெக்ஸ், எய்டர், கூஸ், ஓப்பன்கோட், க்வென், ஜெமினி); லெகசி பர்-டூல் லாஞ்சர்கள் `omniroute launch` (Claude குறியீடு) மற்றும் `omniroute launch-codex` (Codex) ஆகியவை கிடைக்கின்றன.
 
-முழுமையான அட்டவணைக்கு (ஒவ்வொரு கட்டளையும் எதை எழுதுகிறது, அனைத்து கொடிகள், உள்ளூர் மற்றும் தொலைநிலை, அடிப்படை-URL `/v1` மரபுகள்), **[CLI ஒருங்கிணைப்புகள்](./CLI-INTEGRATIONS.md)** என்பதைப் பார்க்கவும்.
+முழு அட்டவணைக்கு (ஒவ்வொரு கட்டளையும் என்ன எழுதுகிறது, ஒவ்வொரு கொடி, உள்ளூர் vs ரிமோட், அடிப்படை URL `/v1` மரபுகள்), பார்க்கவும்** [CLI ஒருங்கிணைப்புகள்](./CLI-INTEGRATIONS.md)** .
 
-ஒவ்வொரு கருவிக்குமான விரிவான உள்ளமைவுக்கு (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot மற்றும் பல), பிரத்யேகமான **[CLI கருவிகள் வழிகாட்டி](../reference/CLI-TOOLS.md)** என்பதைப் பார்க்கவும்.
+ஒரு கருவியின் விரிவான உள்ளமைவுக்கு (Claude குறியீடு, Codex CLI, Cursor, Cline, OpenClaw, கிலோ குறியீடு, Copilot மற்றும் பல), பிரத்யேகத்தைப் பார்க்கவும்** [CLI கருவிகள் வழிகாட்டி](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -254,7 +258,7 @@ claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream 
 
 விசை `Authorization: Bearer <api-key>` ஆகப் பயணிக்கிறது (ரிமோட் ஹோஸ்ட்களுக்கான [MCP சர்வர் → ரிமோட் அணுகலைப்](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) பார்க்கவும்; ஒரு ரிமோட் கீக்கு `mcp:connect` மற்றும் அதன் read/write ஸ்கோப்கள் தேவை).
 
-**முழு MCP ஆவணங்கள்:** [MCP சர்வர் README](../../open-sse/mcp-server/README.md) — 110 கருவிகள், IDE configs, Python/TS/Go கிளையண்டுகள். சுருக்க CCR/dedup கருவிகளுக்கான ஆபரேட்டர் குறிப்பு (குறிப்பான்கள், முன்நிபந்தனைகள், ஒரு கருவிக்கான நோக்கங்கள், மீட்டெடுப்பு பேஜினேஷன், கண்டறிதல்): [சுருக்க இயந்திரங்கள் → முன்நிபந்தனைகள் / ஆபரேட்டர் வழிகாட்டி](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**முழு MCP ஆவணங்கள்:** [MCP சர்வர் README](../../open-sse/mcp-server/README.md) — கருவிகள், IDE configs, Python/TS/Go கிளையண்டுகள். சுருக்க CCR/dedup கருவிகளுக்கான ஆபரேட்டர் குறிப்பு (குறிப்பான்கள், முன்நிபந்தனைகள், ஒரு கருவிக்கான நோக்கங்கள், மீட்டெடுப்பு பேஜினேஷன், கண்டறிதல்): [சுருக்க இயந்திரங்கள் → முன்நிபந்தனைகள் / ஆபரேட்டர் வழிகாட்டி](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### A2A அமைப்பு (ஏஜெண்ட்-டு-ஏஜென்ட் புரோட்டோகால்)
 
@@ -359,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -409,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

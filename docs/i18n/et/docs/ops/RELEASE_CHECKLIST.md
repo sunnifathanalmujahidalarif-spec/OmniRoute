@@ -251,6 +251,7 @@ Kas NOT käivitada `npm run build` millele järgneb eraldi `npm run build:cli` �
   - Avab GitHub Release koos muudatuste logi kehaga
   - Kinnitab Electron paigaldajad (kui on ehitatud)
 - [ ] Või käsitsi:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ Enne manustatud teenuste muudatusi sisaldava versiooni väljalaskmist kontrollig
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` tagastab `403 LOCAL_ONLY`
 - [ ] `/api/services/*` veavastused ei sisalda `err.stack`-i ega absoluutseid failiteid
 
-## v3.8.0+ kontrollid
+## v3.8.0 + kontrollib
 
-Enne mis tahes v3.8.x versiooni väljalaskmist kontrollige ka järgmisi punkte:
+Enne mis tahes v3.8.x versiooni saatmist kontrollige neid täiendavaid üksusi.
 
-- [ ] `omniroute --tray` käivitub macOS-is (systray2 on installitud asukohta `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` käivitub Linuxis (nõuab DISPLAY-d; selle puudumisel kuvatakse korrektne veateade)
-- [ ] `omniroute --tray` käivitub Windowsis (PowerShell NotifyIcon, lisabinaarideta)
-- [ ] `omniroute config tray enable` loob automaatkäivituse kirje; keelamine eemaldab selle
-- [ ] `npm install -g omniroute@<this-version>` käivitab postinstalli ilma fataalse väljumiseta
-- [ ] Uuendustee säilitab valikulised sõltuvused: `omniroute update --apply` ja automaatvärskendaja
-      käivitavad `npm install -g … --include=optional`, et `optionalDependencies` (better-sqlite3,
-      keytar, tls-client ja llmlingua SLM-i pinu: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) säiliksid pärast uuendamist. Ultra `modelPath` SLM-i tase vajab ka
-      tinyberti mudelit, mis laaditakse esmakordsel kasutamisel automaatselt asukohta `${DATA_DIR}/models/llmlingua`. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) paigutab seejärel SLM-i valikuliste sõltuvuste ahela
-      asukohta `dist/node_modules`, et tööprotsess kasutaks ÜHTE `@huggingface/transformers` ^4.2.0
-      eksemplari — eraldiseisev jälituspakett sisaldab ainult transformersit, mitte dünaamiliselt imporditud
-      valikulisi sõltuvusi, mistõttu laadiks tööprotsess ilma selleta llmlingua-2 koos juurkataloogi transformersiga
-      ning SLM-i tase lülituks tõrke korral märkamatult välja.
-- [ ] `omniroute status` töötab ilma `.env`-failita (CLI-loa tee, ainult tagasisideahel)
-- [ ] `curl http://localhost:20128/api/shutdown` tagastab vastuse 401 (alati kaitstud marsruut)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` tagastab vastuse 401 (tagasisideahela kaitse)
-- [ ] SQLite'i käitusaegseks lahenduseks on esmakäivitamisel `bundled` (kaasatud binaar sobib platvormile)
-- [ ] Kui `node_modules/better-sqlite3` kustutatakse, kasutab SQLite'i käitusaegne lahendus varuvariandina väärtust `runtime`
-- [ ] Nutikas MCP-filter tihendab tegelikku `playwright-mcp browser_snapshot` väljundit (vähemalt 50% vähenemine)
-- [ ] Kõik 10 faili `skills/omniroute*/SKILL.md` on toore GitHubi URL-i kaudu avalikult kättesaadavad
-- [ ] Esmaseadistuse viisard kuvab värskel seadistamisel tasemete tutvustuse etapi „Kuidas see töötab“
-- [ ] Avalehe töölaua tasemete katvuse vidin kuvab seadistatud/aktiivsete arvu
+- [ ] `omniroute --tray` käivitub macOS (systray2 installitud `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` käivitub Linux (vajab DISPLAY; kui pole määratud, on graatsiline viga)
+- [ ] `omniroute --tray` saapad Windows (PowerShell NotifyIcon, ilma täiendavate kahendfailideta)
+- [ ] `omniroute config tray enable` loob automaatse käivitamise kirje; keelamine eemaldab selle
+- [ ] `npm install -g omniroute@<this-version>` töötab installijärgselt ilma surmava väljumiseta
+- [ ] Värskendustee hoiab valikulised dep-d: `omniroute update --apply` ja automaatvärskendusseade käitavad `npm install -g … --include=optional` nii et `optionalDependencies` (better-sqlite3, keytar ja llmlingua SLM pinu: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) jäävad värskenduse üle. Ultra `modelPath` SLM tasand vajab ka Tinyberti mudelit, mis laaditakse esmakordsel kasutamisel automaatselt alla `${DATA_DIR}/models/llmlingua`. Installijärgne (`scripts/build/colocateOptionals.mjs`) määrab seejärel SLM valikulise sulgemise kaasasukohaks `dist/node_modules` nii et töötaja lahendab SINGLE `@huggingface/transformers` ^4.3.2 eksemplari — iseseisev jälg koondab ainult trafod, mitte dünaamiliselt imporditud valikulised, nii et ilma selleta laadiks töötaja llmlingua-2 ja tiendaks SLM root's-penqso trafod.
+- [ ] `omniroute status` töötab ilma `.env` (CLI märgi tee, ainult loopback)
+- [ ] `curl http://localhost:20128/api/shutdown` tagastab 401 (alati kaitstud marsruut)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` tagastab 401 (tagasisilmuskaitse)
+- [ ] SQLite käitusaeg lahendatakse esimesel käivitamisel `bundled` (paketiga kahendfail, mis kehtib platvormi jaoks)
+- [ ] SQLite käitusaeg langeb tagasi `runtime`, kui `node_modules/better-sqlite3` kustutatakse
+- [ ] Nutikas MCP filter tihendab tegelikku `playwright-mcp browser_snapshot` väljundit (≥ 50% vähenemine)
+- [ ] Kõik 10 `skills/omniroute*/SKILL.md` -faili on avalikult laaditavad töötlemata GitHub URL kaudu
+- [ ] Sisselülitusviisard näitab uuel seadistamisel astme tutvustuse etappi „Kuidas see töötab”.
+- [ ] Kodu armatuurlaua tasandi katvuse vidin näitab configured/active arvu
 
 ---
 

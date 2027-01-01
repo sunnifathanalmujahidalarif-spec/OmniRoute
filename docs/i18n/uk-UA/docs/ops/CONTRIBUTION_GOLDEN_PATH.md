@@ -40,20 +40,20 @@
 - Визначення провайдера в `src/shared/constants/providers/` та його склад у `src/shared/constants/providers.ts`.
 - Моделі та можливості в `open-sse/config/providerRegistry.ts` або витягнутих файлах реєстру.
 - Executor/translator вибір, OAuth або конфігурація ключа API та активи інформаційної панелі. Не фіксуйте відновлені діаграми `docs/reference/PROVIDER_REFERENCE.md` або README : оновлення випуску переписує їх (`check:pr-derived-paths` не виконує функцію PR, яка їх підтримує).
-- Публічні облікові дані повинні використовувати `resolvePublicCred()`; відповіді на помилки повинні використовувати спільні дезінфіковані помічники помилок. Див. `docs/security/PUBLIC_CREDS.md` (git; не скомпільовано в `/docs`) і [Error Sanitization](../security/ERROR_SANITIZATION.md).
+- Публічні облікові дані повинні використовувати `resolvePublicCred()`; відповіді на помилки повинні використовувати спільні дезінфіковані помічники помилок. Див. `docs/security/PUBLIC_CREDS.md` (git; не скомпільовано в `/docs`) і [очищення помилок](../security/ERROR_SANITIZATION.md).
 
 **Сфокусована петля**
 
 ```bash
 npm run check:provider-consistency
 npm run check:provider-assets
-node --import tsx/esm --test tests/unit/provider-translate-path-golden.test.ts
-node --import tsx/esm --test tests/unit/<provider-or-executor>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/provider-translate-path-golden.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<provider-or-executor>.test.ts
 npm run gen:provider-reference   # preview the generated reference; do not commit it
 npm run lint
 ```
 
-Також перевірте кожну групу запитів, на яку впливає: чат, відповіді, зображення, вставки, аудіо чи відео. Перегляд створеного каталогу та золотих відмінностей у разі змін контракту; не приймайте їх сліпо.
+Також перевірте кожну групу запитів, на яку впливає: чат, відповіді, зображення, вставлення, аудіо чи відео. Перегляд створеного каталогу та золотих відмінностей у разі змін контракту; не приймайте їх сліпо.
 
 ### Маршрутизація
 
@@ -67,7 +67,7 @@ npm run lint
 **Сфокусована петля**
 
 ```bash
-node --import tsx/esm --test tests/unit/combo-<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/combo-<behavior>.test.ts
 npm run test:combo:matrix        # strategy or dispatch changes
 npm run check:known-symbols      # strategy registration changes
 npm run lint
@@ -80,13 +80,13 @@ npm run lint
 **Контракти**
 
 - Next.js route/page і спільні межі компонентів під `src/app/` і `src/shared/components/`.
-- форми відповіді API, стани loading/empty/error, поведінка клавіатури та програми зчитування з екрана, адаптивний макет, оформлення тем і розширення локалі.
+- форми відповіді API, стани loading/empty/error, поведінка клавіатури та програми зчитування з екрана, адаптивний макет, тематизація та розширення локалі.
 - Англійські вихідні рядки UI в `src/i18n/messages/en.json`; не закодуйте нову копію, доступну для користувача.
 
 **Сфокусована петля**
 
 ```bash
-node --import tsx --test tests/unit/dashboard/<feature>.test.ts
+node --import tsx --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/dashboard/<feature>.test.ts
 npx vitest run --config vitest.config.ts tests/unit/ui/<component>.test.tsx
 npm run check:dashboard-typecheck
 npm run lint
@@ -125,13 +125,13 @@ npm run lint
 **Контракти**
 
 - Загальнодоступні команди та позначки в `bin/cli/`, згенеровані команди API, коди виходу, вихідні форми stdout/stderr і JSON, поведінка config/environment та упаковані файли.
-- Рядки для користувача CLI повинні використовувати рівень CLI i18n (ключі `t()`, які існують у `bin/cli/locales/en.json`). Функція PR редагує лише `en.json`; `pt-BR` та інші локалі завершуються під час випуску.
+- Рядки CLI для користувачів повинні використовувати рівень CLI i18n (ключі `t()`, які існують у `bin/cli/locales/en.json`). Функція PR редагує лише `en.json`; `pt-BR` та інші локалі завершуються під час випуску.
 - Збережіть Node як підтримуване середовище виконання та опублікований бінарний контракт.
 
 **Сфокусована петля**
 
 ```bash
-node --import tsx/esm --test tests/unit/cli/<command>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/cli/<command>.test.ts
 node scripts/check/check-cli-i18n.mjs --mode=pr
 npm run build:cli             # generated/bundled CLI changes
 npm run check:pack-policy     # package-surface changes
@@ -153,25 +153,25 @@ npm run lint
 ```bash
 npm run check:migration-numbering
 npm run check:db-rules
-node --import tsx/esm --test tests/unit/db/<domain>.test.ts
-node --import tsx/esm --test tests/unit/db/migration-<number>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/<domain>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/migration-<number>.test.ts
 npm run lint
 ```
 
-Перевірте як нову базу даних, так і оновлення попередньої схеми під час додавання міграції. Тести бази даних мають закрити маркери та викликати `resetDbInstance()` під час очищення. Запускайте `npm run test:bun:db` лише тоді, коли змінюється шлях адаптера найкращого Bun ; Вузол залишається авторитетним.
+Перевірте як нову базу даних, так і оновлення попередньої схеми під час додавання міграції. Тести бази даних повинні закривати маркери та викликати `resetDbInstance()` під час очищення. Запускайте `npm run test:bun:db` лише тоді, коли змінюється шлях адаптера найкращого Bun ; Вузол залишається авторитетним.
 
 ### Створення / розгортання
 
 **Контракти**
 
 - Корінь і робоча область manifests/lockfile, `scripts/build/`, окрема збірка Next.js, вміст пакета `dist/`, метадані платформи Electron, робочі процеси CI і контрольні панелі розгортання.
-- Підтримувані діапазони вузлів і дозволене використання Bun в `CLAUDE.md` мають залишатися без змін.
+- Підтримувані діапазони вузлів і дозволене використання Bun в `CLAUDE.md` мають залишатися незмінними.
 - Артефакти збірки не відстежуються; застосовуються політики залежностей, ліцензії, робочого циклу та пакетів.
 
 **Сфокусована петля**
 
 ```bash
-node --import tsx/esm --test tests/unit/build/<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/build/<behavior>.test.ts
 npm run check:build-scope
 npm run check:lockfile         # dependency or lockfile changes
 npm run check:pack-policy      # published package surface changes

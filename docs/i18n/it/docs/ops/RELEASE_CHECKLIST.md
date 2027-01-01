@@ -248,9 +248,10 @@ Esegui NOT `npm run build` seguito da uno `npm run build:cli` separato per distr
 - [ ] Esegui `/generate-release-cc` (abilità codice Claude ):
   - Crea il tag `vX.Y.Z`
   - Spinge tag e ramo
-  - Apre la versione GitHub con il corpo del registro delle modifiche
+  - Apre la versione GitHub con il corpo del log delle modifiche
   - Allega i programmi di installazione Electron (se creati)
 - [ ] Oppure manualmente:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ Prima di distribuire qualsiasi release che includa modifiche ai servizi incorpor
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` restituisce `403 LOCAL_ONLY`
 - [ ] Le risposte di errore provenienti da `/api/services/*` non contengono `err.stack` né percorsi assoluti dei file
 
-## Controlli per v3.8.0+
+## v3.8.0 + controlli
 
-Prima di distribuire qualsiasi release v3.8.x, verificare anche i seguenti elementi:
+Prima di spedire qualsiasi versione v3.8.x, verificare questi elementi aggiuntivi:
 
 - [ ] `omniroute --tray` si avvia su macOS (systray2 installato in `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` si avvia su Linux (richiede DISPLAY; errore gestito correttamente se non è impostato)
+- [ ] `omniroute --tray` si avvia su Linux (richiede DISPLAY; errore normale se non impostato)
 - [ ] `omniroute --tray` si avvia su Windows (PowerShell NotifyIcon, nessun file binario aggiuntivo)
-- [ ] `omniroute config tray enable` crea una voce di avvio automatico; la disabilitazione la rimuove
-- [ ] `npm install -g omniroute@<this-version>` esegue postinstall senza terminare con un errore irreversibile
-- [ ] Il percorso di aggiornamento mantiene le dipendenze opzionali: `omniroute update --apply` e il programma di aggiornamento automatico
-      eseguono `npm install -g … --include=optional` affinché le `optionalDependencies` (better-sqlite3,
-      keytar, tls-client e lo stack SLM llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) non vengano rimosse durante un aggiornamento. Il livello SLM ultra `modelPath` richiede anche il
-      modello tinybert, scaricato automaticamente in `${DATA_DIR}/models/llmlingua` al primo utilizzo. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) colloca quindi la chiusura opzionale SLM in
-      `dist/node_modules`, affinché il worker risolva una SINGOLA istanza di `@huggingface/transformers` ^4.2.0
-      — la traccia autonoma include nel bundle solo transformers, non le dipendenze opzionali importate dinamicamente;
-      senza questa procedura, il worker caricherebbe llmlingua-2 rispetto a transformers nella directory radice
-      e il livello SLM passerebbe silenziosamente alla modalità fail-open.
-- [ ] `omniroute status` funziona senza `.env` (percorso del token CLI, solo loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` restituisce 401 (route sempre protetta)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` restituisce 401 (protezione loopback)
-- [ ] Il runtime SQLite viene risolto come `bundled` alla prima esecuzione (file binario incluso valido per la piattaforma)
-- [ ] Il runtime SQLite passa a `runtime` come fallback quando `node_modules/better-sqlite3` viene eliminato
-- [ ] Il filtro MCP intelligente comprime l'output reale di `playwright-mcp browser_snapshot` (riduzione ≥50%)
-- [ ] Tutti i 10 file `skills/omniroute*/SKILL.md` sono accessibili pubblicamente tramite URL raw di GitHub
-- [ ] La procedura guidata di onboarding mostra il passaggio introduttivo ai livelli "How It Works" durante una nuova configurazione
-- [ ] Il widget relativo alla copertura dei livelli nella dashboard principale mostra i conteggi configurati/attivi
+- [ ] `omniroute config tray enable` crea una voce di avvio automatico; disabilita lo rimuove
+- [ ] `npm install -g omniroute@<this-version>` esegue la postinstallazione senza un'uscita irreversibile
+- [ ] Il percorso di aggiornamento mantiene le dipendenze facoltative: `omniroute update --apply` e l'aggiornamento automatico eseguono `npm install -g … --include=optional` in modo che `optionalDependencies` (better-sqlite3, keytar e lo stack llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) sopravvivano a un aggiornamento. Il livello ultra `modelPath` SLM necessita anche del modello tinybert, scaricato automaticamente su `${DATA_DIR}/models/llmlingua` al primo utilizzo. Postinstall (`scripts/build/colocateOptionals.mjs`) quindi co-localizza la chiusura opzionale SLM in `dist/node_modules` in modo che il lavoratore risolva un'istanza SINGLE `@huggingface/transformers` ^4.3.2 — la traccia autonoma raggruppa solo i trasformatori, non gli opzionali importati dinamicamente, quindi senza questo il lavoratore caricherebbe llmlingua-2 sui trasformatori di root e il livello SLM si aprirebbe silenziosamente con errore.
+- [ ] `omniroute status` funziona senza `.env` (percorso token CLI, solo loopback)
+- [ ] `curl http://localhost:20128/api/shutdown` restituisce 401 (percorso sempre protetto)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` restituisce 401 (loopback guard)
+- [ ] Il runtime SQLite si risolve in `bundled` alla prima esecuzione (binario in bundle valido per la piattaforma)
+- [ ] Il runtime SQLite ritorna a `runtime` quando `node_modules/better-sqlite3` viene eliminato
+- [ ] Il filtro Smart MCP comprime l'output `playwright-mcp browser_snapshot` reale (riduzione ≥ del 50%)
+- [ ] Tutti i 10 file `skills/omniroute*/SKILL.md` sono recuperabili pubblicamente tramite GitHub URL raw
+- [ ] La procedura guidata di onboarding mostra il passaggio del tour del livello "Come funziona" durante la nuova configurazione
+- [ ] Il widget di copertura del livello della dashboard principale mostra i conteggi configured/active
 
 ---
 

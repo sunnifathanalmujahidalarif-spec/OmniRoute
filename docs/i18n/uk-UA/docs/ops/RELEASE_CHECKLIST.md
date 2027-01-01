@@ -124,7 +124,7 @@ quality-gate, quality-extended) і зберігає швидкі та висок
 - [ ] `npm run check:cycles:ratchet` — в межах замороженої стелі `metrics.cycles` (голий `check:cycles` виходить 1 у будь-якому циклі, #15281)
 - [ ] `npm run check:any-budget:t11` — в межах бюджету
 - [ ] `npm run check:route-validation:t06` — чистий
-- [ ] `npm run check:node-runtime` — підтримує мінімальний рівень часу виконання (`>=22.22.2 <23`, `>=24.0.0 <27`, за `SUPPORTED_NODE_RANGE` у `src/shared/utils/nodeRuntimeSupport.ts`; узгоджено з `package.json` `engines`)
+- [ ] `npm run check:node-runtime` — підтримує мінімальний рівень виконання (`>=22.22.2 <23`, `>=24.0.0 <27`, за `SUPPORTED_NODE_RANGE` у `src/shared/utils/nodeRuntimeSupport.ts`; узгоджено з `package.json` `engines`)
 
 ### Тестування
 
@@ -251,6 +251,7 @@ npm run build:release
   - Відкриває випуск GitHub з тілом журналу змін
   - Підключає інсталятори Electron (якщо вбудовані)
 - [ ] Або вручну:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` повертає `403 LOCAL_ONLY`
 - [ ] Відповіді з помилками від `/api/services/*` не містять `err.stack` або абсолютних шляхів до файлів
 
-## Перевірки для v3.8.0+
+## v3.8.0 перевірки +
 
-Перед випуском будь-якого релізу v3.8.x перевірте також такі пункти:
+Перед надсиланням будь-якої версії v3.8.x перевірте ці додаткові елементи:
 
-- [ ] `omniroute --tray` запускається на macOS (systray2 встановлено в `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` запускається на Linux (потрібна DISPLAY; коректна помилка, якщо її не задано)
-- [ ] `omniroute --tray` запускається на Windows (PowerShell NotifyIcon, без додаткових бінарних файлів)
-- [ ] `omniroute config tray enable` створює запис автозапуску; вимкнення видаляє його
-- [ ] `npm install -g omniroute@<this-version>` виконує postinstall без аварійного завершення
-- [ ] Шлях оновлення зберігає необов’язкові залежності: `omniroute update --apply` і засіб автоматичного оновлення
-      виконують `npm install -g … --include=optional`, щоб `optionalDependencies` (better-sqlite3,
-      keytar, tls-client і стек SLM llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) зберігалися після оновлення. Для рівня SLM ultra з `modelPath` також потрібна
-      модель tinybert, яка автоматично завантажується до `${DATA_DIR}/models/llmlingua` під час першого використання. Потім postinstall
-      (`scripts/build/colocateOptionals.mjs`) розміщує необов’язкове замикання SLM поруч у
-      `dist/node_modules`, щоб воркер використовував ОДИН екземпляр `@huggingface/transformers` ^4.2.0
-      — автономне трасування включає лише transformers, але не динамічно імпортовані
-      необов’язкові залежності, тож без цього воркер завантажував би llmlingua-2 із transformers кореневого рівня,
-      а рівень SLM непомітно переходив би в режим fail-open.
-- [ ] `omniroute status` працює без `.env` (шлях токена CLI, лише loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` повертає 401 (маршрут завжди захищений)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` повертає 401 (захист loopback)
-- [ ] Середовище виконання SQLite під час першого запуску визначається як `bundled` (вбудований бінарний файл дійсний для платформи)
-- [ ] Середовище виконання SQLite переходить на `runtime`, коли `node_modules/better-sqlite3` видалено
-- [ ] Розумний фільтр MCP стискає реальний вивід `playwright-mcp browser_snapshot` (скорочення ≥50%)
-- [ ] Усі 10 файлів `skills/omniroute*/SKILL.md` загальнодоступні через необроблену URL-адресу GitHub
-- [ ] Майстер початкового налаштування показує крок огляду рівнів «Як це працює» під час нового налаштування
-- [ ] Віджет покриття рівнів на головній панелі показує кількість налаштованих/активних рівнів
+- [ ] `omniroute --tray` завантажується на macOS (systray2 встановлено в `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` завантажується на Linux (потрібно DISPLAY; витончена помилка, якщо не встановлено)
+- [ ] `omniroute --tray` завантажується на Windows (PowerShell NotifyIcon, без додаткових двійкових файлів)
+- [ ] `omniroute config tray enable` створює запис автозапуску; disable видаляє його
+- [ ] `npm install -g omniroute@<this-version>` запускається після встановлення без фатального виходу
+- [ ] Шлях оновлення зберігає додаткові параметри: `omniroute update --apply` та засіб автоматичного оновлення запускають `npm install -g … --include=optional` щоб `optionalDependencies` (better-sqlite3, keytar і стек llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) пережили оновлення. Для рівня ultra `modelPath` SLM також потрібна модель tinybert, яка автоматично завантажується в `${DATA_DIR}/models/llmlingua` під час першого використання. Після інсталяції (`scripts/build/colocateOptionals.mjs`) потім розміщує опціональне закриття SLM у `dist/node_modules`, щоб робоча програма розв’язувала екземпляр SINGLE `@huggingface/transformers` ^4.3.2 — Автономна трасування об’єднує лише трансформатори, а не динамічно імпортовані опції, тож без цього робоча програма завантажувала б llmlingua-2 проти кореневих трансформаторів, а рівень SLM мовчки відкривався з помилкою.
+- [ ] `omniroute status` працює без `.env` (шлях маркера CLI, лише петля)
+- [ ] `curl http://localhost:20128/api/shutdown` повертає 401 (завжди захищений маршрут)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` повертає 401 (захист петлі)
+- [ ] SQLite runtime перетворюється на `bundled` під час першого запуску (в комплекті двійковий файл дійсний для платформи)
+- [ ] SQLite runtime повертається до `runtime`, коли `node_modules/better-sqlite3` видаляється
+- [ ] Розумний фільтр MCP стискає реальний вихідний сигнал `playwright-mcp browser_snapshot` (зниження ≥ на 50%)
+- [ ] Усі 10 файлів `skills/omniroute*/SKILL.md` доступні для доступу через raw GitHub URL
+- [ ] Майстер адаптації показує крок огляду рівня «Як це працює» під час нового налаштування
+- [ ] Віджет рівня покриття домашньої інформаційної панелі показує кількість configured/active
 
 ---
 

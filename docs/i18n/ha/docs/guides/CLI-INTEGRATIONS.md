@@ -10,13 +10,12 @@ OmniRoute tana jigilar dangin `setup-*` umarni waɗanda ke saita lambar CLI (Cod
 
 Katalogin da umarnin sarrafa kansa sun ƙunshi nau'ikan kayan aikin daban-daban:
 
-| Surface                        | Kidaya           | Abin da ake nufi                                                                                                                            |
-| ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Katalojin kayan aiki           | 39               | Rubuce-rubucen kayan aiki da wakilai, gami da haɗin gwiwar hannu da IDE                                                                     |
-| `omniroute setup-omp`          | Oh My Pi (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`, maɓalli ta hanyar env-var NAME) + zaɓin `modelRoles` hade cikin `~/.omp/agent/config.yml` | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | Duka |
-| `omniroute run <target>`       | 8                | Kaddamar da adaftan da ke ba da maƙasudin ƙarshen, takaddun shaida da samfuri                                                               |
-| `omniroute configure <target>` | 12               | Shirye-shiryen daidaitawa mai mu'amala da ke samun goyan bayan umarnin `setup-*`                                                            |
-| `setup-*` umarni               | 16               | Umarnin saitin rajista, gami da saitin editan guided/manual                                                                                 |
+| Surface                        | Kidaya | Abin da ake nufi                                                                 |
+| ------------------------------ | ------ | -------------------------------------------------------------------------------- |
+| Katalojin kayan aiki           | 39     | Rubuce-rubucen kayan aiki da wakilai, gami da haɗin gwiwar hannu da IDE          |
+| `omniroute run <target>`       | 8      | Kaddamar da adaftan da ke ba da maƙasudin ƙarshen, takaddun shaida da samfuri    |
+| `omniroute configure <target>` | 12     | Shirye-shiryen daidaitawa mai mu'amala da ke samun goyan bayan umarnin `setup-*` |
+| `setup-*` umarni               | 16     | Umarnin saitin rajista, gami da saitin editan guided/manual                      |
 
 Ƙididdiga suna nuna [bayanan kayan aiki](../../config/cli-tools-manifest.json) da [yin rajistar umarni](../../bin/cli/commands/registry.mjs) akan 2026-11-17. Shigar da kasida baya nufin adaftar ƙaddamarwa. Dubi [kundin kayan aikin CLI](../reference/CLI-TOOLS.md) don cikakken kaya.
 
@@ -47,26 +46,27 @@ Don lokaci ɗaya, saitin tushe da aka rubuta da hannu na haɗin kai biyu mafi ar
 
 ## Babban tebur
 
-Kowane umarni yana girmama shi** mahallin aiki** (saitin `omniroute connect`, duba Yanayin [Nisa](./REMOTE-MODE.md) ) ko tutocin `--remote <url> --api-key <key>` bayyananne. "Local vs remote" da ke ƙasa yana nufin: ba tare da tutoci ba yana hari `http://localhost:20128`; tare da `--remote` (ko mahallin nesa mai aiki) yana saita waccan uwar garken azaman abin baya kuma yana rubuta saitin gida. Tushen girke-girke na katalogi kuma yana samo samfura daga uwar garken.
+Kowane umarni yana girmama shi** mahallin aiki** (saitin da `omniroute connect`, duba [Yanayin Nisa](./REMOTE-MODE.md) ) ko tutocin `--remote <url> --api-key <key>` bayyananne. "Local vs remote" da ke ƙasa yana nufin: ba tare da tutoci ba yana hari `http://localhost:20128`; tare da `--remote` (ko mahallin nesa mai aiki) yana saita waccan uwar garken azaman abin baya kuma yana rubuta saitin gida. Tushen girke-girke na katalogi kuma yana ɗaukar samfura daga sabar.
 
-| Umurni                     | Kayan aiki                        | Abin da ya rubuta                                                                                                                                                                                       | Tutoci masu mahimmanci                                                                                                                     | Local vs m |
+| Umurni                     | Kayan aiki                        | Abin da yake rubutawa                                                                                                                                                                                   | Tutoci masu mahimmanci                                                                                                                     | Local vs m |
 | -------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
 | `omniroute setup-codex`    | OpenAI Codex CLI                  | `~/.codex/<name>.config.toml` — bayanin martaba ɗaya a kowane samfurin rubutu mai jituwa (`codex --profile <name>`)                                                                                     | `--remote` `--api-key` `--only` `--dry-run` `--port` `--codex-home`                                                                        | Duka       |
 | `omniroute setup-claude`   | Claude Code                       | `~/.claude/profiles/<name>/settings.json` — bayanin martaba ɗaya a kowane samfurin da ya dace (`CLAUDE_CONFIG_DIR`)                                                                                     | `--remote` `--api-key` `--only` `--dry-run` `--port` `--claude-home`                                                                       | Duka       |
-| `omniroute setup-opencode` | OpenCode (mai dacewa da buɗewa)   | `~/.config/opencode/opencode.json` — `omniroute` mai badawa tare da kowane samfurin kasida (`opencode -m omniroute/<model>`)                                                                            | `--remote` `--api-key` `--only` `--model` `--dry-run` `--port`                                                                             | Duka       |
+| `omniroute setup-opencode` | OpenCode (mai dacewa da budewa)   | `~/.config/opencode/opencode.json` — `omniroute` mai badawa tare da kowane samfurin kasida (`opencode -m omniroute/<model>`)                                                                            | `--remote` `--api-key` `--only` `--model` `--dry-run` `--port`                                                                             | Duka       |
 | `omniroute setup-cline`    | Cline                             | `~/.cline/data/{globalState,secrets}.json` (yanayin CLI ) + yana buga saitunan tsawo na lambar VS                                                                                                       | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--cline-dir`                                                                | Duka       |
 | `omniroute setup-kilo`     | Kilo Code                         | `~/.local/share/kilo/auth.json` (CLI) + yana haɗa `kilocode.*` zuwa VS Code `settings.json` idan akwai                                                                                                  | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--auth-path` `--vscode-settings`                                            | Duka       |
 | `omniroute setup-continue` | Ci gaba / `cn` CLI                | `~/.continue/config.yaml` — `provider: openai` model, key via `${{ secrets.OMNIROUTE_API_KEY }}`                                                                                                        | `--remote` `--api-key` `--only` `--dry-run` `--port` `--config-path`                                                                       | Duka       |
 | `omniroute setup-cursor`   | Cursor                            | Babu wani abu — ke buga matakan in-app (tsarin Cursor ba shi da SQLite)                                                                                                                                 | `--remote` `--api-key` `--only` `--port`                                                                                                   | Duka       |
 | `omniroute setup-roo`      | Roo Code                          | `~/.omniroute/roo-settings.json` (shigo da doc) + yana saita `roo-cline.autoImportSettingsPath` idan akwai lambar VS `settings.json`                                                                    | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--import-path` `--vscode-settings`                                          | Duka       |
 | `omniroute setup-crush`    | Murkushe                          | `~/.config/crush/crush.json` — `openai-compat`, maɓalli ta hanyar `$OMNIROUTE_API_KEY`                                                                                                                  | `--remote` `--api-key` `--only` `--dry-run` `--port` `--config-path`                                                                       | Duka       |
-| `omniroute setup-zed`      | Zed                               | `~/.config/zed/settings.json` — `openai_compatible.omniroute` mai bada (samfuran ≤ 25 masu iya aiki), maɓalli ta hanyar `$OMNIROUTE_API_KEY`                                                            | `--remote` `--api-key` `--only` `--reset` `--dry-run` `--port` `--config-path`                                                             | Duka       |
+| `omniroute setup-zed`      | Zed                               | `~/.config/zed/settings.json` — `openai_compatible.omniroute` mai bada (≤ 25 samfuri masu iya aiki), maɓalli ta hanyar `$OMNIROUTE_API_KEY`                                                             | `--remote` `--api-key` `--only` `--reset` `--dry-run` `--port` `--config-path`                                                             | Duka       |
 | `omniroute setup-goose`    | Goose                             | `~/.config/goose/config.yaml` (`GOOSE_PROVIDER`/`OPENAI_HOST`/`GOOSE_MODEL`) + prints env girke-girke                                                                                                   | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | Duka       |
 | `omniroute setup-aider`    | Mai taimakawa                     | `~/.aider.conf.yml` (`openai-api-base` + `model: openai/<id>`) + prints env girke-girke                                                                                                                 | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | Duka       |
 | `omniroute setup-qwen`     | Qwen Code                         | `~/.qwen/settings.json` — V4 `modelProviders.openai` tsararru + `OMNIROUTE_API_KEY` a cikin `~/.qwen/.env`                                                                                              | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path` `--env-path`                                                 | Duka       |
 | `omniroute setup-gemini`   | Gemini CLI (na asali Gemini API)  | zaɓi da samfur `~/.gemini/settings.json` — auth; maɓallin `~/.gemini/.env` —, tushen uwar garke da yanayin Gemini                                                                                       | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | Duka       |
 | `omniroute setup-5dive`    | 5 nutse (wakilin jirgin ruwa)     | Babu wani abu a ƙarƙashin `$HOME` — da ya rubuta 5dive** auth profile** (`/var/lib/5dive/auth-profiles/<name>/`) ta hanyar `5dive agent auth set`; tushen-kawai, yana gudana akan rundunar jiragen ruwa | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | Duka       |
 | `omniroute setup-whycodes` | WhyCodes                          | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); hanya ita ce `$WHYCODES_HOME/config.toml` ko `~/.whycodes/config.toml`                                                            | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | Duka       |
+| `omniroute setup-omp`      | Oh My Pi (`omp`)                  | `~/.omp/agent/models.yml` (`providers.omniroute`, maɓalli ta hanyar env-var NAME) + na zaɓi `modelRoles` hade cikin `~/.omp/agent/config.yml`                                                           | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | Duka       |
 | `omniroute run <target>`   | Ƙaddamar da lokacin gudu (jama'a) | Babu wani abu — spawn `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` tare da dama env da args; Qwen da Gemini suna amfani da keɓe gida na ɗan lokaci                            | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | Duka       |
 | `omniroute launch`         | Claude Code                       | Babu wani — ya haifar da `claude` tare da allurar `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN`                                                                                                           | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | Duka       |
 | `omniroute launch <tool>`  | Duk wani kayan aikin ƙaddamarwa   | Babu wani abu a cikin tsarin ku: saitin ƙaddamarwa a kowane lokaci dir, alamar zaman                                                                                                                    | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | Duka       |
@@ -95,7 +95,7 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` a halin yanzu tana ba da wakilai ga girke-girke da aka gwada don `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes`, da `omp`. IDE-kawai, MITM, da shigarwar kundin jagora-kawai sun kasance bayyane `setup-*`/gudanar hannu kuma ba a gabatar da su azaman maƙasudin ƙaddamarwa ba.
+`configure` a halin yanzu tana ba da wakilai ga girke-girke da aka gwada don `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes`, da `omp`. IDE-kawai, MITM, da shigarwar kundin jagora-kawai sun kasance bayyane `setup-*` /manual yana gudana kuma ba a gabatar da su azaman maƙasudin ƙaddamarwa ba.
 
 > `setup-opencode` ni** budeai mai nauyi mai nauyi** hadewar OpenCode. Hakanan akwai ingantaccen haɗin haɗin plugin ɗin — `omniroute setup opencode` — wanda ke shigar da `@omniroute/opencode-plugin`. Umarni daban-daban ne; teburin da ke sama takardun `setup-opencode`.
 >
@@ -107,12 +107,12 @@ omniroute configure omp          # per-role model picker, then delegates to setu
 
 OpenCode 2.x (an duba akan 2.4.5) yana karanta toshe `compatibility` na zaɓi akan kowane ƙirar. Yana gaya wa OpenCode da quirks na API a bayan wancan ƙirar. `setup-opencode` ya rubuta babu. Toshe yana wanzuwa kawai a taswirar 2.x `providers`. Shigar da `provider` da `setup-opencode` ke rubutawa ba ta da filin `compatibility` akan ƙirar sa, don haka ƙara mai bayarwa na biyu ƙarƙashin sabon id, kamar `omniroute-compat`.
 
-| Saita                                 | Saita shi don                                                                    | Me OmniRoute yayi dashi                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `reasoningField: "reasoning_content"` | Samfuran tunani waɗanda ke buƙatar tunaninsu a mayar da su, kamar DeepSeek, Kimi | OpenCode tana aika filin tunani akan kowane saƙon mataimaka na farko. Wannan kuma yana kunna `requireReasoning`, wanda OpenCode ya riga ya kunna don DeepSeek samfurin ids. OmniRoute yana kiyaye `reasoning_content` akan juyawa-kiran kayan aiki na farko don masu samarwa waɗanda ke buƙatar sa.                                                                                                 |
-| `supportsPromptCacheKey: true`        | Samfuran da ke sama ya karɓi `prompt_cache_key`                                  | OpenCode sai ta aika da tsayayyen `prompt_cache_key`. OmniRoute yana adana maɓalli da abokin ciniki ya aiko maimakon yin nasa, yana amfani da shi azaman maɓalli na alaƙa lokacin da haɗakarwa ta ba da umarnin buƙatun cache, kuma tana adana shi a cikin tsarin tsarin OpenAI. Yana sauke maɓalli don NVIDIA NIM. Bar shi ba saiti lokacin da babban rafi ya ƙi filayen jikin da ba a san shi ba. |
+| Saita                                 | Saita shi don                                                                    | Me OmniRoute yayi dashi                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reasoningField: "reasoning_content"` | Samfuran tunani waɗanda ke buƙatar tunaninsu a mayar da su, kamar DeepSeek, Kimi | OpenCode tana aika filin tunani akan kowane saƙon mataimaka na farko. Wannan kuma yana kunna `requireReasoning`, wanda OpenCode ya riga ya kunna don DeepSeek samfurin ids. OmniRoute yana kiyaye `reasoning_content` akan juyawa-kiran kayan aiki na farko don masu samarwa waɗanda ke buƙatar sa.                                                                                                   |
+| `supportsPromptCacheKey: true`        | Samfuran da ke sama ya karɓi `prompt_cache_key`                                  | OpenCode sai ta aika da tsayayyen `prompt_cache_key`. OmniRoute yana adana maɓalli da abokin ciniki ya aiko maimakon yin nasa, yana amfani da shi azaman maɓalli na alaƙa lokacin da haɗakarwa ta ba da umarnin buƙatun cache, kuma tana adana shi a cikin tsarin tsarin OpenAI. Yana sauke maɓalli don NVIDIA NIM. Bar shi ba a saita lokacin da babban rafi ya ƙi filayen jikin da ba a san shi ba. |
 
-`cacheFormat` ba shi da wani tasiri ga ƙirar Claude da OmniRoute ke aiki a cikin yanayin tsoho. OmniRoute yana sanya ma'ajin ajiyarsa akan buƙatun Claude kuma yana sauke alamun `cache_control` waɗanda OpenCode ke ƙarawa, saboda yana adana alamomin abokin ciniki kawai don lambar Claude (kuma ga alamomin bayyane akan maƙasudin DigitalOcean ). Saitin `Always Preserve Client Cache` yana canza wannan ga masu samarwa waɗanda ke karɓar alamun tsarin OpenAI.
+`cacheFormat` ba shi da wani tasiri ga ƙirar Claude da OmniRoute ke aiki a cikin yanayin tsoho. OmniRoute yana sanya wuraren ɓoye nasa akan buƙatun Claude kuma yana sauke alamun `cache_control` waɗanda OpenCode ke ƙarawa, saboda akan tsarin Claude-format yana adana alamomin abokin ciniki kawai don lambar Claude (kuma ga alamomin bayyane akan maƙasudin DigitalOcean ). Maƙasudai waɗanda ke karɓar alamomin tsarin OpenAI, kamar ƙirar Bedrock da OpenRouter `anthropic/*`, suna kiyaye alamomin kowane abokin ciniki.
 
 ```json
 {
@@ -194,36 +194,34 @@ omniroute run claude -- --print-system-prompt "review this diff"
 
 ---
 
-## Amfani daga nesa
+## Amfani mai nisa
 
-Nuna kowane umarnin saiti zuwa OmniRoute na nesa da `--remote` + `--api-key`. Ana
-ɗauko katalog ɗin daga wurin nesa; ana rubuta config ɗin a kan na'urarka ta gida.
+Nuna kowane umarni na saitin a OmniRoute mai nisa tare da `--remote` + `--api-key`. Ana debo kasida daga nesa; an rubuta tsarin a kan injin ku na gida.
 
 ```bash
-# OpenCode da ke aiki da VPS na nesa, riƙe models na glm/kimi kawai
-omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key oma_live_xxx \
+# OpenCode against a remote VPS, keep only glm/kimi models
+omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key sk-xxx \
   --only glm,kimi
-opencode -m omniroute/glm/glm-5.2 "..."   # fara export OMNIROUTE_API_KEY
+opencode -m omniroute/glm/glm-5.2 "..."   # export OMNIROUTE_API_KEY first
 
-# Profiles na Codex daga katalog na nesa
-omniroute setup-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Codex profiles from a remote catalog
+omniroute setup-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Ƙaddamar da CLI kai tsaye da wurin nesa
-omniroute launch       --remote http://192.168.0.15:20128 --api-key oma_live_xxx
-omniroute launch-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Launch a CLI straight against the remote
+omniroute launch       --remote http://192.168.0.15:20128 --api-key sk-xxx
+omniroute launch-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 ```
 
-Maimakon bayar da `--remote`/`--api-key` kowane lokaci, shiga sau ɗaya ka bar
-**mahallin da ke aiki** ya samar da su ta atomatik:
+Maimakon wuce `--remote`/`--api-key` kowane lokaci, shiga sau ɗaya kuma bari** mahallin aiki** kawo su ta atomatik:
 
 ```bash
-omniroute connect 192.168.0.15        # ƙirƙiri scoped token, ajiye mahallin
-omniroute setup-codex                 # ← yanzu yana amfani da katalog na nesa
-omniroute setup-opencode              # ← iri ɗaya
-omniroute launch                      # ← Claude Code da ke aiki da wurin nesa
+omniroute connect 192.168.0.15        # mints a scoped token, stores the context
+omniroute setup-codex                 # ← now uses the remote catalog
+omniroute setup-opencode              # ← same
+omniroute launch                      # ← Claude Code against the remote
 ```
 
-Duba [Yanayin Nesa](./REMOTE-MODE.md) don mahallai, scopes, da sarrafa tokens.
+Duba [Yanayin Nisa](./REMOTE-MODE.md) don mahallin mahallin, iyakoki, da sarrafa alamar.
 
 ---
 

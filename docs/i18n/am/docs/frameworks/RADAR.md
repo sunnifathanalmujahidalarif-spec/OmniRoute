@@ -267,6 +267,8 @@ Opt-in false  → { status: "opt_out" }    — no network call
 2. የሚታየውን ኮድ [github.com/login/device](https://github.com/login/device) ላይ አስገባ እና መሳሪያውን ፍቀድ። የ GitHub መሳሪያው ፍሰት ምንም OAuth ወሰን አይጠይቅም።
 3. OmniRoute ማስመሰያውን ወደ ራዳር መጋቢ አገልጋይ ይልካል። ራዳር ኮከብዎን ይፈትሻል እና የተፈረመ ማለፊያ ይመልሳል። ዳሽቦርዱ ቼኩ ሲሳካ እና ማመሳሰል ሲነቃ ለማመሳሰል ይሞክራል። ራዳር ኮከቡን ማግኘት ካልቻለ ማከማቻውን ኮከብ ያድርጉና ይምረጡ** እንደገና ያረጋግጡ** ወይም የተከማቸ ማስመሰያ እንደገና ለመጠቀም `--recheck` ይጠቀሙ።
 
+የመጨረሻው `GET /health` `mode` እንደ `off` ሲዘግብ ምንም ኮከብ አያስፈልግም። `omniroute radar star` እና `--recheck` እንዲህ ይላሉ እና በኮድ 0 ውጡ፣ ያለ GitHub መግቢያ ወይም የራዳር ጥያቄ።
+
 OmniRoute ኮዱን ለመጠየቅ `POST https://github.com/login/device/code` ይደውላል እና `POST https://github.com/login/oauth/access_token` ለምልክቱ ድምጽ ለመስጠት። ራዳር በምግብ አገልጋዩ ላይ የማከማቻ-ኮከብ ፍተሻን ይቆጣጠራል። በማመሳሰል ጊዜ OmniRoute ጊዜው አልፎበታል ወይም ምግቡ ጊዜው አልፎበታል ከዘገበው በኋላ ማለፊያን ለማደስ ይሞክራል።
 
 ### ማከማቻ እና ማስወገድ
@@ -296,6 +298,8 @@ OmniRoute ማለፊያውን፣ GitHub ቶከንን፣ መግቢያውን እና
 | `POST`   | `/api/radar/star/poll`    | ለፍቃድ አስተያየት ይስጡ እና ኮከቡን ያረጋግጡ።     |
 | `POST`   | `/api/radar/star/recheck` | የተቀመጠ ማስመሰያ በመጠቀም ኮከቡን ያረጋግጡ።      |
 | `DELETE` | `/api/radar/star`         | የተቀመጠውን ፍቃድ ያጽዱ።                   |
+
+`start` እና `recheck` ለመጨረሻ ጊዜ የተዘገበው `mode` `off` ሲሆን በኮዱ `star_not_required` `409` ይመልሱ።
 
 ---
 

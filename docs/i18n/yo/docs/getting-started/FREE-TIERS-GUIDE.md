@@ -45,8 +45,8 @@ Awọn olupese wọnyi nfunni awọn ifunni iforukọsilẹ tabi awọn kirẹdi
 
 Awọn olupese wọnyi ni** free tiers** pẹlu awọn ifilelẹ kan pato:
 
-| Olupese                     | Ifilelẹ ọfẹ                                                               | Awọn awoṣe                 | Ti o dara ju Fun |
-| --------------------------- | ------------------------------------------------------------------------- | -------------------------- | ---------------- |
+| Olupese                     | Ifilelẹ ọfẹ                                                               | Ti o dara ju Fun           |
+| --------------------------- | ------------------------------------------------------------------------- | -------------------------- |
 | **GitHub Awọn awoṣe**       | Audited pín pool nkan ~ 18M tokens/month                                  | Gbooro awoṣe igbelewọn     |
 | **Oju famọra**              | Kekere loorekoore oṣooṣu pool                                             | Adanwo ati awoṣe orisirisi |
 | **OpenRouter free si dede** | Pínpín ìbéèrè-lopin pool; iyan ọkan-akoko oke-soke mu loorekoore alawansi | Broad fallback katalogi    |

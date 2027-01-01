@@ -276,6 +276,8 @@ feed 的`GET /health`報告`starGate`和`mode` （`off`或`enforce`）和`enforc
 2. 在[github.com/login/device](https://github.com/login/device)輸入顯示的代碼並對設備進行授權。 GitHub設備流不請求OAuth範圍。
 3. OmniRoute將令牌傳送到 Radar feed 伺服器。雷達檢查您的星星並返回簽名的通行證。檢查成功並啟用同步後，儀表板會重試同步。如果雷達找不到星星，請為儲存庫加註星標並選擇**再次檢查**或使用`--recheck`來重複使用儲存的令牌。
 
+當最後`GET /health`將`mode`報告為`off`時，不需要星號。 `omniroute radar star`和`--recheck`如此說話並以代碼 0 退出，無需GitHub登入或向 Radar 發出請求。
+
 OmniRoute呼叫`POST https://github.com/login/device/code`請求代碼，並呼叫`POST https://github.com/login/oauth/access_token`輪詢令牌。 Radar 在其來源伺服器上處理儲存庫星級檢查。在同步期間， OmniRoute會嘗試在即將到期或 feed 報告已過期後續訂通行證。
 
 ### 儲存和清除
@@ -305,6 +307,8 @@ OmniRoute將通行證、 GitHub令牌、登入名稱和通行證過期時間儲�
 | `POST`   | `/api/radar/star/poll`    | 輪詢授權並驗證星星。         |
 | `POST`   | `/api/radar/star/recheck` | 使用已儲存的令牌驗證星星。   |
 | `DELETE` | `/api/radar/star`         | 清除已儲存的授權。           |
+
+當最後報告的`mode`是`off`，`start`和`recheck`使用代碼`star_not_required`回答`409` 。
 
 ---
 

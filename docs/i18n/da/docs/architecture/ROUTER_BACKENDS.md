@@ -72,9 +72,9 @@ Alle fejllegemer er formet af `createErrorResponse()` → `{ error: { message, t
 
 **Loopback-beskytteren** er den mest almindelige kilde til en `403`: `/api/services/` er i `LOCAL_ONLY_API_PREFIXES` (`src/server/authz/routeGuard.ts`) og `src/server/authz/policies/management.ts` afviser enhver ikke-loopback/ikke-privat LAN-opkalder** før aut** , fordi disse ruter afføder underordnede processer (Hårde regler 15 og 17). At nå dem gennem en offentlig tunnel er `403` af design.
 
-## Akse B — relæ routing backend (forsendelsesside)
+## Axis B — relæ routing backend (forsendelsesside)
 
-Kun relæproxystien `/api/v1/relay/chat/completions` vælger en afsendelsesbackend; `/api/v1/chat/completions` overfladen konsulterer aldrig `routingBackend.ts`.
+Relæproxystien `/api/v1/relay/chat/completions` vælger en afsendelsesbackend. `/v1/chat/completions` og `/v1/messages` læser den samme indstilling gennem `src/shared/services/bifrost/bifrostRouting.ts` og beholder nogle anmodninger på den oprindelige pipeline: se [Bifrost-endepunkter](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
 - **Udvælgelse** (`resolveRelayRoutingBackend`): en enkelt global env-skift — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Hvis ikke, `auto` når Bifrost er konfigureret + aktiveret, ellers `ts`.
 - **Opførsel:**

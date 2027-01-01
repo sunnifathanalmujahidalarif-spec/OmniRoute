@@ -65,7 +65,7 @@ A confirmed reset does not clear OmniRoute's local quota cooldown for the connec
 
 Odošlite `persistent_mode: true` (alebo `reasoning.effort: "persistent"`) na `POST /v1/responses`, aby ste nechali otáčky bežať až 24 hodín. Aplikačný server musí bežať Codex CLI 0.178.0 alebo novší, musí byť prihlásený a musí uviesť `persistent` medzi podporované aktivity modelu. V opačnom prípade požiadavka zlyhá s chybovým kódom `persistent_*` pred začiatkom ťahu.
 
-Pri požiadavke bez streamovania pridajte `background: true`, aby ste získali ID odpovede späť, zatiaľ čo kolo pokračuje. Použite toto ID na čítanie stavu, zrušenie odbočenia alebo riadenie. Pozrite si [časť Odpovede na pozadí a pretrvávajúce odpovede](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Pošlite žiadosť pomocou `stream: true`. Žiadosť o nestreamovanie so `background: true` zlyhá s 502, zatiaľ čo odbočka stále beží a prebiehajúce odbočenie sa zatiaľ nedá prečítať, zrušiť ani riadiť pomocou ID. Pozrite si [časť Odpovede na pozadí a pretrvávajúce odpovede](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Deployment scenarios
 

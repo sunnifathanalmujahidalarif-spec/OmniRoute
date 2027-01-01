@@ -102,7 +102,7 @@ Nekaj poti LOCAL_ONLY je izvzetih samo za `GET`/`HEAD`/`OPTIONS`, po natančni p
 
 #### Daljinsko dosegljive poti s sondnimi vrati na mestu klica
 
-Nekatere poti morajo ostati dosegljive z oddaljene nadzorne plošče, vendar zagnati sondo na gostiteljski strani (`which <binary>`, `<binary> --version`, `tailscale status --json`) za lokalne klicatelje. Niso LOCAL_ONLY za `GET`; namesto tega upravljavec prebere sodbo zaupanja vrednega vrstnika z `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) in zažene sondo samo za klicatelje `loopback` / `lan`. Klicatelj `remote` dobi enako obliko odgovora, zgrajeno iz virov, ki se ne drstijo (trajno stanje, nastavitve, preverjanja fs), označeno z zastavico `probed: false`.
+Nekatere poti morajo ostati dosegljive z oddaljene nadzorne plošče, vendar zagnati sondo na gostiteljski strani (`which <binary>`, `<binary> --version`, `tailscale status --json`) za lokalne klicatelje. Niso LOCAL_ONLY za `GET`; namesto tega upravljavec prebere razsodbo zaupanja vrednega vrstnika z `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) in zažene sondo samo za klicatelje `loopback` / `lan`. Klicatelj `remote` dobi enako obliko odgovora, zgrajeno iz virov, ki se ne drstijo (trajno stanje, nastavitve, preverjanja fs), označeno z zastavico `probed: false`.
 
 | Pot                                                              | Sonda za oddaljene klicatelje preskočena                                 |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -117,7 +117,7 @@ Nova bralna pot, ki preiskuje gostitelja, sledi istemu vzorcu ali pa je dokončn
 
 ### Stopnja 2 — ALWAYS_PROTECTED
 
-**Uveljavil:** `isAlwaysProtectedPath(path)` → preskoči `requireLogin=false` bypass** Obvod:** Brez pri `requireLogin=false`; JWT je vedno potreben
+**Uveljavil:** `isAlwaysProtectedPath(path)` → preskoči `requireLogin=false` bypass** Obvod:** Brez, ko `requireLogin=false`; JWT je vedno potreben
 
 Te poti so uničujoče ali nepovratne. Če bi jih dovolili pri namestitvi "brez gesla", bi to pomenilo, da bi lahko kdorkoli na istem LAN izbrisal bazo podatkov ali ubil strežniški proces.
 
@@ -131,6 +131,7 @@ Te poti so uničujoče ali nepovratne. Če bi jih dovolili pri namestitvi "brez 
 | `/api/providers/health-autopilot/actions` | Izvaja popravljalna dejanja avtopilota                            |
 | `/api/settings/obsidian`                  | Kovnice WebDAV za večkratno uporabo za kateri koli koren trezorja |
 | `/api/relay/tokens`                       | Kuje, navaja, ureja in prekliče relejne žetone                    |
+| `/api/cli/tokens`                         | Ustvari, navede in prekliče žetone dostopa CLI                    |
 | `/api/agent-skills/generate`              | Zapisuje in obrezuje mape spretnosti na gostitelju                |
 | `/api/skills/marketplace/install`         | Namesti globalno veščino za vsako tipko                           |
 | `/api/skills/skillssh/install`            | Namesti globalno veščino za vsako tipko                           |
@@ -151,7 +152,7 @@ Zgornja stopnja samo odloča, ali je potrebna _nekatera_ poverilnica. Poti, ki p
 
 ### Fresh-install bootstrap is loopback-only — by real peer, not `Host`
 
-Brez konfiguriranega gesla za upravljanje (in brez `INITIAL_PASSWORD`), `isAuthRequired()` v `src/shared/utils/apiAuth.ts` ohranja anonimni zagon odprt** samo za vrstnike s povratno zanko** . Povratna zanka se določi na podlagi signalov zaupanja vrednega vrstnika po vrstnem redu: resnični vrstnik TCP z žetonom (`PEER_IP_HEADER` + `VIA_PROXY_HEADER`, kar vidi pravilnik), lastna razsodba `AUTHZ_HEADER_PEER_LOCALITY` cevovoda (kar vidijo obdelovalci poti, zaupanja vreden le, ko je `OMNIROUTE_PEER_STAMP_TOKEN` nastavljen) ali pravi vrstnik vtičnice za neposredne klicatelje. `Host` / `nextUrl.hostname` se nikoli ne posvetujejo in zapis prvega gesla (`POST /api/settings/require-login`) je pod isto omejitvijo, namesto da bi bil odprt za vse vrstnike omrežja (GHSA-7pq4-8pvv-rx7r). `managementPolicy` izrecno posreduje lastno sodbo `peerContext`, tako da glave zahteve ORIGINAL (pre-strip) nikoli ne odločajo o tem.
+Brez konfiguriranega gesla za upravljanje (in brez `INITIAL_PASSWORD`), `isAuthRequired()` v `src/shared/utils/apiAuth.ts` ohranja anonimni zagon odprt** samo za vrstnike s povratno zanko** . Povratna zanka se določi na podlagi signalov zaupanja vrednega enakovrednega vrstnika po vrstnem redu: resnični enakovredni TCP žetonom (`PEER_IP_HEADER` + `VIA_PROXY_HEADER`, kar vidi pravilnik), lastna razsodba `AUTHZ_HEADER_PEER_LOCALITY` cevovoda (kar vidijo obdelovalci poti, zaupanja vreden le, ko je `OMNIROUTE_PEER_STAMP_TOKEN` nastavljen) ali pravi enakovredni vtičnico za neposredne klicatelje. `Host` / `nextUrl.hostname` se nikoli ne posvetujejo in zapis prvega gesla (`POST /api/settings/require-login`) je pod isto omejitvijo, namesto da bi bil odprt za vse vrstnike omrežja (GHSA-7pq4-8pvv-rx7r). `managementPolicy` izrecno posreduje lastno sodbo `peerContext`, tako da glave zahteve ORIGINAL (pre-strip) nikoli ne odločajo o tem.
 
 ### Stopnja 3 — MANAGEMENT (privzeto)
 

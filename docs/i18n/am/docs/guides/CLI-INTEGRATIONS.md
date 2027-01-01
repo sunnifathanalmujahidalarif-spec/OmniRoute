@@ -10,13 +10,12 @@ OmniRoute — OmniRoute ኮድ ማድረግ CLI (Codex፣ Claude Code፣ OpenCod
 
 ካታሎግ እና አውቶሜሽን ትዕዛዞች የተለያዩ የመሳሪያ ስብስቦችን ይሸፍናሉ፡
 
-| ወለል                            | መቁጠር            | ምን ማለት ነው።                                                                                                                   |
-| ------------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| የመሳሪያ ካታሎግ                     | 39              | በእጅ እና IDE ውህደቶችን ጨምሮ በሰነድ የተመዘገቡ የኮድ መሳሪያዎች እና ወኪሎች                                                                         |
-| `omniroute setup-omp`          | ኦ የእኔ ፒ (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`፣ ቁልፍ በ env-var NAME) + አማራጭ `modelRoles` ወደ `~/.omp/agent/config.yml` ይዋሃዳል | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | ሁለቱም |
-| `omniroute run <target>`       | 8               | የዒላማውን የመጨረሻ ነጥብ፣ ምስክርነቶችን እና ሞዴል የሚያቀርቡ አስማሚዎችን ያስጀምሩ                                                                       |
-| `omniroute configure <target>` | 12              | በ `setup-*` ትዕዛዞች የተደገፉ በይነተገናኝ ውቅር የምግብ አዘገጃጀቶች                                                                             |
-| `setup-*` ያዛል                  | 16              | guided/manual አርታዒ ማዋቀርን ጨምሮ የተመዘገቡ የማዋቀር ትዕዛዞች                                                                              |
+| ወለል                            | መቁጠር | ምን ማለት ነው።                                             |
+| ------------------------------ | ---- | ------------------------------------------------------ |
+| የመሳሪያ ካታሎግ                     | 39   | በእጅ እና IDE ውህደቶችን ጨምሮ በሰነድ የተመዘገቡ የኮድ መሳሪያዎች እና ወኪሎች   |
+| `omniroute run <target>`       | 8    | የዒላማውን የመጨረሻ ነጥብ፣ ምስክርነቶችን እና ሞዴል የሚያቀርቡ አስማሚዎችን ያስጀምሩ |
+| `omniroute configure <target>` | 12   | በ `setup-*` ትዕዛዞች የተደገፉ በይነተገናኝ ውቅር የምግብ አዘገጃጀቶች       |
+| `setup-*` ያዛል                  | 16   | guided/manual አርታዒ ማዋቀርን ጨምሮ የተመዘገቡ የማዋቀር ትዕዛዞች        |
 
 በ2026-11-17 ላይ የተቆጠሩት [የመሳሪያውን ዝርዝር መግለጫ](../../config/cli-tools-manifest.json) እና [የትእዛዝ መዝገብ](../../bin/cli/commands/registry.mjs) ያንፀባርቃሉ። የካታሎግ ግቤት የማስጀመሪያ አስማሚን አያመለክትም። ለሙሉ ክምችት የ [CLI መሳሪያ ካታሎግ](../reference/CLI-TOOLS.md) ይመልከቱ።
 
@@ -47,7 +46,7 @@ omniroute providers remove <connection-id> --yes
 
 ## ዋና ጠረጴዛ
 
-እያንዳንዱ ትእዛዝ ያከብራል።** ንቁ አውድ** (በ `omniroute connect` ተዘጋጅቷል፣ [የርቀት ሁነታን](./REMOTE-MODE.md) ይመልከቱ) ወይም ግልጽ `--remote <url> --api-key <key>` ባንዲራዎች። "አካባቢያዊ vs የርቀት" ከታች ማለት: ያለ ባንዲራ `http://localhost:20128` ያነጣጠረ; በ `--remote` (ወይም በነቃ የርቀት አውድ) ያንን አገልጋይ እንደ ጀርባ ያዋቅረዋል እና አወቃቀሩን በአገር ውስጥ ይጽፋል። ካታሎግ ላይ የተመሰረቱ የምግብ አዘገጃጀቶችም ሞዴሎችን ከዚያ አገልጋይ ያመጣል።
+እያንዳንዱ ትእዛዝ ያከብራል።** ንቁ አውድ** (በ `omniroute connect` ተዘጋጅቷል፣ [የርቀት ሁነታን](./REMOTE-MODE.md) ይመልከቱ) ወይም ግልጽ `--remote <url> --api-key <key>` ባንዲራዎች። "አካባቢያዊ vs የርቀት" ከታች ማለት ነው: ያለ ባንዲራ `http://localhost:20128` ያነጣጠረ; በ `--remote` (ወይም በነቃ የርቀት አውድ) ያንን አገልጋይ እንደ የኋላ ክፍል ያዋቅረዋል እና አወቃቀሩን በአገር ውስጥ ይጽፋል። ካታሎግ ላይ የተመሰረቱ የምግብ አዘገጃጀቶች ሞዴሎችን ከዚያ አገልጋይ ያመጣል።
 
 | ትዕዛዝ                       | መሳሪያ                        | የሚጽፈው                                                                                                                                               | ቁልፍ ባንዲራዎች                                                                                                                                 | የአካባቢ እና የርቀት መቆጣጠሪያ |
 | -------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
@@ -67,6 +66,7 @@ omniroute providers remove <connection-id> --yes
 | `omniroute setup-gemini`   | Gemini CLI (ቤተኛ Gemini API) | `~/.gemini/settings.json` — auth ምርጫ እና ሞዴል; `~/.gemini/.env` — ቁልፍ፣ የአገልጋይ ስርወ እና Gemini አካባቢ                                                      | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | ሁለቱም                 |
 | `omniroute setup-5dive`    | 5ዳይቭ (ወኪል መርከቦች)            | በ `$HOME` — ስር ምንም ነገር 5ዳይቭን አይጽፍም።** auth መገለጫ** (`/var/lib/5dive/auth-profiles/<name>/`) በ `5dive agent auth set` በኩል; ስር-ብቻ፣ የበረራ አስተናጋጅ ላይ ይሰራል | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | ሁለቱም                 |
 | `omniroute setup-whycodes` | WhyCodes                    | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); መንገዱ `$WHYCODES_HOME/config.toml` ወይም `~/.whycodes/config.toml` ነው።           | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | ሁለቱም                 |
+| `omniroute setup-omp`      | ኦ የእኔ ፒ (`omp`)             | `~/.omp/agent/models.yml` (`providers.omniroute`፣ ቁልፍ በ env-var NAME) + አማራጭ `modelRoles` ወደ `~/.omp/agent/config.yml` ይዋሃዳል                        | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | ሁለቱም                 |
 | `omniroute run <target>`   | የአሂድ ጊዜ ማስጀመሪያ (አጠቃላይ)      | ምንም — spawn `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` በቀኝ env እና args ጋር; Qwen እና Gemini ጊዜያዊ ገለልተኛ ቤት ይጠቀማሉ           | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | ሁለቱም                 |
 | `omniroute launch`         | Claude ኮድ                   | — `claude` በ `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` በመርፌ የሚፈጥር ምንም ነገር የለም።                                                                    | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | ሁለቱም                 |
 | `omniroute launch <tool>`  | ማንኛውም ማስጀመሪያ መሳሪያ           | በራስዎ ውቅር ውስጥ ምንም ነገር የለም፡በየማስጀመሪያ ውቅር በግል temp dir፣የክፍለ ጊዜ ማስመሰያ                                                                                    | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | ሁለቱም                 |
@@ -78,7 +78,7 @@ omniroute providers remove <connection-id> --yes
 - `--only <patterns>` — በነጠላ ሰረዝ የተለዩ ንዑስ ሕብረቁምፊዎች; የሚዛመደውን IDs ሞዴል ብቻ ይያዙ (ለምሳሌ `--only glm,kimi`)። `setup-codex`፣ `setup-claude`፣ `setup-opencode`፣ `setup-continue`፣ `setup-cursor`፣ `setup-crush`፣ `setup-zed` ይገኛል።
 - `--dry-run` — የፋይል ስርዓቱን ሳይነኩ የሚፃፈውን በትክክል ያትሙ። በእያንዳንዱ `setup-*` ትዕዛዝ ይገኛል።** በስተቀር** `setup-cursor` (ፋይል ፈጽሞ የማይጽፍ)።
 - `--model <id>` — ያስፈልጋል (ወይም በይነተገናኝ የተመረጠ) ምንም ሞዴል ራስ-ግኝት ለሌላቸው መሳሪያዎች Cline, Kilo, Roo, Goose, Qwen, Gemini, Aider, 5dive, WhyCodes. እነዚያ መሳሪያዎች መስተጋብራዊ ላልሆኑ ሩጫዎች `--yes` ይቀበላሉ (ከዚያም `--model` ያስፈልገዋል)። `setup-opencode` ነባሪውን የከፍተኛ ደረጃ ሞዴል ለማዘጋጀት `--model` ይወስዳል። `setup-omp` የሞዴል ራስ-ግኝት አለው፣ ስለዚህ ምንም ባንዲራ አያስፈልግም `--model` የ `default` ሚናን ይሰካል እና `--role <name>=<id[:thinking]>` (የሚደጋገም፣ ወይም `--roles-all`) የእያንዳንዱን ሚና ፒን ወደ `modelRoles` ያዋህዳል። `@alias` እሴቶች በጽሑፍ YAML ውስጥ ተጠቅሰዋል።
-- `--model <id>` በ `omniroute run` ላይ የአንጸባራቂውን በየዒላማው ሽቦ (`bin/cli/cli-manifest.mjs`) ይከተላል።** ረዳት** `--model openai/<id>` ይቀበላል, እና** ክፍት ኮድ** እና** omp** `--model omniroute/<id>` መቀበል (ቅድመ-ቅጥያው የሚጨመረው መታወቂያው ቀድሞውንም በማይሸከምበት ጊዜ ብቻ ነው);** qwen** እና** ጀሚኒ** መታወቂያውን በቃላት ይቀበሉ;** ክላውድ** በ `ANTHROPIC_MODEL` በኩል ያገኛል ፣** ዝይ** በ `GOOSE_MODEL` በኩል ፣** ለምን ኮዶች** በ `-P omniroute -m <id>` በኩል እና** ኮዴክስ** በ `-c model_providers.omniroute.*` args በኩል.**Qwen በጠንካራ ሁኔታ `--model` የሚያስፈልገው ብቸኛው አሂድ ኢላማ ነው።** — `omniroute run qwen` ያለ እሱ ግልጽ በሆነ ስህተት `2` ይወጣል።
+- `--model <id>` በ `omniroute run` ላይ የአንጸባራቂውን በየዒላማው ሽቦ (`bin/cli/cli-manifest.mjs`) ይከተላል።** ረዳት** `--model openai/<id>` ይቀበላል, እና** ክፍት ኮድ** እና** omp** `--model omniroute/<id>` መቀበል (ቅድመ-ቅጥያው መታወቂያው ቀድሞውንም በማይሸከምበት ጊዜ ብቻ ይጨምራል);** qwen** እና** ጀሚኒ** መታወቂያውን በቃላት ይቀበሉ;** ክላውድ** በ `ANTHROPIC_MODEL` በኩል ያገኛል ፣** ዝይ** በ `GOOSE_MODEL` በኩል ፣** ለምን ኮዶች** በ `-P omniroute -m <id>` በኩል እና** ኮዴክስ** በ `-c model_providers.omniroute.*` args በኩል.**Qwen በጠንካራ ሁኔታ `--model` የሚያስፈልገው ብቸኛው አሂድ ኢላማ ነው።** — `omniroute run qwen` ያለ እሱ ግልጽ በሆነ ስህተት `2` ይወጣል።
 - `--port <port>` — የአካባቢ OmniRoute ወደብ (ነባሪ `20128`፣ `--remote` ሲዘጋጅ ችላ ይባላል)። በሁሉም `setup-*` እና በሁለቱም አስጀማሪዎች ላይ ያቅርቡ።
 - `omniroute run` መውጫ ኮዶች፡ የልጁ የ CLI መውጫ ኮድ በቃላት ይሰራጫል፤ `2` = ያልሆኑ ነጋሪ እሴቶች (ያልተደገፈ ዒላማ፣ የሚፈለገው `--model` ይጎድላል፣ መያዣ ጠባቂ); `127` = የዒላማው ሁለትዮሽ በ `PATH` ውስጥ አይደለም; `130`/`143`/`129` ማስጀመሪያው በ `SIGINT`/`SIGTERM`/`SIGHUP` ሲያልቅ; `1` = ሌላ የአሂድ ጊዜ ማስጀመሪያ አለመሳካት።
 - ሁለቱ አስጀማሪዎች (`launch`፣ `launch-codex`) በ `setup-claude` / `setup-codex` የተጻፈ ፕሮፋይል ለመምረጥ `--profile <name>` ይቀበላሉ፣ እና ለስር ያለው `claude` / `codex` ሁለትዮሽ አርክስ።
@@ -95,7 +95,7 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` በአሁኑ ጊዜ ለ `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes`, `omp`. IDE-ብቻ፣ MITM እና መመሪያ-ብቻ ካታሎግ ግቤቶች ግልጽ `setup-*`/በእጅ ፍሰቶች ይቆያሉ እና ሊጀመሩ የሚችሉ ኢላማዎች ሆነው አይቀርቡም።
+`configure` በአሁኑ ጊዜ ለ `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes`, `omp`. IDE-ብቻ፣ MITM እና መመሪያ-ብቻ ካታሎግ ግቤቶች ግልጽ የሆኑ `setup-*` /manual ፍሰቶችን ይቀራሉ እና እንደ ሊጀመሩ የሚችሉ ኢላማዎች አይቀርቡም።
 
 > `setup-opencode` ነው።** ቀላል ክብደት ያለው openai-ተኳሃኝ** OpenCode ውህደት. እንዲሁም `@omniroute/opencode-plugin` የሚጭን የበለጸገ ተሰኪ ውህደት — `omniroute setup opencode` — አለ። እነሱ የተለያዩ ትዕዛዞች ናቸው; ከላይ ያለው ሰንጠረዥ `setup-opencode`.
 >
@@ -112,7 +112,7 @@ OpenCode 2.x (በ 2.4.5 ላይ የተረጋገጠ) በእያንዳንዱ ሞዴ�
 | `reasoningField: "reasoning_content"` | አመክንዮአቸውን የሚያስፈልጋቸው የአስተሳሰብ ሞዴሎች እንደ DeepSeek፣ Kimi ያሉ | OpenCode የማመዛዘን መስኩን በእያንዳንዱ የቀደመ የረዳት መልእክት ይልካል። ይህ ደግሞ `requireReasoning` ያበራል፣ እሱም OpenCode አስቀድሞ ለ DeepSeek ሞዴል መታወቂያዎች ያበራል። OmniRoute ለሚያስፈልጋቸው አቅራቢዎች ቀደም ሲል በመሳሪያ-ጥሪ ተራዎች ላይ `reasoning_content` ያቆያል።                                                     |
 | `supportsPromptCacheKey: true`        | የላይኛው ዥረቱ `prompt_cache_key` የሚቀበል ሞዴሎች                | OpenCode ከዚያም የተረጋጋ `prompt_cache_key` ይልካል. OmniRoute ደንበኛው የላከውን የራሱን ከማድረግ ይልቅ የላከውን ቁልፍ ያስቀምጣል፣ ጥምር መሸጎጫ ለመምታት ዒላማዎችን ሲያዝ እንደ ዝምድና ቁልፍ ይጠቀምበታል እና በOpenAI-format አካል ውስጥ ያስቀምጠዋል። ለ NVIDIA NIM ቁልፉን ይጥላል. የላይኛው ዥረት የማይታወቁ የሰውነት መስኮችን ውድቅ ሲያደርግ እንዳልተዋቀረ ይተዉት። |
 
-`cacheFormat` በነባሪ ሁነታ በ OmniRoute ለሚቀርቡት Claude ሞዴሎች ምንም ተጽእኖ የለውም። OmniRoute የራሱን የመሸጎጫ መግቻ ነጥቦችን በ Claude ጥያቄዎች ላይ ያስቀምጣል እና OpenCode የሚጨምረውን የ `cache_control` ማርከሮች ይጥላል፣ ምክንያቱም የደንበኛ ማርከሮችን ለ Claude ኮድ ብቻ ስለሚይዝ (እና በ DigitalOcean ኢላማዎች ላይ ግልፅ ምልክቶች)። የ `Always Preserve Client Cache` ቅንብር የOpenAI-ቅርጸት ማርከሮችን ለሚቀበሉ አቅራቢዎች ይለውጠዋል።
+`cacheFormat` በነባሪ ሁነታ በ OmniRoute ለሚቀርቡት Claude ሞዴሎች ምንም ተጽእኖ የለውም። OmniRoute የራሱን የመሸጎጫ መግቻ ነጥቦችን በ Claude ጥያቄዎች ላይ ያስቀምጣል እና OpenCode የሚጨምረውን የ `cache_control` ማርከሮች ይጥላል፣ ምክንያቱም በክላውድ-ቅርጸት ኢላማዎች ላይ የደንበኛ ማርከሮች ለ Claude ኮድ (እና በ DigitalOcean ኢላማዎች ላይ ለሚታዩ ግልጽ ምልክቶች) ያቆያል። እንደ ቤድሮክ እና OpenRouter `anthropic/*` ሞዴሎች ያሉ የOpenAI-ቅርጸት ማርከሮችን የሚቀበሉ ኢላማዎች የእያንዳንዱን ደንበኛ ጠቋሚዎችን ያስቀምጣሉ።
 
 ```json
 {
@@ -196,32 +196,32 @@ omniroute run claude -- --print-system-prompt "review this diff"
 
 ## የርቀት አጠቃቀም
 
-ማንኛውንም የማዋቀሪያ ትዕዛዝ `--remote` + `--api-key` በመጠቀም ወደ ሩቅ OmniRoute ያመልክቱ። ካታሎጉ ከሩቅ ይመጣል፤ ውቅሩ ግን በአካባቢያዊ ማሽንዎ ላይ ይጻፋል።
+ማንኛውንም የማዋቀር ትዕዛዝ በሩቅ OmniRoute በ `--remote` + `--api-key` ያመልክቱ። ካታሎግ ከርቀት የተወሰደ ነው; ማዋቀሩ በአከባቢዎ ማሽን ላይ ተጽፏል።
 
 ```bash
-# OpenCodeን ከሩቅ VPS ጋር ይጠቀሙ፣ glm/kimi ሞዴሎችን ብቻ ያቆዩ
-omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key oma_live_xxx \
+# OpenCode against a remote VPS, keep only glm/kimi models
+omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key sk-xxx \
   --only glm,kimi
-opencode -m omniroute/glm/glm-5.2 "..."   # መጀመሪያ OMNIROUTE_API_KEYን export ያድርጉ
+opencode -m omniroute/glm/glm-5.2 "..."   # export OMNIROUTE_API_KEY first
 
-# ከሩቅ ካታሎግ የሚመጡ Codex ፕሮፋይሎች
-omniroute setup-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Codex profiles from a remote catalog
+omniroute setup-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# CLIን በቀጥታ ከሩቁ ጋር ያስጀምሩ
-omniroute launch       --remote http://192.168.0.15:20128 --api-key oma_live_xxx
-omniroute launch-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Launch a CLI straight against the remote
+omniroute launch       --remote http://192.168.0.15:20128 --api-key sk-xxx
+omniroute launch-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 ```
 
-በእያንዳንዱ ጊዜ `--remote`/`--api-key`ን ከማስተላለፍ ይልቅ፣ አንድ ጊዜ ይግቡና **ንቁ አውዱ** በራስ-ሰር እንዲያቀርባቸው ያድርጉ፦
+ሁል ጊዜ `--remote`/`--api-key` ከማለፍ አንድ ጊዜ ይግቡ እና ይፍቀዱለት** ንቁ አውድ** በራስ-ሰር ያቅርቡ:
 
 ```bash
-omniroute connect 192.168.0.15        # የተወሰነ ወሰን ያለው ቶከን ያመነጫል፣ አውዱንም ያከማቻል
-omniroute setup-codex                 # ← አሁን የሩቁን ካታሎግ ይጠቀማል
-omniroute setup-opencode              # ← ተመሳሳይ
-omniroute launch                      # ← Claude Code ከሩቁ ጋር
+omniroute connect 192.168.0.15        # mints a scoped token, stores the context
+omniroute setup-codex                 # ← now uses the remote catalog
+omniroute setup-opencode              # ← same
+omniroute launch                      # ← Claude Code against the remote
 ```
 
-ስለ አውዶች፣ ወሰኖች እና የቶከን አስተዳደር [የርቀት ሁነታ](./REMOTE-MODE.md)ን ይመልከቱ።
+ለአውድ፣ ወሰን እና ማስመሰያ አስተዳደር [የርቀት ሁነታን](./REMOTE-MODE.md) ይመልከቱ።
 
 ---
 

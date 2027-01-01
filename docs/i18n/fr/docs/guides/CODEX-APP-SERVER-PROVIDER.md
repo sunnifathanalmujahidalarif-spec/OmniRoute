@@ -57,7 +57,7 @@ Le tableau de bord n'écrase jamais un `~/.codex/auth.json` — existant et sain
 
 ### Utilisation du compte et crédits
 
-Ouvrir** Limites d'utilisation du fournisseur →** pour voir les fenêtres d'utilisation du compte Codex App Server connecté, le solde créditeur payé et les crédits de réinitialisation en banque lorsqu'ils sont fournis par Codex. Cela fonctionne également pour les connexions Codex explicitement configurées pour utiliser le transport App Server. Connectez-vous au tableau de bord, puis sélectionnez et confirmez un crédit en banque dans le sélecteur de crédit pour réinitialiser les limites d'utilisation du compte App Server. Les clients API ont besoin d'informations d'identification de gestion pour répertorier ou échanger des crédits bancaires. Les versions ou les comptes d'App Server qui omettent les détails du crédit de réinitialisation peuvent afficher un décompte sans proposer de réinitialisation.
+Ouvrir** Limites du fournisseur →** pour voir les fenêtres d'utilisation du compte Codex App Server connecté, le solde créditeur payé et les crédits de réinitialisation en banque lorsqu'ils sont fournis par Codex. Cela fonctionne également pour les connexions Codex explicitement configurées pour utiliser le transport App Server. Connectez-vous au tableau de bord, puis sélectionnez et confirmez un crédit en banque dans le sélecteur de crédit pour réinitialiser les limites d'utilisation du compte App Server. Les clients API ont besoin d'informations d'identification de gestion pour répertorier ou échanger des crédits bancaires. Les versions ou les comptes d'App Server qui omettent les détails du crédit de réinitialisation peuvent afficher un décompte sans proposer de réinitialisation.
 
 Une réinitialisation confirmée n'efface pas par défaut le temps de recharge du quota local de OmniRoute pour la connexion : le temps de recharge se termine. Activez l'indicateur de fonctionnalité `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` pour l'effacer, ainsi que le verrouillage du modèle de famille de quotas Codex de la connexion, dès qu'une nouvelle lecture du même démon et du même compte signale que l'utilisation ordinaire est à nouveau autorisée.
 
@@ -65,7 +65,7 @@ Une réinitialisation confirmée n'efface pas par défaut le temps de recharge d
 
 Envoyez `persistent_mode: true` (ou `reasoning.effort: "persistent"`) à `POST /v1/responses` pour laisser un tour s'exécuter jusqu'à 24 heures. Le serveur d'applications doit exécuter Codex CLI 0.178.0 ou version ultérieure, être connecté et répertorier `persistent` parmi les efforts pris en charge par le modèle. Sinon, la requête échoue avec un code d'erreur `persistent_*` avant le début du tour.
 
-Sur une demande sans streaming, ajoutez `background: true` pour obtenir un identifiant de réponse pendant que le tour continue de s'exécuter. Utilisez cet identifiant pour lire le statut, annuler le virage ou le diriger. Voir [Contexte et Réponses persistantes](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Envoyez la demande avec `stream: true`. Une requête sans streaming avec `background: true` échoue avec 502 pendant que le tour continue de s'exécuter, et un tour en cours ne peut pas encore être lu, annulé ou piloté par id. Voir [Contexte et Réponses persistantes](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Scénarios de déploiement
 

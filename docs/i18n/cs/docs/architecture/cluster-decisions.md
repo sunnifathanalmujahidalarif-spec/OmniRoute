@@ -35,7 +35,7 @@ Tyto dva profily představují **možnosti škálování pro nasazení, která n
 
 | Servis   | Obraz                   | Porty       | Poznámky                                                     |
 | -------- | ----------------------- | ----------- | ------------------------------------------------------------ |
-| `qdrant` | `qdrant/qdrant:v1.17.1` | `6333` HTTP | index HNSW ; přetrvávající hlasitost `omniroute_qdrant_data` |
+| `qdrant` | `qdrant/qdrant:v1.20.4` | `6333` HTTP | index HNSW ; přetrvávající hlasitost `omniroute-qdrant-data` |
 
 **Aktivace:** flip `qdrantEnabled = true` v Nastavení UI** nebo** nastavit `QDRANT_HOST=qdrant` env. Pravidla priority viz [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) (tabulka nastavení → env var → default).
 
@@ -55,7 +55,7 @@ Tyto dva profily představují **možnosti škálování pro nasazení, která n
 | --------- | --------------------------------- | ------ | ----------------------------------------------------------------------------- |
 | `bifrost` | `ghcr.io/maximhq/bifrost:v1.6.11` | `8080` | Router Tier-1 založený na Go; persistent logs volume `omniroute_bifrost_logs` |
 
-**Aktivace:** nastavit `BIFROST_BASE_URL=http://bifrost:8080` v `.env.example`. Stávající trasa proxy postranního vozíku na [`src/app/api/v1/relay/chat/completions/bifrost/route.ts`](../../src/app/api/v1/relay/chat/completions/bifrost/route.ts) (přidaná v PR #4381) to automaticky vybere.
+**Aktivace:** nastavit `BIFROST_BASE_URL=http://bifrost:8080` v `.env.example`. Stávající trasa proxy postranního vozíku v [`src/app/api/v1/relay/chat/completions/bifrost/route.ts`](../../src/app/api/v1/relay/chat/completions/bifrost/route.ts) (přidaná v PR #4381) to automaticky vybere.
 
 **Proměnné env:** `BIFROST_BASE_URL`, `BIFROST_API_KEY`, `BIFROST_STREAMING_ENABLED`, `BIFROST_TIMEOUT_MS` (viz řádky `.env.example` 1685-1695).
 

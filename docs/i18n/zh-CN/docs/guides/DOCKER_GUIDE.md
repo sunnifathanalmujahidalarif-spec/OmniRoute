@@ -15,6 +15,7 @@
 - [容器硬化](#container-hardening)
 - [当OmniRoute在Docker中运行时配置主机CLI工具](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
 - [Redis边车](#redis-sidecar)
+- [Qdrant边车](#qdrant-sidecar)
 - [制作组合](#production-compose)
 - [Dockerfile 阶段](#dockerfile-stages)
 - [关键环境变量](#critical-environment-variables)
@@ -115,37 +116,29 @@ docker compose --profile base up -d
 
 现有的`/app/data`挂载保持可写。在生产中使用此覆盖之前测试您的工作负载，因为它可能需要写入其他路径。
 
-## 在 Docker 中运行 OmniRoute 时配置宿主机 CLI 工具
+## 当OmniRoute在Docker中运行时配置主机CLI工具
 
-`omniroute setup-codex`、`setup-claude`、`config set <tool>` 以及仪表板中的
-**保存配置**按钮都会写入类似 `~/.codex/*.config.toml` 的文件。这些路径
-只有在 CLI 实际运行的机器上才有意义。如果在容器内运行这些命令，文件会写入
-容器自己的主目录（`/home/node`——该镜像以 `USER node` 运行），宿主机上的 CLI
-永远不会读取这些文件，并且容器一旦重新创建，这些文件就会被丢弃。
+`omniroute setup-codex`、 `setup-claude`、 `config set <tool>`和仪表板的**保存配置**按钮所有写入文件，如`~/.codex/*.config.toml`。这些路径仅在CLI实际运行的机器上有意义。在容器内运行它们，写入会落在容器自己的主目录中（`/home/node` —镜像运行`USER node`），其中没有主机CLI会读取它，并且在重新创建容器时它会被丢弃。
 
-OmniRoute 会检测这种情况并拒绝写入，同时提供操作说明，而不是报告一个实际上
-无法使用的成功结果：CLI 会以状态码 `2` 退出，API 则返回 `422`，并包含
-`containerEphemeralTarget: true`。
+OmniRoute检测到这一点并拒绝使用指令写入，而不是报告您无法使用的成功： CLI退出`2`，并且API使用`containerEphemeralTarget: true`回答`422` 。
 
-### 推荐方式：在宿主机上运行 CLI，在 Docker 中运行 OmniRoute
+### 推荐：在主机上运行CLI ，在Docker中运行OmniRoute
 
-容器提供 API；CLI 用于配置宿主机上的工具。
+容器为API服务； CLI配置您的主机工具。
 
 ```bash
 docker compose --profile base up -d
 
-npm install -g omniroute
-omniroute connect http://localhost:20128   # 将 CLI 指向容器
-omniroute setup-codex                      # 写入宿主机上真正的 ~/.codex
+npm install -g --ignore-scripts --include=optional omniroute
+omniroute connect http://localhost:20128   # point the CLI at the container
+omniroute setup-codex                      # writes the real ~/.codex on your host
 ```
 
-当 Codex、Claude Code、Cursor 或类似工具运行在笔记本电脑上时，这是正确的选择——
-这也是最常见的配置方式。
+当Codex、 Claude代码、 Cursor或类似的东西在笔记本电脑—上运行时（这是通常的设置），这是正确的选择。
 
-### 替代方式：绑定挂载宿主机配置目录（`host` 配置文件）
+### 替代方案：绑定挂载主机配置目录（`host`配置文件）
 
-如果希望容器本身写入宿主机配置，请挂载相关目录，并将 `CLI_CONFIG_HOME`
-指向挂载根目录。`host` 配置文件已经这样设置：
+如果您希望容器本身写入主机配置，请将目录挂载并将`CLI_CONFIG_HOME`指向挂载根目录。 `host`配置文件已经这样做了：
 
 ```yaml
 environment:
@@ -156,43 +149,19 @@ volumes:
   - ~/.claude:/host-home/.claude:rw
 ```
 
-绑定挂载使该路径变得可信：OmniRoute 会读取 `/proc/self/mountinfo`，并允许写入
-已挂载的路径，以及其子目录为挂载点的目录（这正是上述 `/host-home` 的结构），
-同时仍会拒绝写入未挂载的路径。
+绑定挂载使路径值得信赖： OmniRoute读取`/proc/self/mountinfo`并允许写入已挂载的路径（以及其子级是挂载的目录，这正是上面的`/host-home`形状），同时仍然拒绝未挂载的路径。
 
-### 应急方式：配置容器自身的 CLI（请谨慎使用）
+### 逃生舱口：配置容器自己的CLIs （谨慎使用）
 
-当 CLI 确实位于容器内部时（`cli` 配置文件），这种写入就是有意为之的。
-向任何 `setup-*` 命令传递 `--allow-container-write`，或者为服务器设置
-`OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true`。写入将继续执行，但会显示警告，
-说明这些内容无法在容器重新创建后保留。
+当CLIs真正存在于容器内（ `cli`配置文件）时，写入是有意的。将`--allow-container-write`传递给任何`setup-*`命令，或为服务器设置`OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` 。写入继续时会发出警告，表明它将无法在容器中存活。
 
-> **安全警告——`cli` 配置文件与 `docker.sock` 挂载。**
-> `cli` 配置文件会绑定挂载 `/var/run/docker.sock`，以便容器内的
-> 自动更新程序通过宿主机守护进程重新创建该栈
-> （`src/lib/system/autoUpdate.ts` 会探测该套接字，并在套接字不存在时跳过
-> Docker 路径）。该套接字是**宿主机 root 权限的信任边界**：
-> 任何能够访问它的程序都可以以 root 身份控制宿主机 Docker 守护进程——
-> 它可以创建、检查、停止和删除宿主机上的任何容器。
-> 这意味着：
+> **安全警告— `cli`配置文件+ `docker.sock`挂载。** `cli`配置文件绑定安装`/var/run/docker.sock` ，以便容器内自动更新程序可以从主机守护程序重新创建堆栈（`src/lib/system/autoUpdate.ts`探测该套接字并在Docker路径不存在时跳过该路径）。那个插座是**主机-根信任边界**：任何可以到达它的东西都会以 root —身份驱动主机Docker守护进程，它可以创建、检查、停止和删除主机上的任何容器。影响：
 >
-> 1. **切勿将 `cli` 配置文件的端口暴露到网络。**请将其发布到
->    `127.0.0.1`（`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`）
->    ——如果 `cli` 配置文件可从局域网访问，任何仪表板级别的 RCE 都会演变为
->    对宿主机的完全入侵。
-> 2. **不要将任何额外的宿主机目录绑定到 `cli` 配置文件中。**
->    Docker 套接字加上任何额外的挂载，都会使容器对你的文件系统和宿主机配置
->    拥有完整的读写权限。如果需要让某个工具访问项目，请通过 CLI 二进制文件
->    在本地运行该工具——不要将项目挂载到 `cli` 容器中。
+> 1. **切勿将`cli`配置文件的端口暴露给网络。**将其发布到`127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`) —上，LAN 可访问的`cli`配置文件将任何仪表板级别的RCE转变为完全主机妥协。 2.**不要将任何额外的主机目录绑定到`cli`配置文件中。** Docker套接字加上任何进一步的挂载都会为您的文件系统和主机配置提供完整的read/write容器。如果您需要一个工具来查看项目，请使用CLI二进制文件在本地运行—不要将其安装到`cli`容器中。
 >
-> 如果不需要容器内自动更新，请不要启用 `cli` 配置文件
-> （使用 `COMPOSE_PROFILES=core,redis` 或更短的配置）。其他配置文件不会
-> 挂载 Docker 套接字。
+> 如果您不需要容器内自动更新，请关闭`cli`配置文件（`COMPOSE_PROFILES=core,redis`或更短）。其他配置文件不安装Docker套接字。
 >
-> 有关 MITM 的相关威胁模型，请参阅 `docs/security/MITM-TPROXY-DECRYPT.md`
-> （位于 git 中；不会编译到 `/docs`）；有关
-> `codex`/`claude-code`/`droid`/`openclaw` 二进制文件的来源链，请参阅
-> `docs/security/SUPPLY_CHAIN.md`。
+> 有关MITM的相关威胁模型，请参阅`docs/security/MITM-TPROXY-DECRYPT.md` （git；未编译到`/docs`中），有关`codex`/`claude-code`/`droid`/`openclaw`二进制来源链的`docs/security/SUPPLY_CHAIN.md` 。
 
 ## Redis Sidecar
 
@@ -226,6 +195,49 @@ OmniRoute 依赖 Redis 来支持分布式速率限制器和共享缓存。`redis
 docker compose up -d --scale redis=0
 ```
 
+## Qdrant边车
+
+`memory`配置文件将Qdrant作为可选向量存储运行。请参阅[内存系统](../frameworks/MEMORY.md)了解何时使用它。
+
+新安装不需要额外的步骤： `docker compose --profile memory up -d`创建一个空卷。
+
+### 升级现有Qdrant卷
+
+Qdrant不支持在单个节点上跳过次要版本：每次启动都会从前一个次要版本迁移存储。使用`Failed to read segment state`在旧卷上启动当前映像可能会在启动时停止。在启动新的 compose 文件之前，对`omniroute-qdrant-data`卷逐步执行每个次要版本的最新补丁。
+
+1. 停止 sidecar 并将卷的副本保存在当前目录中：
+
+   ```bash
+   docker compose --profile memory rm --stop --force qdrant
+   docker run --rm --entrypoint tar \
+     -v omniroute-qdrant-data:/qdrant/storage:ro -v "$PWD:/backup" \
+     docker.io/qdrant/qdrant:v1.17.1 czf /backup/qdrant-storage.tgz -C /qdrant/storage .
+   ```
+
+2. 按顺序启动每个版本一次。循环在第一个未启动或未就绪的版本处停止：
+
+   ```bash
+   for version in v1.17.1 v1.18.3 v1.19.2 v1.20.4; do
+     if ! docker run -d --name qdrant-upgrade -p 127.0.0.1:6333:6333 \
+       -v omniroute-qdrant-data:/qdrant/storage "docker.io/qdrant/qdrant:$version"; then
+       echo "Qdrant $version did not start. Free port 6333 and remove any leftover qdrant-upgrade container."
+       break
+     fi
+     if ! timeout 300 bash -c 'until curl -fs -o /dev/null http://127.0.0.1:6333/readyz; do sleep 2; done'; then
+       docker logs --tail 50 qdrant-upgrade
+       echo "Qdrant $version did not become ready"
+       break
+     fi
+     docker stop qdrant-upgrade && docker rm qdrant-upgrade
+   done
+   ```
+
+3. 再次启动 sidecar： `docker compose --profile memory up -d`。
+
+跳过您的卷已运行的版本。 OmniRoute v3.8.55及更早版本发布了Qdrant v1.12.4，v3.8.56发布了v1.17.1；循环从 v1.17.1 开始，因为它打开由 v1.12.4 写入的存储。
+
+如果某个步骤失败，请删除`qdrant-upgrade`容器并将`qdrant-storage.tgz`恢复到卷中，然后再重试。与此同时， OmniRoute继续工作：当Qdrant无法访问时，检索会回退到本地存储。
+
 ## 制作组合
 
 对于与开发一起运行的隔离生产快照，请使用`docker-compose.prod.yml`。
@@ -236,7 +248,7 @@ docker compose up -d --scale redis=0
 | 默认仪表板端口 | `PROD_DASHBOARD_PORT=20130` （映射到内部`${DASHBOARD_PORT:-20128}`）    |
 | 默认API端口    | `PROD_API_PORT=20131`                                                   |
 | 图像           | `omniroute:prod` （从`runner-cli`目标构建）                             |
-| Redis容器      | `omniroute-redis-prod` （`redis:8.8.5`，专用`redis-prod-data`卷）       |
+| Redis容器      | `omniroute-redis-prod` （`redis:8.8.6`，专用`redis-prod-data`卷）       |
 | 数据量         | `omniroute-prod-data` （已命名，在重建过程中持续存在）                  |
 | 健康检查       | `node healthcheck.mjs` + `redis-cli ping`， `depends_on`受Redis健康控制 |
 
@@ -273,6 +285,19 @@ docker build --target runner-base -t omniroute:base .
 docker build --target runner-cli  -t omniroute:cli  .
 docker build --target runner-web  -t omniroute:web  .
 ```
+
+### 强化 (DHI) 变体
+
+`Dockerfile.hardened`是仅用于代理部署的选择加入映像。它将OmniRoute应用程序从`runner-base`映像复制到摘要固定的Docker强化映像 (DHI) 节点运行时并作为UID/GID `1000:1000`运行。该变体尚未发布标签。登录`dhi.io`后在本地构建。
+
+```bash
+docker login dhi.io
+docker build -f Dockerfile.hardened \
+  --build-arg OMNIROUTE_IMAGE=ghcr.io/cheaper-inference/omniroute:next \
+  -t omniroute:hardened .
+```
+
+运行时不带 shell、npm、libsecret 或捆绑的提供程序CLIs。启动这些CLIs、通过 npm 安装嵌入式服务、通过 libsecret 读取Linux钥匙串或通过`sh`运行命令的功能不可用。从主机重建并重新部署以更新映像。仪表板无法就地更新它。该映像会跳过`check-permissions.sh`，因此它不会警告不可写的数据卷或应用运行时基本路径更改。
 
 ### 构建时资源
 
@@ -439,7 +464,7 @@ volumes:
   omniroute-data:
 ```
 
-Caddy 为上游容器设置标准转发标头。 OmniRoute使用`NEXT_PUBLIC_BASE_URL`作为OAuth回调和生成的公共链接的规范公共来源；经过身份验证的仪表板写入使用同源请求以及会话绑定的CSRF保护。仅在您有意希望OmniRoute从可信转发标头而不是显式配置中派生公共源的高级部署中启用`OMNIROUTE_TRUST_PROXY` 。
+Caddy 为上游容器设置标准转发标头。 OmniRoute使用`NEXT_PUBLIC_BASE_URL`作为OAuth回调和生成公共链接的规范公共来源；经过身份验证的仪表板写入使用同源请求以及会话绑定的CSRF保护。仅在您有意希望OmniRoute从受信任的转发标头而不是显式配置中派生公共源的高级部署中启用`OMNIROUTE_TRUST_PROXY` 。
 
 ## Cloudflare快速隧道
 

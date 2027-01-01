@@ -6,11 +6,13 @@
 
 > **TL;DR** — tre kommandon, en lokal slutpunkt, noll månadsavgifter. Ingen SaaS fakturering, ingen isolering av flera hyresgäster, ingen värd för promptbearbetning. Dina meddelanden går direkt till den leverantör du väljer.
 
+<!-- -->
+
 > **Versionsanmärkning:** detta flöde gäller fr.o.m** v3.8.51** på. De två filerna som den använder (`docker-compose.selfhost.yml` och `.env.selfhost.example`) finns inte i v3.8.50 eller någon tidigare tagg. På v3.8.50 använder du istället [`docker run` -flödet för en behållare i Docker guiden](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,19 +49,19 @@ Ingen byggverktygskedja, ingen nod, ingen git-klon krävs: du laddar ner två fi
 
 ## Steg 1 — Konfigurera (1 min)
 
-Ladda ner de två självvärdfilerna till en tom katalog, fäst vid releasetaggen och skapa din `.env` från mallen:
+Ladda ner de två självvärdfilerna till en tom katalog och skapa din `.env` från mallen. `main` -grenen har den senaste utgåvan:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
 ```
 
-(Arbetar från en git-klon av v3.8.51 eller senare? Båda filerna finns i reporoten; kör bara `cp`.)
+(Arbetar du från en git-klon av v3.8.51 eller senare? Båda filerna finns i reporoten; kör bara `cp`.)
 
-Komponeringsfilen läses**`./.env` bredvid `docker-compose.selfhost.yml`** (`env_file: .env`). Det gör det** inte** läs `~/.omniroute/.env`: den filen tillhör npm CLI installationen (`omniroute` kommando, se [Local binary build](#local-binary-build-optional) ) och har ingen effekt på Docker -flödet.
+Komponeringsfilen läses**`./.env` bredvid `docker-compose.selfhost.yml`** (`env_file: .env`). Det gör det** inte** läs `~/.omniroute/.env`: den filen tillhör npm CLI install (`omniroute` -kommando, se [Local binary build](#local-binary-build-optional) ) och har ingen effekt på Docker -flödet.
 
 Redigera exakt** två** linjer i `.env`:
 
@@ -68,7 +70,7 @@ REQUIRE_API_KEY=true          # was false — lock the endpoint down
 APP_BIND_HOST=127.0.0.1       # keep loopback; see "Exposing" only if needed
 ```
 
-`REQUIRE_API_KEY=true` gör att `/v1` förfrågningar kräver en API nyckel (en inloggad instrumentpanelsession fungerar också), och instrumentpanelen kräver inloggning när ett lösenord finns. Vid första besöket skapar du inloggningslösenordet i instrumentpanelens onboarding-guide; Om du hoppar över det steget inaktiveras inloggning på instrumentpanelen, även med `REQUIRE_API_KEY=true`. Docker port-forwarding får din webbläsare att se icke-lokal ut för behållaren, så efter att du har skickat in lösenordet ber guiden om en engångsbootstrap-token, som behållaren skriver ut till sin logg i det ögonblicket:
+`REQUIRE_API_KEY=true` gör att `/v1` förfrågningar kräver en API nyckel (en inloggad instrumentpanelsession fungerar också), och instrumentpanelen kräver inloggning när ett lösenord finns. Vid första besöket skapar du inloggningslösenordet i instrumentbrädans onboarding-guide; Om du hoppar över det steget inaktiveras inloggning på instrumentpanelen, även med `REQUIRE_API_KEY=true`. Docker port-forwarding får din webbläsare att se icke-lokal ut för behållaren, så efter att du har skickat in lösenordet ber guiden om en engångsbootstrap-token, som behållaren skriver ut till sin logg i det ögonblicket:
 
 ```bash
 docker logs omniroute | grep BOOTSTRAP
@@ -84,7 +86,7 @@ De andra variablerna (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_M
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Drar `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB komprimerad) och `redis:8.8.5-alpine`, startar båda och väntar på att Redis ska vara frisk innan appen startar.
+Drar `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB komprimerad) och `redis:8.8.6-alpine`, startar båda och väntar på att Redis ska vara frisk innan appen startar.
 
 ### Steg 3 — Verifiera (30 s)
 
@@ -151,7 +153,7 @@ Minnet är ett V8-högtak; inhemska buffertar (SQLite, ONNX, better-sqlite3) sit
 Föredrar du en binär över Docker? npm-paketet är samma kod:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **Gör inte det** vänd `APP_BIND_HOST=0.0.0.0` medan `REQUIRE_API_KEY=false`. Som publicerar en öppen `/v1` proxy på varje LAN/WAN gränssnitt — vem som helst i nätverket kan bränna dina leverantörskvoter. Ordningen är fast:
 
-1. Ställ in `REQUIRE_API_KEY=true` i `.env`.
+1. Ställ in `REQUIRE_API_KEY=true` i `.env`, starta sedan om OmniRoute: den läser den filen först när den startar. Med Docker Compose, kör `docker compose -f docker-compose.selfhost.yml up -d` igen, eftersom `docker restart` behåller det gamla värdet.
 2. Skapa inloggningslösenordet i onboarding-guiden (se ovan) och logga in.
 3. _Först då_ ställ in `APP_BIND_HOST=0.0.0.0` (eller sätt en autentiseringsupprätthållande omvänd proxy framför och behåll loopback).
 
@@ -184,15 +186,23 @@ För TLS /a-domän, kör Caddy eller Traefik framför och lämna `APP_BIND_HOST`
 
 - **Data dir** : `./data` (bind-monterad till `/app/data`). Alla SQLite DBs, migrationer, revisionsspår och krypterade leverantörsnycklar finns här.
 - **Säkerhetskopieringar** : SQLite auto-backup är på som standard (`DISABLE_SQLITE_AUTO_BACKUP` är avaktiverat → aktiverat). För en manuell ögonblicksbild:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Återställ med `./bin/restore-data.sh`.
-- **Återställ instrumentpanelens lösenord** :
+
+- **Återställ instrumentpanelens lösenord** (v3.8.57 eller senare):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Några sekunder senare kan du logga in med det nya lösenordet. För äldre bilder, npm och skrivbordsappen, se [Glömt Dashboard-lösenordet](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Återställ policyer** (routing/failover/quota till fabriksinställningarna):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ För TLS /a-domän, kör Caddy eller Traefik framför och lämna `APP_BIND_HOST`
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Självvärdfilerna finns inte i din nuvarande katalog. Ladda ner dem först (se [steg 1](#step-1--configure-1-min) ); de skickas från v3.8.51 och framåt, så den taggstiftade URLs finns inte för v3.8.50 eller tidigare. På v3.8.50 använd [`docker run` flödet](../guides/DOCKER_GUIDE.md#quick-run).
+Självvärdfilerna finns inte i din nuvarande katalog. Ladda ner dem först (se [steg 1](#step-1--configure-1-min) ). De är för v3.8.51 och senare. På v3.8.50 använd [`docker run` flödet](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

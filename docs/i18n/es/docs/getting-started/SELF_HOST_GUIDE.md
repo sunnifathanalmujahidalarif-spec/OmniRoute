@@ -6,11 +6,13 @@
 
 > **TL;DR** — tres comandos, un punto final local, cero tarifas mensuales. Sin facturación SaaS, sin aislamiento multiinquilino, sin saltos de procesamiento rápido alojados. Sus indicaciones van directamente al proveedor que elija.
 
-> **Nota de versión:** este flujo se aplica desde** v3.8.51** en. Los dos archivos que utiliza (`docker-compose.selfhost.yml` y `.env.selfhost.example`) no están en la versión 3.8.50 ni en ninguna etiqueta anterior. En v3.8.50, utilice en su lugar el [flujo `docker run` de contenedor único en la Guía Docker](../guides/DOCKER_GUIDE.md#quick-run).
+<!-- -->
+
+> **Nota de versión:** este flujo se aplica desde** v3.8.51** en. Los dos archivos que utiliza (`docker-compose.selfhost.yml` y `.env.selfhost.example`) no están en la versión 3.8.50 ni en ninguna etiqueta anterior. En v3.8.50, utilice el [flujo `docker run` de contenedor único en la Guía Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ No se requiere cadena de herramientas de compilación, nodo, ni clonación de gi
 
 ## Paso 1 Configurar — (1 min)
 
-Descargue los dos archivos autohospedados en un directorio vacío, fijado a la etiqueta de lanzamiento, y cree su `.env` a partir de la plantilla:
+Descargue los dos archivos autohospedados en un directorio vacío y cree su `.env` a partir de la plantilla. La rama `main` tiene la última versión:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -59,7 +61,7 @@ cp .env.selfhost.example .env
 
 (¿Trabaja desde un clon de git de v3.8.51 o posterior? Ambos archivos están en la raíz del repositorio; simplemente ejecute `cp`).
 
-El archivo de redacción dice**`./.env` junto a `docker-compose.selfhost.yml`** (`env_file: .env`). lo hace** no** lea `~/.omniroute/.env`: ese archivo pertenece a la instalación npm CLI (comando `omniroute`, consulte [Compilación binaria local](#local-binary-build-optional) ) y no tiene ningún efecto en el flujo Docker.
+El archivo de redacción dice**`./.env` junto a `docker-compose.selfhost.yml`** (`env_file: .env`). lo hace** no** lea `~/.omniroute/.env`: ese archivo pertenece a npm CLI install (comando `omniroute`, consulte [Compilación binaria local](#local-binary-build-optional) ) y no tiene ningún efecto en el flujo Docker.
 
 Editar exactamente** dos** líneas en `.env`:
 
@@ -84,7 +86,7 @@ Las otras variables (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_ME
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Extrae `cheaperinference/omniroute:latest` ( AMD64 + ARM64 de múltiples arcos, ~ 530 MB comprimido) y `redis:8.8.5-alpine`, inicia ambos y espera a que Redis esté en buen estado antes de que se inicie la aplicación.
+Extrae `cheaperinference/omniroute:latest` ( AMD64 + ARM64 de múltiples arcos, ~ 530 MB comprimido) y `redis:8.8.6-alpine`, inicia ambos y espera a que Redis esté en buen estado antes de que se inicie la aplicación.
 
 ### Paso 3 Verificar — (30 s)
 
@@ -151,7 +153,7 @@ La memoria es un techo de pila V8; los buffers nativos (SQLite, ONNX, better-sql
 ¿Prefieres un binario a Docker? El paquete npm tiene el mismo código:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **No** voltea `APP_BIND_HOST=0.0.0.0` mientras `REQUIRE_API_KEY=false`. Eso publica un proxy `/v1` abierto en cada interfaz LAN/WAN — cualquier persona en la red pueda quemar las cuotas de su proveedor. El orden es fijo:
 
-1. Establezca `REQUIRE_API_KEY=true` en `.env`.
+1. Configure `REQUIRE_API_KEY=true` en `.env`, luego reinicie OmniRoute: lee ese archivo solo cuando se inicia. Con Docker Compose, ejecute `docker compose -f docker-compose.selfhost.yml up -d` nuevamente, porque `docker restart` mantiene el valor anterior.
 2. Cree la contraseña de inicio de sesión en el asistente de incorporación (ver arriba) e inicie sesión.
 3. _Solo entonces_ configure `APP_BIND_HOST=0.0.0.0` (o coloque un proxy inverso que aplique autenticación al frente y mantenga el bucle invertido).
 
@@ -184,15 +186,23 @@ Para el dominio TLS /a, ejecute Caddy o Traefik al frente y deje `APP_BIND_HOST`
 
 - **directorio de datos** : `./data` (montado en enlace en `/app/data`). Todos SQLite DBs, las migraciones, el seguimiento de auditoría y las claves de proveedor cifradas se encuentran aquí.
 - **Copias de seguridad** : la copia de seguridad automática SQLite está activada de forma predeterminada (`DISABLE_SQLITE_AUTO_BACKUP` no está configurado y → está habilitado). Para una instantánea manual:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Restaurar con `./bin/restore-data.sh`.
-- **Restablecer la contraseña del panel** :
+
+- **Restablecer la contraseña del panel** (v3.8.57 o posterior):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Unos segundos más tarde podrás iniciar sesión con la nueva contraseña. Para imágenes más antiguas, npm y la aplicación de escritorio, consulte [¿Olvidé la contraseña del panel](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password) ?
+
 - **Restablecer políticas** (routing/failover/quota a los valores predeterminados de fábrica):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Para el dominio TLS /a, ejecute Caddy o Traefik al frente y deje `APP_BIND_HOST`
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Los archivos de autohospedaje no están en su directorio actual. Descárguelos primero (consulte [el Paso 1](#step-1--configure-1-min) ); se envían desde la versión 3.8.51 en adelante, por lo que el URLs fijado con etiquetas no existe para la versión 3.8.50 o anterior. En v3.8.50 use el [flujo `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Los archivos de autohospedaje no están en su directorio actual. Descárguelos primero (consulte [el Paso 1](#step-1--configure-1-min) ). Son para v3.8.51 y posteriores. En v3.8.50 use el [flujo `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

@@ -59,13 +59,13 @@ La dashboard non blocca mai uno `~/.codex/auth.json` — esistente integro, scri
 
 Aprire** Limiti di utilizzo del fornitore →** per visualizzare le finestre di utilizzo dell'account Codex App Server a cui è stato effettuato l'accesso, il saldo del credito pagato e i crediti di ripristino accumulati quando forniti da Codex. Funziona anche per le connessioni Codex configurate esplicitamente per utilizzare il trasporto App Server. Accedi al dashboard, quindi seleziona e conferma un credito bancario nel selettore del credito per reimpostare i limiti di utilizzo dell'account App Server. I clienti API necessitano di credenziali di gestione per elencare o riscattare i crediti bancari. Le versioni o gli account dell'App Server che omettono i dettagli del credito di ripristino potrebbero mostrare un conteggio senza offrire un ripristino.
 
-Per impostazione predefinita, un ripristino confermato non cancella il tempo di recupero della quota locale di OmniRoute per la connessione: il tempo di recupero arriva fino alla fine. Attiva il flag della funzionalità `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` per cancellarlo e il blocco del modello quota-family Codex della connessione, non appena una nuova lettura dallo stesso daemon e account segnala che l'utilizzo ordinario è nuovamente consentito.
+Per impostazione predefinita, un ripristino confermato non cancella il tempo di recupero della quota locale di OmniRoute per la connessione: il tempo di recupero arriva fino alla fine. Attiva il flag della funzionalità `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` per cancellarlo e il blocco del modello quota-family Codex della connessione, non appena una nuova lettura dallo stesso demone e account segnala che l'utilizzo ordinario è nuovamente consentito.
 
 ### Modalità persistente
 
 Invia `persistent_mode: true` (o `reasoning.effort: "persistent"`) a `POST /v1/responses` per far durare un turno fino a 24 ore. Il server delle applicazioni deve eseguire Codex CLI 0.178.0 o versione successiva, avere effettuato l'accesso ed elencare `persistent` tra le attività supportate dal modello. Altrimenti la richiesta fallisce con un codice di errore `persistent_*` prima dell'inizio del turno.
 
-Su una richiesta non in streaming, aggiungi `background: true` per ottenere un ID di risposta mentre il turno continua a essere eseguito. Usa quell'ID per leggere lo stato, annullare la svolta o sterzarla. Vedere [Risposte di base e persistenti](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Invia la richiesta con `stream: true`. Una richiesta non in streaming con `background: true` fallisce con 502 mentre il turno continua a essere eseguito e un turno in corso non può ancora essere letto, annullato o gestito da id. Vedere [Risposte di base e persistenti](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Scenari di distribuzione
 

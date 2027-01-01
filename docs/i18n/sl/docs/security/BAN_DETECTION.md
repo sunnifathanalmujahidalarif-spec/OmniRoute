@@ -59,7 +59,9 @@ Opomba: pogosti prehodni izrazi, kot je**`rate limit`** / `429` obravnava pot om
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,28 +72,19 @@ upstream error response
 ```
 
 - Tekma je a** podniz, ki ne razlikuje med velikimi in malimi črkami** išči po odgovoru** telo** (`isAccountDeactivated`, `accountFallback.ts`).
-- Trajna terminalizacija `banned` se sproži na telesu signala prepovedi pri katerem koli stanju HTTP** razen 408, 429 in 5xx** (prehodno stanje, ki navaja samo frazo prepovedi, ni prepoved), prek `markAccountUnavailable` → `checkFallbackError`. Čim ožji**`deactivated`** oznaka (`isActive=false` ko povezava nima rezervnih ključev API ) je zapisana z vgrajeno potjo `chatCore.ts` na**HTTP 401/403** (razvrščeno prek `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Upoštevajte, da pot `markAccountUnavailable()` zapiše _drugačen_ status terminala —**`expired`** — za isti signal `ACCOUNT_DEACTIVATED` (prek `resolveTerminalConnectionStatus`), tako da se lahko ista prepoved pojavi kot `deactivated` ali `expired` odvisno od tega, katera pot je obravnavala odgovor. (Starejši komentar kode pravi "ko telo 401 vsebuje te nize" —, ki podcenjuje trenutno vedenje.)
-- Povezava `banned` je izključena iz izbire povsod, kjer so statusi terminalov filtrirani (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
+- A** vgrajena** ključna beseda šteje samo po besedah ponudnika. Stran HTML prihaja iz posrednika ali CDN pred ponudnikom, zato ni razsodba. Tudi ključna beseda, ki jo napaka ponavlja le med narekovaji (`Unknown value: '...'`), ni ena.** Po meri** ključne besede nimajo nobene izjeme.
+- Trajna terminalizacija `banned` se sproži na telesu signala prepovedi pri katerem koli statusu HTTP** razen 408, 429 in 5xx** (prehodno stanje, ki navaja samo frazo prepovedi, ni prepoved), prek `markAccountUnavailable` → `checkFallbackError`. Čim ožji**`deactivated`** oznaka je zapisana z vgrajeno potjo `chatCore.ts` na**HTTP 401/403** (razvrščeno prek `classifyProviderError` → `ACCOUNT_DEACTIVATED`), ko povezava nima rezervnih ključev API in jo zgornja nastavitev izklopi. Ko je nastavitev izklopljena ali zunaj njenega obsega, ta pot zapiše `banned` in pusti `isActive` kot je. Upoštevajte, da pot `markAccountUnavailable()` zapiše _drugačen_ status terminala —**`expired`** — za isti signal `ACCOUNT_DEACTIVATED` (prek `resolveTerminalConnectionStatus`), tako da se lahko ista prepoved pojavi kot `deactivated` ali `expired` odvisno od tega, katera pot je obravnavala odgovor. (Starejši komentar kode pravi "ko telo 401 vsebuje te nize" —, kar podcenjuje trenutno vedenje.)
+- Povezava `banned` je izključena iz izbire povsod, kjer so statusi terminalov filtrirani (`isTerminalConnectionStatus`, kombinirani `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Obseg — kateri ponudniki se pregledujejo
+## Obseg — kateri ponudniki so pregledani
 
-**Vsi ponudniki.** Preverjanje se izvaja v splošnem cevovodu za obravnavo napak,
-skozi katerega gredo vse neuspešne zahteve do ponudnikov v zaledju — **ni** omejeno
-na zbiralnike OAuth/naročnin. Končno stanje velja za posamezno **povezavo**,
-ne za posameznega ponudnika.
+**Vsi ponudniki.** Preverjanje poteka v splošnem cevovodu za obravnavo napak, tako da vsaka neuspela zahteva navzgor teče skozi —.** ne** pritrjen na OAuth/subscription strgala. Nastalo končno stanje je per** povezava** , ne na ponudnika.
 
-Kljub temu so vgrajeni _nizi_ usmerjeni v ponudnike naročnin/OAuth z dejanskim
-tveganjem blokade (ChatGPT Web Codex, Claude Web, Codex, Muse Spark,
-Antigravity). Ponudnik s ključem API bo sprožil zaznavanje samo, če telo njegove
-napake dobesedno vsebuje enega od podnizov.
+Kljub temu so vgrajeni _nizi_ usmerjeni k ponudnikom subscription/OAuth z dejanskim tveganjem prepovedi (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). Ponudnik ključa API bo sprožil detektor le, če njegovo telo napake dobesedno vsebuje enega od podnizov.
 
-`autoDisableBannedScope` (`all` | `subscription`, privzeto `all`) določa, ali
-ujemanje nastavi tudi `isActive=false`. `subscription` pomeni uporabniška mesta
-s prijavo (plačljive naročnine in brezplačni računi, vključno s sejami prek
-spletnih piškotkov). Za predplačniške ključe API še vedno zabeleži
-`testStatus=banned`, vendar jih pusti v usmerjevalnem naboru. Trajna zasnova
-predvideva preglasitev za posameznega ponudnika in posamezen račun; globalna
-naštevna vrednost je prva izvedba.
+`autoDisableBannedScope` (`all` | `subscription`, privzeto `all`) nadzoruje, ali ujemanje obrne tudi `isActive=false`. `subscription` pomeni sedeže v slogu prijave (plačljive naročnine in brezplačni računi, vključno s sejami spletnih piškotkov). Še vedno beleži `testStatus=banned` za predplačniške ključe API, vendar jih pusti v usmerjevalni skupini. Vzdržljiva zasnova je preglasitev za vsakega ponudnika in račun; globalni enum je prvi rez.
+
+Če je `autoDisableBannedAccounts` izklopljen (privzeto) ali zunaj obsega, zavrnjeni račun ohrani `isActive=true`. Še vedno ne prejema prometa, ker ga sam status `banned` izključuje iz izbire, občasni test zdravja poverilnic pa ga preskoči: uspešen preizkus poverilnic ne dokazuje, da je navzgor umaknil zavrnitev. Opravila v ozadju, ki sama pokličejo navzgor (sinhronizacija modela, preverjanje stanja modela, pingi kvote in prebujanja, ponastavitev kreditov, dnevna prijava), prav tako preskočijo račun `banned`. Osvežitev žetona, neuspešen preizkus povezave ali novo ohlajanje ne nadomestijo stanja `banned` računa, ki je ostal vključen.
 
 ## Ključne besede za blokade po meri
 
@@ -118,24 +111,13 @@ točno uporabljeno besedilo.
 
 ## Obnovitev označene povezave
 
-Končni stanji `banned` / `deactivated` se **nikoli ne obnovita samodejno**
-(izključeni sta iz proaktivnega cikla obnovitve — samodejno se obnovijo samo
-obdobja mirovanja `unavailable`). Upravljavec ju mora izrecno ponastaviti:
+Stanja terminala `banned` / `deactivated`** nikoli samodejno obnovi** (izključeni so iz kljukice za proaktivno obnovitev — samo ohlajanja `unavailable` se obnovijo sami). Operater jih mora izrecno počistiti:
 
-1. **Ponovno preizkusite povezavo** — dejanje **Test** na nadzorni plošči
-   (`POST /api/providers/{id}/test`); uspešno preverjanje ponastavi `testStatus`
-   na `active` in počisti polja z napakami.
-2. **Ponovno opravite preverjanje pristnosti / uredite poverilnice** — pri
-   ponudnikih OAuth znova izvedite prijavo oziroma postopek osvežitve; poti za
-   ustvarjanje/uvoz ponudnika nastavijo `isActive = true`.
-3. **Znova omogočite povezavo** — če je samodejno onemogočanje nastavilo
-   `isActive = false` (obseg `all` oziroma `subscription` za povezavo
-   OAuth/piškotek/seja), jo po odpravi težave z računom znova vklopite.
+1. **Ponovno preizkusite povezavo** — armaturno ploščo** Test** dejanje (`POST /api/providers/{id}/test`); uspešna sonda ponastavi `testStatus` na `active` in počisti polja z napakami.
+2. **Ponovno overite/uredite poverilnice** — za ponudnike OAuth, znova se prijavite; za ponudnike ključev API shranite nov ključ. Ponudnik poti create/import nastavi `isActive = true`. Sama osvežitev žetona ne počisti računa, ki je ostal vključen.
+3. **Ponovno omogočite povezavo** — če je samodejno onemogočanje nastavljeno `isActive = false` (obseg `all` ali `subscription` za povezavo OAuth/cookie/session ), ga znova vklopite, ko popravite račun. Če je račun ostal vključen, ga izklopite in znova vklopite. Kakor koli že, lahko naslednji občasni preizkus poverilnic počisti stanje, razen pri računih Kimi Coding, katerih zavrnitev ne počisti noben preskus povezave.
 
-Ločenega gumba »počisti oznako blokade« ni — obnovitev se izvede s ponovnim
-preizkusom, ponovnim preverjanjem pristnosti ali ponovnim omogočanjem, skladno
-s splošnim pravilom za končna stanja v dokumentu
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Ni ločenega gumba »počisti zastavico prepovedi«, obnovitev — je ponovno testirana, ponovno avtorizirana ali ponovno omogočena, kar ustreza splošnemu pravilu o stanju terminala v [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
 
 ## Izolacija preizkusov (preizkus vseh modelov)
 

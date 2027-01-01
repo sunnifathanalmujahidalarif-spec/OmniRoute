@@ -59,7 +59,9 @@ Pastaba: įprastos trumpalaikės frazės, pvz**`rate limit`** / `429` yra tvarko
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,27 +72,19 @@ upstream error response
 ```
 
 - Rungtynės yra a** didžiųjų ir mažųjų raidžių poeilutė** ieškokite atsakymo** kūno** (`isAccountDeactivated`, `accountFallback.ts`).
-- Nuolatinis `banned` terminalas paleidžia uždraustą signalą esant bet kokiai HTTP būsenai** išskyrus 408, 429 ir 5xx** (trumpalaikė būsena, kurioje cituojama tik uždraudimo frazė, nėra draudimas), per `markAccountUnavailable` → `checkFallbackError`. Kuo siauresnis**`deactivated`** etiketė (`isActive=false` kai ryšys neturi atsarginių API klavišų) parašyta eilutiniu `chatCore.ts` keliu**HTTP 401/403** (klasifikuota per `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Atkreipkite dėmesį, kad `markAccountUnavailable()` kelias įrašo _skirtingą_ terminalo būseną —**`expired`** — tam pačiam `ACCOUNT_DEACTIVATED` signalui (per `resolveTerminalConnectionStatus`), todėl tas pats draudimas gali būti rodomas kaip `deactivated` arba `expired` priklausomai nuo to, kuris kelias apdorojo atsakymą. (Senesnio kodo komentare sakoma, kad „kai 401 korpuse yra šios eilutės“ — kuris nepakankamai įvertina dabartinį elgesį.)
+- A** įmontuotas** raktinis žodis skaičiuojamas tik paties teikėjo žodžiais. HTML puslapis gaunamas iš įgaliotojo serverio arba CDN tiekėjo akivaizdoje, todėl tai nėra nuosprendis. Raktinis žodis, kurio klaida kartojasi tik tarp kabučių (`Unknown value: '...'`), taip pat nėra vienas.** Pasirinktinis** raktiniai žodžiai neturi nei vienos išimčių.
+- Nuolatinis `banned` terminalas paleidžia uždrausto signalo kūną esant bet kokiai HTTP būsenai** išskyrus 408, 429 ir 5xx** (trumpalaikė būsena, kurioje cituojama tik uždraudimo frazė, nėra draudimas), per `markAccountUnavailable` → `checkFallbackError`. Kuo siauresnis**`deactivated`** etiketė parašyta eilutiniu `chatCore.ts` keliu**HTTP 401/403** (klasifikuojama per `classifyProviderError` → `ACCOUNT_DEACTIVATED`), kai ryšys neturi atsarginių API klavišų ir aukščiau esantis nustatymas jį išjungia. Kai nustatymas yra išjungtas arba už jo ribų, tas kelias įrašo `banned` ir palieka `isActive` tokį, koks jis yra. Atkreipkite dėmesį, kad `markAccountUnavailable()` kelias įrašo _skirtingą_ terminalo būseną —**`expired`** — tam pačiam `ACCOUNT_DEACTIVATED` signalui (per `resolveTerminalConnectionStatus`), todėl tas pats draudimas gali būti rodomas kaip `deactivated` arba `expired` priklausomai nuo to, kuris kelias apdorojo atsakymą. (Senesnio kodo komentare sakoma: „kai 401 turinyje yra šios eilutės“ —, kuris nepakankamai įvertina dabartinį elgesį.)
 - `banned` ryšys neįtraukiamas į pasirinkimą visur, kur filtruojamos terminalų būsenos (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Taikymo sritis — kurie teikėjai tikrinami
+## Apimtis — kurie tiekėjai yra nuskaitomi
 
-**Visi teikėjai.** Patikra vykdoma bendrame klaidų apdorojimo procese, per kurį
-pereina kiekviena nepavykusi išorinė užklausa — ji **neapsiriboja**
-OAuth / prenumeratų duomenų rinktuvais. Gauta galutinė būsena taikoma kiekvienam
-**ryšiui**, o ne kiekvienam teikėjui.
+**Visi tiekėjai.** Patikra vykdoma bendrajame klaidų apdorojimo vamzdyne, kad kiekviena nesėkminga prieš srovę užklausa tekėtų per —.** ne** vartais į OAuth/subscription grandiklius. Gauta galinė būsena yra per** ryšį** , ne vienam teikėjui.
 
-Vis dėlto integruotosios _eilutės_ yra orientuotos į prenumeratos / OAuth
-teikėjus, kuriems iš tikrųjų kyla užblokavimo rizika (ChatGPT Web Codex, Claude Web, Codex, Muse Spark,
-Antigravity). API rakto teikėjo detektorius suveiks tik tada, jei jo klaidos tekste
-pažodžiui bus viena iš nurodytų poilučių.
+Tačiau įtaisytosios _stygos_ yra orientuotos į subscription/OAuth teikėjus, turinčius realią draudimo riziką (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). API rakto teikėjas suaktyvins detektorių tik tuo atveju, jei jo klaidos korpuse tiesiogine prasme yra viena iš eilučių.
 
-`autoDisableBannedScope` (`all` | `subscription`, numatytoji reikšmė `all`) valdo, ar
-aptikus atitiktį taip pat nustatoma `isActive=false`. `subscription` reiškia prisijungimu pagrįstas vietas
-(mokamas prenumeratas ir nemokamas paskyras, įskaitant žiniatinklio slapukų seansus). Išankstinio
-mokėjimo API raktams vis tiek įrašoma `testStatus=banned`, tačiau jie paliekami užklausų nukreipimo
-telkinyje. Ilgalaikis sprendimas yra kiekvieno teikėjo ir kiekvienos paskyros atskiras perrašymas; visuotinis
-enum yra pirmasis sprendimo variantas.
+`autoDisableBannedScope` (`all` | `subscription`, numatytasis `all`) valdo, ar atitikmuo taip pat apverčia `isActive=false`. `subscription` reiškia prisijungimo stiliaus vietas (mokamas abonementas ir nemokamas paskyras, įskaitant žiniatinklio slapukų seansus). Ji vis tiek įrašo `testStatus=banned` už išankstinio apmokėjimo API raktus, bet palieka juos nukreipimo telkinyje. Patvarus dizainas yra vieno teikėjo ir paskyros nepaisymas; pasaulinis enum yra pirmasis sumažinimas.
+
+Kai `autoDisableBannedAccounts` išjungtas (numatytasis) arba nepatenka į taikymo sritį, atmesta paskyra išlaiko `isActive=true`. Jis vis tiek negauna srauto, nes vien dėl `banned` būsenos jis neįtraukiamas į atranką, o atliekant periodinį kredencialų sveikatos patikrinimą jis praleidžiamas: sėkmingas kredencialų patikrinimas neįrodo, kad prieš srovę buvo panaikintas atsisakymas. Foninės užduotys, kurios pačios iškviečia ankstesnįjį srautą (modelio sinchronizavimas, modelio būklės patikrinimas, kvotos ping ir pažadinimai, kreditų nustatymas iš naujo, kasdienė registracija), taip pat praleidžia `banned` paskyrą. Ženklo atnaujinimas, nepavykęs ryšio testas arba naujas atvėsimas nepakeičia paskyros, kuri buvo palikta įjungta `banned` būsenos.
 
 ## Pasirinktiniai blokavimo raktažodžiai
 
@@ -111,24 +105,15 @@ atkūrimas rankiniu būdu). Dėl pernelyg bendro raktažodžio gali būti užblo
 Pirmenybę teikite ilgiausiai nedviprasmiškai frazei, kurią teikėjas grąžina tikro blokavimo atveju. Jei
 abejojate, pirmiausia stebėkite ryšio `lastError`, tada pridėkite tikslią formuluotę.
 
-## Pažymėto ryšio atkūrimas
+## Atkuriamas pažymėtas ryšys
 
-Galutinės `banned` / `deactivated` būsenos **niekada automatiškai neatkuriamos** (jos neįtraukiamos
-į aktyviojo atkūrimo ciklą — savaime atkuriami tik `unavailable` atvėsimo laikotarpiai).
-Operatorius turi jas pašalinti aiškiai nurodydamas:
+Terminalo `banned` / `deactivated` būsenos** niekada neatkurti automatiškai** (jie neįtraukiami į aktyvaus atkūrimo varnelę — tik `unavailable` cooldowns atsigauna savaime). Operatorius turi juos aiškiai pašalinti:
 
-1. **Pakartotinai išbandyti ryšį** — valdymo skydelio veiksmas **Test**
-   (`POST /api/providers/{id}/test`); sėkminga patikros užklausa atkuria `testStatus` į
-   `active` ir išvalo klaidų laukus.
-2. **Pakartotinai autentifikuoti / redaguoti prisijungimo duomenis** — OAuth teikėjams iš naujo vykdykite prisijungimo
-   / atnaujinimo procesą; teikėjo kūrimo / importavimo maršrutai nustato `isActive = true`.
-3. **Iš naujo įjungti ryšį** — jei automatinis išjungimas nustatė `isActive = false`
-   (taikymo sritis `all` arba `subscription`, skirta OAuth / slapuko / seanso ryšiui),
-   sutvarkę paskyrą vėl jį įjunkite.
+1. **Iš naujo patikrinkite ryšį** — prietaisų skydelyje** Testas** veiksmas (`POST /api/providers/{id}/test`); sėkmingas zondas iš naujo nustato `testStatus` į `active` ir išvalo klaidų laukus.
+2. **Iš naujo autentifikuokite / redaguokite kredencialus** — OAuth teikėjams, prisijunkite dar kartą; API rakto teikėjams išsaugokite naują raktą. Teikėjas create/import maršrutai nustatyti `isActive = true`. Vien tik prieigos rakto atnaujinimas neišvalo įjungtos paskyros.
+3. **Iš naujo įjunkite ryšį** — jei automatinis išjungimas nustatė `isActive = false` (apimtis `all` arba `subscription` OAuth/cookie/session ryšiui), vėl įjunkite jį sutvarkę paskyrą. Jei paskyra liko įjungta, išjunkite ir vėl įjunkite. Bet kuriuo atveju kitas periodinis kredencialų patikrinimas gali išvalyti būseną, išskyrus Kimi Coding“ paskyras, kurių atsisakymo nepašalina joks ryšio testas.
 
-Atskiro mygtuko „išvalyti blokavimo žymę“ nėra — atkūrimas atliekamas pakartotiniu bandymu, pakartotine autentifikacija arba
-pakartotiniu įjungimu, laikantis bendrosios galutinės būsenos taisyklės, aprašytos
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Nėra atskiro mygtuko „išvalyti draudimo vėliavėlę“. — atkūrimas iš naujo išbandomas, iš naujo patvirtinamas arba iš naujo įgalinamas, atitinkantis bendrąją [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md) terminalo būsenos taisyklę.
 
 ## Patikros užklausų izoliavimas (visų modelių testavimas)
 

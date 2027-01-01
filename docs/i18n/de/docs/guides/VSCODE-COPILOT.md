@@ -12,7 +12,7 @@
 | **Installieren ( VSX öffnen)** | [Open VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — erfordert einen kompatiblen Sprachmodellanbieter und Chat APIs |
 | **Quelle/Probleme**            | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                                   |
 | **Erfordert**                  | VS Code 1.104 + (1.122 + zur Verwendung ohne GitHub -Anmeldung oder Copilot Plan)                                                    |
-| **Aktuelle Veröffentlichung**  | OmniCopilot v1.5.5 in beiden Stores (veröffentlicht am 13.12.2026)                                                                   |
+| **Aktuelle Veröffentlichung**  | OmniCopilot v1.5.6 in beiden Stores (veröffentlicht am 29.12.2026)                                                                   |
 
 Schnappschuss speichern auf** 02.12.2026 (13:25 UTC)** , aktuelle Version:** 54.469 Marketplace-Installationen** Und** 23.856 offene VSX -Downloads** . Hierbei handelt es sich um unterschiedliche Store-Metriken, nicht um eine kombinierte Benutzerzahl. Quellen: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) und [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
@@ -24,7 +24,7 @@ Die Verfügbarkeit von Open VSX allein stellt nicht die Kompatibilität mit jede
 
 ## Aufstellen
 
-1. **Führen Sie OmniRoute aus** — `npm install -g omniroute && omniroute` (Dashboard auf `http://localhost:20128`).
+1. **Führen Sie OmniRoute aus** : Installieren Sie es mit `npm install -g --ignore-scripts --include=optional omniroute` und führen Sie dann `omniroute` aus (Dashboard auf `http://localhost:20128`).
 2. **Installieren Sie die Erweiterung** — -Suche „OmniRoute“ in der Erweiterungsansicht.
 3. **Verbinden** — behält den Standard- `http://localhost:20128` bei oder stellt den URL und API -Schlüssel Ihres Servers ein**OmniRoute: Verbindung verwalten** .
 4. **Wählen Sie ein Modell** — Copilot Chat → Modellauswahl →** Modelle verwalten…** →**OmniRoute** , und kreuzen Sie dann an, was Sie möchten.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Wie Sie installiert haben  | Können Sie die Einbettung aktivieren?                                                                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Aus der Quelle             | Legen Sie die Variable wie oben im Build-Befehl fest                                                                                                         |
-| `npm install -g omniroute` | Das veröffentlichte Paket enthält stattdessen ein vorgefertigtes Bundle- — -Build aus dem Quellcode                                                          |
-| Docker Bild                | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Das vorgefertigte Image auf Docker Hub ist nicht für die Einbettung aktiviert |
+| Wie Sie installiert haben | Können Sie die Einbettung aktivieren?                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Aus der Quelle            | Legen Sie die Variable wie oben im Build-Befehl fest                                                                                                         |
+| npm globale Installation  | Das veröffentlichte Paket enthält stattdessen ein vorgefertigtes Bundle- — -Build aus dem Quellcode                                                          |
+| Docker Bild               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Das vorgefertigte Image auf Docker Hub ist nicht für die Einbettung aktiviert |
 
 Ohne einen für die Einbettung aktivierten Build verweigert die Seite das Framen, die Erweiterung erkennt dies anhand der Antwortheader und greift auf den externen Browser zurück — bei dem nichts kaputt geht, und dies wird einmal angezeigt. Siehe [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) und Ausgabe [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

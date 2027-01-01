@@ -131,6 +131,7 @@ Need teed on hävitavad või pöördumatud. Kui lubate neil installida ilma paro
 | `/api/providers/health-autopilot/actions` | Täidab autopiloodi parandustoiminguid                                  |
 | `/api/settings/obsidian`                  | Rahapajab korduvkasutatavaid WebDAV krediite mis tahes võlvjuure jaoks |
 | `/api/relay/tokens`                       | Rahastab, loetleb, muudab ja tühistab edastusmärke                     |
+| `/api/cli/tokens`                         | Loob, loetleb ja tühistab CLI juurdepääsulubasid                       |
 | `/api/agent-skills/generate`              | Kirjutab ja kärbib hostis oskuste kaustu                               |
 | `/api/skills/marketplace/install`         | Installib iga võtme jaoks globaalse oskuse                             |
 | `/api/skills/skillssh/install`            | Installib iga võtme jaoks globaalse oskuse                             |
@@ -139,7 +140,7 @@ Need teed on hävitavad või pöördumatud. Kui lubate neil installida ilma paro
 | `/api/cli-tools/hermes-agent-settings`    | Kirjutab Hermese agendi konfiguratsiooni                               |
 | `/api/cli-tools/backups`                  | Taastab ja kustutab CLI konfiguratsiooni varukoopiad                   |
 | `/api/log-export`                         | Saadab kõnelogid konfigureeritud sihtkohta                             |
-| `/api/restart`                            | Taaskäivitab serveriprotsessi                                          |
+| `/api/restart`                            | Taaskäivitab serveri protsessi                                         |
 
 **Vastus rikkumisele:** `401 Authentication required`
 

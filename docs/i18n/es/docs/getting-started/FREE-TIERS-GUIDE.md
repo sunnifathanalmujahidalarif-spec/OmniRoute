@@ -45,8 +45,8 @@ Estos proveedores ofrecen subvenciones de registro o créditos promocionales, su
 
 Estos proveedores tienen** niveles gratuitos** con límites específicos:
 
-| Proveedor                     | Límite gratuito                                                                                       | Modelos                             | Mejor para |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------- |
+| Proveedor                     | Límite gratuito                                                                                       | Mejor para                          |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | **Modelos GitHub**            | Estimaciones auditadas del fondo compartido ~ 18M tokens/month                                        | Evaluación amplia del modelo        |
 | **abrazando la cara**         | Pequeño fondo mensual recurrente                                                                      | Experimentos y variedad de modelos. |
 | **modelos libres OpenRouter** | Grupo compartido de solicitudes limitadas; la recarga única opcional aumenta la asignación recurrente | Amplio catálogo alternativo         |

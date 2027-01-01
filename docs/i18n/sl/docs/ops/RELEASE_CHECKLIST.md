@@ -132,8 +132,8 @@ preskočijo matriko E2E brez kakršne koli oznake.
 - [ ] `npm run test:vitest` — pass (strežnik MCP, autoCombo, predpomnilnik)
 - [ ] `npm run test:coverage` — vrata 60/60/60/60 zadovoljen (statements/lines/functions/branches)
 - [ ] `npm run test:integration` — pass (če se spremembe dotaknejo DB / handlers)
-- [ ] `npm run test:combo:matrix` — prehod (matrika kombinirane strategije: deterministično dokaže odločitve o izbiri vseh 22 strategij javnega usmerjanja; zažene se ob dotiku kombiniranega usmerjanja, resolucije strategije ali nadomestne logike)
-- [ ] `RUN_COMBO_LIVE=1 npm run test:combo:live` —**optional/manual** (zaprt realni navzgor dim; izvira posnetek DB samo za branje iz VPS `root@192.168.0.15`; zadene prave ponudnike, stane kredite; nikoli ne teče v CI; čisto preskoči brez vrat)
+- [ ] `npm run test:combo:matrix` — prehod (matrika kombinirane strategije: deterministično dokaže odločitve o izbiri vseh 22 javnih strategij usmerjanja; zažene se ob dotiku kombiniranega usmerjanja, resolucije strategije ali nadomestne logike)
+- [ ] `RUN_COMBO_LIVE=1 npm run test:combo:live` —**optional/manual** (zaprt realni navzgor dim; izvira posnetek DB samo za branje iz VPS `root@192.168.0.15`; zadene prave ponudnike, stane kredite; nikoli ne deluje v CI; čisto preskoči brez vrat)
 - [ ] `npm run test:combo:live:vps` —**optional/manual** (Phase-3 VPS live smoke: 7 scenarijev HTTP proti strežniku `.15` v živo prek navadnega vozlišča ESM; zahteva `ssh root@192.168.0.15`; creates/deletes samo kombinacije `__live_test__*` ; zadene prave ponudnike; nikoli ne deluje v CI)
 - [ ] `npm run test:e2e` — pass (UI spremembe)
 - [ ] `npm run test:protocols:e2e` — pass (MCP/A2A spremembe)
@@ -251,6 +251,7 @@ Ali NOT zažene `npm run build` ki mu sledi ločen `npm run build:cli` za razmes
   - Odpre izdajo GitHub s telesom dnevnika sprememb
   - Priloži namestitvene programe Electron (če so vgrajeni)
 - [ ] Ali ročno:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ Pred izdajo katere koli različice, ki vključuje spremembe vgrajenih storitev, 
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` vrne `403 LOCAL_ONLY`
 - [ ] Odzivi z napakami iz `/api/services/*` ne vsebujejo `err.stack` ali absolutnih poti datotek
 
-## Preverjanja za v3.8.0+
+## v3.8.0 preverjanja +
 
-Pred izdajo katere koli različice v3.8.x preverite še naslednje:
+Preden pošljete katero koli izdajo v3.8.x, preverite te dodatne elemente:
 
-- [ ] `omniroute --tray` se zažene v sistemu macOS (systray2 je nameščen v `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` se zažene v sistemu Linux (zahteva DISPLAY; prijazna napaka, če ni nastavljen)
-- [ ] `omniroute --tray` se zažene v sistemu Windows (PowerShell NotifyIcon, brez dodatnih binarnih datotek)
-- [ ] `omniroute config tray enable` ustvari vnos za samodejni zagon; onemogočanje ga odstrani
-- [ ] `npm install -g omniroute@<this-version>` izvede postinstall brez usodnega izhoda
-- [ ] Pot posodobitve ohrani izbirne odvisnosti: `omniroute update --apply` in samodejni posodabljalnik
-      izvajata `npm install -g … --include=optional`, tako da `optionalDependencies` (better-sqlite3,
-      keytar, tls-client in sklad SLM llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) preživijo posodobitev. Raven SLM ultra `modelPath` potrebuje tudi model
-      tinybert, ki se ob prvi uporabi samodejno prenese v `${DATA_DIR}/models/llmlingua`. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) nato izbirno zaprtje SLM namesti skupaj v
-      `dist/node_modules`, tako da izvajalec razreši EN SAM primerek `@huggingface/transformers` ^4.2.0
-      — samostojna sled vsebuje samo transformers, ne pa tudi dinamično uvoženih
-      izbirnih odvisnosti, zato bi izvajalec brez tega naložil llmlingua-2 s korenskim transformers,
-      raven SLM pa bi ob napaki neopazno nadaljevala brez stiskanja.
+- [ ] `omniroute --tray` zažene na macOS (systray2 nameščen v `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` zažene na Linux (zahteva DISPLAY; elegantna napaka, če ni nastavljena)
+- [ ] `omniroute --tray` zažene na Windows (PowerShell NotifyIcon, brez dodatnih binarnih datotek)
+- [ ] `omniroute config tray enable` ustvari vnos samodejnega zagona; onemogoči ga odstrani
+- [ ] `npm install -g omniroute@<this-version>` teče po namestitvi brez usodnega izhoda
+- [ ] Pot posodobitve ohranja izbirne deps: `omniroute update --apply` in program za samodejno posodabljanje zaženeta `npm install -g … --include=optional` tako da `optionalDependencies` (better-sqlite3, keytar in sklad SLM llmlingua: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) preživi posodobitev. Raven ultra `modelPath` SLM potrebuje tudi model tinybert, ki se ob prvi uporabi samodejno prenese v `${DATA_DIR}/models/llmlingua`. Postinstall (`scripts/build/colocateOptionals.mjs`) nato solocira izbirno zaprtje SLM v `dist/node_modules`, tako da delavec razreši primerek SINGLE `@huggingface/transformers` ^4.3.2 — samostojno sledenje združuje samo transformatorje, ne dinamično uvoženih izbir, tako da bi brez tega delavec naložil llmlingua-2 proti korenskim transformatorjem in raven SLM bi se tiho odpovedala.
 - [ ] `omniroute status` deluje brez `.env` (pot žetona CLI, samo povratna zanka)
 - [ ] `curl http://localhost:20128/api/shutdown` vrne 401 (vedno zaščitena pot)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` vrne 401 (zaščita povratne zanke)
-- [ ] Izvajalno okolje SQLite se ob prvem zagonu razreši v `bundled` (priložena binarna datoteka je veljavna za platformo)
-- [ ] Izvajalno okolje SQLite preklopi na `runtime`, ko je `node_modules/better-sqlite3` izbrisan
-- [ ] Pametni filter MCP stisne dejanski izhod `playwright-mcp browser_snapshot` (≥50-% zmanjšanje)
-- [ ] Vseh 10 datotek `skills/omniroute*/SKILL.md` je javno dostopnih prek neobdelanega URL-ja GitHub
-- [ ] Čarovnik za uvajanje pri sveži namestitvi prikaže korak predstavitve ravni »Kako deluje«
-- [ ] Gradnik pokritosti ravni na domači nadzorni plošči prikaže število konfiguriranih/aktivnih ravni
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` vrne 401 (zaščita proti povratni zanki)
+- [ ] Izvajalno okolje SQLite se ob prvem zagonu razreši v `bundled` (binarni paket velja za platformo)
+- [ ] Ko je `node_modules/better-sqlite3` izbrisan, se izvajalno okolje SQLite vrne na `runtime`
+- [ ] Pametni filter MCP stisne dejanski izhod `playwright-mcp browser_snapshot` (zmanjšanje ≥ 50 %)
+- [ ] Vseh 10 datotek `skills/omniroute*/SKILL.md` je javno dostopnih prek raw GitHub URL
+- [ ] Čarovnik za vkrcanje prikaže korak predstavitve ravni »Kako deluje« pri novi nastavitvi
+- [ ] Pripomoček za pokritost stopnje domače nadzorne plošče prikazuje število configured/active
 
 ---
 

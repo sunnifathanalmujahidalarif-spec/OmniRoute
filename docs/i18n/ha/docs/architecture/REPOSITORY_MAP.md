@@ -66,7 +66,7 @@ Duk fayilolin da aka bibiya a tushen ma'ajiya (`git ls-files | grep -v /`), an h
 | `LICENSE`                | lasisin MIT                                                                       |
 | `THIRD_PARTY_NOTICES.md` | Sanarwa don haɗa lambar ɓangare na uku (misali wreq-js ɗaurin)                    |
 | `CONTRIBUTING.md`        | Jagorar mai ba da gudummawa: saitin, ayyuka na al'ada, matrix gwajin, kwararar PR |
-| `SECURITY.md`            | Manufar rahoton rashin lahani                                                     |
+| `SECURITY.md`            | Manufar ba da rahoton rauni                                                       |
 | `CODE_OF_CONDUCT.md`     | Halayen halayen al'umma                                                           |
 | `llm.txt`                | Takaitacciyar aikin rubutu-tallafi don masu rarrafe LLM da mataimaka              |
 
@@ -75,7 +75,7 @@ Duk fayilolin da aka bibiya a tushen ma'ajiya (`git ls-files | grep -v /`), an h
 | Fayil       | Manufar                                                                                            |
 | ----------- | -------------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Tushen gaskiya guda ɗaya ga kowane mataimaki AI : tarurruka, ƙofofi masu inganci, Dokoki masu wuya |
-| `CLAUDE.md` | Claude Code – takamaiman deltas; shigo da `AGENTS.md`                                              |
+| `CLAUDE.md` | Claude Code– takamaiman deltas; shigo da `AGENTS.md`                                               |
 | `GEMINI.md` | Gemini-takamaiman deltas; ya koma `AGENTS.md`                                                      |
 
 Jagororin jagororin kuma suna nan kusa da lambar da suka bayyana: `open-sse/services/AGENTS.md` da `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Jagororin jagororin kuma suna nan kusa da lambar da suka bayyana: `open-sse/serv
 | `eslint.complexity.config.mjs`            | Saitin tsaye tare da ainihin `complexity` + `max-lines-per-function` kawai (an yi amfani da gwaje-gwaje)  |
 | `prettier.config.mjs` / `.prettierignore` | dokokin Prettier da keɓewa                                                                                |
 | `.editorconfig`                           | Matsalolin edita (shiga cikin sarari 2)                                                                   |
-| `.markdownlint.json`                      | Shawarwari markdown lint (`npm run lint:md`)                                                              |
+| `.markdownlint.json`                      | Shawarwari markdown lint (`npm run lint:md`), fayilolin da ya tsallake cikin `.markdownlint-cli2.jsonc`   |
 | `.vale.ini`                               | Nasiha prose lint (`npm run lint:prose`), ƙamus a cikin `.vale/`                                          |
 
 ### Gwaje-gwaje, kimantawa da ɗaukar hoto
@@ -262,14 +262,14 @@ Manyan kayayyaki masu daraja da ya kamata a sani:
 
 ### `src/lib/db/` — database
 
-| Hanya                 | Manufar                                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                   |
-| `db/migrations/`      | An ƙidaya, ƙauran `.sql` masu ƙarfi (fayilolin 281 a lokacin rubutawa; lambar masu gadin `check-migration-numbering.mjs` )     |
-| `db/migrationRunner/` | Mai gudun hijira                                                                                                               |
-| `db/adapters/`        | adaftar direban SQLite (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                       |
-| `db/repositories/`    | aiwatar da ma'ajiyar SQLite (combos, saitattun filin wasa, saiti na hanya)                                                     |
-| `db/<domain>.ts`      | Kimanin nau'ikan yanki guda 213 (masu samarwa, combos, apiKeys, saituna, amfani,…) — koyaushe suna shigo da waɗannan kai tsaye |
+| Hanya                 | Manufar                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                    |
+| `db/migrations/`      | An ƙidaya, ƙauran `.sql` masu ƙarfi (fayiloli 281 a lokacin rubutawa; lambar masu gadin `check-migration-numbering.mjs` )       |
+| `db/migrationRunner/` | Mai gudun hijira                                                                                                                |
+| `db/adapters/`        | adaftar direban SQLite (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                        |
+| `db/repositories/`    | aiwatar da ma'ajiyar SQLite (combos, saitattun filin wasa, saiti na hanya)                                                      |
+| `db/<domain>.ts`      | Kimanin nau'ikan yanki guda 213 (masu samarwa, combos, apiKeys, saituna, amfani,…) — koyaushe suna shigo da waɗannan kai tsaye. |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -557,11 +557,12 @@ Cikakken matrix: `CONTRIBUTING.md` → "Gwajin Gudu" da [COVERAGE_PLAN.md](../op
 
 ## `deploy/` — Kubernetes
 
-| Hanya                                              | Manufar                                                                                                   |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Taswirar Helm (`Chart.yaml`, `values.yaml`, samfura don turawa, sabis, shiga, PVC, sirri, taswirar saiti) |
-| `deploy/kubernetes/base/`                          | Kustomize tushe (spacespace, turawa, sabis, PVC, configmap, `secret.example.yaml`)                        |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Takamaiman mai rufi (shigarwa, ajin ajiya, albarkatu, bincike)                                            |
+| Hanya                                              | Manufar                                                                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `deploy/helm/omniroute/`                           | Taswirar Helm (`Chart.yaml`, `values.yaml`, samfura don turawa, sabis, shiga, PVC, sirri, taswirar saiti)          |
+| `deploy/kubernetes/base/`                          | Kustomize tushe (Sayrin suna, turawa, sabis, PVC, tsara taswira, manufofin cibiyar sadarwa, `secret.example.yaml`) |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Takamaiman mai rufi (ajiyar ajiya, albarkatun, bincike)                                                            |
+| `deploy/kubernetes/components/`                    | Ficewa shiga Ingress don ingress-nginx ko Traefik, kowanne tare da NetworkPolicy yana ba da izinin doka            |
 
 Duba [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

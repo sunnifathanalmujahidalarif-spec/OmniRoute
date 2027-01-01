@@ -25,13 +25,13 @@
 ### npm (rekomenduojama)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 Prietaisų skydelis atsidaro ties `http://localhost:20128`, o API bazė URL yra `http://localhost:20128/v1`.
 
-> **npm vartotojai:** Jei npm įspėja, kad diegimo scenarijai buvo užblokuoti (pvz., `omniroute`, `better-sqlite3`), žr. [Trikčių šalinimas — npm install-scripts blocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
+> **npm vartotojai:** Komanda tyčia praleidžia paketo diegimo scenarijus. Paketuose jau yra iš anksto sukurti vietiniai failai. Norėdami sužinoti, kaip juos patikrinti, žr. [npm diegimo scenarijai užblokuoti](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### pnpm
 
@@ -40,7 +40,7 @@ pnpm add -g omniroute@latest --allow-build=better-sqlite3 --allow-build=@swc/cor
 omniroute
 ```
 
-> **pnpm vartotojai:** `--allow-build` vėliavėlė reikalinga norint įgalinti vietinius `better-sqlite3` ir `@swc/core` kūrimo scenarijus. Komanda `pnpm approve-builds -g` nepalaikoma visuotiniam diegimui pnpm v11.
+> **pnpm vartotojai:** `--allow-build` vėliava reikalinga norint įgalinti vietinius `better-sqlite3` ir `@swc/core` kūrimo scenarijus. Komanda `pnpm approve-builds -g` nepalaikoma visuotiniam diegimui pnpm v11.
 
 ### Arch Linux (AUR)
 
@@ -59,6 +59,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 ```
 
 > **Windows pastaba:** Pagal numatytuosius nustatymus OmniRoute naudoja `%APPDATA%\omniroute`, kai nėra senojo `%USERPROFILE%\.omniroute` katalogo. Nustatykite `DATA_DIR`, kad pasirinktumėte kitą duomenų katalogo vietą.
+
+<!-- -->
 
 > **Pastaba:** `npm install` automatiškai generuoja `.env` iš `.env.example` pirmą kartą paleidus. Vėlesni diegimai neperrašys esamo `.env`, todėl tinkinimai išsaugomi. Norėdami iš naujo sėti, prieš paleisdami iš naujo ištrinkite `.env`.
 
@@ -144,54 +146,56 @@ omniroute providers validate
 
 ### 1) Prijunkite teikėjus ir sukurkite API raktą
 
-1. Atidarykite Dashboard → `Providers` ir prijunkite bent vieną teikėją („OAuth“ arba API raktu).
-2. Atidarykite Dashboard → `Endpoints` ir sukurkite API raktą.
-3. (Pasirinktinai) atidarykite Dashboard → `Combos` ir nustatykite atsarginę seką.
+1. Atidarykite prietaisų skydelį → `Providers` ir prijunkite bent vieną teikėją (OAuth arba API klavišą).
+2. Atidarykite prietaisų skydelį → `Endpoints` ir sukurkite API raktą.
+3. (Pasirenkama) Atidarykite prietaisų skydelį → `Combos` ir nustatykite atsarginę grandinę.
 
-### 2) Sukonfigūruokite savo programavimo įrankį
-
-```txt
-Bazinis URL: http://localhost:20128/v1
-API raktas:  [nukopijuokite iš Endpoint puslapio]
-Modelis:     if/qwen3.8-max-preview (arba bet koks teikėjo/modelio priešdėlis)
-```
-
-Jei jūsų redaktorius negali siųsti `Authorization: Bearer ...`, vietoj jo naudokite bazinį suderinamumo URL su prieigos raktu:
+### 2) Nurodykite savo kodavimo įrankį
 
 ```txt
-Bazinis URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-Modelių URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-Pokalbių URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-„Ollama“ žymų URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Veikia su Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode ir su OpenAI suderinamais SDK.
+Jei redaktorius negali išsiųsti `Authorization: Bearer ...`, naudokite tokenizuotą suderinamumo bazę:
 
-#### Automatinė konfigūracija naudojant `setup-*`
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
 
-Užuot rankiniu būdu įklijavę bazinį URL ir raktą, leiskite „OmniRoute“ pagal dabartinį modelių katalogą įrašyti kiekvieno įrankio konfigūraciją. Kiekvienam įrankiui skirta viena komanda:
+Užklausų žurnale ir naudojimo istorijoje šie keliai saugomi su `[redacted]` vietoje rakto. Atvirkštinis tarpinis serveris arba prieigos žurnalas priešais OmniRoute vis tiek mato visą URL, todėl rinkitės `Authorization` antraštę, kai tik redaktorius gali ją išsiųsti.
+
+Veikia su Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode ir su OpenAI suderinamu SDKs.
+
+#### Automatinis konfigūravimas naudojant `setup-*`
+
+Užuot įklijuodami pagrindinį URL ir raktą ranka, leiskite OmniRoute parašyti kiekvieno įrankio konfigūraciją iš tiesioginio modelio katalogo. Viena komanda vienam įrankiui:
 
 ```bash
-omniroute setup-codex        # ~/.codex/<name>.config.toml profiliai
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (suderinama su „OpenAI“)
-omniroute setup-cline        # „Cline CLI“ ir „VS Code“ plėtinio nustatymai
-omniroute setup-kilo         # „Kilo Code“
-omniroute setup-continue     # ~/.continue/config.yaml („Continue“ / cn)
-omniroute setup-cursor       # parodo „Cursor“ programoje atliekamus veiksmus
-omniroute setup-roo          # „Roo Code“ importavimas ir autoImport nuoroda
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
+omniroute setup-kilo         # Kilo Code
+omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
 omniroute setup-aider        # ~/.aider.conf.yml
-omniroute setup-qwen         # ~/.qwen/settings.json ir ~/.qwen/.env
+omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Kiekviena komanda priima `--remote <url> --api-key <key>`, kad vietinis įrankis būtų sukonfigūruotas darbui su **nuotoliniu** „OmniRoute“, taip pat `--dry-run`, kad būtų galima peržiūrėti pakeitimus. Norėdami paleisti CLI su įterptais tinkamais aplinkos kintamaisiais visiškai neįrašant konfigūracijos, naudokite bendrąją paleidimo priemonę `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); senesnės konkretiems įrankiams skirtos paleidimo priemonės `omniroute launch` (Claude Code) ir `omniroute launch-codex` (Codex) tebėra prieinamos.
+Kiekvienas priima `--remote <url> --api-key <key>`, kad sukonfigūruotų vietinį įrankį prieš a** nuotolinio valdymo pultas** OmniRoute ir `--dry-run`, kad peržiūrėtumėte. Norėdami paleisti CLI su įvestu tinkamu env ir visai neparašyta konfigūracija, naudokite bendrą paleidimo priemonę `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); pasenusios kiekvienam įrankiui skirtos paleidimo priemonės `omniroute launch` (Claude Code ) ir `omniroute launch-codex` (Codex) lieka prieinamos.
 
-Visą lentelę (ką kiekviena komanda įrašo, visas žymas, vietinį ir nuotolinį režimus bei bazinio URL `/v1` susitarimus) rasite skiltyje **[CLI integracijos](./CLI-INTEGRATIONS.md)**.
+Visą lentelę (ką rašo kiekviena komanda, kiekvieną vėliavėlę, vietinį ir nuotolinį, bazinio URL `/v1` susitarimus) žr.** [CLI integracijos](./CLI-INTEGRATIONS.md)** .
 
-Išsamią kiekvieno įrankio konfigūraciją (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot ir kitų) rasite specialiame **[CLI įrankių vadove](../reference/CLI-TOOLS.md)**.
+Išsamią kiekvieno įrankio konfigūraciją (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot ir daugiau), žr.** [CLI įrankių vadovas](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -254,7 +258,7 @@ Arba, kai `mcpTransport` yra `streamable-http` (nustatykite jį `/dashboard/mcp`
 
 Raktas keliauja kaip `Authorization: Bearer <api-key>` (žr. [MCP Serveris → Nuotolinė prieiga](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) nuotoliniams pagrindiniams kompiuteriams; nuotoliniam raktui reikia `mcp:connect` ir jo read/write taikymo srities).
 
-**Visa MCP dokumentacija:** [MCP serveris README](../../open-sse/mcp-server/README.md) — 110 įrankiai, IDE konfigūracijos, Python/TS/Go klientai. Operatoriaus nuoroda į suspaudimo CCR/dedup įrankius (žymekliai, būtinos sąlygos, kiekvieno įrankio apimtys, paieškos puslapių numeravimas, diagnostika): [Suspaudimo varikliai → Būtinos sąlygos / operatoriaus vadovas](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Visa MCP dokumentacija:** [MCP serveris README](../../open-sse/mcp-server/README.md) — įrankiai, IDE konfigūracijos, Python/TS/Go klientai. Operatoriaus nuoroda į suspaudimo CCR/dedup įrankius (žymekliai, būtinos sąlygos, kiekvieno įrankio apimtys, paieškos puslapių numeravimas, diagnostika): [Suspaudimo varikliai → Būtinos sąlygos / operatoriaus vadovas](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### A2A sąranka (agento-agento protokolas)
 
@@ -359,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -409,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

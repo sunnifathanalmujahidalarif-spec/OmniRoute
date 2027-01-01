@@ -6,11 +6,13 @@
 
 > **TL;DR** — kolme komentoa, yksi paikallinen päätepiste, nolla kuukausimaksua. Ei SaaS laskutusta, ei usean vuokralaisen eristämistä, ei isännöityä kehotteen käsittelyä. Kehottesi menevät suoraan valitsemallesi palveluntarjoajalle.
 
+<!-- -->
+
 > **Versiohuomautus:** tämä virtaus koskee** v3.8.51** päällä. Sen käyttämät kaksi tiedostoa (`docker-compose.selfhost.yml` ja `.env.selfhost.example`) eivät ole versiossa 3.8.50 tai missään aikaisemmassa tunnisteessa. Käytä versiossa 3.8.50 sen sijaan yhden säilön [`docker run` -kulkua Docker oppaassa](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Ei rakennustyökaluketjua, ei solmua tai git-kloonia: lataat kaksi tiedostoa (ki
 
 ## Vaihe 1 — Määritä (1 min)
 
-Lataa kaksi itseisäntätiedostoa tyhjään hakemistoon, jotka on kiinnitetty julkaisutunnisteeseen, ja luo `.env` mallista:
+Lataa kaksi itseisäntätiedostoa tyhjään hakemistoon ja luo `.env` mallista. `main` haaralla on uusin julkaisu:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ Muilla muuttujilla (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEM
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Vetää `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB pakattu) ja `redis:8.8.5-alpine`, käynnistää molemmat ja odottaa, että Redis on kunnossa ennen kuin sovellus käynnistyy.
+Vetää `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB pakattu) ja `redis:8.8.6-alpine`, käynnistää molemmat ja odottaa, että Redis on kunnossa ennen kuin sovellus käynnistyy.
 
 ### Vaihe 3 — Vahvista (30 s)
 
@@ -151,11 +153,11 @@ Muisti on V8-kasakatto; alkuperäiset puskurit (SQLite, ONNX, better-sqlite3) si
 Pidätkö binääristä mieluummin kuin Docker? Npm-paketti on sama koodi:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
-Tämä käyttää Next.js -erillistä palvelinta suoraan isännässäsi samoissa porteissa. Se säilyttää tiedot ja sen `.env` oletusarvoisesti `~/.omniroute` :ssä (kun `~/.omniroute` ei ole olemassa: `%APPDATA%\omniroute` muuttujassa Windows tai `$XDG_CONFIG_HOME/omniroute`, kun kyseinen muuttuja on asetettu; `$DATA_DIR` ohittaa kaikki nämä), ei `./data` -hakemistoon Docker -virtaus. Käytä sitä, kun et voi suorittaa Docker (esim. lukittu VM). Yllä oleva säilön polku on suositeltu oletus, koska se niputtaa tarkan suoritusajan, jolla kuva testattiin.
+Tämä käyttää Next.js -erillistä palvelinta suoraan isännässäsi samoissa porteissa. Se säilyttää tiedot ja sen `.env` oletuksena `~/.omniroute` :ssä (kun `~/.omniroute` ei ole olemassa: `%APPDATA%\omniroute` muuttujassa Windows tai `$XDG_CONFIG_HOME/omniroute`, kun kyseinen muuttuja on asetettu; `$DATA_DIR` ohittaa kaikki nämä), ei `./data` -hakemistoon Docker -virtaus. Käytä sitä, kun et voi suorittaa Docker (esim. lukittu VM). Yllä oleva säilön polku on suositeltu oletus, koska se niputtaa tarkan suoritusajan, jolla kuva testattiin.
 
 Lähteestä (vain — ei käyttöönottopolku):
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **Älä** käännä `APP_BIND_HOST=0.0.0.0` samalla kun `REQUIRE_API_KEY=false`. Tämä julkaisee avoimen `/v1` välityspalvelimen jokaisessa LAN/WAN rajapinnassa — kuka tahansa verkossa voi polttaa palveluntarjoajasi kiintiöt. Tilaus on kiinteä:
 
-1. Aseta `REQUIRE_API_KEY=true` `.env`:ksi.
+1. Aseta `REQUIRE_API_KEY=true` kohtaan `.env` ja käynnistä sitten OmniRoute uudelleen: se lukee tiedoston vain käynnistyessään. Docker Compose -komennolla suorita `docker compose -f docker-compose.selfhost.yml up -d` uudelleen, koska `docker restart` säilyttää vanhan arvon.
 2. Luo kirjautumissalasana ohjatussa käyttöönottotoiminnossa (katso yllä) ja kirjaudu sisään.
 3. _Vain sitten_ aseta `APP_BIND_HOST=0.0.0.0` (tai laita todennusta pakottava käänteinen välityspalvelin eteen ja pidä silmukka).
 
@@ -184,15 +186,23 @@ Jos kyseessä on TLS / verkkotunnus, suorita Caddy tai Traefik edessä ja jätä
 
 - **Data dir** : `./data` (sidottu `/app/data`:hen). Kaikki SQLite DBs, siirrot, kirjausketju ja salatut palveluntarjoajan avaimet ovat täällä.
 - **Varmuuskopiot** : SQLite automaattinen varmuuskopiointi on oletusarvoisesti päällä (`DISABLE_SQLITE_AUTO_BACKUP` ei ole asetettu → käytössä). Manuaalinen tilannekuva:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Palauta `./bin/restore-data.sh`:lla.
-- **Palauta kojelaudan salasana** :
+
+- **Palauta kojelaudan salasana** (v3.8.57 tai uudempi):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Muutaman sekunnin kuluttua voit kirjautua sisään uudella salasanalla. Katso vanhemmat kuvat, npm ja työpöytäsovellus kohdasta [Unohdin kojelaudan salasanan](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Nollaa käytännöt** (routing/failover/quota tehdasasetuksiin):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Jos kyseessä on TLS / verkkotunnus, suorita Caddy tai Traefik edessä ja jätä
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Itseisäntätiedostot eivät ole nykyisessä hakemistossasi. Lataa ne ensin (katso [vaihe 1](#step-1--configure-1-min) ); ne toimitetaan versiosta 3.8.51 alkaen, joten tunnisteella kiinnitettyjä URLs ei ole versiossa 3.8.50 tai aiemmassa. Käytä versiossa 3.8.50 [`docker run` kulkua](../guides/DOCKER_GUIDE.md#quick-run).
+Itseisäntätiedostot eivät ole nykyisessä hakemistossasi. Lataa ne ensin (katso [Vaihe 1](#step-1--configure-1-min) ). Ne ovat versioille 3.8.51 ja uudemmille. Käytä versiossa 3.8.50 [`docker run` virtausta](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -263,7 +273,7 @@ Kaksi tapaa korjata se muuttamatta dokumentoitua oletusasetusta:
 <summary>Verkkoevästeiden tarjoajat (Gemini Web, Claude Turnstile) epäonnistuvat
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-`base` kuva toimitetaan ilman Chromiumia. Itseisännän kirjoittaminen käyttää julkaistua `base` kuvaa. Verkkoevästeiden tarjoajat: vaihda täyteen kirjoitustilaan `web` profiililla (joka sisältää Playwright/Chromium):
+`base` kuva toimitetaan ilman Chromiumia. Oman isännän luominen käyttää julkaistua `base` kuvaa. Verkkoevästeiden tarjoajat: vaihda täyteen kirjoitustilaan `web` profiililla (joka sisältää Playwright/Chromium):
 
 ```bash
 docker compose --profile web up -d

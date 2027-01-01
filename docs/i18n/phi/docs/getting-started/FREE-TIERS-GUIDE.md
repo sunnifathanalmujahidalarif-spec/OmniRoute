@@ -45,8 +45,8 @@ Nag-aalok ang mga provider na ito ng mga grant sa pag-signup o mga kreditong pan
 
 Ang mga provider na ito ay mayroon** libreng tier** na may mga tiyak na limitasyon:
 
-| Provider                          | Libreng Limitasyon                                                                                         | Mga modelo                             | Pinakamahusay Para sa |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------- | --------------------- |
+| Provider                          | Libreng Limitasyon                                                                                         | Pinakamahusay Para sa                  |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | **GitHub Mga Modelo**             | Mga na-audit na pagtatantya ng ibinahaging pool ~ 18M tokens/month                                         | Malawak na pagsusuri ng modelo         |
 | **Yakap Mukha**                   | Maliit na umuulit na buwanang pool                                                                         | Mga eksperimento at iba't ibang modelo |
 | **OpenRouter libreng mga modelo** | Shared request-limitado pool; ang opsyonal na isang beses na top-up ay nagpapataas ng umuulit na allowance | Malawak na fallback catalog            |

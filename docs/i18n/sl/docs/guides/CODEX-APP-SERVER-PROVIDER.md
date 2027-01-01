@@ -49,7 +49,7 @@ potrebno.
 
 ## 3. Connect + prijava
 
-1. Na nadzorni plošči dodajte povezavo za**OpenAI Codex (App-Server)** . Ključ ali žeton API ni potreben (to je ponudnik brez avtorizacije — ki si lasti avtorizacijo).
+1. Na nadzorni plošči dodajte povezavo za**OpenAI Codex (App-Server)** . Ključ ali žeton API ni potreben (to je ponudnik brez pooblastila — ki si lasti pooblastilo).
 2. Če je stranska prikolica Codex CLI** še ni prijavljen** , preverjanje stanja povezave poroča _"teče, vendar ni vpisan"_ (ni rdeča napaka pri preverjanju). Uporaba** Prijavite se z ChatGPT** : to zažene standardni Codex device-OAuth v vašem brskalniku in nato zapiše `~/.codex/auth.json` v skupni nosilec prek** Uporabi avt** (ista prijava služi ponudnikom `codex` in `codex-app-server` ).
 3. Po prijavi zaženite preizkus povezave. Zahteva, da `/readyz` vrne HTTP 200 in da je na voljo prenos WebSocket OmniRoute Preiskuje `account/read` in poroča o zahtevi za prijavo, če je znano, da je CLI odjavljen. Neuspešna preiskava računa lahko še vedno pusti test zeleno.
 
@@ -65,7 +65,7 @@ Potrjena ponastavitev privzeto ne počisti lokalnega ohlajanja kvote OmniRoute z
 
 Pošljite `persistent_mode: true` (ali `reasoning.effort: "persistent"`) na `POST /v1/responses`, da pustite, da obrat teče do 24 ur. Strežnik aplikacij mora izvajati Codex CLI 0.178.0 ali novejši, mora biti prijavljen in navesti `persistent` med podprtimi poskusi modela. V nasprotnem primeru zahteva ne uspe s kodo napake `persistent_*` preden se začne vrsta.
 
-Pri zahtevi brez pretakanja dodajte `background: true`, da dobite ID odgovora nazaj, medtem ko vrstica teče. Uporabite ta ID za branje stanja, preklic zavoja ali krmiljenje. Glejte [odzive v ozadju in trajne odzive](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Pošljite zahtevo z `stream: true`. Zahteva brez pretakanja z `background: true` ne uspe s 502, medtem ko se zavoj nadaljuje, zavoja v teku pa še ni mogoče prebrati, preklicati ali usmerjati z ID-jem. Glejte [odzive v ozadju in trajne odzive](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Scenariji uvajanja
 

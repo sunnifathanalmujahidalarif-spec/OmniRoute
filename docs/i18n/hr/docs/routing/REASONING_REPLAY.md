@@ -104,7 +104,8 @@ Ponavljanje je omogućeno kada `requiresReasoningReplay(provider, model)` vrati 
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 Save_thinking; `-nothink` varijante ostaju isključene)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -157,11 +158,12 @@ Predmemorija izlaže dvije krajnje točke pod `src/app/api/cache/reasoning/route
 ## Operativne bilješke
 
 - **Čišćenje:** `cleanupReasoningCache()` čisti istekle memorijske unose i pokreće `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Radnici na zdravstvenom pregledu povremeno ga zovu.
-- **Oporavak od pada:** Nakon ponovnog pokretanja, memorija je prazna, ali DB još uvijek sadrži neistekle unose. Prvo pretraživanje za dati `tool_call_id` je DB pogodak; naknadna traženja su pogoci memorije.
-- **Napomena o nadogradnji:** unosi koji su postojali prije promjene prostora imena provider/model koriste prethodni pregled i više se ne podudaraju; ostaju u SQLite dok im ne istekne 2 h TTL i tada se čiste.
-- **Nema razmišljanja, nema predmemorije:** `cacheReasoningFromAssistantMessage` vraća `0` kada poruka pomoćnika nema `reasoning_content` / `reasoning` polje, tako da odgovori bez razmišljanja ne koštaju ništa.
-- **Pisanje je također zatvoreno:** oba pozivna mjesta u `chatCore.ts` (ne-streaming i streaming) pozivaju samo `cacheReasoningFromAssistantMessage()` kada je `requiresReasoningReplay(provider, model)` `true` — isti predikat provjerava strana čitanja. Instalacije koje nikada ne dotiču pružatelja replaya prestaju plaćati za pisanje, ažuriranje indeksa i try/catch za svaki razuman odgovor.
+- **Oporavak od rušenja:** Nakon ponovnog pokretanja, memorija je prazna, ali DB i dalje sadrži unose koji nisu istekli. Prvo pretraživanje za dati `tool_call_id` je DB pogodak; naredna traženja su pogoci memorije.
+- **Napomena o nadogradnji:** unosi koji su postojali prije promjene prostora naziva provider/model koriste prethodni sažetak i više se ne podudaraju; ostaju u SQLite dok im ne istekne 2 h TTL i tada se čiste.
+- **Nema razmišljanja, nema predmemorije:** `cacheReasoningFromAssistantMessage` vraća `0` kada poruka pomoćnika nema polje `reasoning_content` / `reasoning`, tako da odgovori bez razmišljanja ne koštaju ništa.
+- **Pisanje je također zatvoreno:** oba pozivna mjesta u `chatCore.ts` (ne-streaming i streaming) pozivaju samo `cacheReasoningFromAssistantMessage()` kada je `requiresReasoningReplay(provider, model)` `true` — isti predikat čita strana provjere. Instalacije koje nikad ne dodiruju pružatelja replaya prestaju plaćati pisanje, ažuriranje indeksa i try/catch za svaki odgovor koji nosi argument.
 - **Nestrogi pružatelji usluga:** Kada je `requiresReasoningReplay` `false`, a ciljni format OpenAI, prevoditelj** trake** bilo koje `reasoning_content` polje iz odlaznih poruka — OpenAI Chat Completions ga ne prihvaća.
+- **Qwen4 oportunističko očuvanje:** Zadana postavka `preserve_thinking` za Qwen4 je uključena, a NVIDIA/Inferway prihvaćanje `reasoning_content` odjekuje na zaokrete alata za praćenje. Ovi modeli čuvaju pravi client/translated ili uhvaćena razmišljanja o povijesti alata u formatu OpenAI i reproduciraju predmemorirano razmišljanje o povijesti alata za Claude-target, dok `-nothink` varijante ostaju isključene, a nestriktni hostovi ne primaju sintetičko rezervirano mjesto za promašaj predmemorije za bilo koji ciljni format.
 
 ## Muse Opaque-Reasoning Vlasništvo
 

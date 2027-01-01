@@ -251,6 +251,7 @@ Kør NOT `npm run build` efterfulgt af en separat `npm run build:cli` for at imp
   - Åbner GitHub Release med ændringslog-body
   - Vedhæfter Electron installatører (hvis bygget)
 - [ ] Eller manuelt:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -294,7 +295,7 @@ Radar-meddelelsen er bevidst begået med `active: false`. Aktivering er en separ
 - [ ] Træn en krypteret transaktions-e-mail-levering med den godkendte sender/domain
 - [ ] Bevis sikkerhedskopieringsgendannelse og én overvåget, budgetbegrænset undersøgelseskørsel
 - [ ] Godkend BRL/PIX -gennemgangspolitikken, før du accepterer donationsbeviser
-- [ ] Aktiver kun offentlig checkout efter de foregående gates, og aktiver derefter den nye `news.json` ID
+- [ ] Aktiver kun offentlig udtjekning efter de foregående porte, og aktiver derefter den nye `news.json` ID
 - [ ] Bekræft, at hjemmebanneret bruger lokaliseret kopi, og at en ny ID dukker op igen, efter at en ældre ID er afvist
 
 ## Smoke-test af indlejrede tjenester (v3.8.4+)
@@ -335,34 +336,25 @@ Før en udgivelse, der indeholder ændringer til indlejrede tjenester, frigives,
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` returnerer `403 LOCAL_ONLY`
 - [ ] Fejlsvar fra `/api/services/*` indeholder ikke `err.stack` eller absolutte filstier
 
-## Kontroller for v3.8.0+
+## v3.8.0 + -tjek
 
-Før en v3.8.x-udgivelse frigives, skal disse yderligere punkter verificeres:
+Før du sender en version af v3.8.x, skal du kontrollere disse yderligere elementer:
 
-- [ ] `omniroute --tray` starter på macOS (systray2 installeret i `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` starter på Linux (kræver DISPLAY; brugervenlig fejl, hvis den ikke er angivet)
-- [ ] `omniroute --tray` starter på Windows (PowerShell NotifyIcon, ingen ekstra binære filer)
-- [ ] `omniroute config tray enable` opretter en autostartpost; deaktivering fjerner den
-- [ ] `npm install -g omniroute@<this-version>` kører postinstall uden fatal afslutning
-- [ ] Opdateringsstien bevarer valgfrie afhængigheder: `omniroute update --apply` og den automatiske opdateringsfunktion
-      kører `npm install -g … --include=optional`, så `optionalDependencies` (better-sqlite3,
-      keytar, tls-client og llmlingua SLM-stakken: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) overlever en opdatering. SLM-niveauet ultra `modelPath` kræver også
-      tinybert-modellen, som automatisk downloades til `${DATA_DIR}/models/llmlingua` ved første brug. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) placerer derefter den valgfrie SLM-afhængighedskæde sammen i
-      `dist/node_modules`, så workeren indlæser EN ENKELT `@huggingface/transformers` ^4.2.0-instans
-      — det selvstændige trace bundler kun transformers, ikke de dynamisk importerede
-      valgfrie afhængigheder, så uden dette ville workeren indlæse llmlingua-2 mod rodniveauets transformers,
-      og SLM-niveauet ville stille og roligt falde tilbage uden fejl.
-- [ ] `omniroute status` fungerer uden `.env` (CLI-tokensti, kun loopback)
+- [ ] `omniroute --tray` støvler på macOS (systray2 installeret i `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` støvler på Linux (kræver DISPLAY; yndefuld fejl, hvis ikke indstillet)
+- [ ] `omniroute --tray` støvler på Windows (PowerShell NotifyIcon, ingen ekstra binære filer)
+- [ ] `omniroute config tray enable` opretter autostart-indgang; deaktiver fjerner det
+- [ ] `npm install -g omniroute@<this-version>` kører postinstall uden fatal exit
+- [ ] Opdateringsstien beholder valgfri deps: `omniroute update --apply` og auto-updater kører `npm install -g … --include=optional` så `optionalDependencies` (better-sqlite3, keytar og llmlingua SLM stakken: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) overlever en opdatering. Ultra `modelPath` SLM laget har også brug for tinybert-modellen, som automatisk downloades til `${DATA_DIR}/models/llmlingua` ved første brug. Postinstall (`scripts/build/colocateOptionals.mjs`) co-lokaliserer derefter SLM valgfri lukning i `dist/node_modules`, så arbejderen løser en SINGLE `@huggingface/transformers` ^4.3.2 instans — den selvstændige sporing bundter kun transformere, ikke de dynamisk importerede ekstraudstyr, så uden dette ville arbejderen indlæse llmlingua-2 mod rodens fail tier og ville-åbne SLM.
+- [ ] `omniroute status` fungerer uden `.env` (CLI token-sti, kun loopback)
 - [ ] `curl http://localhost:20128/api/shutdown` returnerer 401 (altid beskyttet rute)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` returnerer 401 (loopback-beskyttelse)
-- [ ] SQLite-runtime indlæses som `bundled` ved første kørsel (den medfølgende binære fil er gyldig for platformen)
-- [ ] SQLite-runtime falder tilbage til `runtime`, når `node_modules/better-sqlite3` slettes
-- [ ] Det intelligente MCP-filter komprimerer reelt output fra `playwright-mcp browser_snapshot` (≥50 % reduktion)
-- [ ] Alle 10 `skills/omniroute*/SKILL.md`-filer kan hentes offentligt via en rå GitHub-URL
-- [ ] Introduktionsguiden viser trinnet "Sådan fungerer det" i gennemgangen af niveauer ved en ny opsætning
-- [ ] Widgetten for niveaudækning på startdashboardet viser antal konfigurerede/aktive
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` returnerer 401 (loopback guard)
+- [ ] SQLite runtime løses til `bundled` ved første kørsel (bundtet binær gyldig for platform)
+- [ ] SQLite runtime falder tilbage til `runtime` når `node_modules/better-sqlite3` slettes
+- [ ] Smart MCP filter komprimerer ægte `playwright-mcp browser_snapshot` output (≥ 50 % reduktion)
+- [ ] Alle 10 `skills/omniroute*/SKILL.md` -filer kan hentes offentligt via rå GitHub URL
+- [ ] Onboarding-guiden viser "How It Works"-trinnet på en ny opsætning
+- [ ] Dækningswidget til hjemmedashboard-niveau viser configured/active -tal
 
 ---
 

@@ -59,7 +59,9 @@ Merk: vanlige forbigående fraser som**`rate limit`** / `429` håndteres av rate
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,28 +72,19 @@ upstream error response
 ```
 
 - Kampen er en** substreng som ikke skiller mellom store og små bokstaver** søk på svaret** kropp** (`isAccountDeactivated`, `accountFallback.ts`).
-- Den permanente `banned` -terminaliseringen skyter på et forbudt-signallegeme ved enhver HTTP status** unntatt 408, 429 og 5xx** (en forbigående status som bare siterer en forbudsfrase er ikke et forbud), via `markAccountUnavailable` → `checkFallbackError`. Jo smalere**`deactivated`** etikett (`isActive=false` når tilkoblingen ikke har noen ekstra API nøkler) er skrevet av den innebygde `chatCore.ts` banen på**HTTP 401 / 403** (klassifisert via `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Merk at `markAccountUnavailable()` -banen skriver en _different_ terminalstatus —**`expired`** — for det samme `ACCOUNT_DEACTIVATED` signalet (via `resolveTerminalConnectionStatus`), så det samme forbudet kan dukke opp som enten `deactivated` eller `expired` avhengig av hvilken bane som behandlet svaret. (Den eldre kodekommentaren sier "når en 401-kropp inneholder disse strengene" — som underdriver gjeldende oppførsel.)
+- EN** innebygd** søkeord teller kun med leverandørens egne ord. En HTML -side kommer fra en proxy eller en CDN foran leverandøren, så det er ikke en dom. Et nøkkelord som feilen bare gjentar mellom anførselstegn (`Unknown value: '...'`) er heller ikke ett.** Skikk** søkeord har ingen unntak.
+- Den permanente `banned` -terminaliseringen skyter på et forbudt-signallegeme ved enhver HTTP status** unntatt 408, 429 og 5xx** (en forbigående status som bare siterer en forbudsfrase er ikke et forbud), via `markAccountUnavailable` → `checkFallbackError`. Jo smalere**`deactivated`** etiketten er skrevet av den inline `chatCore.ts` banen på**HTTP 401 / 403** (klassifisert via `classifyProviderError` → `ACCOUNT_DEACTIVATED`) når tilkoblingen ikke har noen ekstra API nøkler og innstillingen ovenfor slår den av. Med innstillingen av, eller utenfor dens omfang, skriver den banen `banned` og lar `isActive` være som den er. Merk at `markAccountUnavailable()` banen skriver en _different_ terminalstatus —**`expired`** — for det samme `ACCOUNT_DEACTIVATED` -signalet (via `resolveTerminalConnectionStatus`), så det samme forbudet kan dukke opp som enten `deactivated` eller `expired` avhengig av hvilken bane som behandlet svaret. (Den eldre kodekommentaren sier "når en 401-kropp inneholder disse strengene" — som underdriver gjeldende oppførsel.)
 - En `banned` -tilkobling er ekskludert fra valg overalt hvor terminalstatuser filtreres (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Omfang — hvilke leverandører som skannes
+## Scope — hvilke leverandører som skannes
 
-**Alle leverandører.** Kontrollen kjører i den generelle feilhåndteringsprosessen
-som alle mislykkede oppstrømsforespørsler går gjennom — den er **ikke** begrenset
-til OAuth-/abonnementsintegrasjoner. Den resulterende terminaltilstanden gjelder
-per **tilkobling**, ikke per leverandør.
+**Alle tilbydere.** Kontrollen kjører i den generiske feilhåndteringspipeline som hver mislykket oppstrømsforespørsel flyter gjennom — det er** ikke** gated til OAuth/subscription skraper. Den resulterende terminaltilstanden er pr** forbindelse** , ikke per leverandør.
 
-Når det er sagt, er de innebygde _strengene_ rettet mot abonnements-/OAuth-
-leverandører med reell risiko for utestengelse (ChatGPT Web Codex, Claude Web,
-Codex, Muse Spark, Antigravity). En leverandør som bruker API-nøkler, vil bare
-utløse detektoren hvis feilteksten bokstavelig talt inneholder en av delstrengene.
+Når det er sagt, er de innebygde _strengene_ orientert mot subscription/OAuth leverandører med reell forbudsrisiko (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). En API-nøkkelleverandør vil bare utløse detektoren hvis feilkroppen bokstavelig talt inneholder en av understrengene.
 
-`autoDisableBannedScope` (`all` | `subscription`, standardverdi `all`) styrer om
-et treff også setter `isActive=false`. `subscription` betyr innloggingsbaserte
-brukerplasser (betalte abonnementer og gratiskontoer, inkludert økter med
-nettleserinformasjonskapsler). Den registrerer fortsatt `testStatus=banned` for
-forhåndsbetalte API-nøkler, men lar dem forbli i rutingsutvalget. Den langsiktige
-løsningen er en overstyring per leverandør og per konto; den globale enum-verdien
-er første versjon.
+`autoDisableBannedScope` (`all` | `subscription`, standard `all`) kontrollerer om en kamp også snur `isActive=false`. `subscription` betyr seter i påloggingsstil (betalte abonnementer og gratis kontoer, inkludert økter med web-informasjonskapsler). Den registrerer fortsatt `testStatus=banned` for forhåndsbetalte API nøkler, men lar dem ligge i rutingpoolen. Den holdbare designen er en overstyring per leverandør og per konto; den globale oppregningen er det første snittet.
+
+Med `autoDisableBannedAccounts` av (standard), eller utenfor omfanget, beholder en nektet konto `isActive=true`. Den får fortsatt ingen trafikk, fordi `banned` statusen alene utelukker den fra valg, og den periodiske legitimasjons-helsetesten hopper over den: en bestått legitimasjonstest beviser ikke at oppstrøms opphevet avslaget. Bakgrunnsjobbene som kaller oppstrøms på egen hånd (modellsynkronisering, modellhelsesjekk, kvotepings og wakeups, tilbakestille kreditter, daglig innsjekking) hopper også over en `banned` konto. En token-oppdatering, en mislykket tilkoblingstest eller en ny nedkjøling erstatter ikke `banned` statusen til en konto som ble stående på.
 
 ## Egendefinerte nøkkelord for utestengelse
 
@@ -117,28 +110,15 @@ Foretrekk den lengste entydige formuleringen leverandøren returnerer ved en ree
 utestengelse. Hvis du er i tvil, bør du først overvåke tilkoblingens `lastError`
 og deretter legge til den nøyaktige ordlyden.
 
-## Gjenopprette en flagget tilkobling
+## Gjenoppretter en flagget tilkobling
 
-Terminaltilstandene `banned` / `deactivated` **gjenopprettes aldri automatisk**
-(de er utelatt fra den proaktive gjenopprettingssyklusen — bare
-`unavailable`-nedkjølingsperioder gjenopprettes av seg selv). En operatør må
-eksplisitt fjerne dem:
+Terminal `banned` / `deactivated` tilstander** aldri automatisk gjenoppretting** (de er ekskludert fra den proaktive gjenopprettingsmerkingen — bare `unavailable` nedkjølinger gjenopprettes av seg selv). En operatør må fjerne dem eksplisitt:
 
-1. **Test tilkoblingen på nytt** — handlingen **Test** i kontrollpanelet
-   (`POST /api/providers/{id}/test`); en vellykket kontroll nullstiller
-   `testStatus` til `active` og tømmer feilfeltene.
-2. **Autentiser på nytt / rediger legitimasjonen** — kjør innloggings-/
-   oppdateringsflyten på nytt for OAuth-leverandører; rutene for oppretting og
-   import av leverandører setter `isActive = true`.
-3. **Aktiver tilkoblingen på nytt** — hvis automatisk deaktivering satte
-   `isActive = false` (omfang `all`, eller `subscription` for en OAuth-/
-   informasjonskapsel-/økttilkobling), slår du den på igjen etter at kontoen er
-   rettet.
+1. **Test tilkoblingen på nytt** — dashbordet** Test** handling (`POST /api/providers/{id}/test`); en vellykket probe tilbakestiller `testStatus` til `active` og sletter feilfeltene.
+2. **Re-autentiser / rediger legitimasjon** — for OAuth leverandører, logg på igjen; for API-nøkkelleverandører, lagre en ny nøkkel. Leverandør av create/import -ruter sett `isActive = true`. En token-oppdatering alene fjerner ikke en konto som ble stående på.
+3. **Aktiver tilkoblingen på nytt** — hvis automatisk deaktivering setter `isActive = false` (omfang `all`, eller `subscription` for en OAuth/cookie/session tilkobling), slår det på igjen etter å ha fikset kontoen. Hvis kontoen ble stående på, slår du den av og på igjen. Uansett kan den neste periodiske legitimasjonstesten fjerne statusen, bortsett fra på Kimi Coding-kontoer, hvis avvisninger ingen tilkoblingstest sletter.
 
-Det finnes ingen egen knapp for å «fjerne utestengelsesflagget» — gjenoppretting
-skjer ved ny test, ny autentisering eller ny aktivering, i samsvar med den
-generelle regelen for terminaltilstander i
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Det er ingen egen "slett forbudsflagg"-knapp — gjenoppretting testes på nytt, godkjennes på nytt eller aktiveres på nytt, og samsvarer med den generelle terminaltilstandsregelen i [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
 
 ## Isolering av kontroller (test alle modeller)
 

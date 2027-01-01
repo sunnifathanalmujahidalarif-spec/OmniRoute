@@ -14,7 +14,7 @@ Na edição Microsoft Store, a política de gestão aplica primeiro `LOCAL_ONLY`
 
 ### Camada 1 — LOCAL_ONLY
 
-**Aplicado por:** verificação de host loopback `isLocalOnlyPath(path)` →** Ignorar:** Nenhum por defeito. Divisão estreita para caminhos em `LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES` quando o pedido transporta uma chave API válida com o âmbito `manage` (consulte [Divisão do âmbito de gestão](#manage-scope-carve-out) ).
+**Aplicado por:** verificação de host de loopback `isLocalOnlyPath(path)` →** Ignorar:** Nenhum por defeito. Divisão estreita para caminhos em `LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES` quando o pedido transporta uma chave API válida com o âmbito `manage` (consulte [Divisão do âmbito de gestão](#manage-scope-carve-out) ).
 
 Estas rotas geram processos filhos ou executam código de tempo de execução. Expo-los ao tráfego sem loopback permitiria a um atacante que obtivesse um JWT válido (por exemplo, através de um túnel Cloudflared/Ngrok ) desencadear o processo de geração — uma classe CVE conhecida ( [GHSA-fhh6-4qxv-rpqj](https://github.com/advisories/GHSA-fhh6-4qxv-rpqj) ).
 
@@ -44,7 +44,7 @@ Estas rotas geram processos filhos ou executam código de tempo de execução. E
 | `/api/middleware/`                                                                                       | Código do operador do middleware do utilizador — loads/executes em processo                               |
 | `/api/system/version`                                                                                    | Actualização automática (apenas POST ; isento de GET/HEAD/OPTIONS ) — gera `git checkout` + `npm install` |
 | `/api/db-backups/exportAll`                                                                              | Gera `tar` para o ficheiro de exportação                                                                  |
-| `/api/local/`                                                                                            | Lançadores locais com 1 clique (Redis hoje) — gera podman/docker                                          |
+| `/api/local/`                                                                                            | Iniciadores locais com 1 clique (Redis hoje) — gera podman/docker                                         |
 | `/api/headroom/start`, `/api/headroom/stop`                                                              | Ciclo de vida do proxy Headroom — gera python CLI / sinaliza PID                                          |
 | `/api/jobs`, `/api/jobs/`                                                                                | O controlo do executor de trabalho — executa trabalho agendado no lado do host                            |
 | `/api/oauth/cursor/auto-import`                                                                          | `execFile("which", ["cursor"])` antes de importar créditos                                                |
@@ -131,6 +131,7 @@ Estas rotas são destrutivas ou irreversíveis. Permiti-los numa instalação "s
 | `/api/providers/health-autopilot/actions` | Executa ações de correção do piloto automático                  |
 | `/api/settings/obsidian`                  | Cunha créditos WebDAV reutilizáveis para qualquer raiz do cofre |
 | `/api/relay/tokens`                       | Cunha, lista, edita e revoga tokens de retransmissão            |
+| `/api/cli/tokens`                         | Cria, lista e revoga tokens de acesso CLI                       |
 | `/api/agent-skills/generate`              | Grava e remove pastas de habilidades no host                    |
 | `/api/skills/marketplace/install`         | Instala uma habilidade global para cada chave                   |
 | `/api/skills/skillssh/install`            | Instala uma habilidade global para cada chave                   |
@@ -149,7 +150,7 @@ Estas rotas são destrutivas ou irreversíveis. Permiti-los numa instalação "s
 
 A camada acima decide apenas se é necessária _alguma_ credencial. As rotas que descarregam as credenciais armazenadas adicionam uma segunda verificação no manipulador: `GET /api/settings/export-json` (ligações de fornecedores desencriptadas e chaves API em bruto), `GET /api/db-backups/export` (o ficheiro SQLite ) e `GET /api/db-backups/exportAll` (o ficheiro completo) chamam `requireOperatorCredential()` (`src/lib/api/operatorCredential.ts`). Aceita uma sessão de painel, o assunto CLI local ou uma instância com o login desativado e responde `403` a chaves API de qualquer âmbito (incluindo `manage` e `admin`) e a tokens de acesso `oma_`. As contrapartes destrutivas mantêm o mesmo limiar: `POST /api/db-backups/import` ( `.sqlite` carregado, `dryRun=true` incluído), `POST /api/db-backups` (restaurar um backup armazenado por id) e `POST /api/settings/import-json` (restauração JSON herdada) substituem a base de dados ativa ou todo o conjunto settings/connections/API-key, pelo que uma credencial de máquina também não pode acioná-los. A destruição dos pontos de restauro mantém o mesmo limiar: `DELETE /api/db-backups` (limpeza — mantém os N/drop mais recentes anteriores a D dias) e `PATCH /api/db-backups` (definições de retenção), porque a retenção persistente é exatamente o que `cleanupDbBackups()` se aplica após cada cópia de segurança automática (`src/lib/db/backup.ts`), pelo que uma credencial de máquina que pudesse guardar `keepLatest: 1` removeria tudo no próximo instantâneo. A listagem e a criação de cópias de segurança (`GET`/`PUT /api/db-backups`) mantém a autenticação de gestão comum. A emissão de token de sincronização (`POST /api/sync/tokens`) utiliza o mesmo auxiliar, para além do token de serviço interno de loopback fiável.
 
-### O bootstrap de instalação nova é — somente de loopback por peer real, não `Host`
+### O bootstrap de instalação nova é — somente loopback por peer real, não `Host`
 
 Sem password de gestão configurada (e sem `INITIAL_PASSWORD`), `isAuthRequired()` em `src/shared/utils/apiAuth.ts` mantém o bootstrap anónimo aberto** apenas para pares de loopback** . O loopback é decidido a partir dos sinais de peer fiáveis, por ordem: o peer TCP real com carimbo de token (`PEER_IP_HEADER` + `VIA_PROXY_HEADER`, o que a política vê), o veredicto `AUTHZ_HEADER_PEER_LOCALITY` do próprio pipeline (o que os manipuladores de rotas vêem, fiável apenas enquanto `OMNIROUTE_PEER_STAMP_TOKEN` está definido) ou um peer de socket real para os chamadores directos. `Host` / `nextUrl.hostname` nunca são consultados e a escrita da primeira palavra-passe (`POST /api/settings/require-login`) está sob a mesma restrição, em vez de estar aberta a todos os pares da rede (GHSA-7pq4-8pvv-rx7r). `managementPolicy` transmite o seu próprio veredicto `peerContext` explicitamente, de modo que os cabeçalhos do pedido ORIGINAL (pré-strip) nunca decidem isso.
 

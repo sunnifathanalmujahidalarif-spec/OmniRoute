@@ -216,13 +216,13 @@ Ja `electron/` mainīts:
 
 Repozitorijs izmanto trīs atšķirīgus izvades direktorijus — nekad tos nesajaukt:
 
-| Direktorija | Mērķis                                                    | Izsekots?     |
-| ----------- | --------------------------------------------------------- | ------------- |
-| `src/`      | Lietojumprogrammas avots (TypeScript / TSX)               | Jā            |
-| `.build/`   | Veidot starpproduktu — `next build` izvadi (`distDir`)    | Nē (ignorēts) |
-| `dist/`     | Nosūtāms npm komplekts — ko montējis `assembleStandalone` | Nē (ignorēts) |
+| Katalogs  | Mērķis                                                    | Izsekots?     |
+| --------- | --------------------------------------------------------- | ------------- |
+| `src/`    | Lietojumprogrammas avots (TypeScript / TSX)               | Jā            |
+| `.build/` | Veidot starpproduktu — `next build` izvadi (`distDir`)    | Nē (ignorēts) |
+| `dist/`   | Nosūtāms npm komplekts — ko montējis `assembleStandalone` | Nē (ignorēts) |
 
-> **Operatora piezīme:** attālais VPS attēlu direktorijs paliek `/usr/lib/node_modules/omniroute/app/`. Tikai** in-repo** uzbūves izvade pārvietota (`app/` → `dist/`). Iemaņu izvietošana rsync `dist/` saturs attālajā `app/` dir — nav nepieciešamas VPS ceļa izmaiņas.
+> **Operatora piezīme:** attālais VPS attēlu direktorijs paliek `/usr/lib/node_modules/omniroute/app/`. Tikai** repo** uzbūves izvade pārvietota (`app/` → `dist/`). Iemaņu izvietošana rsync `dist/` saturs attālajā `app/` dir — nav nepieciešamas VPS ceļa izmaiņas.
 
 **Viena korpusa plūsma:**
 
@@ -251,6 +251,7 @@ Vai NOT palaist `npm run build` kam seko atsevišķs `npm run build:cli` — izv
   - Atver GitHub laidienu ar izmaiņu žurnāla pamattekstu
   - Pievieno Electron uzstādītājus (ja ir iebūvēti)
 - [ ] Vai manuāli:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ Pirms jebkura laidiena, kurā iekļautas iegulto pakalpojumu izmaiņas, pārbaud
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` atgriež `403 LOCAL_ONLY`
 - [ ] Kļūdu atbildes no `/api/services/*` nesatur `err.stack` vai absolūtus failu ceļus
 
-## v3.8.0+ pārbaudes
+## v3.8.0 + pārbaudes
 
-Pirms jebkura v3.8.x laidiena pārbaudiet arī tālāk norādīto:
+Pirms jebkura v3.8.x laidiena nosūtīšanas pārbaudiet šos papildu vienumus:
 
-- [ ] `omniroute --tray` tiek palaists macOS vidē (systray2 instalēts mapē `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` tiek palaists Linux vidē (nepieciešams DISPLAY; ja tas nav iestatīts, tiek parādīta korekti apstrādāta kļūda)
-- [ ] `omniroute --tray` tiek palaists Windows vidē (PowerShell NotifyIcon, bez papildu binārajiem failiem)
-- [ ] `omniroute config tray enable` izveido automātiskās palaišanas ierakstu; atspējošana to noņem
-- [ ] `npm install -g omniroute@<this-version>` izpilda postinstall bez fatālas iziešanas
-- [ ] Atjaunināšanas ceļš saglabā neobligātās atkarības: `omniroute update --apply` un automātiskais atjauninātājs
-      izpilda `npm install -g … --include=optional`, lai `optionalDependencies` (better-sqlite3,
-      keytar, tls-client un llmlingua SLM steks: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) saglabātos pēc atjaunināšanas. Ultra `modelPath` SLM līmenim ir nepieciešams arī
-      tinybert modelis, kas pirmajā lietošanas reizē tiek automātiski lejupielādēts mapē `${DATA_DIR}/models/llmlingua`. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) pēc tam izvieto SLM neobligāto atkarību kopu mapē
-      `dist/node_modules`, lai darbinieks atrastu VIENU `@huggingface/transformers` ^4.2.0
-      instanci — savrupais trasējums komplektā iekļauj tikai transformers, nevis dinamiski importētās
-      neobligātās atkarības, tāpēc bez šīs darbības darbinieks ielādētu llmlingua-2 ar saknes transformers
-      un SLM līmenis nemanāmi pārietu kļūmjpārlēces režīmā.
-- [ ] `omniroute status` darbojas bez `.env` (CLI pilnvaras marķiera ceļš, tikai atgriezeniskās cilpas saskarne)
+- [ ] `omniroute --tray` sāknēšana uz macOS (systray2 ir instalēta `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` boots uz Linux (nepieciešams DISPLAY; gracioza kļūda, ja nav iestatīta)
+- [ ] `omniroute --tray` zābaki uz Windows (PowerShell NotifyIcon, bez papildu bināriem failiem)
+- [ ] `omniroute config tray enable` izveido automātiskās palaišanas ierakstu; Disable to noņem
+- [ ] `npm install -g omniroute@<this-version>` palaiž pēcinstalēšanu bez fatālas izejas
+- [ ] Atjaunināšanas ceļš saglabā neobligātos deps: `omniroute update --apply` un automātiskais atjauninātājs palaiž `npm install -g … --include=optional`, lai `optionalDependencies` (better-sqlite3, keytar un llmlingua SLM steks: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) izturētu atjauninājumu. Ultra `modelPath` SLM līmenim ir nepieciešams arī Tinybert modelis, kas tiek automātiski lejupielādēts `${DATA_DIR}/models/llmlingua` pirmajā lietošanas reizē. Pēcinstalēšana (`scripts/build/colocateOptionals.mjs`) pēc tam SLM neobligāto slēgšanu kopā novieto `dist/node_modules`, lai darbinieks atrisinātu SINGLE `@huggingface/transformers` ^4.3.2 gadījumu — savrupā izsekošana sagrupē tikai transformatorus, nevis dinamiski importētās izvēles, tāpēc bez tā darbinieks ielādētu llmlingua-2 un SLM -penqs transformatorus pret sakni.
+- [ ] `omniroute status` darbojas bez `.env` (CLI marķiera ceļš, tikai cilpa)
 - [ ] `curl http://localhost:20128/api/shutdown` atgriež 401 (vienmēr aizsargāts maršruts)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` atgriež 401 (atgriezeniskās cilpas aizsardzība)
-- [ ] SQLite izpildlaiks pirmajā palaišanas reizē tiek noteikts kā `bundled` (platformai derīgs komplektā iekļautais binārais fails)
-- [ ] SQLite izpildlaiks pāriet uz `runtime`, kad `node_modules/better-sqlite3` ir izdzēsts
-- [ ] Viedais MCP filtrs saspiež reālu `playwright-mcp browser_snapshot` izvadi (samazinājums ≥50%)
-- [ ] Visi 10 `skills/omniroute*/SKILL.md` faili ir publiski izgūstami, izmantojot neapstrādāta GitHub satura URL
-- [ ] Sākotnējās iestatīšanas vednis jaunā instalācijā rāda līmeņu pārskata soli "Kā tas darbojas"
-- [ ] Sākuma informācijas paneļa līmeņu pārklājuma logrīks rāda konfigurēto/aktīvo vienumu skaitu
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` atgriež 401 (cilpas aizsargs)
+- [ ] SQLite izpildlaiks tiek atrisināts uz `bundled` pirmajā palaišanas reizē (komplektā binārs derīgs platformai)
+- [ ] Kad `node_modules/better-sqlite3` tiek izdzēsts,SQLite izpildlaiks tiek atgriezts uz `runtime`
+- [ ] Viedais MCP filtrs saspiež reālo `playwright-mcp browser_snapshot` izvadi (≥ samazinājums par 50%)
+- [ ] Visi 10 `skills/omniroute*/SKILL.md` faili ir publiski ienesami, izmantojot neapstrādātu GitHub URL
+- [ ] Ieslēgšanās vednis parāda “How It Works” līmeņa ceļvedi, veicot jaunu iestatīšanu
+- [ ] Sākuma informācijas paneļa līmeņa pārklājuma logrīks parāda configured/active skaitu
 
 ---
 

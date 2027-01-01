@@ -175,7 +175,7 @@ src/app/api/
 
 #### 3.1.2a `src/app/api/services/` — ჩაშენებული სერვისების მართვა
 
-მარშრუტები 9 როუტერის და CLIProxyAPI ს ინსტალაციის, დაწყების, გაჩერებისა და მონიტორინგისთვის. ყველა ბილიკი კლასიფიცირებულია**LOCAL_ONLY** (მხოლოდ loopback, მყარი წესი #17) რადგან მათ შეუძლიათ გამოიძახონ `npm install` და შექმნან ბავშვის პროცესები.
+მარშრუტები 9 როუტერის და CLIProxyAPI ს ინსტალაციის, დაწყების, გაჩერებისა და მონიტორინგისთვის. ყველა ბილიკი კლასიფიცირებულია**LOCAL_ONLY** (მხოლოდ loopback, მყარი წესი #17), რადგან მათ შეუძლიათ გამოიძახონ `npm install` და შექმნან შვილის პროცესები.
 
 ```
 src/app/api/services/
@@ -318,15 +318,15 @@ Domain modules (each owns one or more tables): `apiKeys.ts`, `backup.ts`, `batch
 
 `migrations/` ინახავს 281 ვერსიულ `.sql` ფაილს (idempotent, ტრანზაქცია) და შესრულებულია `migrationRunner.ts` მიერ ჩატვირთვისას.
 
-მიგრაციებში შექმნილი ცხრილები (სულ 123):
+ზოგიერთი ცხრილი, რომელსაც მიგრაცია ქმნის:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache` `registered_keys` `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens` `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (პლუს FTS5 ვირტუალური ცხრილები მეხსიერების საძიებლად).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys` `request_detail_logs` `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments` `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (პლუს FTS5 ვირტუალური ცხრილები მეხსიერების საძიებლად).
 
 ### 3.3 `src/domain/` — დომენის ფენა
 
 დომენის სერვისები და შეფასების კონტრაქტები. ზოგიერთი მოდული გამოძახებულია პირდაპირი მოთხოვნის ბილიკით; სხვები რჩება დამოუკიდებელი კონტრაქტები. არ იფიქროთ, რომ მთელი ეს დირექტორია თავისუფალია I/O სგან ან რომ ყველა მოდულის შეცვლა გავლენას ახდენს წარმოების მარშრუტიზაციაზე.
 
-პირდაპირი პოლიტიკის ზედაპირები არის `src/shared/utils/apiKeyPolicy.ts` და `src/sse/handlers/chat/resolvedModelPolicy.ts`. ცოცხალი კომბინირებული მართვა და სამიზნე გარჩევადობა გამოიყენეთ `open-sse/services/combo.ts`. შემოწმებული `policyEngine.ts` და `comboResolver.ts` კონტრაქტები, `src/lib/container.ts` თან ერთად, არ არის შემოწმებული ჩატის მოთხოვნის ბილიკის გაყვანილობა. შეინახეთ ისინი განცალკევებით აქტიური ზედაპირებისგან მარშრუტის ცვლილების დაგეგმვისას.
+პირდაპირი პოლიტიკის ზედაპირებია `src/shared/utils/apiKeyPolicy.ts` და `src/sse/handlers/chat/resolvedModelPolicy.ts`. ცოცხალი კომბინირებული მართვა და სამიზნე გარჩევადობა გამოიყენეთ `open-sse/services/combo.ts`. შემოწმებული `policyEngine.ts` და `comboResolver.ts` კონტრაქტები, `src/lib/container.ts` თან ერთად, არ არის შემოწმებული ჩატის მოთხოვნის ბილიკის გაყვანილობა. შეინახეთ ისინი განცალკევებით აქტიური ზედაპირებისგან მარშრუტის ცვლილების დაგეგმვისას.
 
 | ფაილი                                      | მიზანი                                                  |
 | ------------------------------------------ | ------------------------------------------------------- |
@@ -335,7 +335,7 @@ Domain modules (each owns one or more tables): `apiKeys.ts`, `backup.ts`, `batch
 | `costRules.ts`                             | ხარჯების გაანგარიშების წესები                           |
 | `lockoutPolicy.ts`                         | მოდელის დაბლოკვის გადაწყვეტილებები                      |
 | `tagRouter.ts`                             | ტეგზე დაფუძნებული მარშრუტიზაცია                         |
-| `comboResolver.ts`                         | რეზერვირებული კომბინირებული შერჩევის კონტრაქტი          |
+| `comboResolver.ts`                         | დაჯავშნილი კომბინირებული შერჩევის კონტრაქტი             |
 | `connectionModelRules.ts`                  | თითო კავშირის მოდელის ფილტრები                          |
 | `modelAvailability.ts`                     | მოდელის ხელმისაწვდომობის შემოწმება                      |
 | `degradation.ts`                           | დეგრადირებული რეჟიმის გადასვლები                        |
@@ -419,7 +419,7 @@ open-sse/
 
 ### 4.2 `open-sse/executors/`
 
-170 უმაღლესი დონის შემსრულებელი მოდული (`*.ts` მინუს `base.ts`, `index.ts` და ტესტები — დათვლა `npm run check:docs-counts` ზომები). ყველა შემსრულებელი კლასი ვრცელდება `BaseExecutor` (`base.ts`), პირდაპირ ან `DefaultExecutor` ან სხვა შემსრულებლის მეშვეობით; დანარჩენი მოდულები არის თითო პროვაიდერის დამხმარეები (ინსტრუმენტების სქემები, fetch/TTS გადამყვანები, უცნაურობის დამმუშავებლები). შემსრულებლები მოიცავს:
+170 უმაღლესი დონის შემსრულებელი მოდული (`*.ts` მინუს `base.ts`, `index.ts` და ტესტები — დათვლა `npm run check:docs-counts` ზომები). თითოეული შემსრულებელი კლასი ვრცელდება `BaseExecutor` (`base.ts`), პირდაპირ ან `DefaultExecutor` ან სხვა შემსრულებლის მეშვეობით; დარჩენილი მოდულები არის თითო პროვაიდერის დამხმარეები (ინსტრუმენტების სქემები, fetch/TTS გადამყვანები, უცნაურობის დამმუშავებლები). შემსრულებლები მოიცავს:
 
 `antigravity`, `azure-openai`, `blackbox-web`, `cliproxyapi`, `chatgpt-web-codex`, `cloudflare-ai`, `codex`, `commandCode`, `cursor`, `default`, `devin-cli`, `muse-spark-web`, `nlpcloud`, `opencode`, `perplexity-web`, `petals`, `pollinations`, `qoder`, `vertex` `devin-desktop` `claudeIdentity.ts` იდენტობა ( `index.ts` ) დახმარება.
 
@@ -443,27 +443,27 @@ Hub-and-spoke თარგმანი (OpenAI არის კერა).
 
 მაჩვენებლები (სრული სია `open-sse/services/` ქვეშ):
 
-| შეშფოთება                   | ფაილები                                                                                                                                                                                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| კომბინირებული მარშრუტიზაცია | `combo.ts` (22 სტრატეგია), `comboConfig.ts`, `comboMetrics.ts`, `comboManifestMetrics.ts`, `comboAgentMiddleware.ts`                                                                                                                                     |
-| Auto Combo ძრავა            | `autoCombo/` — `engine.ts`, `scoring.ts`, `taskFitness.ts`, `virtualFactory.ts`, `modePacks.ts`, `autoPrefix.ts`, `persistence.ts`, `providerDiversity.ts`, `providerRegistryAccessor.ts`, `routerStrategy.ts`, `selfHealing.ts`, `index.ts`             |
-| გამძლეობა                   | `accountFallback.ts` (cooldown + lockout), `errorClassifier.ts`, `requestRejectedStreak.ts`, `emergencyFallback.ts`, `rateLimitManager.ts`, `rateLimitSemaphore.ts`, `accountSemaphore.ts`, `accountSelector.ts`                                         |
-| კვოტები                     | `quotaMonitor.ts`, `quotaPreflight.ts`, `bailianQuotaFetcher.ts`, `codexQuotaFetcher.ts`, `deepseekQuotaFetcher.ts`, `openrouterQuotaFetcher.ts`, `openrouterFreeWindow.ts`, `llmgatewayQuotaFetcher.ts`, `crofUsageFetcher.ts`, `antigravityCredits.ts` |
-| ქეშირება                    | `reasoningCache.ts`, `searchCache.ts`, `signatureCache.ts`, `requestDedup.ts`                                                                                                                                                                            |
-| მარშრუტიზაციის ინტელექტი    | `intentClassifier.ts`, `taskAwareRouter.ts`, `backgroundTaskDetector.ts`, `volumeDetector.ts`, `wildcardRouter.ts`, `workflowFSM.ts`, `specificityDetector.ts`, `specificityRules.ts`, `specificityTypes.ts`                                             |
-| მოდელის დამუშავება          | `modelCapabilities.ts`, `modelDeprecation.ts`, `modelFamilyFallback.ts`, `modelStrip.ts`, `model.ts`, `provider.ts`, `providerRequestDefaults.ts`, `providerCostData.ts`, `payloadRules.ts`                                                              |
-| შეკუმშვა                    | `compression/` — სრული შეკუმშვის ძრავის გაყვანილობა                                                                                                                                                                                                      |
-| Token + სესია               | `tokenRefresh.ts`, `sessionManager.ts`, `apiKeyRotator.ts`, `contextManager.ts`, `contextHandoff.ts`, `systemPrompt.ts`, `roleNormalizer.ts`, `responsesInputSanitizer.ts`, `toolSchemaSanitizer.ts`, `toolLimitDetector.ts`, `thinkingBudget.ts`        |
-| იარუსი / მანიფესტი          | `tierResolver.ts`, `tierConfig.ts`, `tierDefaults.json`, `tierTypes.ts`, `manifestAdapter.ts`                                                                                                                                                            |
-| IP / ქსელი                  | `ipFilter.ts`, `webSearchFallback.ts`                                                                                                                                                                                                                    |
-| პარტიები                    | `batchProcessor.ts`                                                                                                                                                                                                                                      |
-| გამოყენება                  | `usage.ts`                                                                                                                                                                                                                                               |
+| შეშფოთება                   | ფაილები                                                                                                                                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| კომბინირებული მარშრუტიზაცია | `combo.ts` (22 სტრატეგია), `comboConfig.ts`, `comboMetrics.ts`, `comboManifestMetrics.ts`, `comboAgentMiddleware.ts`                                                                                                                              |
+| Auto Combo ძრავა            | `autoCombo/` — `engine.ts`, `scoring.ts`, `taskFitness.ts`, `virtualFactory.ts`, `modePacks.ts`, `autoPrefix.ts`, `persistence.ts`, `providerDiversity.ts`, `providerRegistryAccessor.ts`, `routerStrategy.ts`, `selfHealing.ts`, `index.ts`      |
+| გამძლეობა                   | `accountFallback.ts` (cooldown + lockout), `errorClassifier.ts`, `requestRejectedStreak.ts`, `emergencyFallback.ts`, `rateLimitManager.ts`, `rateLimitSemaphore.ts`, `accountSemaphore.ts`, `accountSelector.ts`                                  |
+| კვოტები                     | `quotaMonitor.ts`, `quotaPreflight.ts`, `bailianQuotaFetcher.ts`, `codexQuotaFetcher.ts`, `deepseekQuotaFetcher.ts`, `openrouterQuotaFetcher.ts`, `openrouterFreeWindow.ts`, `llmgatewayQuotaFetcher.ts`, `antigravityCredits.ts`                 |
+| ქეშირება                    | `reasoningCache.ts`, `searchCache.ts`, `signatureCache.ts`, `requestDedup.ts`                                                                                                                                                                     |
+| მარშრუტიზაციის ინტელექტი    | `intentClassifier.ts`, `taskAwareRouter.ts`, `backgroundTaskDetector.ts`, `volumeDetector.ts`, `wildcardRouter.ts`, `workflowFSM.ts`, `specificityDetector.ts`, `specificityRules.ts`, `specificityTypes.ts`                                      |
+| მოდელის დამუშავება          | `modelCapabilities.ts`, `modelDeprecation.ts`, `modelFamilyFallback.ts`, `modelStrip.ts`, `model.ts`, `provider.ts`, `providerRequestDefaults.ts`, `providerCostData.ts`, `payloadRules.ts`                                                       |
+| შეკუმშვა                    | `compression/` — სრული შეკუმშვის ძრავის გაყვანილობა                                                                                                                                                                                               |
+| Token + სესია               | `tokenRefresh.ts`, `sessionManager.ts`, `apiKeyRotator.ts`, `contextManager.ts`, `contextHandoff.ts`, `systemPrompt.ts`, `roleNormalizer.ts`, `responsesInputSanitizer.ts`, `toolSchemaSanitizer.ts`, `toolLimitDetector.ts`, `thinkingBudget.ts` |
+| იარუსი / მანიფესტი          | `tierResolver.ts`, `tierConfig.ts`, `tierDefaults.json`, `tierTypes.ts`, `manifestAdapter.ts`                                                                                                                                                     |
+| IP / ქსელი                  | `ipFilter.ts`, `webSearchFallback.ts`                                                                                                                                                                                                             |
+| პარტიები                    | `batchProcessor.ts`                                                                                                                                                                                                                               |
+| გამოყენება                  | `usage.ts`                                                                                                                                                                                                                                        |
 
 ### 4.6 `open-sse/mcp-server/`
 
 - **ხელსაწყოები** სადენიანი `server.ts` ში: კანონიკური ნაკრები `schemas/tools.ts` ში, პლუს მეხსიერება, უნარები, აგენტ-უნარები, GitHub-უნარები, აუზი, გემიფიკაცია, დანამატი, Notion, Obsidian, ლოკალური კორპუსი, შეკუმშვის და Rosebud მოდულები. `countUniqueMcpTools` ითვლის თითოეული ინსტრუმენტის სახელს ერთხელ.
 - **3 ტრანსპორტი** : stdio, HTTP Streamable, SSE.
-- **ფარგლები** ამოქმედდა გაშვების დროს: საბაზისო სია არის `src/shared/constants/mcpScopes.ts` ში, ხოლო სრული ნაკრები არის თითოეული ხელსაწყოს მოდულის მიერ გამოცხადებული სკოპების გაერთიანება.
+- **ფარგლები** გაშვების დროს: საბაზისო სია არის `src/shared/constants/mcpScopes.ts` ში და სრული ნაკრები არის თითოეული ხელსაწყოს მოდულის მიერ გამოცხადებული სკოპების გაერთიანება.
 - აუდიტის ცხრილი: `mcp_tool_audit` (დასახლებული `audit.ts`).
 - ფაილები: `server.ts`, `index.ts`, `httpTransport.ts`, `audit.ts`, `scopeEnforcement.ts`, `runtimeHeartbeat.ts`, `descriptionCompressor.ts`, `schemas/{tools, a2a, audit, index}.ts`, `tools/{advancedTools, compressionTools, memoryTools, skillTools}.ts`, პლუს ტესტები `__tests__/`.
 - იხილეთ [MCP-SERVER.md](../frameworks/MCP-SERVER.md) ინსტრუმენტების სრული კატალოგისთვის.
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| დირექტორია                                           | ტიპი                                                                                                                    |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | ერთეულოვანი ტესტები Node-ის ჩაშენებული ტესტების გამშვებით (1821 ფაილი, ასევე `api/`, `auth/`, `authz/` ქვედირექტორიები) |
-| `tests/integration/`                                 | მოდულთაშორისი და DB-ის მდგომარეობის ტესტები                                                                             |
-| `tests/e2e/`                                         | Playwright-ის UI ტესტები                                                                                                |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A პროტოკოლის e2e ტესტები                                                                                          |
-| `tests/translator/`                                  | მთარგმნელისთვის სპეციფიკური ტესტები                                                                                     |
-| `tests/security/`                                    | უსაფრთხოების რეგრესიის ტესტები                                                                                          |
-| `tests/load/`                                        | დატვირთვის / სტრეს-ტესტები                                                                                              |
-| `tests/golden-set/`                                  | საცნობარო შედეგები მთარგმნელის რეგრესიებისთვის                                                                          |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | დამხმარე მასალები                                                                                                       |
+| დირექტორია                                           | ტიპი                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | ერთეულის ტესტები Node მშობლიური ტესტ runner-ის მეშვეობით (1821 ფაილი, პლუს `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | ჯვარედინი მოდული + DB- მდგომარეობის ტესტები                                                                   |
+| `tests/e2e/`                                         | Playwright UI ტესტები                                                                                         |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A პროტოკოლი e2e                                                                                         |
+| `tests/translator/`                                  | მთარგმნელის სპეციფიკური ტესტები                                                                               |
+| `tests/security/`                                    | უსაფრთხოების რეგრესიები                                                                                       |
+| `tests/load/`                                        | დატვირთვა/სტრეს ტესტები                                                                                       |
+| `tests/golden-set/`                                  | საცნობარო შედეგები მთარგმნელის რეგრესიებისთვის                                                                |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | მხარდაჭერა                                                                                                    |
 
-ხშირად გამოყენებული ბრძანებები:
+საერთო ბრძანებები:
 
-| ბრძანება                                                 | რას უშვებს                                                                      |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | ყველა `tests/unit/*.test.ts` ტესტს Node-ის ტესტების გამშვებით (პარალელურობა 10) |
-| `npm run test:vitest`                                    | Vitest-ის ტესტების ნაკრებს (MCP, autoCombo, cache)                              |
-| `npm run test:e2e`                                       | Playwright-ის UI ტესტების ნაკრებს                                               |
-| `npm run test:protocols:e2e`                             | MCP + A2A პროტოკოლის e2e ტესტებს                                                |
-| `npm run test:coverage`                                  | დაფარვის ზღვრის შემოწმებას (სტრიქონები/ინსტრუქციები/ფუნქციები/განშტოებები ≥60%) |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | ერთი ფაილის გაშვებას                                                            |
+| ბრძანება                                                                                                                                      | რას ეშვება                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | ყველა `tests/unit/*.test.ts` კვანძის ტესტის გაშვების საშუალებით (კონკურენტულობა 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest კომპლექტი (MCP, autoCombo, ქეში)                                             |
+| `npm run test:e2e`                                                                                                                            | Playwright UI კომპლექტი                                                             |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A პროტოკოლი e2e                                                             |
+| `npm run test:coverage`                                                                                                                       | დაფარვის კარიბჭე (≥ 60% lines/statements/functions/branches)                        |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | ერთი ფაილის გაშვება                                                                 |
 
 ---
 

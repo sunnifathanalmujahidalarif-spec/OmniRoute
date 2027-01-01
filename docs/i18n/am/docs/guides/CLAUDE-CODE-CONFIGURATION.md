@@ -4,23 +4,22 @@
 
 ---
 
-የ **Claude Code** CLI (`claude`)ን ወደ OmniRoute — የአካባቢ ወይም የርቀት VPS —
-በእያንዳንዱ ሞዴል መገለጫዎች፣ የCodex ውቅርን በማንጸባረቅ ያመልክቱ።
+የሚለውን ጠቁም።**Claude ኮድ** CLI (`claude`) በ OmniRoute — አካባቢያዊ ወይም የርቀት VPS — በየሞዴል መገለጫዎች፣ የ Codex ቅንብርን በማንጸባረቅ። ለአካባቢያዊ ቅድመ እይታዎች፣ ለተመረጡት ለውጦች እና መልሶ ማግኛዎች [Fork a chat ይመልከቱ ወይም የተለየ Git worktree ይጀምሩ](./CLAUDE-WORKTREES.md) ።
 
 ---
 
-## ፈጣን አጀማመር
+## ፈጣን ጅምር
 
 ```bash
-# በአካባቢ OmniRoute ላይ Claude Codeን ያስጀምሩ (ንቁውን አውድ በራስ-ሰር ያገኛል)
+# Launch Claude Code against a local OmniRoute (auto-detects the active context)
 omniroute launch
 
-# በርቀት OmniRoute ላይ (`omniroute connect <host>`ን ካስኬዱ በኋላ፣ ይህ በራስ-ሰር ይሆናል)
-omniroute launch --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Against a remote OmniRoute (after `omniroute connect <host>`, this is automatic)
+omniroute launch --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# ለእያንዳንዱ ሞዴል መገለጫዎችን ይፍጠሩ፣ ከዚያም አንዱን ያስጀምሩ
-omniroute setup-claude            # ወደ ~/.claude/profiles/<name>/settings.json ይጽፋል
-omniroute launch --profile glm52  # Claude Code glm/glm-5.2ን በOmniRoute በኩል በመጠቀም
+# Generate per-model profiles, then launch one
+omniroute setup-claude            # writes ~/.claude/profiles/<name>/settings.json
+omniroute launch --profile glm52  # Claude Code using glm/glm-5.2 via OmniRoute
 ```
 
 ---
@@ -38,6 +37,7 @@ Claude ኮድ ይናገራል**Anthropic መልዕክቶች API** እና ከአ�
 | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → የቤተኛ `/model` መራጭ `claude*`/`anthropic*` ሞዴሎችን ከ `/v1/models` ይዘረዝራል።     |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | የካፕ ውፅዓት ቶከኖች በምላሽ (ለምሳሌ `65536`)                                               |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | የማስመሰያ ገደብ ለራስ-መጠቅለል                                                            |
+| `CLAUDE_CODE_MAX_CONTEXT_TOKENS`             | ትክክለኛ አውድ መስኮት፣ በቶከኖች፣ Claude Code የማያውቀው ሞዴል                                   |
 
 > Env vars ይነበባል** አንድ ጊዜ ጅምር ላይ** — እነሱን ከቀየሩ በኋላ Claude ኮድን እንደገና ያስጀምሩ።
 
@@ -98,13 +98,21 @@ x-omniroute-project-repo: ${repo}}" command claude "$@"
 
 `sed` አገላለጽ ማንኛቸውም ምስክርነቶችን፣ የመጠይቅ ሕብረቁምፊ እና በሩቅ URL ውስጥ የተከተተ ቁራጭ፣ እና ራስጌዎች በ `ANTHROPIC_CUSTOM_HEADERS` ውስጥ ይቀመጣሉ። IDE ቅጥያዎች Claude ኮድን ያለእርስዎ ሼል ያስጀምራሉ፣ ስለዚህ ክፍለ ጊዜዎቻቸው ወደ የስራ ማውጫው ይመለሳሉ።
 
+### የቡድን ዘገባዎች
+
+**ትንታኔ → ቡድን ሪፖርቶች** (`/dashboard/analytics/team-reports`) የቡድኑን API ቁልፎችን ለሚመራ ማንኛውም ሰው እነዚህን ክፍለ-ጊዜዎች ያዘጋጃል፡ ወጪ፣ ማስመሰያዎች፣ ጥያቄዎች እና ስህተቶች በአንድ አባል (API ቁልፍ)፣ ፕሮጀክት፣ ደንበኛ፣ አቅራቢ፣ ሞዴል፣ መለያ እና ቀን፣ እና የክፍለ-ጊዜው ዝርዝር ከቅርብ ጊዜ ጥያቄዎች ጋር። ማጣሪያዎች የ from/to የቀን ጊዜ መስኮትን፣ አባልን፣ ፕሮጀክትን፣ ደንበኛን፣ አቅራቢን እና መለያን ይሸፍናሉ፣ እና እያንዳንዱ ጠረጴዛ እንደ CSV ሊደረደር እና ወደ ውጭ መላክ ይችላል።
+
+የቡድን ሪፖርቶች እንደ ቡድኖች በመለያ መግባትን ይጠይቃል።
+
+ቁጥሮቹ የሚመጡት ከተናጥል ጥያቄዎች ነው፣ ስለዚህ ከአንዱ አቅራቢ ወደ ሌላ የተመለሰ ክፍለ ጊዜ በሁለቱም የተከፈለ ነው፣ እና መስኮቱ በውስጡ ያሉትን ጥያቄዎች ብቻ ይቆጥራል። ዋጋ አሁን ካለው የዋጋ አሰጣጥ ሠንጠረዥ ጋር ከቶከን ቆጠራዎች ዋጋ ተሰጥቷል። ተመሳሳይ መረጃ ለአስተዳደር ደዋዮች በ `GET /api/reports/summary`፣ `GET /api/reports/sessions`፣ `GET /api/reports/sessions/{id}` እና `GET /api/reports/export?type=…` ይገኛል።
+
 ---
 
-## የማግኘት ምትክ-ስሞች (discovery aliases) — በ `/model` መራጭ ውስጥ Claude ያልሆኑ ሞዴሎችን ማሳየት
+## የግኝት ቅጽል ስሞች — ወለል ያልሆኑ ክላውድ ሞዴሎች በ `/model` መራጭ ውስጥ
 
-የ Claude Code የጌትዌይ ሞዴል ማግኘት `claude` ወይም `anthropic` በሚጀምሩ መታወቂያዎችን ብቻ ይዘረዝራል፣ ስለዚህ `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` ሲሆን አገናዊው `/model` መራጭ **ብቻ** የ OmniRoute Claude/Anthropic ሞዴሎችን ያሳያል — `kimi/kimi-k2.6` ወይም `glm/glm-5.2` በፍጹም አይታይም፣ ምንም እንኳን ራውቲንግ በደንብ ቢሰራም።
+Claude ኮድ መግቢያ ሞዴል ግኝት በ `claude` ወይም `anthropic` የሚጀምሩ መታወቂያዎችን ብቻ ይዘረዝራል፣ ስለዚህ በ `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` የቤተኛ `/model` መራጭ በተለምዶ ያሳያል።** ብቻ** OmniRoute's Claude/Anthropic ሞዴሎች — a `kimi/kimi-k2.6` ወይም `glm/glm-5.2` በጭራሽ አይታዩም፣ ምንም እንኳን በጥሩ መንገድ ቢሄድም።
 
-OmniRoute ማንኛውንም ነቃ ሞዴል (እና ኮምቦ) በ `claude/…` መታወቂያ ስር ማንጸባረቅ ይችላል፣ ይህም ያን ማጣሪያ እንዲያልፍ እና በመራጩ ውስጥ እንዲታይ ያደርገዋል:
+OmniRoute ማንኛውንም የነቃ ሞዴል (እና ጥምር) በ `claude/…` መታወቂያ ስር ማንጸባረቅ ይችላል ስለዚህ ያንን አጣርቶ በቃሚው ውስጥ ይታያል
 
 ```
 kimi/kimi-k2.6            →  claude/kimi/kimi-k2.6      "Kimi K2.6 (OmniRoute)"
@@ -112,21 +120,21 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 <combo "custo-otimizado"> →  claude/combo/custo-otimizado
 ```
 
-እነዚህን አንዱን በ Claude Code ውስጥ ሲመርጡ፣ OmniRoute ከራውቲንግ በፊት የ `claude/` መሸፈኛውን ወደ እውነተኛው መታወቂያ ይነስፋል — እውነተኛ `claude/<real-claude-model>` መታወቂያ (እውነተኛው የ Claude OAuth አቅራቢ) ሁልጊዜ ያለንክብካቤ ይቀራል።
+ከእነዚህ ውስጥ አንዱን በ Claude ኮድ ስትመርጥ፣ OmniRoute — በፊት የ `claude/` መጠቅለያውን ወደ እውነተኛው መታወቂያ በመግፈፍ እውነተኛው `claude/<real-claude-model>` id (ትክክለኛው Claude OAuth አቅራቢ) ሁልጊዜ ሳይነካ ይቀራል።
 
-በነባሪነት የመሠረት መታወቂያዎች ብቻ ነው የሚንጸባረቁት። በፈቃደኝነት (opt-in) የሚነቃው `CATALOG_MIRROR_REFINEMENTS_ENABLED` የባህሪ ሰንደቅ ሲነቃ፣ ካታሎጉ አስቀድሞ የሚዘረዝራቸው የአስተሳሰብ-ጥረት (reasoning-effort) ተለዋዋጮች (ለምሳሌ `codex/gpt-6-sol-high`) እንደ ሌላው ማንኛውም መታወቂያ ይንጸባረቃሉ፣ ስለዚህ Claude Code ግልጽ የጥረት ደረጃ መምረጥ ይችላል፣ እና የጥያቄ መንገዱ መፍጠር (materialize) የማይችላቸው እንቅስቃሴ-ውስጣዊ (built-in) `auto/*` መታወቂያዎች አይንጸባረቁም። የጥረት ተለዋዋጮች በፍጹም መዘረዝራቸው ገና በ `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` ነው የሚገዛው — መስታወቱ መሠረታዊው ካታሎግ የሌለውን ተለዋዋጭ በፍጹም አይጨምርም።
+በነባሪ የመሠረት መታወቂያዎች ብቻ ይንፀባርቃሉ። የመርጦ መግቢያ `CATALOG_MIRROR_REFINEMENTS_ENABLED` ባህሪ ባንዲራ በርቶ፣ ካታሎጉ አስቀድሞ የዘረዘራቸው የማመዛዘን-የጥረት ልዩነቶች (ለምሳሌ `codex/gpt-6-sol-high`) እንደማንኛውም መታወቂያ ይንፀባርቃሉ፣ ስለዚህ Claude ኮድ ግልጽ የሆነ የጥረት ደረጃን ሊመርጥ ይችላል፣ እና አብሮ የተሰራው `auto/*` መታወቂያዎች የጥያቄ ዱካ እውን ሊሆኑ አይችሉም። የጥረት ልዩነቶች ቢዘረዘሩም አሁንም በ `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` — የሚተዳደረው መስተዋቱ መቼም ቢሆን የመሠረት ካታሎግ የለውም።
 
-**ይህ በነባሪነት ጠፍቷል** እና በሦስት-ደረጃ መቆጣጠሪያ በር (በጣም የተወሰነው ያሸንፋል) ይቆጣጠራል፣ ስለዚህ ተራ OmniRoute Claude Code ለማይጠቀሙ ደንበኞች ካታሎጉን በፍጹም አያባዛም:
+**ይህ በነባሪ ጠፍቷል** እና በሶስት-ደረጃ በር (በጣም ልዩ የሆነ ድሎች) ተቆጣጥሮታል፣ ስለዚህ ግልጽ OmniRoute Claude ኮድን ለማይጠቀሙ ደንበኞች ካታሎግውን በእጥፍ አይጨምርም።
 
-| ደረጃ    | የት                                                               |
-| ------ | ---------------------------------------------------------------- |
-| ሞዴል    | የአቅራቢ ዝርዝር ገጽ → የእያንዳንዱ ሞዴል "Expose in Claude Code" ቶግል          |
-| አቅራቢ   | የአቅራቢ ዝርዝር ገጽ → የአቅራቢ-ደረጃ ቶግል (ሁሉንም ሞዴሎቹን ይሸፍናል)                 |
-| አለምአቀፍ | ቅንብሮች → የባህሪ ሰንደቆች → `EXPOSE_CC_DISCOVERY_ALIASES` (በነባሪነት ጠፍቷል) |
+| ደረጃ     | የት                                                            |
+| ------- | ------------------------------------------------------------- |
+| ሞዴል     | የአቅራቢ ዝርዝር ገጽ → በእያንዳንዱ ሞዴል "በ Claude ኮድ መጋለጥ" መቀያየር          |
+| አቅራቢ    | የአቅራቢ ዝርዝር ገጽ → አቅራቢ-ደረጃ መቀየሪያ (ሁሉንም ሞዴሎቹን ይሸፍናል)             |
+| ዓለም አቀፍ | ቅንብሮች → ባህሪ ባንዲራዎች → `EXPOSE_CC_DISCOVERY_ALIASES` (ነባሪ ጠፍቷል) |
 
-የ `EXPOSE_CC_DISCOVERY_ALIASES` የአካባቢ ተለዋዋጭ አለምአቀፍ ደረጃውን በግድ ያበራል እና ከዳሽቦርዱ ቅድሚያ-ማሻሻያ (override) ላይ ቅድሚያ ይወስዳል (ሲሆን የባህሪ ሰንደቆች ማያ ገጽ "active via environment variable" የሚል ማስታወሻ ያሳያል)። የአቅራቢ-እና የሞዴል-ደረጃ ቶግሎች ከዚያ ጀምሮ ያጣራሉ — ለምሳሌ አለምአቀፍ ጠፍቶ + የ Kimi አቅራቢ በርቶ የ Kimi ሞዴሎችን ብቻ ያሳያል።
+`EXPOSE_CC_DISCOVERY_ALIASES` አካባቢ ተለዋዋጭ ዓለም አቀፋዊ ደረጃን ያስገድዳል እና ከዳሽቦርዱ መሻር ይቀድማል (የFeature Flags ስክሪን ሲሰራ "በአካባቢ ተለዋዋጭ ንቁ" ማስታወሻ ያሳያል)። በአንድ አቅራቢ እና ሞዴል መቀያየርን ከዚያ — ለምሳሌ ከአለምአቀፍ ውጪ + Kimi አቅራቢ በ Kimi's ሞዴሎች ላይ ብቻ ያጣራሉ።
 
-> ⚠️ **በ Claude ያልሆኑ ሞዴሎች ላይ የመስኮት ልዩነት.** Claude Code ለማያውቀው ማንኛውም መታወቂያ 200K የአውድ መስኮት (context window) ይገምታል (እውነተኛ መስኮት ከ `/v1/models` ማንበብ አይችልም)። ከዚህ የላቀ መስኮት ላለው ሞዴል (ለምሳሌ የ Kimi K2 256K)፣ `CLAUDE_CODE_AUTO_COMPACT_WINDOW` ከሞዴሉ እውነተኛ መስኮት በታች ወደሆነ እሴት ያዋቅሩት፣ ስለዚህ ራስ-ሰር-ማጠብ (auto-compaction) ከጊዜው በፊት አይነሳም። ከላይ የተፈጠሩት መገለጫዎች (profiles) ይህንን አስቀድመው በእያንዳንዱ ሞዴል ያደርጋሉ።
+> ⚠️** የክላውድ ባልሆኑ ሞዴሎች ላይ የመስኮት አለመመጣጠን።** ከv2.1.323 ጀምሮ፣ Claude ኮድ ለማያውቀው መታወቂያ የ1M አውድ መስኮት ይወስዳል። የቆዩ ስሪቶች 200 ኪ. የአምሳያው ትክክለኛ መስኮት ትንሽ ከሆነ, ውይይቱ ከመጀመሩ በፊት ውይይቱ ሊበቅል ይችላል. `CLAUDE_CODE_MAX_CONTEXT_TOKENS` ወደ ትክክለኛው መስኮት (ለምሳሌ `128000`) በ `env` ብሎክ በ `settings.json` ያቀናብሩ `omniroute launch` በሼል ውስጥ ወደ ውጭ የተላከ እሴት ይጥላል። OmniRoute መስኮቱን ሲያውቅ `/v1/models` እንደ `context_length` ይዘረዝራል። በ `claude-` ለሚጀምሩ መታወቂያዎች ይህ v2.1.324 ወይም ከዚያ በኋላ ያስፈልገዋል። `[1m]` ለያዙ መታወቂያዎች ይህ ተለዋዋጭ ብቻውን በቂ አይደለም [፡ የትኞቹ መታወቂያዎች እንደሚተገበሩ](https://code.claude.com/docs/en/model-config#which-ids-claude_code_max_context_tokens-applies-to) ይመልከቱ። `omniroute setup-claude` የሚጽፋቸው መገለጫዎች መስኮቱን ከካታሎግ ወይም ምንም ካልዘረዘረ ከጥቂት ሞዴሎች ዝርዝር ውስጥ ይወስዳሉ። መስኮቱ ከ 200 ኪ.ሜ በታች በሚሆንበት ጊዜ ይህን ተለዋዋጭ ያዘጋጃሉ. በሌላ በማንኛውም ሁኔታ በ 190,000 ቶከኖች ይጨመቃሉ እና እንዳልተዋቀረ ይተዉታል, ስለዚህ የአምሳያው መስኮት ከዚያ ያነሰ ከሆነ እራስዎ ያዘጋጁት. መገለጫዎቹን እንደገና ማመንጨት በትእዛዙ ወይም በራስ-ማመሳሰል ፋይሉን እንደገና ይጽፋል እና ያከሉትን እሴት ይጥላል።
 
 ---
 
@@ -146,7 +154,7 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 
 ቤዝ URL በካርዱ የሚፈታ ነው (የተየቡትን ብጁ መሻርን ጨምሮ)፣ ቀድሞውንም መደበኛ — ምንም `/v1` ቅጥያ፣ ምንም ተከታይ slash የለም።** ቁልፉ በጭራሽ አልተሰራም።** ፦ ማገጃው ቦታ ያዥን ይልካል።ስለዚህ ቅጽበታዊ ገጽ እይታ ወይም የተለጠፈ ቅንጣቢ ሊያፈስ አይችልም። ቁልፉን በላዩ ላይ ለጥፍ።
 
-ትክክለኛ አውድ መስኮቱ 200K — Claude ላልሆነ ሞዴል በተመሳሳይ `env` ብሎክ ስር `CLAUDE_CODE_AUTO_COMPACT_WINDOW` ጨምር ለማያውቀው ለእያንዳንዱ መታወቂያ ኮድ 200K ያስባል፣ስለዚህ በራስ-መጠቅለል ያለበለዚያ በተሳሳተ ቦታ ይቃጠላል (የቀደመው ክፍል ላይ ያለውን ማስጠንቀቂያ ይመልከቱ)። ብሎኩ እንዲጽፍልዎት፣ ይሙሉ** በራስ-የታመቀ መስኮት (ቶከኖች፣ አማራጭ)** ከ 0 በላይ ባለው ሙሉ ቁጥር; የተቀዳው ቅንጣቢ ከዚያም ተለዋዋጭውን ያካትታል። መስኩ ባዶ ይጀምራል እና አሃዞችን ብቻ ይወስዳል; 0 ተጠቁሟል እና ከቅንጣው ወጥቷል።
+የአምሳያው ትክክለኛ አውድ መስኮት ከ1M ያነሰ ከሆነ፣ በዚያው `env` ብሎክ ስር በዛ መስኮት `CLAUDE_CODE_MAX_CONTEXT_TOKENS` ጨምር። Claude ኮድ ለማያውቀው ለእያንዳንዱ መታወቂያ 1M ይወስዳል (ባለፈው ክፍል ላይ ያለውን ማስጠንቀቂያ ይመልከቱ)። ራስ-መጠቅለል ሲጀምር ለመምረጥ `CLAUDE_CODE_AUTO_COMPACT_WINDOW` ያዘጋጁ። እገዳው ያንን እንዲጽፍልዎት፣ ይሙሉ** በራስ-የታመቀ መስኮት (ቶከኖች፣ አማራጭ)** ከ 0 በላይ ባለው ሙሉ ቁጥር; የተቀዳው ቅንጣቢ ከዚያም ተለዋዋጭውን ያካትታል። መስኩ ባዶ ይጀምራል እና አሃዞችን ብቻ ይወስዳል; 0 ተጠቁሟል እና ከቅንጣው ወጥቷል።
 
 ምንጭ `src/shared/services/claudeCliConfig.ts::buildClaudeDiscoverySettingsSnippet` (ንፁህ ግንበኛ፣ ክፍል-የተፈተነ) በ `ClaudeGatewayOnboardingBlock` የተሰራ።
 
@@ -164,11 +172,9 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 
 ## መገለጫዎች (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **አብሮገነብ የመገለጫ ፋይሎች የሉትም** (እንደ Codex `~/.codex/<name>.config.toml` አይደለም)።
-የተለመደው ዘዴ `CLAUDE_CONFIG_DIR` ነው — ለእያንዳንዱ መገለጫ የተለየ የውቅረት ማውጫ ሲሆን፣
-እያንዳንዱም የራሱ `settings.json`፣ የመግቢያ ማረጋገጫዎች፣ ታሪክ እና መሸጎጫ አለው።
+Claude ኮድ አለው** ምንም ቤተኛ መገለጫ ፋይሎች የሉም** ( Codex `~/.codex/<name>.config.toml` በተቃራኒ)። ፈሊጣዊው ዘዴ `CLAUDE_CONFIG_DIR` — በፕሮፋይሉ የተለየ የውቅረት ማውጫ ነው፣ እያንዳንዱም የራሱ `settings.json`፣ ምስክርነቶች፣ ታሪክ እና መሸጎጫ አለው።
 
-`omniroute setup-claude` ቀጥታውን `/v1/models` ካታሎግ አምጥቶ፣ ከ**`setup-codex` ጋር ተመሳሳይ ስሞችን** (`glm52`፣ `kimi-k27`፣ `deepseek-pro`፣ …) በመጠቀም ለእያንዳንዱ ሞዴል አንድ መገለጫ በ`~/.claude/profiles/<name>/settings.json` ይጽፋል፦
+`omniroute setup-claude` የቀጥታ `/v1/models` ካታሎግ ያወጣል እና በአንድ ሞዴል `~/.claude/profiles/<name>/settings.json` ላይ አንድ መገለጫ ይጽፋል፣ እንደገና ይጠቀማል** ከ `setup-codex` ጋር ተመሳሳይ ስሞች** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -185,36 +191,30 @@ Claude Code **አብሮገነብ የመገለጫ ፋይሎች የሉትም** (�
 }
 ```
 
-> **የማረጋገጫ ቶከኑ በመገለጫው ውስጥ ፈጽሞ አይጻፍም።** በ
-> `omniroute launch --profile <name>` ያስጀምሩ (ከንቁ አውድ `ANTHROPIC_AUTH_TOKEN`ን ያስገባል)፣ ወይም `ANTHROPIC_AUTH_TOKEN`ን ራስዎ export አድርገው
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`ን ያሂዱ።
+> **የማረጋገጫ ማስመሰያው በጭራሽ ወደ መገለጫው አይጻፍም።** በ `omniroute launch --profile <name>` ያስጀምሩ (ከገቢር አውድ `ANTHROPIC_AUTH_TOKEN` ያስገባል) ወይም `ANTHROPIC_AUTH_TOKEN` እራስዎ ወደ ውጭ ይላኩ እና `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` ያሂዱ።
 
-**ከሞዴል ፍለጋ በኋላ ራስ-ሰር ማመሳሰል (በምርጫ የሚነቃ)።** የአቅራቢ ሞዴል
-ማመሳሰል ቀጥታውን ካታሎግ በሚቀይርበት ጊዜ ሁሉ፣ OmniRoute እነዚህን ተመሳሳይ
-`~/.claude/profiles/<name>/settings.json` ፋይሎች በራስ-ሰር እንደገና ማመንጨት ይችላል — ስለዚህ አዲስ/እንደገና የተሰየሙ ሞዴሎች ትዕዛዙን እንደገና ሳያሂዱ መገለጫዎችን ያገኛሉ።
-በ**ነባሪነት ጠፍቷል**፦ ከ**CLI Code ዳሽቦርድ** ("CLI profile
-auto-sync" → Claude Code) ያብሩት፣ ወይም `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` ያዘጋጁ (`CLI_ALLOW_CONFIG_WRITES`ንም ያከብራል፤ ይህም በነባሪነት እንዲሰራ ተደርጓል)። ሲነቃ የሚጽፈው የመገለጫ ፋይሎችን ብቻ ነው፤ ንቁ/ነባሪ የClaude ውቅርዎን፣ ማረጋገጫዎን ወይም `~/.claude/settings.json`ን ፈጽሞ አይቀይርም።
+**ከሞዴል ግኝት በኋላ (መርጦ መግባት) በራስ-አመሳስል።** OmniRoute የአቅራቢው ሞዴል ማመሳሰል የቀጥታ ካታሎግ — ሲለውጥ `~/.claude/profiles/<name>/settings.json` ሞዴሎች ትዕዛዙን እንደገና ሳያስኬዱ መገለጫዎችን ያገኛሉ new/renamed ነው።** በነባሪ ጠፍቷል** : ከ ቀይር**CLI ኮድ ዳሽቦርድ** ("CLI መገለጫ ራስ-አመሳስል" → Claude ኮድ)፣ ወይም `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` አቀናብር (እንዲሁም `CLI_ALLOW_CONFIG_WRITES` ን ያከብራል፣ በነባሪነት)። ሲነቃ የመገለጫ ፋይሎችን ብቻ ይጽፋል; የእርስዎን active/default Claude ውቅር፣ ማረጋገጥ ወይም `~/.claude/settings.json` በጭራሽ አይለውጠውም።
 
-### መገለጫዎችን ማመንጨት + መጠቀም
+### መገለጫዎችን በመጠቀም + ማመንጨት
 
 ```bash
-# አካባቢያዊ OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# የርቀት VPS (የVPS URLን በእያንዳንዱ መገለጫ ውስጥ ያካትታል)
-omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Remote VPS (bakes the VPS URL into every profile)
+omniroute setup-claude --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# የተወሰኑ አቅራቢዎች ብቻ
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# በዚህ አስተናጋጅ ላይ ያልተገኙ የአካባቢያዊ-CLI አቅራቢዎችን (zcode, auggie, devin-cli-agentic,
-# codex-app-server) መገለጫዎችም ይጻፉ (ለአካባቢያዊ ዒላማ በነባሪነት ይዘለላሉ)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# ሳይጽፉ ቅድመ ዕይታ ያድርጉ
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# አንድ መገለጫ ያስጀምሩ
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 
@@ -255,9 +255,11 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL="glm/glm-4.7-flash"
 
 **`/model` መራጭ ባዶ ነው / የጎደሉ የጌትዌይ ሞዴሎች** — Claude ኮድ v2.1.219 + እና `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` ያስፈልገዋል። በቃሚው ውስጥ `claude*` / `anthropic*` ሞዴል IDs ብቻ ይታያል; ማንኛውንም ሌላ ሞዴል በ `ANTHROPIC_MODEL=<id>` ያስገድዱ (ይህ መገለጫዎች የሚያደርጉት ነው)።
 
+**`⚠ Model "…" isn't recognized · context assumed to be 1m tokens`** — ማስታወቂያ ከ Claude ኮድ እንጂ ከ OmniRoute የመጣ ስህተት አይደለም። Claude Code ለማያውቀው ለኮምቦስ እና ለሌሎች መታወቂያዎች ይታያል፣ እና ጥያቄው አሁንም በዚያ መታወቂያ ይላካል። የአምሳያው ትክክለኛ መስኮት ከ 1M ያነሰ ከሆነ `CLAUDE_CODE_MAX_CONTEXT_TOKENS` በ `env` `settings.json` ውስጥ ያስቀምጡት እና ማስታወቂያው ይጠፋል። በ `claude-` የሚጀምሩ ወይም `[1m]` የያዙ መታወቂያዎች ተጨማሪ ሁኔታዎች አሏቸው፡ ይመልከቱ** የመስኮት አለመመጣጠን** ከላይ ማስጠንቀቂያ.
+
 **`400 Ambiguous model 'claude-…'`** — Claude ኮድ ሁልጊዜ ይልካል** ቅድመ ቅጥያ የሌለው** ሞዴል IDs (ለምሳሌ `claude-opus-4-8`)፣ ስለዚህ ሁለቱም የ Claude ኮድ (`cc/…`) እና Claude (`claude/…`) አቅራቢዎች ሲገናኙ ባዶ መታወቂያው ከሁለት መንገዶች ጋር ይዛመዳል እና OmniRoute ለመገመት ፈቃደኛ አይሆንም። በማንኛውም መንገድ አስተካክሉት፡ ቅድመ ቅጥያ መታወቂያን በ `ANTHROPIC_MODEL=cc/claude-opus-4-8` ይሰኩት ወይም ያብሩት።**Claude ኮድ ነባሪ** — በ Claude ኮድ አቅራቢ ገጽ ላይ ያለውን መቀያየር፣ ወይም `OMNIROUTE_PREFER_CLAUDE_CODE_FOR_UNPREFIXED_CLAUDE_MODELS=true` (ነባሪ ጠፍቷል፣ [አካባቢን](../reference/ENVIRONMENT.md) ይመልከቱ) — በምትኩ ባዶ `claude-*` IDs ወደ Claude ኮድ የሚወስደው። ግልጽ የሆኑ የአቅራቢዎች ቅድመ ቅጥያዎች ሁልጊዜ ያሸንፋሉ። ከሁለቱም ጋር ያልተገናኘ፣ እንደ `claude-sonnet-4-6` ያለ የተሰረዘ መታወቂያ እንዲሁ ከተጠቆመው ቅጽ ጋር ይዛመዳል ሌሎች አቅራቢዎች ዝርዝር (`claude-sonnet-4.6`): እሱን የሚያገለግል አንድ ንቁ አቅራቢ ጥያቄውን ያገኛል። ብዙዎች ሲያደርጉ፣ Anthropic ከነሱ አንዱ ከሆነ ያገኛል፣ እና ያለበለዚያ እርስዎ ያገናኙት አቅራቢ መጀመሪያ ያገኛል፣ ሌሎቹ ደግሞ ያልተሳካላቸው ኢላማዎች ናቸው ( [ባዶ የሞዴል መታወቂያ አቅራቢውን እንዴት እንደሚመርጥ](../OMNIROUTE_PROVIDER_FAILOVER.md#how-a-bare-model-id-picks-its-provider) )። በተመሳሳዩ ሚሊሰከንድ ውስጥ የተፈጠሩ ግንኙነቶች የካታሎግ ቅደም ተከተሎችን ይጠብቃሉ።
 
-**"ራስ-ሰር ሁነታ… ይህ ክፍለ ጊዜ ብቁ አይደለም" (የክላሲፋየር ጥያቄዎች ተከፍለዋል)** — በራስ ሁነታ Claude ኮድ አገልጋዩ በራሱ የሞዴል ጥያቄዎች ( [Anthropic docs](https://code.claude.com/docs/en/auto-mode-classifier-billing) ) ውስጥ ያሉትን ድርጊቶች እንዲገመግም ይጠይቃል። ያ `anthropic-beta` እሴት `dangerous-tool-use-2026-09-03` እና `safeguards` አካል መስክ Anthropic እንደ ጥንድ ለመድረስ ያስፈልገዋል፣ እና `safeguard_results` እና የላይኛው መሳሪያ አጠቃቀም IDs ሳይለወጥ ተመልሶ ይመጣል። OmniRoute ይህን የሚያደርገው ጥያቄው ወደ ቤተኛ `claude` አቅራቢ ወይም ወደ `anthropic-compatible-*` መስቀለኛ መንገድ ሲተላለፍ፣ ሲተላለፍም ባይሆንም (የመመለሻ ጠባቂ `tests/integration/claude-auto-mode-classifier-e2e.test.ts`)። ሌሎች ኢላማዎች ግምገማውን መመለስ አይችሉም፣ ስለዚህ Claude ኮድ ወደ ራሱ የክላሲፋየር ጥያቄዎች ይመለሳል እና ማስታወቂያውን ያሳያል፡-
+**"ራስ-ሰር ሁነታ… ይህ ክፍለ ጊዜ ብቁ አይደለም" (የክላሲፋየር ጥያቄዎች ተከፍለዋል)** — በራስ ሁነታ Claude ኮድ አገልጋዩ በራሱ የሞዴል ጥያቄዎች ( [Anthropic docs](https://code.claude.com/docs/en/auto-mode-classifier-billing) ) ውስጥ ያሉትን ድርጊቶች እንዲገመግም ይጠይቃል። ያ `anthropic-beta` እሴት `dangerous-tool-use-2026-09-03` እና `safeguards` አካል መስክ Anthropic እንደ ጥንድ ለመድረስ ያስፈልገዋል፣ እና `safeguard_results` እና የላይኛው መሳሪያ አጠቃቀም IDs ሳይለወጥ ተመልሶ ይመጣል። OmniRoute ይህን የሚያደርገው ጥያቄው ወደ ቤተኛ `claude` አቅራቢ ወይም ወደ `anthropic-compatible-*` መስቀለኛ መንገድ ሲተላለፍ፣ ሲሰራጭም ባይተላለፍም (የመመለሻ ጠባቂ `tests/integration/claude-auto-mode-classifier-e2e.test.ts`)። ሌሎች ኢላማዎች ግምገማውን መመለስ አይችሉም፣ ስለዚህ Claude ኮድ ወደ ራሱ የክላሲፋየር ጥያቄዎች ይመለሳል እና ማስታወቂያውን ያሳያል፡-
 
 - አንትሮፖኒክ ባልሆነ አቅራቢ ላይ ያለ ሞዴል ወይም በአንዱ ላይ የሚያርፍ ጥምር;
 - የጥያቄውን አካል እንደገና የሚገነባ እና `safeguards` የማይይዝ ክላውድ-ኮድ-ተኳሃኝ የመተላለፊያ መስቀለኛ መንገድ (`anthropic-compatible-cc-*`);

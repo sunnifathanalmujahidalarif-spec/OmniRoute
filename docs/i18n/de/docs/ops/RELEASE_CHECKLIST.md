@@ -145,7 +145,7 @@ Husky-Hooks leben in `.husky/` und werden automatisch bei Git-Operationen ausgef
 
 - **vorab festlegen:** `npx lint-staged + node scripts/check/check-docs-sync.mjs + npm run check:any-budget:t11`
 - **Vorschub:** schnelle deterministische Tore — `npm run check:any-budget:t11 && npm run check:tracked-artifacts` (aktiviert am 13.06.2026). Schließt absichtlich `test:unit` aus (langsam; abgedeckt durch den CI `test-unit` Job).
-  - Führen Sie `npm run test:unit` manuell aus, bevor Sie Release-Zweige verschieben.
+  - Führen Sie `npm run test:unit` manuell aus, bevor Sie Release-Zweige pushen.
 
 Wenn ein Hook fehlschlägt: Beheben Sie das zugrunde liegende Problem und umgehen Sie es nicht mit `--no-verify`.
 
@@ -175,7 +175,7 @@ Wichtige Änderungen: `BREAKING CHANGE:` Fußzeile oder `!` nach dem Bereich hin
 
 ### i18n
 
-- [ ] `npm run i18n:check` verlässt 0 — -Übersetzungsstatus (`.i18n-state.json`) in Synchronisierung mit Quelldokumenten (keine verschobenen Quellen im strikten Modus; Warnungsmodus-Hinweis ist für Dokumentkorrekturen in letzter Minute akzeptabel, sollte aber vor dem Markieren 0 sein)
+- [ ] `npm run i18n:check` beendet 0 — Übersetzungsstatus (`.i18n-state.json`) in Synchronisierung mit Quelldokumenten (keine verschobenen Quellen im strikten Modus; Warnungsmodus-Hinweis ist für Dokumentkorrekturen in letzter Minute akzeptabel, sollte aber vor dem Markieren 0 sein)
 - [ ] `npm run i18n:check-ui-coverage` beendet 0 — jedes UI Gebietsschema bei oder über der 80 %-Abdeckungsuntergrenze
 - [ ] `npm run i18n:sync-ui:dry` meldet 0 fehlende Schlüssel in allen 66 Zielgebietsschemas (jedes Gebietsschema außer der `en` Quelle).
 - [ ] Wenn sich die englischen Quelldokumente geändert haben, führen Sie vor dem Taggen `npm run i18n:run` aus (erfordert `OMNIROUTE_TRANSLATION_API_KEY` in `.env`).
@@ -251,6 +251,7 @@ Führen Sie NOT `npm run build` aus, gefolgt von einem separaten `npm run build:
   - Öffnet GitHub Version mit dem Änderungsprotokolltext
   - Hängt Electron -Installer an (falls erstellt)
 - [ ] Oder manuell:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ Vor der Veröffentlichung eines Releases, das Änderungen an eingebetteten Diens
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` gibt `403 LOCAL_ONLY` zurück
 - [ ] Fehlerantworten von `/api/services/*` enthalten weder `err.stack` noch absolute Dateipfade
 
-## Prüfungen für v3.8.0+
+## v3.8.0 + prüft
 
-Vor der Veröffentlichung eines v3.8.x-Releases diese zusätzlichen Punkte überprüfen:
+Überprüfen Sie vor dem Versand einer Version 3.8.x die folgenden zusätzlichen Punkte:
 
-- [ ] `omniroute --tray` startet unter macOS (systray2 wurde in `~/.omniroute/runtime/` installiert)
-- [ ] `omniroute --tray` startet unter Linux (erfordert DISPLAY; verständliche Fehlermeldung, falls nicht festgelegt)
-- [ ] `omniroute --tray` startet unter Windows (PowerShell NotifyIcon, keine zusätzlichen Binärdateien)
-- [ ] `omniroute config tray enable` erstellt einen Autostart-Eintrag; die Deaktivierung entfernt ihn
-- [ ] `npm install -g omniroute@<this-version>` führt postinstall ohne schwerwiegenden Abbruch aus
-- [ ] Der Aktualisierungspfad behält optionale Abhängigkeiten bei: `omniroute update --apply` und der automatische Updater
-      führen `npm install -g … --include=optional` aus, sodass `optionalDependencies` (better-sqlite3,
-      keytar, tls-client und der llmlingua-SLM-Stack: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) eine Aktualisierung überstehen. Die Ultra-SLM-Stufe `modelPath` benötigt außerdem das
-      tinybert-Modell, das bei der ersten Verwendung automatisch nach `${DATA_DIR}/models/llmlingua` heruntergeladen wird. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) legt anschließend den optionalen SLM-Abhängigkeitsbaum gemeinsam in
-      `dist/node_modules` ab, sodass der Worker eine EINZIGE Instanz von `@huggingface/transformers` ^4.2.0
-      auflöst — der eigenständige Trace bündelt nur transformers, nicht die dynamisch importierten
-      optionalen Abhängigkeiten. Ohne dies würde der Worker llmlingua-2 mit transformers aus dem Stammverzeichnis laden
-      und die SLM-Stufe würde unbemerkt im Fail-open-Modus ausfallen.
-- [ ] `omniroute status` funktioniert ohne `.env` (CLI-Token-Pfad, nur Loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` gibt den Status 401 zurück (immer geschützte Route)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` gibt den Status 401 zurück (Loopback-Schutz)
-- [ ] Die SQLite-Laufzeit wird beim ersten Start als `bundled` aufgelöst (gebündelte Binärdatei ist für die Plattform gültig)
-- [ ] Die SQLite-Laufzeit fällt auf `runtime` zurück, wenn `node_modules/better-sqlite3` gelöscht wird
-- [ ] Der intelligente MCP-Filter komprimiert die reale Ausgabe von `playwright-mcp browser_snapshot` (Reduzierung um ≥50 %)
-- [ ] Alle 10 Dateien unter `skills/omniroute*/SKILL.md` sind öffentlich über eine rohe GitHub-URL abrufbar
-- [ ] Der Onboarding-Assistent zeigt bei einer neuen Einrichtung den Stufenüberblick „Funktionsweise“ an
-- [ ] Das Stufenabdeckungs-Widget des Home-Dashboards zeigt die Anzahl der konfigurierten/aktiven Stufen an
+- [ ] `omniroute --tray` bootet auf macOS (systray2 ist in `~/.omniroute/runtime/` installiert)
+- [ ] `omniroute --tray` bootet auf Linux (erfordert DISPLAY; eleganter Fehler, wenn nicht festgelegt)
+- [ ] `omniroute --tray` bootet auf Windows (PowerShell NotifyIcon, keine zusätzlichen Binärdateien)
+- [ ] `omniroute config tray enable` erstellt einen Autostart-Eintrag; deaktivieren entfernt es
+- [ ] `npm install -g omniroute@<this-version>` führt die Postinstallation ohne schwerwiegenden Exit aus
+- [ ] Der Update-Pfad behält optionale Deps bei: `omniroute update --apply` und der Auto-Updater führen `npm install -g … --include=optional` aus, sodass `optionalDependencies` (better-sqlite3, keytar und der llmlingua SLM Stack: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) ein Update überleben. Für die Stufe „ultra `modelPath` SLM ist außerdem das Tinybert-Modell erforderlich, das bei der ersten Verwendung automatisch auf `${DATA_DIR}/models/llmlingua` heruntergeladen wird. Postinstall (`scripts/build/colocateOptionals.mjs`) ordnet dann den optionalen SLM -Abschluss gemeinsam in `dist/node_modules` ein, sodass der Worker eine SINGLE `@huggingface/transformers` ^4.3.2-Instanz auflöst. — Der eigenständige Trace bündelt nur Transformatoren, nicht die dynamisch importierten Optionen. Ohne dies würde der Worker also llmlingua-2 für die Transformatoren des Stammverzeichnisses laden und die SLM Ebene würde sich stillschweigend öffnen.
+- [ ] `omniroute status` funktioniert ohne `.env` (CLI Token-Pfad, nur Loopback)
+- [ ] `curl http://localhost:20128/api/shutdown` gibt 401 zurück (immer geschützte Route)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` gibt 401 zurück (Loopback-Guard)
+- [ ] SQLite -Laufzeit wird beim ersten Start in `bundled` aufgelöst (gebündelte Binärdatei, gültig für die Plattform).
+- [ ] SQLite -Laufzeit greift auf `runtime` zurück, wenn `node_modules/better-sqlite3` gelöscht wird
+- [ ] Der intelligente MCP Filter komprimiert die echte `playwright-mcp browser_snapshot` Ausgabe (≥ Reduzierung um 50 %).
+- [ ] Alle 10 `skills/omniroute*/SKILL.md` Dateien können öffentlich über Raw GitHub URL abgerufen werden
+- [ ] Der Onboarding-Assistent zeigt den Stufentourschritt „So funktioniert es“ bei der Neueinrichtung
+- [ ] Das Home-Dashboard-Tierabdeckungs-Widget zeigt configured/active Anzahl an
 
 ---
 

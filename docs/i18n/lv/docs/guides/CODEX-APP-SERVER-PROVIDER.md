@@ -47,9 +47,9 @@ Pirmajā palaišanas reizē blakusprocess izveido savu WS iespēju pilnvaru
 izmantojot `OMNIROUTE_CODEX_APPSERVER_WS_TOKEN_FILE`. Manuāla pilnvaras
 konfigurēšana nav nepieciešama.
 
-## 3. Pievienojiet + pierakstīšanos
+## 3. Savienojiet + pierakstīšanos
 
-1. Informācijas panelī pievienojiet savienojumu**OpenAI Codex (lietotņu serveris)** . Nav nepieciešama API atslēga vai marķieris (tas ir bezautentizācijas nodrošinātājs — blakusvāģim pieder autentifikācija).
+1. Informācijas panelī pievienojiet savienojumu**OpenAI Codex (lietotņu serveris)** . Nav nepieciešama API atslēga vai marķieris (tas ir bezautentifikācijas nodrošinātājs — blakusvāģim pieder autentifikācija).
 2. Ja blakusvāģa Codex CLI ir** vēl nav pierakstījies** , savienojuma stāvokļa pārbaude ziņo, ka _"darbojas, bet nav pierakstījies"_ (nav sarkana autentifikācijas kļūda). Izmantot** Pierakstieties ar ChatGPT** : tas palaiž standarta Codex device-OAuth jūsu pārlūkprogrammā un pēc tam ieraksta `~/.codex/auth.json` koplietotajā sējumā, izmantojot** Lietot autentifikāciju** (tas pats pieteikšanās vārds kalpo gan `codex`, gan `codex-app-server` nodrošinātājiem).
 3. Pēc pierakstīšanās palaidiet savienojuma pārbaudi. Lai atgrieztos HTTP 200, ir nepieciešams `/readyz`, lai būtu pieejams OmniRouteWebSocket transports. Tas pārbauda `account/read` un ziņo par pierakstīšanās prasību, ja ir zināms, ka CLI ir atteicies. Nepārliecinoša konta pārbaude joprojām var atstāt testu zaļu.
 
@@ -65,7 +65,7 @@ Apstiprināta atiestatīšana pēc noklusējuma nedzēš OmniRoute savienojuma v
 
 Nosūtiet `persistent_mode: true` (vai `reasoning.effort: "persistent"`) uz `POST /v1/responses`, lai ļautu pagriezienam darboties līdz 24 stundām. Lietojumprogrammas serverim ir jāpalaiž Codex CLI 0.178.0 vai jaunāka versija, jābūt pierakstītam un jānorāda `persistent` starp modeļa atbalstītajiem centieniem. Pretējā gadījumā pieprasījums neizdodas ar `persistent_*` kļūdas kodu pirms pagrieziena sākuma.
 
-Ja pieprasījums nav straumēts, pievienojiet `background: true`, lai saņemtu atbildes ID, kamēr gājiens turpinās. Izmantojiet šo ID, lai lasītu statusu, atceltu pagriezienu vai vadītu to. Skatiet [informāciju par fonu un pastāvīgām atbildēm](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Nosūtiet pieprasījumu ar `stream: true`. Nestraumēšanas pieprasījums ar `background: true` neizdodas ar 502, kamēr pagrieziens turpinās, un ritošu pagriezienu vēl nevar nolasīt, atcelt vai vadīt ar ID. Skatiet [informāciju par fonu un pastāvīgām atbildēm](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Izvietošanas scenāriji
 

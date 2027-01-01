@@ -23,7 +23,7 @@ OmniRoute **samler** konfigurerte tilkoblinger i ett endepunkt. Du må fortsatt 
 
 ### Tilbakevendende, nøkkelfri eller ubegrenset tilgang
 
-Disse leverandørene har en gjentakende, nøkkelfri eller ubegrenset bane for fri tilgang i den reviderte katalogen. "Uncapped" betyr ingen publisert token cap; rate-, samtidighets-, konto-, regionale- og policygrenser kan fortsatt gjelde:
+Disse leverandørene har en gjentakende, nøkkelfri eller ubegrenset bane for fri tilgang i den reviderte katalogen. "Uncapped" betyr ingen publisert token cap; rate-, samtidighets-, konto-, regionale og policygrenser kan fortsatt gjelde:
 
 | Leverandør        | Modeller                                                                              | Kvote                                                                                                    | Hvordan koble til                                             |
 | ----------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -48,8 +48,8 @@ Disse leverandørene tilbyr registreringstilskudd eller salgsfremmende kreditter
 
 Disse leverandørene har** gratis lag** med spesifikke grenser:
 
-| Leverandør                     | Gratis grense                                                                                   | Modeller                            | Best for |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------- | -------- |
+| Leverandør                     | Gratis grense                                                                                   | Best for                            |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------- |
 | **GitHub modeller**            | Revidert delt pool anslår ~ 18M tokens/month                                                    | Bred modellevaluering               |
 | **Klemende ansikt**            | Lite tilbakevendende månedlig basseng                                                           | Eksperimenter og modellvariasjon    |
 | **OpenRouter gratis modeller** | Delt forespørselsbegrenset basseng; valgfri engangspåfylling øker det tilbakevendende tillegget | Bred reservekatalog                 |

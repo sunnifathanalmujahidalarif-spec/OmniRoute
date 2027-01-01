@@ -86,16 +86,16 @@ private-LAN мреже **пре аутентификације**, јер ове 
 
 ## Осовина Б — позадинско рутирање релеја (отпремна страна)
 
-Само релејна проки путања `/api/v1/relay/chat/completions` бира позадину за отпрему; главна `/api/v1/chat/completions` површина никада не консултује `routingBackend.ts`.
+Релејни прокси пут `/api/v1/relay/chat/completions` бира позадину за отпрему. `/v1/chat/completions` и `/v1/messages` читају исту поставку кроз `src/shared/services/bifrost/bifrostRouting.ts` и задржавају неке захтеве на изворном цевоводу: погледајте [Бифрост крајње тачке](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
 - **Избор** (`resolveRelayRoutingBackend`): један глобални енв прекидач — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Ако није подешено, `auto` када је Бифрост конфигурисан + омогућен, иначе `ts`.
 - **понашање:**
   - `bifrost` (присилно): Бифрост неуспех → хард `502`, без резервног.
-  - `auto`: испробајте Бифрост, на failure/cooldown у нечујно се пребаците на нативе.
+  - `auto`: пробајте Бифрост, на failure/cooldown у нечујно прелазите на нативе.
   - `ts` / пост-фаллбацк: изворни `open-sse` translator/executor цевовод.
 - **Хлађење:** пер-`baseUrl` хлађење отказа у `bifrostCooldown.ts`.
 
-Селекција је** све или ништа на нивоу штафете данас** — не постоји замена мотора по провајдеру или захтеву на `release/v3.8.43`. Капија по захтеву се додаје радом манифеста сидецар-а ( [#5869](https://github.com/cheaper-inference/OmniRoute/pull/5869) манифест + [#5870](https://github.com/cheaper-inference/OmniRoute/pull/5870) `shouldTryBifrostForRequest`), који омогућава `auto` да усмерава само провајдере који испуњавају услове за манифест кроз Бифрост.
+Селекција је** све или ништа на нивоу штафете данас** — не постоји замена мотора по провајдеру или по захтеву на `release/v3.8.43`. Капију по захтеву додаје рад на манифесту са стране ( [#5869](https://github.com/cheaper-inference/OmniRoute/pull/5869) манифест + [#5870](https://github.com/cheaper-inference/OmniRoute/pull/5870) `shouldTryBifrostForRequest`), који омогућава `auto` да усмерава само провајдере који испуњавају услове за манифест кроз Бифрост.
 
 ## Интеграција контролне табле
 

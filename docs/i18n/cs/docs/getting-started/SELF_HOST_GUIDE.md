@@ -6,11 +6,13 @@
 
 > **TL;DR** — tři příkazy, jeden místní koncový bod, nulové měsíční poplatky. Žádné účtování SaaS, žádná izolace více nájemců, žádný hostovaný skokový proces. Vaše výzvy jdou přímo k poskytovateli, kterého si vyberete.
 
+<!-- -->
+
 > **Poznámka k verzi:** tento tok platí od** v3.8.51** na. Dva soubory, které používá (`docker-compose.selfhost.yml` a `.env.selfhost.example`), nejsou ve verzi 3.8.50 ani v žádné dřívější značce. Ve verzi 3.8.50 použijte místo toho [tok `docker run` s jedním kontejnerem v průvodci Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Není vyžadován žádný řetězec nástrojů pro sestavení, žádný uzel, �
 
 ## Krok 1 — Konfigurace (1 min)
 
-Stáhněte si dva soubory vlastního hostitele do prázdného adresáře, připněte k značce vydání a vytvořte si `.env` ze šablony:
+Stáhněte si dva soubory vlastního hostitele do prázdného adresáře a vytvořte si `.env` ze šablony. Pobočka `main` obsahuje nejnovější verzi:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ Ostatní proměnné (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_ME
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Stáhne `cheaperinference/omniroute:latest` (multi-oblouk AMD64 + ARM64, ~ 530 MB komprimovaný) a `redis:8.8.5-alpine`, spustí obě a před spuštěním aplikace čeká, až bude Redis v pořádku.
+Stáhne `cheaperinference/omniroute:latest` (multi-oblouk AMD64 + ARM64, ~ 530 MB komprimovaný) a `redis:8.8.6-alpine`, spustí obě a před spuštěním aplikace čeká, až bude Redis v pořádku.
 
 ### Krok 3 — ověřit (30 s)
 
@@ -151,7 +153,7 @@ Paměť je strop haldy V8; nativní vyrovnávací paměti (SQLite, ONNX, better-
 Dáváte přednost binárnímu systému před Docker? Balíček npm má stejný kód:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **Ne** překlopit `APP_BIND_HOST=0.0.0.0` zatímco `REQUIRE_API_KEY=false`. To publikuje otevřenou proxy `/v1` na každém rozhraní LAN/WAN — kdokoli v síti může spálit kvóty vašeho poskytovatele. Objednávka je pevná:
 
-1. Nastavte `REQUIRE_API_KEY=true` v `.env`.
+1. Nastavte `REQUIRE_API_KEY=true` v `.env` a poté restartujte OmniRoute: přečte tento soubor pouze při spuštění. Pomocí Docker Compose spusťte znovu `docker compose -f docker-compose.selfhost.yml up -d`, protože `docker restart` zachovává starou hodnotu.
 2. Vytvořte přihlašovací heslo v průvodci onboarding (viz výše) a přihlaste se.
 3. _Pouze potom_ nastavte `APP_BIND_HOST=0.0.0.0` (nebo umístěte do popředí reverzní proxy pro vynucování ověřování a ponechte zpětnou smyčku).
 
@@ -184,15 +186,23 @@ Pro TLS / doménu spusťte Caddy nebo Traefik vpředu a `APP_BIND_HOST` ponechte
 
 - **Data dir** : `./data` (připojeno k `/app/data`). Všechny SQLite DBs, migrace, auditní záznamy a šifrované klíče poskytovatele žijí zde.
 - **Zálohy** : Automatické zálohování SQLite je ve výchozím nastavení zapnuto (`DISABLE_SQLITE_AUTO_BACKUP` není nastaveno → povoleno). Pro ruční snímek:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Obnovit pomocí `./bin/restore-data.sh`.
-- **Resetujte heslo palubní desky** :
+
+- **Resetujte heslo palubní desky** (v3.8.57 nebo novější):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  O několik sekund později se můžete přihlásit pomocí nového hesla. Starší obrázky, npm a desktopovou aplikaci najdete [v tématu Zapomenuté heslo k řídicímu panelu](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Resetovat zásady** (routing/failover/quota na tovární nastavení):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Pro TLS / doménu spusťte Caddy nebo Traefik vpředu a `APP_BIND_HOST` ponechte
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Soubory vlastního hostitele nejsou ve vašem aktuálním adresáři. Nejprve si je stáhněte (viz [krok 1](#step-1--configure-1-min) ); dodávají se od verze 3.8.51, takže URLs připnuté tagem pro verzi 3.8.50 nebo starší neexistují. Ve verzi 3.8.50 použijte [tok `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Soubory vlastního hostitele nejsou ve vašem aktuálním adresáři. Nejprve si je stáhněte (viz [krok 1](#step-1--configure-1-min) ). Jsou pro verzi 3.8.51 a novější. Ve verzi 3.8.50 použijte [tok `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

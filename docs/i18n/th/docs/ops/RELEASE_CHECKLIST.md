@@ -178,7 +178,7 @@ Husky hooks อยู่ใน `.husky/` และทำงานโดยอั
 - [ ] `npm run i18n:check` ออกจากสถานะการแปล 0 — (`.i18n-state.json`) โดยซิงค์กับเอกสารต้นฉบับ (ไม่มีแหล่งที่มาแบบลอยในโหมดเข้มงวด คำแนะนำในโหมดเตือนนั้นยอมรับได้สำหรับการปรับแต่งเอกสารในนาทีสุดท้าย แต่ควรเป็น 0 ก่อนที่จะติดแท็ก)
 - [ ] `npm run i18n:check-ui-coverage` ออกจาก 0 — ทุก ๆ UI locale ที่หรือสูงกว่าพื้นที่ครอบคลุม 80%
 - [ ] `npm run i18n:sync-ui:dry` รายงานคีย์ที่หายไป 0 คีย์ในทุกสถานที่เป้าหมาย 66 แห่ง (ทุกสถานที่ยกเว้นแหล่งที่มา `en` )
-- [ ] หากเอกสารภาษาอังกฤษต้นฉบับมีการเปลี่ยนแปลง ให้รัน `npm run i18n:run` (ต้องใช้ `OMNIROUTE_TRANSLATION_API_KEY` ใน `.env`) ก่อนที่จะแท็ก
+- [ ] หากเอกสารภาษาอังกฤษต้นฉบับมีการเปลี่ยนแปลง ให้รัน `npm run i18n:run` (ต้องใช้ `OMNIROUTE_TRANSLATION_API_KEY` ใน `.env`) ก่อนที่จะติดแท็ก
 - [ ] การสนับสนุนการแปลสามารถเลื่อนออกไปเป็นรุ่นถัดไปได้หากเป็นผู้เยาว์ (ติดตามใน CHANGELOG)
 
 ### การย้ายฐานข้อมูล
@@ -197,7 +197,7 @@ Husky hooks อยู่ใน `.husky/` และทำงานโดยอั
   - [ ] ผู้ให้บริการทั้งหมดมีช่องที่ต้องกรอก (`id`, `label`, `kind` ฯลฯ)
   - [ ] `freeNote` มีไว้สำหรับผู้ให้บริการฟรีรายใหม่
   - [ ] ผู้ให้บริการ OAuth ได้ลงทะเบียน `oauthConfig` ใน `src/lib/oauth/constants/oauth.ts` แล้ว
-- [ ] หากมีการเพิ่มผู้ให้บริการใหม่: ผู้ดำเนินการที่เกี่ยวข้องใน `open-sse/executors/`
+- [ ] หากเพิ่มผู้ให้บริการใหม่: ผู้ดำเนินการที่เกี่ยวข้องใน `open-sse/executors/`
 - [ ] หากไม่ใช่รูปแบบ OpenAI: ตัวแปลใน `open-sse/translator/`
 - [ ] รุ่นที่ลงทะเบียนใน `open-sse/config/providerRegistry.ts`
 - [ ] การทดสอบหน่วยใน `tests/unit/` ครอบคลุมการจำแนกประเภทและการกำหนดเส้นทางของผู้ให้บริการ
@@ -216,10 +216,10 @@ Husky hooks อยู่ใน `.husky/` และทำงานโดยอั
 
 พื้นที่เก็บข้อมูลใช้ไดเร็กทอรีเอาต์พุตที่แตกต่างกันสามไดเร็กทอรี — ไม่เคยปะปนกัน:
 
-| ไดเรกทอรี | วัตถุประสงค์                                          | ติดตาม?          |
-| --------- | ----------------------------------------------------- | ---------------- |
-| `src/`    | แหล่งที่มาของแอปพลิเคชัน (TypeScript / TSX)           | ใช่              |
-| `.build/` | สร้างตัวกลาง — เอาต์พุต `next build` (`distDir`)      | ไม่ (gitignored) |
+| ไดเรกทอรี  | วัตถุประสงค์                                       | ติดตาม?          |
+| --------- | ----------------------------------------------- | --------------- |
+| `src/`    | แหล่งที่มาของแอปพลิเคชัน (TypeScript / TSX)          | ใช่              |
+| `.build/` | สร้างตัวกลาง — เอาต์พุต `next build` (`distDir`)    | ไม่ (gitignored) |
 | `dist/`   | มัด npm ที่จัดส่งได้ — ประกอบโดย `assembleStandalone` | ไม่ (gitignored) |
 
 > **หมายเหตุผู้ประกอบการ:** ไดเร็กทอรีรูปภาพ VPS ระยะไกลยังคงอยู่ `/usr/lib/node_modules/omniroute/app/` เท่านั้น** ใน repo** ย้ายเอาต์พุตบิลด์แล้ว (`app/` → `dist/`) การปรับใช้ทักษะ rsync เนื้อหา `dist/` ใน `app/` dir — ระยะไกล ไม่จำเป็นต้องเปลี่ยนเส้นทาง VPS
@@ -251,6 +251,7 @@ npm run build:release
   - เปิด GitHub Release พร้อมเนื้อหาการเปลี่ยนแปลง
   - แนบตัวติดตั้ง Electron (ถ้าสร้าง)
 - [ ] หรือด้วยตนเอง:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -266,7 +267,7 @@ npm run build:release
   - `/deploy-vps-akamai-cc` — เอกมัย VPS (69.164.221.35)
   - `/deploy-vps-both-cc` — ทั้งคู่
 - [ ] ก่อนที่จะปรับใช้ ให้ยืนยัน `dist/BUILD_SHA` == `git rev-parse --short HEAD`
-- [ ] บิลด์ต้องทำงานโดยที่ `node_modules` เป็นจริง (การชำระเงินหลักหรือ `npm ci`'d worktree — NOT เวิร์กทรีแบบเชื่อมโยง)
+- [ ] บิลด์จะต้องทำงานโดยที่ `node_modules` เป็นจริง (การชำระเงินหลักหรือ `npm ci`'d worktree — NOT เวิร์กทรีแบบเชื่อมโยง)
 - [ ] อินสแตนซ์ที่ปรับใช้การทดสอบควัน:
   - เปิด `/dashboard/health` → ตรวจสอบสตริงเวอร์ชันที่ตรงกับรีลีส
   - เรียกใช้คำขอ `/v1/chat/completions` กับผู้ให้บริการที่รู้จัก
@@ -284,7 +285,7 @@ npm run build:release
 
 ### ประตูเปิดตัวสาธารณะด้วยเรดาร์
 
-การประกาศ Radar มีเจตนามุ่งมั่นกับ `active: false` การเปิดใช้งานเป็นการเปลี่ยนแปลงแยกต่างหากหลังจากทุกรายการด้านล่างมีหลักฐานครบถ้วน:
+การประกาศ Radar มีเจตนากระทำกับ `active: false` การเปิดใช้งานเป็นการเปลี่ยนแปลงแยกต่างหากหลังจากทุกรายการด้านล่างมีหลักฐานครบถ้วน:
 
 - [ ] Radar PRs แบบเรียงซ้อนทั้งหมดถูกผสานเข้าด้วยกัน และ CI ปลายรุ่นจะเป็นสีเขียว
 - [ ] ปรับใช้และยืนยันว่าหน้าจอเรดาร์มองเห็นได้โดยค่าเริ่มต้น และการซิงค์ฟีดจะไม่มีการใช้งานจนกว่าจะเลือกใช้
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` ส่งคืน `403 LOCAL_ONLY`
 - [ ] การตอบกลับข้อผิดพลาดจาก `/api/services/*` ต้องไม่มี `err.stack` หรือพาธไฟล์แบบสัมบูรณ์
 
-## รายการตรวจสอบสำหรับ v3.8.0+
+## การตรวจสอบ v3.8.0 +
 
-ก่อนเผยแพร่รีลีส v3.8.x ใดๆ ให้ตรวจสอบรายการเพิ่มเติมต่อไปนี้:
+ก่อนที่จะจัดส่งรุ่น v3.8.x ใดๆ ให้ตรวจสอบรายการเพิ่มเติมเหล่านี้:
 
-- [ ] `omniroute --tray` บูตบน macOS ได้ (ติดตั้ง systray2 ลงใน `~/.omniroute/runtime/` แล้ว)
-- [ ] `omniroute --tray` บูตบน Linux ได้ (ต้องมี DISPLAY; แสดงข้อผิดพลาดอย่างเหมาะสมหากไม่ได้ตั้งค่า)
-- [ ] `omniroute --tray` บูตบน Windows ได้ (PowerShell NotifyIcon โดยไม่ต้องใช้ไบนารีเพิ่มเติม)
-- [ ] `omniroute config tray enable` สร้างรายการเริ่มต้นอัตโนมัติ และการปิดใช้งานจะลบรายการดังกล่าว
-- [ ] `npm install -g omniroute@<this-version>` เรียกใช้ postinstall โดยไม่ออกจากโปรแกรมเนื่องจากข้อผิดพลาดร้ายแรง
-- [ ] เส้นทางการอัปเดตยังคงรักษา optional deps ไว้: `omniroute update --apply` และตัวอัปเดตอัตโนมัติ
-      เรียกใช้ `npm install -g … --include=optional` เพื่อให้ `optionalDependencies` (better-sqlite3,
-      keytar, tls-client และสแต็ก llmlingua SLM: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) ยังคงอยู่หลังการอัปเดต ระดับ SLM แบบ ultra ที่ใช้ `modelPath` ยังต้องใช้โมเดล
-      tinybert ซึ่งจะถูกดาวน์โหลดโดยอัตโนมัติไปยัง `${DATA_DIR}/models/llmlingua` เมื่อใช้งานครั้งแรก จากนั้น postinstall
-      (`scripts/build/colocateOptionals.mjs`) จะจัดวาง closure ของ SLM optional ไว้ร่วมกันใน
-      `dist/node_modules` เพื่อให้ worker resolve อินสแตนซ์ `@huggingface/transformers` ^4.2.0
-      เพียงอินสแตนซ์เดียว — standalone trace จะรวมเฉพาะ transformers แต่ไม่รวม optionals ที่ import แบบไดนามิก
-      ดังนั้นหากไม่มีขั้นตอนนี้ worker จะโหลด llmlingua-2 โดยอ้างอิง transformers ที่ root
-      และระดับ SLM จะ fail-open โดยไม่แสดงอาการ
-- [ ] `omniroute status` ทำงานได้โดยไม่มี `.env` (เส้นทางโทเค็น CLI จำกัดเฉพาะ loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` ส่งคืน 401 (เส้นทางที่ได้รับการป้องกันเสมอ)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` ส่งคืน 401 (ตัวป้องกัน loopback)
-- [ ] รันไทม์ SQLite resolve เป็น `bundled` เมื่อเรียกใช้ครั้งแรก (ไบนารีที่ bundle มาใช้ได้กับแพลตฟอร์ม)
-- [ ] รันไทม์ SQLite fallback ไปยัง `runtime` เมื่อ `node_modules/better-sqlite3` ถูกลบ
-- [ ] ตัวกรอง Smart MCP บีบอัดเอาต์พุตจริงของ `playwright-mcp browser_snapshot` ได้ (ลดลง ≥50%)
-- [ ] ไฟล์ `skills/omniroute*/SKILL.md` ทั้ง 10 ไฟล์สามารถเข้าถึงแบบสาธารณะผ่าน raw GitHub URL
-- [ ] วิซาร์ดเริ่มต้นใช้งานแสดงขั้นตอนแนะนำระดับ "How It Works" ในการตั้งค่าใหม่
-- [ ] วิดเจ็ตความครอบคลุมระดับบนแดชบอร์ดหน้าแรกแสดงจำนวนที่กำหนดค่าแล้ว/ใช้งานอยู่
+- [ ] บูท `omniroute --tray` บน macOS (systray2 ติดตั้งใน `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` บูทบน Linux (ต้องใช้ DISPLAY; ข้อผิดพลาดที่สง่างามหากไม่ได้ตั้งค่า)
+- [ ] บูท `omniroute --tray` บน Windows (PowerShell NotifyIcon ไม่มีไบนารีเพิ่มเติม)
+- [ ] `omniroute config tray enable` สร้างรายการเริ่มต้นอัตโนมัติ ปิดการใช้งาน ลบมัน
+- [ ] `npm install -g omniroute@<this-version>` รัน postinstall โดยไม่มีทางออกร้ายแรง
+- [ ] เส้นทางการอัปเดตเก็บตัวเลือก deps: `omniroute update --apply` และตัวอัปเดตอัตโนมัติรัน `npm install -g … --include=optional` ดังนั้น `optionalDependencies` (better-sqlite3, keytar และ llmlingua SLM stack: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) รอดพ้นจากการอัปเดต เทียร์ `modelPath` SLM แบบพิเศษยังต้องการโมเดล Tinybert ซึ่งจะดาวน์โหลดอัตโนมัติไปที่ `${DATA_DIR}/models/llmlingua` ในการใช้งานครั้งแรก หลังการติดตั้ง (`scripts/build/colocateOptionals.mjs`) จากนั้นจะระบุตำแหน่งการปิดตัวเลือก SLM ลงใน `dist/node_modules` เพื่อให้ผู้ปฏิบัติงานแก้ไขอินสแตนซ์ SINGLE `@huggingface/transformers` ^4.3.2 — บันเดิลการติดตามแบบสแตนด์อโลนจะรวมเฉพาะหม้อแปลงเท่านั้น ไม่ใช่ตัวเลือกที่นำเข้าแบบไดนามิก ดังนั้นหากไม่มีสิ่งนี้ ผู้ปฏิบัติงานจะโหลด llmlingua-2 กับหม้อแปลงของรูทและระดับ SLM จะเปิดล้มเหลวโดยไม่แจ้งให้ทราบ
+- [ ] `omniroute status` ทำงานโดยไม่มี `.env` (เส้นทางโทเค็น CLI, ย้อนกลับเท่านั้น)
+- [ ] `curl http://localhost:20128/api/shutdown` ส่งคืน 401 (เส้นทางที่มีการป้องกันเสมอ)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` ส่งคืน 401 (ตัวป้องกันลูปแบ็ค)
+- [ ] รันไทม์SQLite แก้ไขเป็น `bundled` ในการรันครั้งแรก (ไบนารีที่รวมกลุ่มใช้ได้สำหรับแพลตฟอร์ม)
+- [ ] รันไทม์SQLite จะกลับไปเป็น `runtime` เมื่อ `node_modules/better-sqlite3` ถูกลบ
+- [ ] ตัวกรอง MCP อัจฉริยะบีบอัดเอาต์พุต `playwright-mcp browser_snapshot` จริง (ลด ≥ 50%)
+- [ ] ไฟล์ `skills/omniroute*/SKILL.md` ทั้ง 10 ไฟล์สามารถดึงข้อมูลแบบสาธารณะผ่าน GitHub URL แบบดิบ
+- [ ] วิซาร์ดการเริ่มต้นใช้งานแสดงขั้นตอนการแนะนำระดับ "วิธีการทำงาน" ในการตั้งค่าใหม่
+- [ ] วิดเจ็ตความครอบคลุมระดับแดชบอร์ดในหน้าแรกแสดงจำนวน configured/active
 
 ---
 

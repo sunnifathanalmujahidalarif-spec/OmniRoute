@@ -296,6 +296,8 @@ Kun täytäntöönpano alkaa, live-luettelopäivitykset, tarjoukset, tarjoukset 
 2. Syötä näytetty koodi osoitteessa [github.com/login/device](https://github.com/login/device) ja valtuuta laite. GitHub -laitevuo ei pyydä OAuth skooppia.
 3. OmniRoute lähettää tunnuksen tutkan syötepalvelimelle. Tutka tarkistaa tähtesi ja palauttaa allekirjoitetun passin. Kojelauta yrittää synkronoida uudelleen, kun tarkistus onnistuu ja synkronointi on käytössä. Jos tutka ei löydä tähteä, merkitse arkisto tähdellä ja valitse** Tarkista uudelleen** tai käytä `--recheck` tä tallennetun tunnuksen uudelleenkäyttöön.
 
+Kun viimeinen `GET /health` ilmoitti, että `mode` on `off`, tähteä ei tarvita. `omniroute radar star` ja `--recheck` sanovat niin ja poistuvat koodilla 0 ilman GitHub kirjautumista tai pyyntöä tutkalle.
+
 OmniRoute kutsuu `POST https://github.com/login/device/code` pyytääkseen koodin ja `POST https://github.com/login/oauth/access_token` pyytääkseen tunnuksen. Tutka hoitaa arkiston tähden tarkistuksen syötepalvelimellaan. Synkronoinnin aikana OmniRoute yrittää uusia passin vanhentuessa tai syöteraportin jälkeen.
 
 ### Säilytys ja poisto
@@ -325,6 +327,8 @@ Nämä reitit vaativat todennuksen ja käytössä olevan `RADAR_ENABLED` -lipun.
 | `POST`    | `/api/radar/star/poll`    | Pyydä valtuutusta ja vahvista tähti.                   |
 | `POST`    | `/api/radar/star/recheck` | Vahvista tähti käyttämällä tallennettua merkkiä.       |
 | `DELETE`  | `/api/radar/star`         | Tyhjennä tallennettu valtuutus.                        |
+
+`start` ja `recheck` vastaavat `409` koodilla `star_not_required` kun viimeinen raportoitu `mode` on `off`.
 
 ---
 

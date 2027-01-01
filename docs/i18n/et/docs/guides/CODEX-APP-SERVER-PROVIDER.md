@@ -57,15 +57,15 @@ Armatuurlaud ei blokeeri kunagi tervet olemasolevat `~/.codex/auth.json` — see
 
 ### Konto kasutamine ja krediidid
 
-Avatud** Kasutamise → pakkuja piirangud** et näha sisselogitud Codex App Serveri konto kasutusaknaid, makstud krediidijääki ja pangakonto lähtestamise krediite, kui need pakuvad Codex. See töötab ka Codex ühenduste puhul, mis on otseselt konfigureeritud kasutama App Serveri transporti. Logige armatuurlauale sisse, seejärel valige ja kinnitage krediidivalijas pangakrediit, et lähtestada App Serveri konto kasutuslimiidid. API kliendid vajavad pangakrediidi loetlemiseks või lunastamiseks haldusmandaati. Rakenduseserveri versioonid või kontod, millelt puuduvad lähtestamise-krediidi üksikasjad, võivad kuvada loenduse ilma lähtestamist pakkumata.
+Avatud** Kasutamise → pakkuja piirangud** et näha sisselogitud Codex App Serveri konto kasutusaknaid, makstud krediidijääki ja pangakonto lähtestamise krediite, kui need pakuvad Codex. See töötab ka Codex ühenduste puhul, mis on otseselt konfigureeritud kasutama App Serveri transporti. Logige armatuurlauale sisse, seejärel valige ja kinnitage krediidivalijas pangakrediit, et lähtestada App Serveri konto kasutuslimiidid. API kliendid vajavad pangakrediidi loetlemiseks või lunastamiseks haldusmandaati. Rakenduseserveri versioonid või kontod, mis jätavad välja lähtestamise-krediidi üksikasjad, võivad kuvada loenduse ilma lähtestamist pakkumata.
 
-Kinnitatud lähtestamine ei tühjenda vaikimisi OmniRoute kohaliku kvoodi jahtumist ühenduse jaoks: jahtumine kulgeb lõpuni. Selle kustutamiseks lülitage sisse `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` funktsiooni lipp ja ühenduse Codex kvoodipere mudelilukk niipea, kui sama deemoni ja konto värske lugemine teatab, et tavakasutus on taas lubatud.
+Kinnitatud lähtestamine ei tühjenda vaikimisi OmniRoute kohaliku kvoodi jahtumist ühenduse jaoks: jahtumine kulgeb lõpuni. Selle kustutamiseks lülitage sisse `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` funktsiooni lipp ja ühenduse Codex kvoodipere mudeli lukk niipea, kui sama deemoni ja konto värske lugemine teatab, et tavakasutus on taas lubatud.
 
 ### Püsiv režiim
 
 Saatke `persistent_mode: true` (või `reasoning.effort: "persistent"`) `POST /v1/responses`, et lasta pöörel töötada kuni 24 tundi. Rakenduseserveris peab töötama Codex CLI 0.178.0 või uuem, olema sisse logitud ja loendama `persistent` mudeli toetatud jõupingutuste hulgas. Muidu taotlus nurjub `persistent_*` veakoodiga enne pöörde algust.
 
-Mittevoogedastuse päringu korral lisage `background: true`, et saada vastuse ID tagasi pöörde ajal. Kasutage seda ID-d oleku lugemiseks, pöörde tühistamiseks või juhtimiseks. Vt [Taust ja püsivad vastused](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Saatke päring `stream: true`. Mittevoogedastustaotlus `background: true` ga nurjub 502-ga, kui pööre jätkub ja jooksvat pööret ei saa veel lugeda, tühistada ega juhtida ID-ga. Vt [Taust ja püsivad vastused](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Kasutuselevõtu stsenaariumid
 

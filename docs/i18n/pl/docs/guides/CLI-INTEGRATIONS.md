@@ -10,13 +10,12 @@ OmniRoute dostarcza rodzinę poleceń `setup-*`, które konfigurują kodowanie C
 
 Katalog i polecenia automatyzacji obejmują różne zestawy narzędzi:
 
-| Powierzchnia                   | Liczyć           | Co to znaczy                                                                                                                              |
-| ------------------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Katalog narzędzi               | 39               | Udokumentowane narzędzia i agenty kodowania, w tym integracje ręczne i IDE                                                                |
-| `omniroute setup-omp`          | O mój Pi (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`, klucz przez env-var NAME) + opcjonalnie `modelRoles` połącz w `~/.omp/agent/config.yml` | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | Obydwa |
-| `omniroute run <target>`       | 8                | Uruchom adaptery dostarczające punkt końcowy, dane uwierzytelniające i model obiektu docelowego                                           |
-| `omniroute configure <target>` | 12               | Interaktywne przepisy konfiguracyjne poparte poleceniami `setup-*`                                                                        |
-| polecenia `setup-*`            | 16               | Zarejestrowane polecenia instalacyjne, w tym konfiguracja edytora guided/manual                                                           |
+| Powierzchnia                   | Liczyć | Co to znaczy                                                                                    |
+| ------------------------------ | ------ | ----------------------------------------------------------------------------------------------- |
+| Katalog narzędzi               | 39     | Udokumentowane narzędzia i agenty kodowania, w tym integracje ręczne i IDE                      |
+| `omniroute run <target>`       | 8      | Uruchom adaptery dostarczające punkt końcowy, dane uwierzytelniające i model obiektu docelowego |
+| `omniroute configure <target>` | 12     | Interaktywne przepisy konfiguracyjne poparte poleceniami `setup-*`                              |
+| polecenia `setup-*`            | 16     | Zarejestrowane polecenia instalacyjne, w tym konfiguracja edytora guided/manual                 |
 
 Liczby odzwierciedlają [manifest narzędzia](../../config/cli-tools-manifest.json) i [rejestr poleceń](../../bin/cli/commands/registry.mjs) z dnia 17.11.2026 r. Wpis w katalogu nie oznacza adaptera uruchamiającego. Pełny asortyment znajduje się [w katalogu narzędzi CLI](../reference/CLI-TOOLS.md).
 
@@ -47,7 +46,7 @@ Aby zapoznać się z jednorazową, ręcznie napisaną konfiguracją podstawową 
 
 ## Mistrzowski stół
 
-Każde polecenie honoruje** aktywny kontekst** (set with `omniroute connect`, see [Remote Mode](./REMOTE-MODE.md) ) or explicit `--remote <url> --api-key <key>` flags. "Local vs remote" below means: with no flags it targets `http://localhost:20128`; with `--remote` (or an active remote context) it configures that server as the backend and writes the config locally. Catalog-based recipes also fetch models from that server.
+Każde polecenie honoruje** aktywny kontekst** (ustawione za pomocą `omniroute connect`, zobacz [Tryb zdalny](./REMOTE-MODE.md) ) lub jawne flagi `--remote <url> --api-key <key>`. „Lokalny vs zdalny” poniżej oznacza: bez flag celuje `http://localhost:20128`; za pomocą `--remote` (lub aktywnego kontekstu zdalnego) konfiguruje ten serwer jako backend i zapisuje konfigurację lokalnie. Receptury oparte na katalogu również pobierają modele z tego serwera.
 
 | Rozkaz                     | Narzędzie                                     | Co pisze                                                                                                                                                                         | Kluczowe flagi                                                                                                                             | Lokalnie kontra zdalnie |
 | -------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
@@ -56,7 +55,7 @@ Każde polecenie honoruje** aktywny kontekst** (set with `omniroute connect`, se
 | `omniroute setup-opencode` | OpenCode (kompatybilny z Openai)              | `~/.config/opencode/opencode.json` — `omniroute` dostawca z każdym modelem katalogowym (`opencode -m omniroute/<model>`)                                                         | `--remote` `--api-key` `--only` `--model` `--dry-run` `--port`                                                                             | Obydwa                  |
 | `omniroute setup-cline`    | Cline                                         | `~/.cline/data/{globalState,secrets}.json` (tryb CLI ) + wyświetla ustawienia rozszerzenia kodu VS                                                                               | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--cline-dir`                                                                | Obydwa                  |
 | `omniroute setup-kilo`     | Kod Kilo                                      | `~/.local/share/kilo/auth.json` (CLI) + łączy `kilocode.*` w VS Kod `settings.json` jeśli jest obecny                                                                            | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--auth-path` `--vscode-settings`                                            | Obydwa                  |
-| `omniroute setup-continue` | Kontynuuj / `cn` CLI                          | `~/.continue/config.yaml` — modele `provider: openai`, klucz przez `${{ secrets.OMNIROUTE_API_KEY }}`                                                                            | `--remote` `--api-key` `--only` `--dry-run` `--port` `--config-path`                                                                       | Obydwa                  |
+| `omniroute setup-continue` | Kontynuuj / `cn` CLI                          | modele `~/.continue/config.yaml` — `provider: openai`, klucz przez `${{ secrets.OMNIROUTE_API_KEY }}`                                                                            | `--remote` `--api-key` `--only` `--dry-run` `--port` `--config-path`                                                                       | Obydwa                  |
 | `omniroute setup-cursor`   | Cursor                                        | Nic — nie drukuje kroków w aplikacji (konfiguracja Cursor jest nieprzezroczysta SQLite)                                                                                          | `--remote` `--api-key` `--only` `--port`                                                                                                   | Obydwa                  |
 | `omniroute setup-roo`      | Kod Roo                                       | `~/.omniroute/roo-settings.json` (dokument importu) + ustawia `roo-cline.autoImportSettingsPath` jeśli istnieje kod VS `settings.json`                                           | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--import-path` `--vscode-settings`                                          | Obydwa                  |
 | `omniroute setup-crush`    | Zmiażdżyć                                     | `~/.config/crush/crush.json` — dostawca `openai-compat`, klucz przez `$OMNIROUTE_API_KEY`                                                                                        | `--remote` `--api-key` `--only` `--dry-run` `--port` `--config-path`                                                                       | Obydwa                  |
@@ -67,6 +66,7 @@ Każde polecenie honoruje** aktywny kontekst** (set with `omniroute connect`, se
 | `omniroute setup-gemini`   | Gemini CLI (natywny Gemini API)               | `~/.gemini/settings.json` — wybór i model uwierzytelniania; `~/.gemini/.env` klucz —, katalog główny serwera i środowisko Gemini                                                 | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | Obydwa                  |
 | `omniroute setup-5dive`    | 5 nurkowań (flota agentów)                    | Nic pod `$HOME` — nie zapisuje 5dive** profil autoryzacyjny** (`/var/lib/5dive/auth-profiles/<name>/`) przez `5dive agent auth set`; tylko root, działa na hoście floty          | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | Obydwa                  |
 | `omniroute setup-whycodes` | WhyCodes                                      | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); ścieżka to `$WHYCODES_HOME/config.toml` lub `~/.whycodes/config.toml`                                      | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | Obydwa                  |
+| `omniroute setup-omp`      | O mój Pi (`omp`)                              | `~/.omp/agent/models.yml` (`providers.omniroute`, klucz przez env-var NAME) + opcjonalnie `modelRoles` połącz w `~/.omp/agent/config.yml`                                        | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | Obydwa                  |
 | `omniroute run <target>`   | Uruchomienie środowiska wykonawczego (ogólne) | Nic — spawnuje `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` z odpowiednimi env i argumentami; Qwen i Gemini korzystają z tymczasowego izolowanego domu | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | Obydwa                  |
 | `omniroute launch`         | Kod Claude                                    | Nic — nie powoduje spawnowania `claude` z wstrzykniętym `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN`                                                                              | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | Obydwa                  |
 | `omniroute launch <tool>`  | Dowolne narzędzie uruchamialne                | Nic w twojej własnej konfiguracji: konfiguracja na uruchomienie w prywatnym katalogu tymczasowym, token sesji                                                                    | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | Obydwa                  |
@@ -95,7 +95,7 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` obecnie deleguje do przetestowanych receptur dla `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` i `omp`. Wpisy w katalogu tylko IDE, MITM i tylko przewodnika pozostają jawnymi przepływami `setup-*`/manual i nie są prezentowane jako uruchamialne cele.
+`configure` obecnie deleguje do przetestowanych receptur dla `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` i `omp`. Wpisy w katalogu tylko IDE, MITM i tylko przewodnika pozostają jawnymi przepływami `setup-*` /manual i nie są prezentowane jako uruchamialne cele.
 
 > `setup-opencode` jest** lekki, kompatybilny z Openai** integracja OpenCode. Istnieje również bogatsza integracja wtyczek — `omniroute setup opencode` —, która instaluje `@omniroute/opencode-plugin`. Są to różne polecenia; powyższa tabela dokumentuje `setup-opencode`.
 >
@@ -112,7 +112,7 @@ OpenCode 2.x (sprawdzone w wersji 2.4.5) odczytuje opcjonalny blok `compatibilit
 | `reasoningField: "reasoning_content"` | Modele myślenia, które wymagają przesłania rozumowania, takie jak DeepSeek, Kimi | OpenCode wysyła pole uzasadnienia w każdej wcześniejszej wiadomości asystenta. Włącza to również `requireReasoning`, który OpenCode już włącza dla identyfikatorów modelu DeepSeek. OmniRoute utrzymuje `reasoning_content` wcześniejsze wywołania narzędzi dla dostawców, którzy tego potrzebują.                                                                                        |
 | `supportsPromptCacheKey: true`        | Modele, których upstream akceptuje `prompt_cache_key`                            | OpenCode następnie wysyła stabilne `prompt_cache_key`. OmniRoute przechowuje klucz wysłany przez klienta zamiast tworzyć własny, używa go jako klucza powinowactwa, gdy kombinacja nakazuje cele dla trafień w pamięci podręcznej, i przechowuje go w treści w formacie OpenAI. Upuszcza klucz dla NVIDIA NIM. Pozostaw tę opcję nieustawioną, gdy upstream odrzuca nieznane pola treści. |
 
-`cacheFormat` nie ma wpływu na modele Claude obsługiwane przez OmniRoute w trybie domyślnym. OmniRoute umieszcza własne punkty przerwania pamięci podręcznej na żądaniach Claude i usuwa znaczniki `cache_control`, które dodaje OpenCode, ponieważ przechowuje znaczniki klienta tylko dla kodu Claude (i dla jawnych znaczników celów DigitalOcean ). Ustawienie `Always Preserve Client Cache` zmienia to w przypadku dostawców akceptujących znaczniki w formacie OpenAI.
+`cacheFormat` nie ma wpływu na modele Claude obsługiwane przez OmniRoute w trybie domyślnym. OmniRoute umieszcza własne punkty przerwania pamięci podręcznej na żądaniach Claude i usuwa znaczniki `cache_control`, które dodaje OpenCode, ponieważ na obiektach docelowych w formacie Claude przechowuje znaczniki klienta tylko dla kodu Claude (i dla jawnych znaczników na celach DigitalOcean ). Cele akceptujące znaczniki w formacie OpenAI, takie jak modele Bedrock i OpenRouter `anthropic/*`, przechowują znaczniki każdego klienta.
 
 ```json
 {
@@ -194,36 +194,34 @@ omniroute run claude -- --print-system-prompt "review this diff"
 
 ---
 
-## Użycie zdalne
+## Zdalne użycie
 
-Skieruj dowolne polecenie konfiguracji do zdalnego OmniRoute za pomocą `--remote` i `--api-key`. Katalog
-zostanie pobrany ze zdalnego serwera, a konfiguracja zapisana na komputerze lokalnym.
+Skieruj dowolne polecenie konfiguracyjne na zdalne OmniRoute za pomocą `--remote` + `--api-key`. Katalog jest pobierany z pilota; konfiguracja jest zapisana na komputerze lokalnym.
 
 ```bash
-# OpenCode ze zdalnym VPS-em, zachowaj tylko modele glm/kimi
-omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key oma_live_xxx \
+# OpenCode against a remote VPS, keep only glm/kimi models
+omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key sk-xxx \
   --only glm,kimi
-opencode -m omniroute/glm/glm-5.2 "..."   # najpierw wyeksportuj OMNIROUTE_API_KEY
+opencode -m omniroute/glm/glm-5.2 "..."   # export OMNIROUTE_API_KEY first
 
-# Profile Codex ze zdalnego katalogu
-omniroute setup-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Codex profiles from a remote catalog
+omniroute setup-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Uruchom CLI bezpośrednio względem zdalnego serwera
-omniroute launch       --remote http://192.168.0.15:20128 --api-key oma_live_xxx
-omniroute launch-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Launch a CLI straight against the remote
+omniroute launch       --remote http://192.168.0.15:20128 --api-key sk-xxx
+omniroute launch-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 ```
 
-Zamiast za każdym razem przekazywać `--remote`/`--api-key`, zaloguj się raz i pozwól, aby
-**aktywny kontekst** dostarczał je automatycznie:
+Zamiast podawać za każdym razem `--remote`/`--api-key`, zaloguj się raz i pozwól** aktywny kontekst** podaj je automatycznie:
 
 ```bash
-omniroute connect 192.168.0.15        # generuje token o ograniczonym zakresie i zapisuje kontekst
-omniroute setup-codex                 # ← teraz używa zdalnego katalogu
-omniroute setup-opencode              # ← tak samo
-omniroute launch                      # ← Claude Code względem zdalnego serwera
+omniroute connect 192.168.0.15        # mints a scoped token, stores the context
+omniroute setup-codex                 # ← now uses the remote catalog
+omniroute setup-opencode              # ← same
+omniroute launch                      # ← Claude Code against the remote
 ```
 
-Informacje o kontekstach, zakresach i zarządzaniu tokenami zawiera dokument [Tryb zdalny](./REMOTE-MODE.md).
+Zobacz [Tryb zdalny](./REMOTE-MODE.md), aby zapoznać się z kontekstami, zakresami i zarządzaniem tokenami.
 
 ---
 

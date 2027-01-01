@@ -159,7 +159,7 @@ Ensimmäinen muoto on yhtenäinen `git diff` (`engines/rtk/renderers/gitDiff.ts`
 
 - Se toimii alkuperäisellä lähdöllä ennen suodatinta, poistoa tai katkaisua. Hyväksytty yhteenveto menee suoraan token-laskentaan ja raakatuotosten säilyttämiseen.
 - Muoto tulee korreloidusta komentotulkkikomennosta (`git diff` / `git show`), jos sellainen on, muuten ensimmäisen rivin diff-allekirjoituksesta. Ei-shell-työkaluja, aputeksti- ja koodilohkoja ei koskaan reititetä tähän lukuun ottamatta yhtä poikkeusta: natiivi `Grep` -työkalu (katso "Hakuosumat" alla), valittu työkalun nimellä; Vastaustekstissä vain kelvollinen `local_shell_call_output` on. Anthropic `tool_result` lohkot, joissa on merkintä `is_error: true` tai joissa on `cache_control` palautetaan koskemattomina, kuten ennenkin.
-- Palautetaan tunnistettu ero, jota ei voida tiivistää uskollisesti** muuttumattomana** : yhdistetyt (yhdistämis) erot, ristiriitamerkit, binääriosat (`Binary files … differ`, `GIT binary patch`), lohkot, joiden ilmoitetut rivimäärät eivät täsmää, sanaerotustulos (`--word-diff`, `--color-words` tai kappale, jonka riviä ei ole muutettu), katkaistuja osia tai lopputekstiä. Sama pätee, kun yhteenveto ylittää `maxLinesPerResult` / `maxCharsPerResult` ( `effectiveMaxLines`:n intensiteetin skaalauksen jälkeen, joka ei koskaan mene yhden rivin alapuolelle, joten `0` :n `maxLinesPerResult` on tässä yksirivinen budjetti täsmälleen kuten vanhalla polulla) tai se ei ole pienempi tokeneissa.
+- Palautetaan tunnistettu ero, jota ei voida tiivistää uskollisesti** muuttumattomana** : yhdistetyt (yhdistämis) erot, ristiriitamerkit, binääriosat (`Binary files … differ`, `GIT binary patch`), lohkot, joiden ilmoitetut rivimäärät eivät täsmää, sanaerotustulos (`--word-diff`, `--color-words` tai kappale, jonka riviä ei ole muutettu), katkaistuja osia tai lopputekstiä. Sama pätee, kun yhteenveto ylittää `maxLinesPerResult` / `maxCharsPerResult` ( `effectiveMaxLines`:n intensiteetin skaalauksen jälkeen, joka ei koskaan mene yhden rivin alapuolelle, joten `0` :n `maxLinesPerResult` on tässä yksirivinen budjetti; vanhalla polulla se leikkaa minkä tahansa tulosteen, joka on pidempi kuin yksi rivi, mutta säilyttää koko pään ja hännän) tai se ei ole pienempi tokeneissa.
 - Analyysin yläraja: 512 KiB, 8192 rivin tai 16 KiB (UTF-8 -tavua) syöttäminen yhdelle riville ohittaa jäsentimen ja käyttää vanhaa RTK; sääntö `rtk:structural:over-budget` kirjataan, jotta ilmaantuvuus voidaan mitata.
 - Projekti tai yleinen suodatin, joka vastaa komentoa, mikä tahansa erikseen käytössä oleva suodatin tai vastaava suodatin on eksplisiittisesti poistettu käytöstä, säilyttää vanhan polun. Sallittujen `rtkConfig.renderers` -luettelo verrataan muodon nimeen (`git-diff`, `shell-grep`, `git-status`, `docker-logs`, `json-output`, `aws`, testitulosteen runner-nimi ja alla olevat luettelomuodot).
 
@@ -210,7 +210,7 @@ Komennon on kysyttävä tätä muotoa (`--porcelain`, `--porcelain=v1`, `-s`, `-
 - Teksti, joka ei ole täsmälleen yksi kelvollinen dokumentti (katkaistu, loppupilkku, useita ketjutettuja asiakirjoja, lopussa olevat sanat), palautetaan muuttumattomana.
 - Pakattu asiakirja, joka ei sovi `maxCharsPerResult` palautetaan muuttumattomana, kuten mikä tahansa muu muoto.
 - Analyysin enimmäismäärän ylittävä syöttö (512 KiB, 8 192 riviä, 16 KiB yhdellä rivillä) menee vanhaan RTK ilman jäsentimen kutsumista (`rtk:structural:over-budget`).
-- Kun rakenteellinen polku on käytössä, JSON :han reititetty puhelu ei enää saavuta vanhaa `structured-table` renderöijää: JSON objektien joukko tiivistetään jokaisella rivillä ja sarakkeella tai säilytetään ennallaan sen sijaan, että se leikattaisiin taulukkoon. Taulukon hahmonnus on muuttumaton ja palvelee edelleen jokaista muuta tapausta (merkki pois päältä, ylibudjettisyöttö, eri komento).
+- Kun rakenteellinen polku on käytössä, JSON lle reititetty puhelu ei enää saavuta vanhaa `structured-table` renderöijää: JSON objektien joukko tiivistetään jokaisella rivillä ja sarakkeella tai säilytetään ennallaan sen sijaan, että se leikattaisiin taulukkoon. Taulukon hahmonnus on muuttumaton ja palvelee edelleen jokaista muuta tapausta (merkki pois päältä, ylibudjettisyöttö, eri komento).
 
 ## Koodikommenttien poistaminen (`stripCodeComments` / `preserveDocstrings`)
 
@@ -412,7 +412,7 @@ RTK tukee** 3 intensiteettitasoa** että kaupan välillä** kompression aggressi
 
 ### 3 tasoa
 
-| Taso                | Rivibudjetti (`maxLinesPerResult` x) | Pää/häntä pidetty | Token säästöjä | Riski           | Parasta varten                        |
+| Taso                | Rivibudjetti (`maxLinesPerResult` x) | Pää/häntä pidetty | Token säästöjä | Riski           | Paras                                 |
 | ------------------- | ------------------------------------ | ----------------- | -------------- | --------------- | ------------------------------------- |
 | `minimal`           | x1.5 (180 riviä oletusarvolla 120)   | 24 / 24           | ~20-40%        | Erittäin matala | Tuotanto kriittisen kontekstin kanssa |
 | `standard` (oletus) | x1 (120 riviä)                       | 24 / 24           | ~50-70%        | Matala          | Päivittäiset koodausistunnot          |
@@ -432,6 +432,8 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 ```
 
 Molemmat** pää** ja** häntää** kunkin osan säilytetään; keskimmäinen sisältö pudotetaan, kun katkaisu käynnistyy. Vakavuusviivat ja suodattimen `preserve.*Patterns` vastaavat viivat pidetään näiden osien ulkopuolella, ja `[rtk:truncated N lines]` -merkki lasketaan uudelleen merkin vaihdon jälkeen, joten tekstissä oleva numero vastaa aina puuttuvaa.
+
+Kun `maxLinesPerResult` on `1` tai enemmän ja skaalattu budjetti on liian pieni koko pään ja hännän kannalta, lopullinen korkki kutistuu molemmissa suhteessa, kunnes ne sopivat, merkkiviiva mukaan lukien. Vakavuuslinjat tulevat edelleen päälle, joten monien niistä tulos voi olla budjettia pidempi. Tämä riviaskel jättää aina ensimmäisen ja viimeisen rivin, joten sen pienin tulos on kolme riviä; merkkirajoitus voi silti lyhentyä. `0` säilyttää täyden pään ja hännän, ja suodattimen omat `headLines` / `tailLines` eivät koskaan kutistu.
 
 ### Mikä pysyy vs. mikä leikataan
 

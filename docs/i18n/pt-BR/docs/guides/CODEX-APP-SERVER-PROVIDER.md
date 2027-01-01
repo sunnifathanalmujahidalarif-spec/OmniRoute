@@ -65,7 +65,7 @@ Uma redefinição confirmada não limpa o tempo de espera da cota local de OmniR
 
 Envie `persistent_mode: true` (ou `reasoning.effort: "persistent"`) para `POST /v1/responses` para deixar uma curva funcionar por até 24 horas. O servidor de aplicativos deve executar Codex CLI 0.178.0 ou mais recente, estar conectado e listar `persistent` entre os esforços suportados pelo modelo. Caso contrário, a solicitação falhará com um código de erro `persistent_*` antes do início do turno.
 
-Em uma solicitação sem streaming, adicione `background: true` para obter um ID de resposta enquanto o turno continua em execução. Use esse id para ler o status, cancelar a curva ou dirigi-la. Consulte [Respostas em segundo plano e persistentes](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Envie a solicitação com `stream: true`. Uma solicitação sem streaming com `background: true` falha com 502 enquanto o turno continua em execução, e um turno em execução ainda não pode ser lido, cancelado ou direcionado por id. Consulte [Respostas em segundo plano e persistentes](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Cenários de implantação
 

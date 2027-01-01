@@ -14,12 +14,12 @@ Perbandingan ciri objektif berbanding penghala AI sumber terbuka popular.
 | **Pembekal dengan akses percuma**                     |          **78 dengan akses percuma**          |         n/a          |        lulus         |    n/a     |
 | **Boleh dihoskan sendiri**                            |                      ✅                       |          ✅          |          ❌          |  ⚠ bayar   |
 | **entri katalog OAuth**                               |                    **23**                     |        separa        |          ❌          |     ❌     |
-| **Gabungan auto sandar**                              |                **22 strategi**                | berasaskan keutamaan | berasaskan peringkat | berwajaran |
+| **Gabungan auto-undur**                               |                **22 strategi**                | berasaskan keutamaan | berasaskan peringkat | berwajaran |
 | **Gabungan (sintesis hakim + panel selari)**          |                      ✅                       |          ❌          |          ❌          |     ❌     |
 | **Tier 1/2/3 fallback (langganan → murah → percuma)** |                    ✅ + UI                    |        manual        |         n/a          |   manual   |
 | **Pemampatan token**                                  | Timbunan 12 enjin (RTK + Caveman + LLMLingua) |        tiada         |        tiada         |   tiada    |
 | **Penjanaan pelbagai mod (speech/music/video)**       |                      ✅                       |          ❌          |        lulus         |     ❌     |
-| **Pelayan MCP terbina dalam**                         |             alat ✅ 110, 33 skop              |          ❌          |          ❌          |     ❌     |
+| **Pelayan MCP terbina dalam**                         |           ✅ dengan skop per-kunci            |          ❌          |          ❌          |     ❌     |
 | **protokol A2A**                                      |                kemahiran ✅ 6                 |          ❌          |          ❌          |     ❌     |
 | **Memori ( vektor FTS5 + )**                          |                      ✅                       |          ❌          |          ❌          |     ❌     |
 | **Pengawal (PII, suntikan, penglihatan)**             |                      ✅                       |        separa        |          ❌          |  ✅ bayar  |

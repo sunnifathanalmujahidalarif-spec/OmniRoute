@@ -25,13 +25,13 @@
 ### npm (suositus)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 Kojelauta avautuu kohdassa `http://localhost:20128` ja API base URL on `http://localhost:20128/v1`.
 
-> **npm käyttäjät:** Jos npm varoittaa, että asennuskomentosarjat on estetty (esim. `omniroute`, `better-sqlite3`), katso [Vianmääritys — npm asennuskomentosarjat estetty](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
+> **npm käyttäjät:** Komento ohittaa paketin asennuskomentosarjat tarkoituksella. Paketit sisältävät jo valmiiksi rakennetut alkuperäiset tiedostot. Katso ohjeet niiden tarkistamiseen kohdasta [npm install-scripts blocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### pnpm
 
@@ -60,6 +60,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 
 > **Windows huomautus:** Oletusarvoisesti OmniRoute käyttää `%APPDATA%\omniroute`, kun vanhaa `%USERPROFILE%\.omniroute` -hakemistoa ei ole. Aseta `DATA_DIR` valitaksesi eri tietohakemiston sijainnin.
 
+<!-- -->
+
 > **Huomautus:** `npm install` luo automaattisesti `.env` n `.env.example` ensimmäisellä kerralla. Myöhemmät asennukset eivät korvaa olemassa olevaa `.env`-tiedostoa, joten mukautukset säilyvät. Jos haluat kylvää uudelleen, poista `.env` ennen uudelleen suorittamista.
 
 ### Docker
@@ -68,7 +70,7 @@ Katso [Docker oppaasta](./DOCKER_GUIDE.md) täydelliset Docker asetukset, mukaan
 
 ### Työpöytäsovellus (Electron)
 
-OmniRoute toimittaa pöytätietokoneen kääreen, joka on rakennettu Electron 41 + elektronirakentajalle 26.10. Käytettävissä olevat komentosarjat (työtilan juuri):
+OmniRoute toimittaa pöytätietokoneen kääreen, joka on rakennettu Electron 41 + -elektronin rakentajalle 26.10. Käytettävissä olevat komentosarjat (työtilan juuri):
 
 ```bash
 npm run electron:dev          # Run desktop with hot-reload
@@ -90,7 +92,7 @@ omniroute setup --non-interactive
 omniroute providers test-batch
 ```
 
-Yhdessä env varsin kanssa (`INITIAL_PASSWORD`, `OMNIROUTE_WS_BRIDGE_SECRET` jne.) tämä mahdollistaa OmniRoute ilmentymän, joka on täysin komentosarjakelpoinen.
+Yhdessä env varsin (`INITIAL_PASSWORD`, `OMNIROUTE_WS_BRIDGE_SECRET`, jne.) kanssa tämä mahdollistaa OmniRoute ilmentymän, joka on täysin komentosarjakelpoinen.
 
 ### CLI Vaihtoehdot
 
@@ -140,47 +142,48 @@ omniroute providers validate
 
 ---
 
-## CLI-työkalun määritys
+## CLI Tool Configuration
 
-### 1) Yhdistä palveluntarjoajat ja luo API-avain
+### 1) Yhdistä palveluntarjoajat ja luo API -avain
 
-1. Avaa Dashboard → `Providers` ja yhdistä vähintään yksi palveluntarjoaja (OAuth tai API-avain).
-2. Avaa Dashboard → `Endpoints` ja luo API-avain.
-3. (Valinnainen) Avaa Dashboard → `Combos` ja määritä varaketjusi.
+1. Avaa Dashboard → `Providers` ja yhdistä vähintään yksi palveluntarjoaja (OAuth tai API avain).
+2. Avaa Dashboard → `Endpoints` ja luo API -avain.
+3. (Valinnainen) Avaa Dashboard → `Combos` ja aseta varaketju.
 
-### 2) Määritä koodaustyökalusi
-
-```txt
-Perus-URL: http://localhost:20128/v1
-API-avain: [kopioi Endpoints-sivulta]
-Malli:     if/qwen3.8-max-preview (tai mikä tahansa palveluntarjoaja/malli-etuliite)
-```
-
-Jos editorisi ei voi lähettää `Authorization: Bearer ...` -otsaketta, käytä sen sijaan tokenisoitua yhteensopivuusosoitetta:
+### 2) Osoita koodaustyökalusi
 
 ```txt
-Perus-URL:        http://localhost:20128/api/v1/vscode/YOUR_KEY/
-Mallien URL:      http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-Keskustelun URL:  http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-Ollama Tags -URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Toimii Claude Coden, Codex CLI:n, Cursorin, Clinen, OpenClawn, OpenCoden ja OpenAI-yhteensopivien SDK:iden kanssa.
+Jos editori ei voi lähettää `Authorization: Bearer ...`, käytä sen sijaan tokenoitua yhteensopivuuspohjaa:
 
-#### Automaattinen määritys `setup-*`-komennoilla
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
 
-Sen sijaan, että liittäisit perus-URL-osoitteen ja avaimen käsin, anna OmniRouten kirjoittaa kunkin työkalun
-oma määritys reaaliaikaisesta malliluettelosta. Yksi komento työkalua kohden:
+Pyyntöloki ja käyttöhistoria tallentavat nämä polut `[redacted]` lla avaimen tilalle. Käänteinen välityspalvelin tai pääsyloki OmniRoute edessä näkee silti koko URL, joten valitse `Authorization` otsikko aina, kun editori voi lähettää sen.
+
+Toimii Claude Coden, Codex CLI, Cursor, Cline, OpenClaw, OpenCode ja OpenAI-yhteensopivan SDKs kanssa.
+
+#### Määritä automaattisesti `setup-*`
+
+Sen sijaan, että liität perus URL ja avaimen käsin, anna OmniRoute kirjoittaa kunkin työkalun omat asetukset live-malliluettelosta. Yksi komento työkalua kohden:
 
 ```bash
-omniroute setup-codex        # ~/.codex/<name>.config.toml-profiilit
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (OpenAI-yhteensopiva)
-omniroute setup-cline        # Cline CLI:n ja VS Code -laajennuksen asetukset
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # tulostaa Cursorin sovelluksen sisäiset vaiheet
-omniroute setup-roo          # Roo Code -tuonti ja autoImport-osoitin
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -188,17 +191,11 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Kukin hyväksyy valinnat `--remote <url> --api-key <key>`, joilla paikallinen työkalu määritetään käyttämään
-**etäpalvelimella** olevaa OmniRoutea, sekä valinnan `--dry-run` esikatselua varten. Jos haluat käynnistää CLI:n oikeat
-ympäristömuuttujat asetettuina kirjoittamatta mitään määrityksiä, käytä yleiskäynnistintä
-`omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini);
-vanhat työkalukohtaiset käynnistimet `omniroute launch` (Claude Code) ja
-`omniroute launch-codex` (Codex) ovat edelleen käytettävissä.
+Jokainen hyväksyy `--remote <url> --api-key <key>` paikallisen työkalun konfiguroimiseksi a:ta vastaan** kauko-** OmniRoute ja `--dry-run` esikatseluun. Jos haluat käynnistää CLI, jossa on oikea env injektoitu ja asetuksia ei ole kirjoitettu ollenkaan, käytä yleistä käynnistysohjelmaa `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); vanhat työkalukohtaiset kantoraketit `omniroute launch` (Claude Code) ja `omniroute launch-codex` (Codex) ovat edelleen saatavilla.
 
-Täydellinen taulukko (mitä kukin komento kirjoittaa, kaikki valinnat, paikallinen vs. etäpalvelin sekä perus-URL-osoitteiden
-`/v1`-käytännöt) on kohdassa **[CLI-integraatiot](./CLI-INTEGRATIONS.md)**.
+Katso täydellinen taulukko (mitä kukin komento kirjoittaa, jokainen lippu, paikallinen vs etä, perus-URL `/v1` käytännöt), katso** [CLI -integraatiot](./CLI-INTEGRATIONS.md)** .
 
-Yksityiskohtaiset työkalukohtaiset määritysohjeet (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot ja muut) ovat erillisessä **[CLI-työkalujen oppaassa](../reference/CLI-TOOLS.md)**.
+Yksityiskohtaiset työkalukohtaiset konfiguraatiot (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot ja paljon muuta), katso omistettu** [CLI työkalujen opas](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -230,7 +227,7 @@ npm run test:protocols:e2e
 
 **Claude koodi:**
 
-Claude Code yhdistää HTTP kautta, jota `omniroute --mcp` (stdio) ei käynnisty. HTTP -siirto on oletuksena pois päältä: ota se käyttöön ensin käynnissä olevassa palvelimessa. Kun kojelautaan kirjautuminen on käytössä, pyyntö ilman valtuustietoja saa `401`, joten välitä API -avain, jossa on `mcp:connect` (tai `manage`); avain ilman `manage`/`admin` tarvitsee myös kunkin työkalun laajuuden (katso [MCP Server → MCP tool Scops](../frameworks/MCP-SERVER.md#mcp-tool-scopes) ).
+Claude Code yhdistää HTTP kautta, jota `omniroute --mcp` (stdio) ei käynnisty. HTTP -siirto on oletuksena pois päältä: ota se käyttöön ensin käynnissä olevassa palvelimessa. Kun kojelautaan kirjautuminen on käytössä, pyyntö ilman valtuustietoja saa `401`, joten välitä API -avain, jossa on `mcp:connect` (tai `manage`); avain ilman `manage`/`admin` tarvitsee myös jokaisen työkalun laajuuden (katso [MCP Server → MCP tool Scops](../frameworks/MCP-SERVER.md#mcp-tool-scopes) ).
 
 ```bash
 omniroute mcp enable --transport streamable-http
@@ -261,7 +258,7 @@ Tai kun `mcpTransport` on `streamable-http` (aseta se kohtaan `/dashboard/mcp` t
 
 Avain kulkee `Authorization: Bearer <api-key>` (katso [MCP -palvelin → Etäkäyttö](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) etäisännille; etäavain tarvitsee `mcp:connect` ja sen read/write kiinnittimet).
 
-**Täydellinen MCP -dokumentaatio:** [MCP palvelin README](../../open-sse/mcp-server/README.md) — 110 työkalut, IDE -asetukset, Python/TS/Go asiakkaat. Käyttäjäviite CCR/dedup pakkaustyökaluille (merkit, esitiedot, työkalukohtaiset laajuudet, hakusivut, diagnostiikka): [Compression Engines → Edellytykset / käyttäjän opas](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Täydellinen MCP -dokumentaatio:** [MCP palvelin README](../../open-sse/mcp-server/README.md) — -työkalut, IDE -asetukset, Python/TS/Go asiakkaat. Käyttäjäviite CCR/dedup pakkaustyökaluille (merkit, esitiedot, työkalukohtaiset laajuudet, hakusivut, diagnostiikka): [Compression Engines → Edellytykset / käyttäjän opas](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### A2A asetukset (agenttien välinen protokolla)
 
@@ -366,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -416,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

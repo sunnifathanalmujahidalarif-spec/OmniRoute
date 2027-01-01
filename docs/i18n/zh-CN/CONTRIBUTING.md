@@ -171,7 +171,7 @@ refactor(db): consolidate rate limit tables
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -219,7 +219,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 - 它的`--check-coverage`标志强制执行 60% statements/lines/functions/branches.这是[`AGENTS.md`](../../../AGENTS.md)中硬规则 9 的绝对下限，而不是决定拉取请求的栏。
 - 阻塞条是覆盖棘轮： [`config/quality/quality-baseline.json`](../../../config/quality/quality-baseline.json)中的`coverage.*`指标，由CI判断**覆盖范围**查看。从该文件而不是从文档中读取当前值：该版本使用`npm run quality:ratchet -- --update`收紧它们。通过 60% 下限的运行仍可能导致棘轮失效。
 - 在典型的开发机器上，整体`npm run test:coverage`可能无法完成。整个套件写入了数十 GB 的原始 V8 覆盖范围， `c8`在运行结束时折叠了所有这些内容。 CI不会那样运行。每个单元分片都会折叠自己的覆盖范围，并且覆盖作业将分片结果合并到一份报告中（ [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ，“单元覆盖范围：每个分片合并”和“覆盖范围棘轮在`test-coverage`中运行”部分）。
-- 要读取决定拉取请求的结果，请打开其**覆盖范围**查看。工作摘要包含覆盖率报告和棘轮结果， `coverage-report`工件包含`coverage-summary.json`和`coverage-report.md`。仅当每个单元分片运行并通过时，作业才会运行。在草稿拉取请求中，在拉取请求中， CI分类为没有代码更改，或者在红色分片之后，**覆盖范围**显示为已跳过，没有摘要或工件。在更改代码并从此存储库的分支打开的非草稿拉取请求中，**PR覆盖评论**作业将报告作为评论发布。当 Coverage 未运行时，该评论表示覆盖工件不可用。
+- 要读取决定拉取请求的结果，请打开其**覆盖范围**查看。工作摘要包含覆盖率报告和棘轮结果， `coverage-report`工件包含`coverage-summary.json`和`coverage-report.md`。仅当每个单元分片运行并通过时，作业才会运行。在草稿拉取请求中，在拉取请求中， CI分类为没有代码更改，或者在红色分片之后，**覆盖范围**显示为已跳过，没有摘要或工件。在更改代码并从此存储库的分支打开的非草稿拉取请求中，**PR报道评论**作业将报告作为评论发布。当 Coverage 未运行时，该评论表示覆盖工件不可用。
 - 如果PR更改`src/`、 `open-sse/`、 `electron/`或`bin/`中的生产代码，则它必须在同一PR中添加或更新自动化测试
 - `npm run coverage:report`从最新的覆盖运行中打印详细的逐个文件报告
 - `npm run test:coverage:legacy`保留旧指标以进行历史比较
@@ -229,7 +229,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 
 在打开PR之前，请使用[贡献黄金路径](docs/ops/CONTRIBUTION_GOLDEN_PATH.md)针对您更改的内容运行聚焦循环。完整的单元套件（在CI中分片，请参阅[`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ）、 Vitest、覆盖层和棘轮（请参阅上面的“覆盖率注释”）以及生产构建是CI的责任—在本地运行它们不会添加PR检查不会给您的任何信号，并且在较小的机器上它可以使主机饱和（#8084）：
 
-- 运行涵盖您的更改的测试文件： `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- 运行涵盖您的更改的测试文件： `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - 运行`npm run lint`
 - 每当生产代码发生变化时，在同一个PR中包含或更新自动化测试
 - 在`node:test`文件中，将每个顶级`await` （例如`await import(...)`）放在第一个`test()` / `describe()`之前：在`--test-force-exit`下，在它之后注册的测试永远不会静默运行（#18045；由`npm run check:test-tla-order`强制执行）
@@ -241,7 +241,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 - 提供者翻译器和格式转换
 - 速率限制、断路器和弹性
 - 语义缓存、幂等性、进度跟踪
-- 数据库操作和架构（21个DB模块）
+- 数据库操作和架构
 - OAuth流程和身份验证
 - API端点验证（Zod v4）
 - MCP服务器工具和范围实施
@@ -298,7 +298,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -316,7 +316,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -408,7 +408,7 @@ docs/
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. 打开PR并将`Closes #<issue>`添加到其描述中。

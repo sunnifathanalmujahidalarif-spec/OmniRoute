@@ -153,7 +153,7 @@ Kung nabigo ang isang hook: ayusin ang pinagbabatayan na isyu, huwag i-bypass ga
 
 ### Mga Kombensiyonal na Pangako
 
-Ang lahat ng release-bound commit ay dapat sumunod `type(scope): subject` format.
+Dapat sundin ng lahat ng release-bound commit `type(scope): subject` format.
 
 **Mga wastong uri:** `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `style`, `ci`
 
@@ -167,7 +167,7 @@ Mga pagbabago sa paglabag: magdagdag ng `BREAKING CHANGE:` footer o `!` pagkatap
 - [ ] pumasa `npm run check:docs-all`. Ang advisory `check:deprecated-versions` nito ay nagba-flag ng mga bersyon na tahasang iniuugnay sa OmniRoute (3.6.x at mas maaga) at binabalewala ang mga petsa.
 - [ ] `npm run check:env-doc-sync` exits 0 — code ↔ `.env.example` ↔ `docs/reference/ENVIRONMENT.md` env kontrata ay buo
 - [ ] `npm run check:doc-links` exits 0 — walang sirang internal markdown reference pagkatapos ng restructuring
-- [ ] Ni-review ni `docs/architecture/ARCHITECTURE.md` para sa storage/runtime drift
+- [ ] Sinuri ng `docs/architecture/ARCHITECTURE.md` para sa storage/runtime drift
 - [ ] Sinuri ng `docs/guides/TROUBLESHOOTING.md` para sa env var at operational drift
 - [ ] Kung nagbago `.env.example` : na-update `docs/reference/ENVIRONMENT.md`
 - [ ] Kung ang bagong feature ay may UI: binanggit ito ng `docs/guides/USER_GUIDE.md`
@@ -253,6 +253,7 @@ Gawin NOT run `npm run build` na sinusundan ng isang hiwalay `npm run build:cli`
   - Binubuksan ang GitHub Release na may changelog body
   - Nag-attach ng mga installer Electron (kung binuo)
 - [ ] O mano-mano:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -337,34 +338,25 @@ Bago maglabas ng anumang release na may kasamang mga pagbabago sa embedded servi
 - [ ] Ang `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` ay nagbabalik ng `403 LOCAL_ONLY`
 - [ ] Ang mga error response mula sa `/api/services/*` ay hindi naglalaman ng `err.stack` o mga absolute file path
 
-## Mga pagsusuri para sa v3.8.0+
+## v3.8.0 + checks
 
-Bago maglabas ng anumang v3.8.x release, tiyakin din ang mga sumusunod:
+Bago magpadala ng anumang v3.8.x release, i-verify ang mga karagdagang item na ito:
 
-- [ ] Nagbo-boot ang `omniroute --tray` sa macOS (naka-install ang systray2 sa `~/.omniroute/runtime/`)
-- [ ] Nagbo-boot ang `omniroute --tray` sa Linux (nangangailangan ng DISPLAY; maayos na error kung hindi ito nakatakda)
-- [ ] Nagbo-boot ang `omniroute --tray` sa Windows (PowerShell NotifyIcon, walang karagdagang binary)
-- [ ] Gumagawa ang `omniroute config tray enable` ng autostart entry; inaalis ito ng disable
-- [ ] Pinapatakbo ng `npm install -g omniroute@<this-version>` ang postinstall nang walang fatal exit
-- [ ] Napananatili ng landas ng pag-update ang mga opsyonal na dependency: Pinapatakbo ng `omniroute update --apply` at ng auto-updater ang
-      `npm install -g … --include=optional` upang manatili pagkatapos ng update ang `optionalDependencies` (better-sqlite3,
-      keytar, tls-client, at ang llmlingua SLM stack: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`). Kailangan din ng ultra `modelPath` SLM tier ang
-      tinybert model, na awtomatikong dina-download sa `${DATA_DIR}/models/llmlingua` sa unang paggamit. Pagkatapos, inilalagay ng postinstall
-      (`scripts/build/colocateOptionals.mjs`) sa iisang lokasyon ang opsyonal na closure ng SLM sa
-      `dist/node_modules` upang gumamit ang worker ng IISANG instance ng `@huggingface/transformers` ^4.2.0
-      — transformers lamang ang isinasama ng standalone trace, hindi ang mga dynamically-imported
-      na opsyonal, kaya kung wala ito, ilo-load ng worker ang llmlingua-2 laban sa transformers ng root
-      at tahimik na magfa-fail-open ang SLM tier.
-- [ ] Gumagana ang `omniroute status` nang walang `.env` (landas ng CLI token, loopback lamang)
-- [ ] Ang `curl http://localhost:20128/api/shutdown` ay nagbabalik ng 401 (rutang palaging protektado)
-- [ ] Ang `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` ay nagbabalik ng 401 (loopback guard)
-- [ ] Nagre-resolve ang SQLite runtime sa `bundled` sa unang pagpapatakbo (wasto ang bundled binary para sa platform)
-- [ ] Bumabalik ang SQLite runtime sa `runtime` kapag tinanggal ang `node_modules/better-sqlite3`
-- [ ] Kino-compress ng Smart MCP filter ang aktuwal na output ng `playwright-mcp browser_snapshot` (≥50% na pagbawas)
-- [ ] Pampublikong nakukuha ang lahat ng 10 `skills/omniroute*/SKILL.md` file sa pamamagitan ng raw GitHub URL
-- [ ] Ipinapakita ng onboarding wizard ang hakbang sa tier tour na "Paano Ito Gumagana" sa sariwang setup
-- [ ] Ipinapakita ng tier coverage widget ng home dashboard ang mga bilang ng naka-configure/aktibo
+- [ ] `omniroute --tray` boots sa macOS (systray2 na naka-install sa `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` boots sa Linux (nangangailangan ng DISPLAY; magandang error kung hindi nakatakda)
+- [ ] `omniroute --tray` boots sa Windows (PowerShell NotifyIcon, walang dagdag na binary)
+- [ ] `omniroute config tray enable` lumilikha ng autostart entry; inaalis ito ng disable
+- [ ] `npm install -g omniroute@<this-version>` ay nagpapatakbo ng postinstall nang walang nakamamatay na paglabas
+- [ ] Ang path ng pag-update ay nagpapanatili ng mga opsyonal na deps: `omniroute update --apply` at ang auto-updater ay tumatakbo ng `npm install -g … --include=optional` upang ang `optionalDependencies` (better-sqlite3, keytar, at ang llmlingua SLM stack: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) ay nakaligtas sa isang update. Kailangan din ng ultra `modelPath` SLM tier ang modelong tinybert, na awtomatikong na-download sa `${DATA_DIR}/models/llmlingua` sa unang paggamit. Postinstall (`scripts/build/colocateOptionals.mjs`) pagkatapos ay co-locates ang SLM opsyonal na pagsasara sa `dist/node_modules` upang ang manggagawa ay malutas ang isang SINGLE `@huggingface/transformers` ^4.3.2 instance — ang standalone trace bundle ay mga transformer lamang, hindi ang mga opsyonal na dynamic na na-import, kaya kung wala ito ang manggagawa ay maglo-load ng llmlingua-2 laban sa mga transformer ng ugat at ang SLM ay tahimik na mabibigo.
+- [ ] gumagana `omniroute status` nang walang `.env` (CLI token path, loopback lang)
+- [ ] ibinabalik ng `curl http://localhost:20128/api/shutdown` ang 401 (laging protektadong ruta)
+- [ ] ibinalik `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` ang 401 (loopback guard)
+- [ ] SQLite runtime ay lumulutas sa `bundled` sa unang pagtakbo (naka-bundle na binary na wasto para sa platform)
+- [ ] SQLite runtime ay bumabalik sa `runtime` kapag `node_modules/better-sqlite3` ay tinanggal
+- [ ] Kino-compress ng smart MCP filter ang totoong `playwright-mcp browser_snapshot` output (≥ 50% reduction)
+- [ ] Lahat ng 10 `skills/omniroute*/SKILL.md` file ay pampublikong makukuha sa pamamagitan ng raw GitHub URL
+- [ ] Ipinapakita ng onboarding wizard ang "How It Works" tier tour step sa bagong setup
+- [ ] Ipinapakita ng widget ng saklaw ng tier ng dashboard ng bahay ang mga bilang ng configured/active
 
 ---
 

@@ -34,7 +34,7 @@ Esses provedores têm um caminho de acesso gratuito recorrente, sem chave ou ili
 
 Esses provedores oferecem subsídios de inscrição ou créditos promocionais, sujeitos às suas regras de elegibilidade. Conforme verificado em 08/10/2026, [o preço Cerebras](https://www.cerebras.ai/pricing) requer um método de pagamento para um crédito único de US$ 5 que expira após 30 dias; não é uma cota de token recorrente. [Os limites de taxa Gemini](https://ai.google.dev/gemini-api/docs/rate-limits) variam de acordo com projeto, modelo e nível, portanto, não são convertidos em uma concessão de token mensal garantida.
 
-| Provedor       | Créditos Grátis                                                                               | Modelos                      | Como conseguir                                                       |
+| Provedor       | Créditos grátis                                                                               | Modelos                      | Como conseguir                                                       |
 | -------------- | --------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------- |
 | **Cerebras**   | Crédito promocional único de US$ 5; expira após 30 dias                                       | Catálogo de inferência atual | Conta e forma de pagamento válida                                    |
 | **DeepSeek**   | 5 milhões de tokens grátis                                                                    | DeepSeek V4                  | Inscreva-se em platform.deepseek.com                                 |
@@ -45,8 +45,8 @@ Esses provedores oferecem subsídios de inscrição ou créditos promocionais, s
 
 Esses provedores têm** níveis gratuitos** com limites específicos:
 
-| Provedor                         | Limite Grátis                                                                                     | Modelos                             | Melhor para |
-| -------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------- | ----------- |
+| Provedor                         | Limite Grátis                                                                                     | Melhor para                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | **Modelos GitHub**               | Pool compartilhado auditado estima ~ 18 milhões de tokens/month                                   | Avaliação ampla do modelo           |
 | **Abraçando o rosto**            | Pequeno pool mensal recorrente                                                                    | Experimentos e variedade de modelos |
 | **modelos gratuitos OpenRouter** | Pool compartilhado com solicitação limitada; recarga única opcional aumenta o subsídio recorrente | Amplo catálogo de substitutos       |

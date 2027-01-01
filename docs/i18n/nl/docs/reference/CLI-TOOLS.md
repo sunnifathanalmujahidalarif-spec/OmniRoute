@@ -8,7 +8,7 @@ OmniRoute kan worden geïntegreerd met drie categorieën CLI tools, verspreid ov
 
 | Pagina           | Route                   | Concept                                                                         | Graaf        |
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------- | ------------ |
-| **CLI -codes**   | `/dashboard/cli-code`   | Codeertools die u naar OmniRoute verwijst (Client → CLI → OmniRoute → Provider) | 26           |
+| **CLI -codes**   | `/dashboard/cli-code`   | Codeertools die u naar OmniRoute verwijst (Client → CLI → OmniRoute → Provider) | 25           |
 | **CLI -agenten** | `/dashboard/cli-agents` | Autonome agenten die u op OmniRoute richt (dezelfde stroom, bredere reikwijdte) | 11           |
 | **ACP -agenten** | `/dashboard/acp-agents` | CLIs dat OmniRoute als backend spawnt via stdio/ACP (reverse flow)              | zie register |
 
@@ -106,9 +106,9 @@ er ongemerkt drift ontstaat.
 
 ---
 
-## 1. CLI Code's Catalogus (28 tools)
+## 1. CLI Code's Catalogus (30 tools)
 
-Alle tools die in `/dashboard/cli-code` voorkomen. Degenen met `baseUrlSupport: none` zijn aangesloten via MITM of een handmatige handleiding in plaats van een aangepaste basis URL:
+Alle tools die in `/dashboard/cli-code` verschijnen. Degenen met `baseUrlSupport: none` zijn aangesloten via MITM of een handmatige handleiding in plaats van een aangepaste basis URL:
 
 | Identiteitskaart   | naam                       | leverancier         | baseUrlSupport | configType              | acpSpawnable |
 | ------------------ | -------------------------- | ------------------- | -------------- | ----------------------- | ------------ |
@@ -134,6 +134,8 @@ Alle tools die in `/dashboard/cli-code` voorkomen. Degenen met `baseUrlSupport: 
 | verbrijzeling      | Verbrijzeling              | OSS (charme)        | vol            | aangepast               | vals         |
 | qwen               | Qwen -code                 | Alibaba             | vol            | gids                    | WAAR         |
 | openklappen        | OpenClaude                 | Gitlawb (OSS)       | vol            | gids                    | vals         |
+| atoomcode          | AtomCode                   | AtomGit (OSS)       | vol            | gids                    | vals         |
+| mistral-sfeer      | Mistral Vibe CLI           | Mistral AI          | vol            | aangepast               | WAAR         |
 | zed                | Zed                        | Zed Industries      | vol            | gids                    | vals         |
 | cursor             | Cursor                     | Elke sfeer          | geen           | gids                    | vals         |
 | anti-zwaartekracht | Antigravity                | Google              | geen           | Mitm                    | vals         |
@@ -142,6 +144,7 @@ Alle tools die in `/dashboard/cli-code` voorkomen. Degenen met `baseUrlSupport: 
 | aangepast          | Aangepaste CLI             | —                   | vol            | op maat gemaakte bouwer | vals         |
 
 Tools met `baseUrlSupport: "partial"` tonen een badge "⚠ Base URL parcial" op de dashboardkaart.
+
 ---
 
 ## 2. CLI Agentencatalogus (11 tools)
@@ -725,7 +728,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` zijn API-first en werken daarom tegen de actieve lokale of externe context. Inloggegevens moeten `--credential-stdin` of `--credential-env` gebruiken; `--dry-run --json` rapporteert alleen geredigeerd presence/shape. `providers available` leest de OmniRoute catalogus; `providers list/test/test-all/validate` behouden hun lokale SQLite gedrag en vereisen niet dat de server actief is.
+`providers add/import/auth/edit/remove` zijn API-first en werken daarom tegen de actieve lokale of externe context. Inloggegevens moeten `--credential-stdin` of `--credential-env` gebruiken; `--dry-run --json` rapporteert alleen geredigeerd presence/shape. `providers available` leest de OmniRoute catalogus; `providers list/test/test-all/validate` leest de database van deze machine en vereist niet dat de server draait. Voor een externe server raadpleegt u [Commando's die op uw computer blijven staan](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Voor een aangepast OpenAI-compatibel of Anthropic-compatibel knooppunt koppelt u referenties aan het knooppunt ID dat wordt geretourneerd door `omniroute nodes add`, met behulp van `omniroute keys add "$NODE_ID" --stdin`. Hiervoor is een actieve server- en beheerauthenticatie voor de actieve context vereist. De CLI gebruikt `POST /api/providers`, dat het knooppunt valideert en de eindpuntinstellingen naar de verbinding kopieert. Een ontbrekend knooppunt, een autorisatiefout of een niet-beschikbare server retourneert een fout zonder dat er een lokale reservereferentie wordt gemaakt.
 

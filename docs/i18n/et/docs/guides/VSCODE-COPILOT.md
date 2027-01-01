@@ -12,7 +12,7 @@
 | **Install (ava VSX)**    | [Avatud VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — nõuab ühilduvat keelemudeli pakkujat ja vestlust APIs |
 | **Allikas / probleemid** | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                            |
 | **Nõuab**                | VS kood 1.104 + (1.122 +, et seda kasutada ilma GitHub sisselogimise või Copilot plaanita)                                    |
-| **Praegune väljalase**   | OmniCopilot v1.5.5 mõlemas poes (välja antud 2026-12-13)                                                                      |
+| **Praegune väljalase**   | OmniCopilot v1.5.6 mõlemas poes (välja antud 2026-12-29)                                                                      |
 
 Salvesta hetktõmmis** 2026-12-02 (13:25 UTC)** , praegune väljalase:** 54 469 Marketplace'i installi** ja** 23 856 avatud VSX allalaadimist** . Need on erinevad poemõõdikud, mitte kombineeritud kasutajate arv. Allikad: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) ja [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
@@ -24,9 +24,9 @@ Avatud VSX saadavus ei loo iseenesest ühilduvust kõigi seda registrit kasutava
 
 ## Seadistamine
 
-1. **Jookse OmniRoute** — `npm install -g omniroute && omniroute` ( `http://localhost:20128` armatuurlaud).
+1. **Jookse OmniRoute** : installige see `npm install -g --ignore-scripts --include=optional omniroute`, seejärel käivitage `omniroute` (armatuurlaud `http://localhost:20128`).
 2. **Installige laiendus** — otsige "OmniRoute" laienduste vaates.
-3. **Ühendage** — säilita `http://localhost:20128` vaikeväärtus või määra serveri URL ja API võtmed**OmniRoute: halda ühendust** .
+3. **Ühendage** — säilita `http://localhost:20128` vaikeväärtus või määra oma serveri URL ja API võtmed**OmniRoute: halda ühendust** .
 4. **Valige mudel** — Copilot Vestlus → mudelivalija →** Halda mudeleid…** →**OmniRoute** , seejärel märkige, mida soovite.
 
 Ühendusseadete vaatamiseks avage**OmniRoute ikooni tegevusribal** (või käivitage `OmniRoute: Manage Connection`) ja määrake:
@@ -74,7 +74,7 @@ Nähtav kataloog järgib teie serveri konfigureeritud ühendusi, sobivaid võtme
 
 ## Armatuurlaud VS koodi vahekaardil
 
-`omnicopilot.dashboardOpen: "editor"` renderdab OmniRoute armatuurlaua välise brauseri asemel lihtsa brauseri vahekaardil redaktori vahekaardil. Manustamine on** serveris lubamine** `DASHBOARD_ALLOW_EMBED=vscode` kaudu, mis teenindab HTML lehti `frame-ancestors 'self' vscode-webview:` ga vaikeväärtuse `frame-ancestors 'none'` + `X-Frame-Options: DENY` asemel. API pind (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) säilitab mõlemal juhul ranged päised.
+`omnicopilot.dashboardOpen: "editor"` renderdab OmniRoute armatuurlaua välise brauseri asemel lihtsa brauseri vahekaardil redaktori vahekaardil. Põimimine on** serveris lubamine** `DASHBOARD_ALLOW_EMBED=vscode` kaudu, mis teenindab HTML lehti `frame-ancestors 'self' vscode-webview:` ga vaikeväärtuse `frame-ancestors 'none'` + `X-Frame-Options: DENY` asemel. API pind (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) säilitab mõlemal juhul ranged päised.
 
 > **Manustamiseks on vaja ehitusaja lippu.** Next.js kompileerib `headers()` marsruudi manifesti, nii et `next.config.mjs` loeb muutujat paketi koostamise ajal (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). Selle eksportimine juba ehitatud serveri ette ei muuda midagi — päised on küpsetatud.
 
@@ -87,7 +87,7 @@ npm start
 | Kuidas installisite        | Kas saate manustamise lubada?                                                                                                 |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Allikast                   | Määrake muutuja build käsule, nagu ülal                                                                                       |
-| `npm install -g omniroute` | Avaldatud pakett tarnib selle asemel allikast koostatud — komplekti                                                           |
+| npm globaalne installimine | Avaldatud pakett tarnib selle asemel allikast koostatud — komplekti                                                           |
 | Docker pilt                | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Docker Hubi eelehitatud pilt ei ole manustatud |
 
 Ilma manustamata järguta keeldub leht raamistamast, laiendus tuvastab vastuse päistest selle ja naaseb välisesse brauserisse — miski ei katke, ja see ütleb seda ühe korra. Vt [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) ja väljasta [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).

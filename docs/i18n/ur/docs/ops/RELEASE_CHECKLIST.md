@@ -210,13 +210,13 @@ release branch پر دوبارہ توثیق کی جاتی ہے (مسلسل relea
 - [ ] `:win`, `:mac`, `:linux` میں سے کم از کم ایک کے لیے جانچ کی گئی تعمیرات
 - [ ] کوڈ پر دستخط کرنے والے سرٹیفکیٹ کی میعاد ختم نہیں ہوئی ہے (اگر دستخط کر رہے ہیں)
 - [ ] `electron/package.json` ورژن روٹ `package.json` سے میل کھاتا ہے۔
-- [ ] `stable` کو جاری کرنے پر چینل پوائنٹر کو خودکار اپ ڈیٹ کریں۔
+- [ ] خودکار اپ ڈیٹ چینل پوائنٹر کو اپ ڈیٹ کیا جاتا ہے اگر `stable` کو جاری کیا جائے۔
 
 ### لے آؤٹ بنائیں
 
 ریپوزٹری تین الگ آؤٹ پٹ ڈائریکٹریز کا استعمال کرتی ہے — انہیں کبھی نہیں ملاتا ہے:
 
-| ڈائرکٹری  | مقصد                                                  | ٹریک کیا؟        |
+| ڈائریکٹری | مقصد                                                  | ٹریک کیا؟        |
 | --------- | ----------------------------------------------------- | ---------------- |
 | `src/`    | درخواست کا ذریعہ (TypeScript / TSX)                   | جی ہاں           |
 | `.build/` | انٹرمیڈیٹس کی تعمیر — `next build` آؤٹ پٹ (`distDir`) | نہیں (نظر انداز) |
@@ -251,6 +251,7 @@ npm run build:release
   - چینج لاگ باڈی کے ساتھ GitHub ریلیز کھولتا ہے۔
   - Electron انسٹالرز کو منسلک کرتا ہے (اگر بنایا گیا ہے)
 - [ ] یا دستی طور پر:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -294,7 +295,7 @@ npm run build:release
 - [ ] منظور شدہ sender/domain کے ساتھ ایک انکرپٹڈ ٹرانزیکشنل ای میل ڈیلیوری کی مشق کریں۔
 - [ ] بیک اپ کی بحالی اور ایک زیر نگرانی، بجٹ کے مطابق تحقیق کو ثابت کریں۔
 - [ ] عطیہ کے ثبوت کو قبول کرنے سے پہلے BRL/PIX کی نظرثانی کی پالیسی کو منظور کریں۔
-- [ ] پچھلے گیٹس کے بعد ہی عوامی چیک آؤٹ کو فعال کریں، پھر نئے `news.json` ID فعال کریں
+- [ ] پچھلے گیٹس کے بعد ہی عوامی چیک آؤٹ کو فعال کریں، پھر نئے `news.json` ID چالو کریں
 - [ ] تصدیق کریں کہ ہوم بینر لوکلائزڈ کاپی کا استعمال کرتا ہے اور پرانے ID کو برخاست کرنے کے بعد ایک نیا ID دوبارہ ظاہر ہوتا ہے۔
 
 ## ایمبیڈڈ سروسز اسموک (v3.8.4+)
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start`، `403 LOCAL_ONLY` واپس کرتا ہے
 - [ ] `/api/services/*` سے ملنے والے خرابی کے جوابات میں `err.stack` یا مطلق فائل پاتھ شامل نہیں ہوتے
 
-## v3.8.0+ کی جانچیں
+## v3.8.0 + چیک
 
-کوئی بھی v3.8.x ریلیز جاری کرنے سے پہلے، ان اضافی نکات کی تصدیق کریں:
+کسی بھی v3.8.x ریلیز کو بھیجنے سے پہلے، ان اضافی اشیاء کی تصدیق کریں:
 
-- [ ] `omniroute --tray`، macOS پر بوٹ ہوتا ہے (systray2 کو `~/.omniroute/runtime/` میں انسٹال کیا گیا ہو)
-- [ ] `omniroute --tray`، Linux پر بوٹ ہوتا ہے (DISPLAY درکار ہے؛ سیٹ نہ ہونے پر مناسب خرابی)
-- [ ] `omniroute --tray`، Windows پر بوٹ ہوتا ہے (PowerShell NotifyIcon، کوئی اضافی بائنریز نہیں)
-- [ ] `omniroute config tray enable`، آٹو اسٹارٹ اندراج بناتا ہے؛ disable اسے ہٹا دیتا ہے
-- [ ] `npm install -g omniroute@<this-version>`، مہلک اخراج کے بغیر postinstall چلاتا ہے
-- [ ] اپ ڈیٹ کا راستہ اختیاری dependencies برقرار رکھتا ہے: `omniroute update --apply` اور آٹو اپڈیٹر
-      `npm install -g … --include=optional` چلاتے ہیں تاکہ `optionalDependencies` (better-sqlite3،
-      keytar، tls-client، اور llmlingua SLM اسٹیک: `@atjsh/llmlingua-2@2.0.5`،
-      `js-tiktoken`) اپ ڈیٹ کے بعد برقرار رہیں۔ الٹرا `modelPath` SLM درجے کو
-      tinybert ماڈل بھی درکار ہے، جو پہلے استعمال پر خودکار طور پر `${DATA_DIR}/models/llmlingua` میں ڈاؤن لوڈ ہوتا ہے۔ Postinstall
-      (`scripts/build/colocateOptionals.mjs`) پھر SLM کی اختیاری کلوژر کو `dist/node_modules`
-      میں ایک ساتھ رکھتا ہے تاکہ ورکر `@huggingface/transformers` ^4.2.0 کی صرف ایک
-      انسٹینس ریزولو کرے — اسٹینڈ الون ٹریس صرف transformers کو بنڈل کرتا ہے، متحرک طور پر امپورٹ کیے گئے
-      آپشنلز کو نہیں، اس لیے اس کے بغیر ورکر روٹ کے transformers کے ساتھ llmlingua-2 لوڈ کرے گا
-      اور SLM درجہ خاموشی سے فیل اوپن ہو جائے گا۔
-- [ ] `omniroute status`، `.env` کے بغیر کام کرتا ہے (CLI ٹوکن پاتھ، صرف لوپ بیک)
-- [ ] `curl http://localhost:20128/api/shutdown`، 401 واپس کرتا ہے (ہمیشہ محفوظ روٹ)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse`، 401 واپس کرتا ہے (لوپ بیک گارڈ)
-- [ ] پہلی بار چلانے پر SQLite رن ٹائم `bundled` پر ریزولو ہوتا ہے (بنڈل شدہ بائنری پلیٹ فارم کے لیے درست ہو)
-- [ ] جب `node_modules/better-sqlite3` حذف کر دیا جائے تو SQLite رن ٹائم `runtime` پر فال بیک کرتا ہے
-- [ ] اسمارٹ MCP فلٹر حقیقی `playwright-mcp browser_snapshot` آؤٹ پٹ کو کمپریس کرتا ہے (≥50% کمی)
-- [ ] تمام 10 `skills/omniroute*/SKILL.md` فائلیں خام GitHub URL کے ذریعے عوامی طور پر حاصل کی جا سکتی ہیں
-- [ ] تازہ سیٹ اپ پر آن بورڈنگ وزرڈ "یہ کیسے کام کرتا ہے" درجے کے تعارفی مرحلے کو دکھاتا ہے
-- [ ] ہوم ڈیش بورڈ کا درجہ کوریج ویجیٹ کنفیگر شدہ/فعال تعداد دکھاتا ہے
+- [ ] `omniroute --tray` بوٹس macOS پر (systray2 `~/.omniroute/runtime/` میں انسٹال ہوا)
+- [ ] `omniroute --tray` Linux پر بوٹس ( DISPLAY کی ضرورت ہے؛ اگر سیٹ نہیں ہے تو خوبصورت غلطی)
+- [ ] `omniroute --tray` بوٹس Windows پر (PowerShell NotifyIcon، کوئی اضافی بائنریز نہیں)
+- [ ] `omniroute config tray enable` آٹو اسٹارٹ انٹری بناتا ہے۔ غیر فعال اسے ہٹا دیتا ہے۔
+- [ ] `npm install -g omniroute@<this-version>` مہلک ایگزٹ کے بغیر پوسٹ انسٹال چلاتا ہے۔
+- [ ] اپ ڈیٹ پاتھ اختیاری ڈیپس کو رکھتا ہے: `omniroute update --apply` اور آٹو اپڈیٹر `npm install -g … --include=optional` چلاتے ہیں لہذا `optionalDependencies` (better-sqlite3، keytar، اور llmlingua SLM stack: `@atjsh/llmlingua-2@3.0.0`، `@huggingface/transformers`، `js-tiktoken`) ایک اپ ڈیٹ سے بچتے ہیں۔ الٹرا `modelPath` SLM ٹائر کو tinybert ماڈل کی بھی ضرورت ہوتی ہے، جو پہلے استعمال پر `${DATA_DIR}/models/llmlingua` پر خودکار طور پر ڈاؤن لوڈ ہو جاتا ہے۔ پوسٹ انسٹال (`scripts/build/colocateOptionals.mjs`) پھر SLM اختیاری بندش کو `dist/node_modules` میں تلاش کرتا ہے تاکہ کارکن ایک SINGLE `@huggingface/transformers` ^4.3.2 مثال — کو حل کرتا ہے اسٹینڈ اسٹون ٹریس بنڈل صرف ٹرانسفارمرز کو نہیں، متحرک طور پر درآمد شدہ آپشنز کو نہیں، اس لیے اس کے بغیر ورکرز کے llmlingua-2 کے خلاف ٹرانسفارمرز کو لوڈ کرنا پڑے گا۔ SLM خاموشی سے فیل ہو جائے گی۔
+- [ ] `omniroute status` بغیر `.env` کے کام کرتا ہے (CLI ٹوکن پاتھ، صرف لوپ بیک)
+- [ ] `curl http://localhost:20128/api/shutdown` 401 واپس کرتا ہے (ہمیشہ محفوظ راستہ)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` 401 واپس کرتا ہے (لوپ بیک گارڈ)
+- [ ] SQLite رن ٹائم پہلے رن پر `bundled` کو حل کرتا ہے (پلیٹ فارم کے لیے بنڈل بائنری درست)
+- [ ] SQLite رن ٹائم واپس `runtime` پر آتا ہے جب `node_modules/better-sqlite3` حذف ہوجاتا ہے۔
+- [ ] اسمارٹ MCP فلٹر اصلی `playwright-mcp browser_snapshot` آؤٹ پٹ کو کمپریس کرتا ہے (≥ 50% کمی)
+- [ ] تمام 10 `skills/omniroute*/SKILL.md` فائلیں raw GitHub URL کے ذریعے عوامی طور پر قابل بازیافت ہیں
+- [ ] آن بورڈنگ وزرڈ تازہ سیٹ اپ پر "یہ کیسے کام کرتا ہے" ٹائر ٹور مرحلہ دکھاتا ہے۔
+- [ ] ہوم ڈیش بورڈ ٹائر کوریج ویجیٹ configured/active شمار دکھاتا ہے۔
 
 ---
 

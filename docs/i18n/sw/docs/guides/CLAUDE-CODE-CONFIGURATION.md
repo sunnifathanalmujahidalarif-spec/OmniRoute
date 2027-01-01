@@ -4,23 +4,22 @@
 
 ---
 
-Elekeza **Claude Code** CLI (`claude`) kwenye OmniRoute — ya ndani au VPS ya mbali —
-kwa kutumia wasifu maalumu kwa kila modeli, kwa kuakisi usanidi wa Codex.
+Elekeza** nambari Claude** CLI (`claude`) kwa OmniRoute — ndani au VPS — ya mbali yenye wasifu kwa kila modeli, inayoakisi usanidi wa Codex. Tazama [Fork gumzo au anza mtindi tofauti wa kazi wa Git](./CLAUDE-WORKTREES.md) kwa uhakiki wa ndani, mabadiliko yaliyochaguliwa na urejeshaji.
 
 ---
 
 ## Kuanza haraka
 
 ```bash
-# Zindua Claude Code dhidi ya OmniRoute ya ndani (hutambua muktadha unaotumika kiotomatiki)
+# Launch Claude Code against a local OmniRoute (auto-detects the active context)
 omniroute launch
 
-# Dhidi ya OmniRoute ya mbali (baada ya `omniroute connect <host>`, hii hufanyika kiotomatiki)
-omniroute launch --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Against a remote OmniRoute (after `omniroute connect <host>`, this is automatic)
+omniroute launch --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Tengeneza wasifu wa kila modeli, kisha uzindue mmoja
-omniroute setup-claude            # huandika ~/.claude/profiles/<name>/settings.json
-omniroute launch --profile glm52  # Claude Code ikitumia glm/glm-5.2 kupitia OmniRoute
+# Generate per-model profiles, then launch one
+omniroute setup-claude            # writes ~/.claude/profiles/<name>/settings.json
+omniroute launch --profile glm52  # Claude Code using glm/glm-5.2 via OmniRoute
 ```
 
 ---
@@ -38,6 +37,7 @@ Claude Kanuni inazungumza**Anthropic Ujumbe API** na imeelekezwa kwa mwisho maal
 | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → kiteuzi asili `/model` huorodhesha mifano `claude*`/`anthropic*` kutoka `/v1/models`       |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | Tokeni kubwa kwa kila jibu (kwa mfano `65536`)                                                   |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | Kiwango cha juu cha ishara kwa ugandamizaji kiotomatiki                                          |
+| `CLAUDE_CODE_MAX_CONTEXT_TOKENS`             | Dirisha la muktadha halisi, katika ishara, za kielelezo ambacho Msimbo wa Claude hautambui       |
 
 > Vyombo vya env vinasomwa** mara moja katika kuanza** — anza tena Msimbo wa Claude baada ya kuzibadilisha.
 
@@ -51,7 +51,7 @@ Hivi ndivyo Entra ID SSO inavyofanya kazi: `scripts/cli/omniroute-sso.mjs token`
 
 ## Maelezo ya matumizi: vikao na miradi
 
-OmniRoute huweka ombi la kila kitufe cha API ndani** vikao vya wakala** na kumbukumbu ambazo** mradi** kila kikao kilifanya kazi (`agent_sessions` table), kwa hivyo matumizi na gharama zinaweza kuripotiwa kwa kila mshiriki wa timu, kwa kila mradi na kwa kila kikao.
+OmniRoute huweka ombi la kila kitufe cha API ndani** vikao vya wakala** na kumbukumbu ambazo** mradi** kila kikao kilifanya kazi (`agent_sessions` table), kwa hivyo matumizi na gharama zinaweza kuripotiwa kwa kila mshiriki wa timu, kwa kila mradi na kwa kila kipindi.
 
 Ni nini kinachorekodiwa bila usanidi wowote wa mteja:
 
@@ -98,17 +98,21 @@ x-omniroute-project-repo: ${repo}}" command claude "$@"
 
 Usemi wa `sed` huondoa kitambulisho chochote, kamba ya hoja na kipande kilichopachikwa kwenye kidhibiti cha mbali URL, na vichwa vilivyo tayari katika `ANTHROPIC_CUSTOM_HEADERS` huhifadhiwa. IDE huzindua Msimbo Claude bila ganda lako, kwa hivyo vipindi vyao vinarudi kwenye saraka ya kufanya kazi.
 
+### Ripoti za timu
+
+**Uchambuzi → Ripoti za Timu** (`/dashboard/analytics/team-reports`) huandaa vipindi hivi kwa yeyote anayesimamia funguo za API za timu: gharama, tokeni, maombi na hitilafu kwa kila mwanachama (API key), mradi, mteja, mtoa huduma, modeli, akaunti na siku, pamoja na orodha ya kikao na maombi yake ya hivi punde. Vichujio hufunika dirisha la muda wa from/to, mwanachama, mradi, mteja, mtoaji na akaunti, na kila jedwali linaweza kupangwa na kusafirishwa kama CSV.
+
+Ripoti za Timu zinahitaji kuingia, kama vile Timu.
+
+Nambari hutoka kwa maombi ya mtu binafsi, kwa hivyo kipindi ambacho kilirudishwa kutoka kwa mtoaji mmoja hadi mwingine kinagawanywa katika zote mbili, na dirisha huhesabu maombi ndani yake pekee. Gharama inakadiriwa kutoka kwa hesabu za tokeni na jedwali la sasa la bei. Data sawa inapatikana kwa wapigaji simu wa `GET /api/reports/summary`, `GET /api/reports/sessions`, `GET /api/reports/sessions/{id}` na `GET /api/reports/export?type=…`.
+
 ---
 
-## Majina mbadala ya ugunduzi — kuonyesha modeli zisizo za Claude katika kichaguzi cha `/model`
+## Ugunduzi lakabu — miundo isiyo ya Claude katika kiteuzi `/model`
 
-Ugunduzi wa modeli wa lango la Claude Code huorodhesha tu vitambulisho vinavyoanza na `claude`
-au `anthropic`, kwa hivyo kwa `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` kichaguzi
-cha asili cha `/model` kwa kawaida huonyesha modeli za Claude/Anthropic za OmniRoute **pekee** —
-`kimi/kimi-k2.6` au `glm/glm-5.2` kamwe haionekani, hata kama huelekezwa vyema.
+Ugunduzi wa lango la lango la Msimbo wa Claude huorodhesha tu vitambulisho vinavyoanza na `claude` au `anthropic`, kwa hivyo kwa `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` kichagua `/model` asili huonyesha kawaida.** pekee** miundo ya OmniRoute's Claude/Anthropic — a `kimi/kimi-k2.6` au `glm/glm-5.2` haionekani kamwe, ingawa inapita vizuri.
 
-OmniRoute inaweza kuakisi modeli yoyote iliyowezeshwa (na combo) chini ya kitambulisho cha `claude/…`
-ili kupita kichujio hicho na kuonekana katika kichaguzi:
+OmniRoute inaweza kuakisi mfano wowote uliowezeshwa (na kuchana) chini ya kitambulisho cha `claude/…` kwa hivyo hupitisha kichujio hicho na kuonekana kwenye kichagua:
 
 ```
 kimi/kimi-k2.6            →  claude/kimi/kimi-k2.6      "Kimi K2.6 (OmniRoute)"
@@ -116,41 +120,21 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 <combo "custo-otimizado"> →  claude/combo/custo-otimizado
 ```
 
-Unapochagua mojawapo ya hizi katika Claude Code, OmniRoute huondoa kifuniko cha `claude/`
-na kurudisha kitambulisho halisi kabla ya kuelekeza — kitambulisho halisi cha
-`claude/<real-claude-model>` (mtoa huduma halisi wa Claude OAuth) hubaki bila kuguswa.
+Unapochagua mojawapo ya hizi katika Msimbo wa Claude, OmniRoute huondoa kanga ya `claude/` kurudi kwenye kitambulisho halisi kabla ya kuelekeza — id halisi ya `claude/<real-claude-model>` (mtoa huduma halisi Claude OAuth ) huachwa bila kuguswa.
 
-Kwa chaguo-msingi, ni vitambulisho vya msingi pekee vinavyoakisiwa. Kwa bendera ya kipengele
-cha kujiunga `CATALOG_MIRROR_REFINEMENTS_ENABLED` ikiwa imewashwa, tofauti za kiwango cha
-juhudi za ufikiraji ambazo orodha tayari huziorodhesha (km. `codex/gpt-6-sol-high`) huakisiwa
-kama kitambulisho kingine chochote, hivyo Claude Code inaweza kuchagua kiwango mahususi cha
-juhudi, na vitambulisho vya ndani vya `auto/*` ambavyo njia ya ombi haiwezi kuvitimiliza
-haviakisiwi. Ikiwa tofauti za juhudi zitaorodheshwa kabisa bado hudhibitiwa na
-`OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` — kioo kamwe hakiongezi tofauti ambayo orodha
-ya msingi haina.
+Kwa chaguo-msingi, vitambulisho vya msingi pekee ndivyo vinavyoakisiwa. Huku alama ya kipengele cha `CATALOG_MIRROR_REFINEMENTS_ENABLED` ikiwa imewashwa, vibadala vya kusababu ambavyo katalogi tayari imeorodhesha (km `codex/gpt-6-sol-high`) vinaakisiwa kama kitambulisho kingine chochote, kwa hivyo Msimbo wa Claude unaweza kuchagua kiwango cha juhudi, na vitambulisho `auto/*` vilivyojengewa ndani ambavyo njia ya ombi haiwezi kutekelezwa haviakisiwi. Iwapo anuwai za juhudi zimeorodheshwa kabisa bado inadhibitiwa na `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` — kioo hakiongezi lahaja ambacho katalogi ya msingi haina.
 
-**Hii imezimwa kwa chaguo-msingi** na hudhibitiwa na lango la ngazi tatu (mahususi zaidi
-ndio hushinda), ili OmniRoute ya kawaida isiongeze orodha yake mara mbili kwa wateja
-ambao hawatumii Claude Code:
+**Hii imezimwa kwa chaguo-msingi** na kudhibitiwa na lango la ngazi tatu (mafanikio mahususi zaidi), kwa hivyo OmniRoute wazi kamwe haiongezi orodha yake maradufu kwa wateja ambao hawatumii Msimbo Claude :
 
-| Ngazi       | Wapi                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------- |
-| Modeli      | Ukurasa wa maelezo ya mtoa huduma → kitufe cha "Onyesha katika Claude Code" kwa kila modeli       |
-| Mtoa huduma | Ukurasa wa maelezo ya mtoa huduma → kitufe cha ngazi ya mtoa huduma (huzingatia modeli zake zote) |
-| Kimataifa   | Mipangilio → Bendera za Vipengele → `EXPOSE_CC_DISCOVERY_ALIASES` (imezimwa kwa chaguo-msingi)    |
+| Kiwango     | Wapi                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| Mfano       | Ukurasa wa maelezo ya mtoa huduma → kwa kila modeli "Fichua katika Msimbo wa Claude " kugeuza         |
+| Mtoa huduma | Ukurasa wa maelezo ya mtoa huduma → ugeuzaji wa kiwango cha mtoa huduma (hujumuisha miundo yake yote) |
+| Ulimwenguni | Mipangilio → Alama za Kipengele → `EXPOSE_CC_DISCOVERY_ALIASES` (chaguo-msingi imezimwa)              |
 
-Kibadilishaji cha mazingira `EXPOSE_CC_DISCOVERY_ALIASES` hudumu ngazi ya kimataifa iwe
-imewashwa na hupata kipaumbele juu ya ubatilishaji wa dashibodi (skrini ya Bendera za
-Vipengele huonyesha dokezo la "limeamilishwa kupitia kibadilishaji cha mazingira" inapofanya
-hivyo). Vifufe vya kila mtoa huduma na kila modeli huboresha kutoka hapo — km. kimataifa
-kimezimwa + mtoa huduma Kimi amewashwa huonyesha modeli za Kimi pekee.
+Tofauti ya mazingira `EXPOSE_CC_DISCOVERY_ALIASES` hulazimisha kiwango cha kimataifa na kuchukua nafasi ya kwanza juu ya ubatilishaji wa dashibodi (skrini ya Alama za Kipengele huonyesha kidokezo cha "amilifu kupitia utofauti wa mazingira" kinapofanya hivyo). Vigeuzaji kwa kila mtoa huduma na kwa kila muundo huboresha kutoka hapo — mfano mtoaji wa kimataifa wa + Kimi kwenye hufichua miundo ya Kimi pekee.
 
-> ⚠️ **Ulinganifu mbaya wa dirisha kwenye modeli zisizo za Claude.** Claude Code huchukulia
-> dirisha la muktadha la 200K kwa kitambulisho chochote ambacho haikitambui (haiwezi kusoma
-> dirisha halisi kutoka `/v1/models`). Kwa modeli yenye dirisha kubwa zaidi (km. 256K ya
-> Kimi K2), weka `CLAUDE_CODE_AUTO_COMPACT_WINDOW` kwa thamani iliyo chini ya dirisha halisi
-> la modeli ili ujazaji wa kiotomatiki usiamilishwe mapema. Profaili zilizotengenezwa hapo
-> juu tayari hufanya hivi kwa kila modeli.
+> ⚠️** Dirisha lisilolingana kwenye miundo isiyo ya Claude.** Kwa kuwa v2.1.323, Msimbo wa Claude huchukua dirisha la muktadha wa 1M kwa kitambulisho chochote ambacho hakitambui. Matoleo ya zamani yalichukuliwa 200K. Ikiwa dirisha halisi la modeli ni dogo, mazungumzo yanaweza kulipita kabla ya kuanza kwa ugandamizaji kiotomatiki. Weka `CLAUDE_CODE_MAX_CONTEXT_TOKENS` kwa dirisha halisi (km `128000`) kwenye kizuizi cha `env` cha `settings.json`: `omniroute launch` inashusha thamani iliyosafirishwa nje ya ganda. Wakati OmniRoute inajua dirisha, `/v1/models` inaorodhesha kama `context_length`. Kwa vitambulisho vinavyoanza na `claude-`, hii inahitaji v2.1.324 au matoleo mapya zaidi. Kwa vitambulisho ambavyo vina `[1m]`, utaftaji huu pekee hautoshi: tazama [ni vitambulisho gani vinatumika kwa](https://code.claude.com/docs/en/model-config#which-ids-claude_code_max_context_tokens-applies-to). Profaili ambazo `omniroute setup-claude` inaandika huchukua dirisha kutoka kwa orodha au, ikiwa haijaorodhesha, kutoka kwa orodha iliyojengwa ya mifano michache. Waliweka utofauti huu wakati dirisha hilo liko chini ya 200K. Katika hali nyingine yoyote wao huunganisha kwa ishara 190,000 na kuiacha bila kuwekwa, kwa hivyo uweke mwenyewe ikiwa dirisha la mfano ni ndogo kuliko hiyo. Kuzalisha wasifu tena, kwa amri au kwa kusawazisha kiotomatiki, huandika upya faili na kuangusha thamani uliyoongeza.
 
 ---
 
@@ -170,7 +154,7 @@ Kadi ya zana ya Claude (** Dashibodi ya → CLI Code** ) hutoa kipande halisi `s
 
 URL ya msingi ndiyo iliyosuluhishwa na kadi (pamoja na ubatilishaji maalum uliocharaza), kiambishi tamati — hakuna `/v1` kilichosawazishwa, hakuna mkato unaofuata.** Ufunguo haujatolewa kamwe** : block husafirisha kishika nafasi, kwa hivyo picha ya skrini au kijisehemu kilichobandikwa hakiwezi kuvuja. Bandika ufunguo wako juu yake.
 
-Ongeza `CLAUDE_CODE_AUTO_COMPACT_WINDOW` chini ya kizuizi sawa `env` kwa muundo wowote ambao dirisha la muktadha wake halisi sio 200K — Claude Msimbo huchukua 200K kwa kila kitambulisho ambacho haitambui, kwa hivyo kubandika kiotomatiki vinginevyo kunawaka mahali pabaya (tazama onyo katika sehemu iliyotangulia). Ili kuzuia kukuandikia, jaza** Dirisha la kuunganisha kiotomatiki (ishara, hiari)** na nambari nzima juu ya 0; kijisehemu kilichonakiliwa basi kinajumuisha kutofautisha. Sehemu inaanza tupu na inachukua nambari tu; 0 imealamishwa na kuachwa nje ya kijisehemu.
+Ikiwa dirisha halisi la muktadha wa modeli ni ndogo kuliko 1M, ongeza `CLAUDE_CODE_MAX_CONTEXT_TOKENS` na dirisha hilo chini ya kizuizi sawa `env`. Claude Code inachukua 1M kwa kila kitambulisho ambacho haitambui (tazama onyo katika sehemu iliyotangulia). Ili kuchagua uwekaji kiotomatiki unapoanza, weka `CLAUDE_CODE_AUTO_COMPACT_WINDOW`. Ili kuzuia kukuandikia hiyo, jaza** Dirisha la kuunganisha kiotomatiki (ishara, hiari)** na nambari nzima juu ya 0; kijisehemu kilichonakiliwa basi kinajumuisha kutofautisha. Sehemu inaanza tupu na inachukua nambari tu; 0 imealamishwa na kuachwa nje ya kijisehemu.
 
 Chanzo: `src/shared/services/claudeCliConfig.ts::buildClaudeDiscoverySettingsSnippet` (mjenzi safi, aliyejaribiwa kwa kitengo) iliyotolewa na `ClaudeGatewayOnboardingBlock`.
 
@@ -188,13 +172,9 @@ Nakili kitambulisho kutoka kwa chip `xxxxxxxx…` kwenye safu mlalo ya muunganis
 
 ## Wasifu (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **haina faili asilia za wasifu** (tofauti na `~/.codex/<name>.config.toml` ya Codex).
-Utaratibu unaopendekezwa ni `CLAUDE_CONFIG_DIR` — saraka tofauti ya usanidi kwa kila
-wasifu, kila moja ikiwa na `settings.json`, vitambulisho, historia na akiba yake.
+Claude Kanuni ina** hakuna faili za wasifu asili** (tofauti na Codex ya `~/.codex/<name>.config.toml`). Utaratibu wa nahau ni `CLAUDE_CONFIG_DIR` — saraka tofauti ya usanidi kwa kila wasifu, kila moja ikiwa na `settings.json`, vitambulisho, historia na akiba yake.
 
-`omniroute setup-claude` huchukua katalogi ya moja kwa moja ya `/v1/models` na kuandika
-wasifu mmoja kwa kila modeli katika `~/.claude/profiles/<name>/settings.json`, ikitumia tena
-**majina sawa na `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` huchota katalogi ya `/v1/models` moja kwa moja na kuandika wasifu mmoja kwa kila modeli huko `~/.claude/profiles/<name>/settings.json`, kwa kutumia tena** majina sawa na `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -211,39 +191,30 @@ wasifu mmoja kwa kila modeli katika `~/.claude/profiles/<name>/settings.json`, i
 }
 ```
 
-> **Tokeni ya uthibitishaji haiandikwi kamwe kwenye wasifu.** Anzisha kwa
-> `omniroute launch --profile <name>` (huingiza `ANTHROPIC_AUTH_TOKEN` kutoka kwenye
-> muktadha unaotumika), au hamisha `ANTHROPIC_AUTH_TOKEN` mwenyewe na utekeleze
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Tokeni ya uthibitishaji haijaandikwa kwa wasifu.** Zindua na `omniroute launch --profile <name>` (inaingiza `ANTHROPIC_AUTH_TOKEN` kutoka kwa muktadha amilifu), au hamisha `ANTHROPIC_AUTH_TOKEN` mwenyewe na endesha `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Usawazishaji otomatiki baada ya ugunduzi wa modeli (kwa hiari).** OmniRoute inaweza kutengeneza upya faili hizi hizi za
-`~/.claude/profiles/<name>/settings.json` kiotomatiki wakati wowote usawazishaji wa modeli za mtoa huduma
-unapobadilisha katalogi ya moja kwa moja — hivyo modeli mpya/zilizobadilishwa majina hupata wasifu bila kutekeleza tena
-amri. Kipengele hiki **kimezimwa kwa chaguo-msingi**: kiwashe kutoka kwenye **dashibodi ya CLI Code** ("Usawazishaji
-otomatiki wa wasifu wa CLI" → Claude Code), au weka `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (pia huheshimu
-`CLI_ALLOW_CONFIG_WRITES`, ambayo imewashwa kwa chaguo-msingi). Kikiwashwa, huandika faili za wasifu pekee; kamwe
-hakibadilishi usanidi unaotumika/chaguo-msingi wa Claude, uthibitishaji, au `~/.claude/settings.json`.
+**Sawazisha kiotomatiki baada ya ugunduzi wa muundo (chagua kuingia).** OmniRoute inaweza kutengeneza upya faili zile zile `~/.claude/profiles/<name>/settings.json` kiotomatiki wakati wowote usawazishaji wa mtindo wa mtoa huduma unapobadilisha katalogi ya moja kwa moja — ili miundo ya new/renamed ipate wasifu bila kutekeleza amri tena. Ni** imezimwa kwa chaguo-msingi** : kuigeuza kutoka kwa**CLI Code dashibodi** (" Usawazishaji otomatiki wa wasifu CLI " → Claude Msimbo), au weka `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (pia huheshimu `CLI_ALLOW_CONFIG_WRITES`, kwa chaguo-msingi). Ikiwezeshwa huandika faili za wasifu pekee; haibadilishi usanidi wako active/default Claude, auth, au `~/.claude/settings.json`.
 
-### Kutengeneza + kutumia wasifu
+### Kuzalisha + kwa kutumia wasifu
 
 ```bash
-# OmniRoute ya ndani
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS ya mbali (hupachika URL ya VPS kwenye kila wasifu)
-omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Remote VPS (bakes the VPS URL into every profile)
+omniroute setup-claude --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Baadhi tu ya watoa huduma
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Pia andika wasifu kwa watoa huduma wa CLI ya ndani (zcode, auggie, devin-cli-agentic,
-# codex-app-server) ambao hawakugunduliwa kwenye seva hii (hurukwa kwa chaguo-msingi kwa lengwa la ndani)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Hakiki bila kuandika
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Anzisha wasifu
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 
@@ -284,6 +255,8 @@ Kwa vipengele vingine vinavyooana na Anthropic, washambuliaji OmniRoute waliunga
 **Claude Code inapuuza lango** — thibitisha `ANTHROPIC_BASE_URL` ina** hapana `/v1`** na anza tena `claude` (env inasomwa mara moja wakati wa kuanza). `omniroute launch` inashughulikia hii kwa ajili yako.
 
 **kichagua `/model` hakina mifano ya lango tupu / inakosa** — inahitaji Msimbo wa Claude v2.1.219 + na `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`. Ni mfano wa `claude*` / `anthropic*` IDs pekee unaoonekana kwenye kichagua; lazimisha mtindo mwingine wowote na `ANTHROPIC_MODEL=<id>` (hivi ndivyo wasifu hufanya).
+
+**`⚠ Model "…" isn't recognized · context assumed to be 1m tokens`** — arifa kutoka kwa Nambari ya Claude, sio kosa kutoka OmniRoute. Inaonekana kwa mchanganyiko na vitambulisho vingine ambavyo Msimbo Claude haujui, na ombi bado linatumwa na kitambulisho hicho. Ikiwa kidirisha halisi cha modeli ni dogo kuliko 1M, weka `CLAUDE_CODE_MAX_CONTEXT_TOKENS` kwake kwenye kizuizi cha `env` `settings.json`, na arifa itatoweka. Vitambulisho vinavyoanza na `claude-` au vyenye `[1m]` vina masharti ya ziada: tazama** Kutolingana kwa dirisha** onyo hapo juu.
 
 **`400 Ambiguous model 'claude-…'`** — Claude Msimbo hutuma kila wakati** isiyo na viambishi awali** mfano IDs (km `claude-opus-4-8`), kwa hivyo wakati watoa huduma wote wawili wa Msimbo Claude (`cc/…`) na Claude (`claude/…`) wameunganishwa kitambulisho tupu kinalingana na njia mbili na OmniRoute inakataa kubahatisha. Irekebishe kwa njia zote mbili: bandika kitambulisho chenye kiambishi awali `ANTHROPIC_MODEL=cc/claude-opus-4-8`, au washe** Msimbo chaguomsingi wa Claude** — kugeuza kwenye ukurasa wa mtoaji wa Msimbo Claude, au `OMNIROUTE_PREFER_CLAUDE_CODE_FOR_UNPREFIXED_CLAUDE_MODELS=true` (chaguo-msingi imezimwa; angalia [Environment](../reference/ENVIRONMENT.md) ) — ambayo inapitisha `claude-*` IDs hadi Claude Msimbo badala yake. Viambishi awali vya mtoa huduma dhahiri hushinda kila wakati. Bila kuunganishwa, kitambulisho kilichounganishwa kama vile `claude-sonnet-4-6` pia kinalingana na orodha ya watoa huduma wengine yenye vitone (`claude-sonnet-4.6`): mtoa huduma amilifu mmoja anayeihudumia anapata ombi. Wakati kadhaa hufanya, Anthropic huipata ikiwa ni mojawapo, na vinginevyo mtoaji uliyeunganisha kwanza anaipata, na wengine kama malengo ya kushindwa ( [jinsi id ya mfano huchagua mtoaji wake](../OMNIROUTE_PROVIDER_FAILOVER.md#how-a-bare-model-id-picks-its-provider) ). Viunganisho vilivyoundwa kwa milisekunde sawa huweka mpangilio wa katalogi.
 

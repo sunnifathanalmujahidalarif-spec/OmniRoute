@@ -9,44 +9,33 @@
 
 ## Režimai
 
-| Režimas      | Variklio kelias                                                                                            | Numatytasis įvestis                                   |
-| ------------ | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `off`        | none                                                                                                       | Tikslus raginimo išsaugojimas                         |
-| `lite`       | Caveman lite helpers                                                                                       | Mažos rizikos nuolatinis valymas                      |
-| `standard`   | Caveman                                                                                                    | Natūralios kalbos raginimo sutraukimas                |
-| `aggressive` | Caveman + history/tool summarizers                                                                         | Ilgos pokalbių sesijos                                |
-| `ultra`      | Caveman + pruning helpers                                                                                  | Konteksto limito atkūrimas                            |
-| `rtk`        | RTK                                                                                                        | Terminalo, shell, kūrimo, testavimo ir git išvestis   |
-| `omniglyph`  | OmniGlyph                                                                                                  | Kontekstas kaip vaizdas vietinio teikėjo tinkle       |
-| `stacked`    | Pipeline. Numatytasis užklausos nustatymas yra `session-dedup -> lite`. `rtk -> caveman` yra pasirenkamas. | Mišrūs įrankių žurnalai ir proza, maksimalus taupymas |
+| Režimas      | Variklio kelias                                                                                            | Numatytas įvestis                                         |
+| ------------ | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `off`        | jokios                                                                                                     | Tikslus greitas konservavimas                             |
+| `lite`       | Caveman Lite pagalbininkai                                                                                 | Mažos rizikos nuolatinis valymas                          |
+| `standard`   | Urvinis žmogus                                                                                             | Greitas kondensatas natūralia kalba                       |
+| `aggressive` | Urvinio žmogaus + history/tool suvestinės                                                                  | Ilgos pokalbių sesijos                                    |
+| `ultra`      | Urvinio žmogaus + genėjimo pagalbininkai                                                                   | Konteksto apribojimo atkūrimas                            |
+| `rtk`        | RTK                                                                                                        | Terminalas, apvalkalas, kūrimas, bandymas ir git išvestis |
+| `omniglyph`  | OmniGlyph                                                                                                  | Kontekstas kaip vaizdas vietiniame teikėjo laide          |
+| `stacked`    | Sukonfigūruotas dujotiekis. Pradiniame standartiniame taupymo profilyje naudojama `session-dedup -> lite`. | Mišrūs įrankių žurnalai ir proza, maksimaliai sutaupoma   |
 
 ### OmniGlyph suspaudimo profiliai
 
-`omniglyph` variklis (paketas `omniglyph`, 1.4.0+) priima pavadintą semantinį profilį, nustatytą
-globaliai per `omniglyph.profile` suspaudimo nustatymuose arba kiekvienam žingsniui per
-sukrauto konvejerio žingsnio konfigūraciją:
+`omniglyph` variklis (paketas `omniglyph`, 1.4.0 +) priima įvardytą semantinį profilį, visame pasaulyje nustatytą per `omniglyph.profile` glaudinimo nustatymuose arba kiekvienam žingsniui per sudėtinio dujotiekio žingsnių konfigūraciją:
 
-| Profilis      | Riba                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `aggressive`  | Numatytasis. Politika, pagal kurią buvo matuojami paskelbti kvitai – vaizdų sistema, įrankių dokumentai ir tanki istorija |
-| `balanced`    | Išlaiko gyvą būseną natyvią, apsaugo paskutinius 8 posūkius, sutraukia senesnę uždarytą istoriją                          |
-| `coding-safe` | Išlaiko autoritetą, įrankių schemas ir gyvą įrankio išvestį natyvią, apsaugo paskutinius 12 posūkių                       |
-| `passthrough` | Nukreipia be transformavimo; variklis praleidžiamas                                                                       |
+| Profilis      | Riba                                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------- |
+| `aggressive`  | Numatytoji. Paskelbtų kvitų politika matavo — vaizdų sistemą, įrankių dokumentus ir tankią istoriją  |
+| `balanced`    | Išsaugo gyvą valstiją, saugo paskutinius 8 posūkius, sugriauna senesnę uždarą istoriją               |
+| `coding-safe` | Išlaiko autoritetą, įrankių schemas ir tiesioginę įrankių išvestį, apsaugo paskutinius 12 apsisukimų |
+| `passthrough` | Maršrutai be transformacijos; variklis praleidžiamas                                                 |
 
-Profilis yra **lubos, o ne grindys**: `mergeCompressionProfileOptions` pakete neleidžia
-iškvietėjui perrašyti ir iš naujo atidaryti prarandamo kanalo, kurį profilis uždarė, todėl
-žingsnis po žingsnio `preserveSystemPrompt: false` negali iš naujo įjungti sistemos
-suspaudimo naudojant `coding-safe`.
+Profilis yra a** lubos, o ne grindys** : pakuotėje esantis `mergeCompressionProfileOptions` atsisako leisti skambinančiajam nepaisyti, kad būtų iš naujo atidaryta nuostolinga juosta, profilis uždarytas, todėl kiekvienam žingsniui `preserveSystemPrompt: false` negali iš naujo įjungti sistemos glaudinimo pagal `coding-safe`.
 
-Išmatuota šioje kodų bazėje: `coding-safe` ir `balanced` padidina `minCompressChars` iki
-maksimumo ir išlaiko sistemą, įrankių schemas bei įrankių rezultatus natyvius, todėl
-sesija, kuri dar nesukaupė istorijos, sustoja ties `below_min_chars` ir variklis nieko
-netransformuoja. Štai kodėl numatytasis yra `aggressive`, o ne saugiausias profilis.
+Matuojant pagal šią kodų bazę: `coding-safe` ir `balanced` padidina `minCompressChars` iki maksimumo ir išlaiko sistemos, įrankių schemų ir įrankių rezultatus natūralius, todėl seansas, kuris dar nesukaupė istorijos, sustoja ties `below_min_chars` ir variklis nieko nekeičia. Štai kodėl numatytasis yra `aggressive`, o ne saugiausias profilis.
 
-Paketas išsprendžia savo modelio apimtį ir profilį iš savo aplinkos konfigūracijos.
-OmniRoute niekada nedeleguoja sprendimo: adapteris priskiria modelio vartus prie paketo
-griežčiausios apimties, todėl pagrindinės aplinkos nustatymai gali tik susiaurinti
-leidžiamųjų sąrašą, bet niekada jo neišplėsti už OmniRoute išmatuotų kvitų ribų.
+Paketas išsprendžia savo modelio apimtį ir profilį iš aplinkos konfigūracijos. OmniRoute niekada neperduoda sprendimo: adapteris prisega modelio vartus prie labiausiai ribojančios paketo apimties, todėl pagrindinio kompiuterio aplinkos parametrai gali tik susiaurinti leistinų sąrašą, niekada jo neišplėsti iki OmniRoute išmatuotų kvitų.
 
 ## Variklio registras
 
@@ -78,7 +67,7 @@ Be „Caveman“, RTK ir LLMLingua-2, registre pateikiami keli specializuoti be 
 | session-dedup            | `session-dedup`  | Su turiniu susijęs kryžminio posūkio dubliavimo panaikinimas (įkvėptas „TokenMizer“): panaikina tekstą, jau matytą ankstesniuose tos pačios sesijos posūkiuose.                                                             |
 | skaitymo gyvavimo ciklas | `read-lifecycle` | Pasirinkimas, numatytasis išjungtas. Sutraukia skaitymo įrankio rezultatą į trumpą stuburo dalį, kai griežtai vėliau Read/Write paliečia tą patį kelią. Praradimas ir semantinis: perrašo pranešimą, jau išsiųstą anksčiau. |
 
-**CCR atkūrimo protokolo instrukcija (#8033):** Kai pirmą kartą CCR užklausoje pakeičia ≥ 1 bloką, variklis pateikia vieną idempotentinį `system` pranešimą (pirmaujantis `[CCR protocol]` sentinel), mokydamas skambinantįjį žymeklį → įrankį susitarti: ką reiškia `[CCR retrieve hash=<24hex> chars=N]` žymeklis, kad maiša turi būti nukopijuota pažodžiui (visi 24 hex lock yra klaidingi simboliai) — nerasta“ praleidžia), o `[dedup:ref sha=...]` žymeklis reiškia „pažvelgti atgal į istoriją“, o ne „iškviesti įrankį“. Užrašas suleidžiamas** tik tada, kai skambinančiojo reklamuojamas `tools[]` įrodo, kad jis iš tikrųjų gali pasiekti `omniroute_ccr_retrieve`** (`callerSupportsCcrRetrieve()` in `open-sse/services/compression/engines/ccr/protocolInstruction.ts`) — paprastas su OpenAI suderinamas skambintuvas be šio įrankio niekada negauna nurodymo paskambinti tam, ko jis negali pasiekti. Idempotencija užtikrinama nuskaitant sargybinio pranešimų istoriją prieš įvedant, todėl kelių posūkių užklausos (kurios atkuria ankstesnius pranešimus) nededa raštelio vieną kartą per ėjimą.
+**CCR atkūrimo protokolo instrukcija (#8033):** kai suspaudimas palieka žymeklį užklausoje, pranešime arba Claude `tool_result` viduje, konvejeris prideda vieną idempotentišką sistemos pastabą (pirmaujanti su `[CCR protocol]` sentinel). Claude Messages korpusas jį gauna aukščiausio lygio `system` lauko pabaigoje; kiti kūnai gauna pagrindinį `system` pranešimą. Todėl pirmasis pokalbio žymeklis pakeičia raginimo pradžią ir kainuoja vieną raginimo talpyklos praleidimą. Pastaba moko skambinantįjį žymeklį → tool kontraktą: ką reiškia `[CCR retrieve hash=<24hex> chars=N]` žymeklis, kad maišą reikia nukopijuoti pažodžiui (visi 24 šešioliktainiai simboliai — klaidingai nukopijuotos maišos yra tikėtina „blokas nerastas“ praleidimo priežastis), o `[dedup:ref sha=...]` žymeklis reiškia „pažvelgti į istoriją“, o ne „skambinti įrankį“. Užrašas suleidžiamas** tik tada, kai skambinančiojo reklamuojamas `tools[]` įrodo, kad jis iš tikrųjų gali pasiekti `omniroute_ccr_retrieve`** (`callerSupportsCcrRetrieve()` in `open-sse/services/compression/engines/ccr/protocolInstruction.ts`) — paprastas su OpenAI suderinamas skambintuvas be šio įrankio niekada negauna nurodymo paskambinti tam, ko jis negali pasiekti. Idempotencija užtikrinama nuskaitant sargybinio pranešimų istoriją prieš įvedant, todėl kelių posūkių užklausos (kurios atkuria ankstesnius pranešimus) nededa raštelio vieną kartą per ėjimą.
 
 ### Aktualumas
 
@@ -89,7 +78,8 @@ Be „Caveman“, RTK ir LLMLingua-2, registre pateikiami keli specializuoti be 
 Urvinio žmogaus režimas orientuotas į normalios prozos semantinį kondensavimą:
 
 - išsaugo aptvertus kodų blokus, URLs, JSON, kelius ir struktūrinius duomenis; neaptvertas kelių eilučių kodas yra apsaugotas tik tada, kai didžioji dalis jo eilučių atrodo kaip kodas (`caveman.ts:241`)
-- pašalina užpildą, apsidraudimą, pasikartojantį kontekstą ir daugžodžias jungiamąsias frazes
+- pašalina užpildą, mandagų įrėminimą, pasikartojantį kontekstą ir daugžodžias jungiamąsias frazes
+- išlaiko abejojančius žodžius ("tikriausiai", "manau, kad") ir palieka žodžius iškart po neigimo, išskyrus straipsnius ir santrumpas
 - palaiko kalbos žinią failų taisyklių paketus `open-sse/services/compression/rules/`
 - išlieka pasiekiamas naudojant senus `standard`, `aggressive` ir `ultra` režimus
 
@@ -135,20 +125,23 @@ Numatytasis modelis yra**TinyBERT** (`atjsh/llmlingua-2-js-tinybert-meetingbank`
 
 ### Pasirenkamos priklausomybės ir diegimas pagal pareikalavimą
 
-Apkarpomas LLMLingua vykdymo laiko lygiavertis dėklas yra** neprivaloma** . Dvi pakuotės `optionalDependencies` deklaruojamos kaip `package.json` ir saugomos** išorės** pagal gamybos versiją (`scripts/build/prepublish.ts` jų nesujungia):
+LLMLingua vykdymo laikas yra** neprivaloma** . Trys pakuotės `optionalDependencies` deklaruojamos kaip `package.json` ir saugomos** išorės** pagal gamybos versiją (`scripts/build/prepublish.ts` jų nesujungia):
 
-| Paketas              | Versija (smeigtukas) | Pastabos                                    |
-| -------------------- | -------------------- | ------------------------------------------- |
-| `@atjsh/llmlingua-2` | `2.0.5`              | Įėjimo paketas; kitus skelbia bendraamžiais |
-| `js-tiktoken`        | `^1.0.20`            | Tokenizatorius                              |
+| Paketas                     | Versija   | Pastabos                                    |
+| --------------------------- | --------- | ------------------------------------------- |
+| `@atjsh/llmlingua-2`        | `3.0.0`   | Įėjimo paketas; kitus skelbia bendraamžiais |
+| `@huggingface/transformers` | `^4.3.2`  | Įkelia ir paleidžia ONNX modelį             |
+| `js-tiktoken`               | `^1.0.20` | Tokenizatorius                              |
 
-`@huggingface/transformers` prisegtas prie `^4.2.0` (bendrinamas su vietiniu įterpimo keliu ir taip pat atsekamas į atskirą rinkinį); `@atjsh/llmlingua-2@2.0.5` bendradarbiauja su `"^3.5.2 || ^4.0.0"`, todėl palaikomi ir Transformers.js v3, ir v4. Nuo 2.0.4 versijos `@atjsh/llmlingua-2` nebereikalauja `@tensorflow/tfjs`, todėl iš SLM krūvos buvo pašalintas didžiausias bendraautoris (TensorFlow.js). Tik du aukščiau pateikti paketai yra genėti SLM. Standartinis `npm install` (dev) pasirenkamą krūvą įdiegia automatiškai, nebent būtų praleistos pasirenkamos priklausomybės.
+`@huggingface/transformers` bendrinamas su vietiniu įterpimo keliu ir taip pat atsekamas į atskirą rinkinį. `@atjsh/llmlingua-2@3.0.0` suderinamas su `^4.2.0`, todėl jis nebepalaiko Transformers.js v3. Nuo 2.0.4 versijos `@atjsh/llmlingua-2` nebereikalauja `@tensorflow/tfjs`, todėl iš SLM krūvos buvo pašalintas didžiausias bendraautoris (TensorFlow.js). Standartinis `npm install` (dev) pasirenkamą krūvą įdiegia automatiškai, nebent būtų praleistos pasirenkamos priklausomybės.
 
-**Kodėl pagal pareikalavimą:** npm paskelbtas paketas, atskiras paketas ir Docker vaizdo siuntimas** be** šie deps išlikti liekni. Kai jų nėra, sugenda darbuotojo priklausomybės vartai ( `@atjsh/llmlingua-2` sprendimo zondas `worker.ts`) ir variklis** nesėkmingai atsidaro tyliai** — pasirinkus LLMLingua tampa ne-oper (tekstas grąžinamas nepakeistas, klaida neužregistruota). Norėdami suaktyvinti jį apkarpytoje aplinkoje, įdiekite pasirenkamą krūvą:
+**Iš kur jie kilę:** paskelbtame Docker paveikslėlyje yra šie paketai. Npm paketas jų neneša viduje: npm juos įdiegia šalia OmniRoute, nebent būtų praleistos pasirenkamos priklausomybės. Atskira versija nukopijuoja juos iš šakninio `node_modules` kai jie ten įdiegiami.
+
+Kai jų nėra, sugenda darbuotojo priklausomybės vartai ( `@atjsh/llmlingua-2` sprendimo zondas `worker.ts`) ir variklis** nesėkmingai atsidaro tyliai** — pasirinkus LLMLingua tampa ne-oper (tekstas grąžinamas nepakeistas, klaida neužregistruota). Norėdami suaktyvinti jį apkarpytoje aplinkoje, įdiekite pasirenkamą krūvą:
 
 ```bash
-# pin to the versions declared in package.json optionalDependencies
-npm install @atjsh/llmlingua-2@2.0.5 js-tiktoken
+# the versions declared in package.json optionalDependencies
+npm install @atjsh/llmlingua-2@3.0.0 "@huggingface/transformers@^4.3.2" "js-tiktoken@^1.0.20"
 ```
 
 Pašalinus `@tensorflow/tfjs` (2.0.4 +), pašalinamas anksčiau dominavęs ~ 800 MB bendradarbis — likęs pėdsakas yra transformers.js + onnxruntime-node vykdymo laikas ir TinyBERT modelis (~ 57 MB), atsisiųstas pirmą kartą naudojant (ne per npm).
@@ -157,28 +150,28 @@ Pagal aplinką:
 
 - **Kūrėjas / `npm install`** — įdiegiamas automatiškai, nebent išlaikėte `--omit=optional` (arba `--no-optional`). Nereikia jokių veiksmų.
 - **Visuotinis npm (`npm i -g omniroute`) / atskiras** — paleiskite aukščiau esančią diegimo komandą įdiegtų paketų kataloge arba įdiekite iš naujo, nepraleisdami pasirenkamų deps.
-- **Docker** — pridėkite diegimo komandą išvestiniame vaizdo sluoksnyje; paskelbtas vaizdas yra plonas pagal dizainą.
+- **Docker** — paskelbtame paveikslėlyje yra paketai, todėl nėra ką įdiegti. Modelis vis tiek atsisiunčiamas iš HuggingFace Hub pirmą kartą naudojant, nebent `modelPath` nukreipia į vietinę kopiją.
 - **VPS (PM2)** — įdiekite į programos `node_modules`, tada paleiskite procesą iš naujo, kad darbuotojas iš naujo patikrintų vartus.
 - **Next.js atskiras (`npm run build` → `.build/next/standalone/server.js`)** . Komanda patikrina savąsias priklausomybes, sukuria Next.js, tada paleidžia `scripts/build/colocate-standalone.mjs` kai kūrimas sėkmingas. Kolokacijos scenarijus sujungia darbuotoją su esbuild ir nukopijuoja jo pasirenkamas priklausomybes į atskirą medį, nes Next.js pėdsakas jų praleidžia. Kolokacija yra idempotenta, o variklis atsidaro, kai nėra jo priklausomybių.
 
 **Patikrinkite, ar jis aktyvus:** Pasirinkus LLMLingua, tikroji proza iš tikrųjų susitraukia (variklis nustoja atsidaryti), o pirmoji užklausa suaktyvina modelio atsisiuntimą į `${DATA_DIR}/models/llmlingua`. Vartai tyčia tikrina tik `@atjsh/llmlingua-2` — kiti bendraamžiai yra tik ESM ir `require.resolve` meta juos net tada, kai yra — todėl darbuotojas vis tiek atsidaro nesėkmingai, jei `import()` metu kurio nors bendraamžio tikrai trūksta.
 
-## Sudėtinės grandinės
+## Sukrauti vamzdynai
 
-Sudėtiniu režimu grandinės veiksmai vykdomi iš eilės. Numatytoji seka:
+Sudėtinis režimas atlieka tinkamus veiksmus konvejerine tvarka. Sėtos** Standartinės santaupos** profilis naudoja `session-dedup -> lite`. Norint atlikti nuostolingus veiksmus, reikia [nepaisyti užklausos arba pasirinkti informacijos suvestinę](COMPRESSION_GUIDE.md#per-request-override). Triukšmingų rąstų, sumaišytų su daugiažodėmis prozomis, pavyzdys yra toks:
 
 ```txt
 rtk -> caveman
 ```
 
-Naudokite ją programavimo agento seansams, kuriuose užklausa sujungia komandų išvestį su žmogaus ar asistento tekstu. RTK pirmiausia sumažina perteklinius įrankių žurnalus, tada Caveman suglaudina likusią natūralią kalbą.
+Naudokite tai kodavimo agento seansams, kai eilutė sujungia komandų išvestį su žmogaus ar asistento proza. RTK pirmiausia sumažina triukšmingus įrankių žurnalus, tada Caveman suspaudžia likusią natūralią kalbą.
 
-Grandinės veiksmai konfigūruojami naudojant `stackedPipeline` glaudinimo nuostatose arba per glaudinimo derinius.
+Dujotiekio žingsniai sukonfigūruojami naudojant `stackedPipeline` glaudinimo nustatymuose arba naudojant glaudinimo derinius.
 
-Kai abu moduliai sumažina tą patį tinkamą turinį, sutaupymas sumuojasi:
+Kai abu varikliai sumažina tą pačią tinkamą naudingąją apkrovą, sutaupoma:
 
 ```txt
-combined = 1 - (1 - RTK sutaupymas) * (1 - Caveman įvesties sutaupymas)
+combined = 1 - (1 - RTK savings) * (1 - Caveman input savings)
 average  = 1 - (1 - 0.80) * (1 - 0.46) = 89.2%
 range    = 1 - (1 - 0.60..0.90) * (1 - 0.46) = 78.4-94.6%
 ```

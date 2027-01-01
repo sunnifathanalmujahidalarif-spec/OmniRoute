@@ -68,7 +68,11 @@ Varsayılan olarak dışa aktarma yalnızca Günlüklerin özet alanlarını ta�
 | `pipeline_error`                 | Başarısız bir çağrı için ardışık düzen düzeyinde hata ayrıntısı   |
 | `bodies_truncated`               | Yukarıdaki herhangi bir alan `maxBodyBytes` çarptığında doğrudur  |
 
-Bu hızlı içeriktir, dolayısıyla** varsayılan olarak kapalı** ve kasıtlı olarak varış noktasına göre bir seçim. Dışa aktarma ve `getCallLogById` ayrıntı çözümünü paylaştığından, gönderilenler kontrol panelinde gösterilir: yükler zaten PII açısından temizlenir ve yazıldığında gizli olarak düzenlenir ve `noLog` API anahtarıyla yapılan bir çağrı hiçbir yük depolamaz, dolayısıyla dışa aktarılacak hiçbir şey yoktur.
+Bu hızlı içeriktir, dolayısıyla** varsayılan olarak kapalı** ve kasıtlı olarak varış noktasına göre bir seçim. Dışa aktarma ve `getCallLogById` ayrıntı çözümünü paylaştığından, gösterge panosunda gösterilenler gönderilir. Düzenleme, bir çağrı dışa aktarıldığında değil günlüğe kaydedildiğinde gerçekleşir:
+
+- **Kimlik bilgileri:** `api_key`, `authorization` ve `password` gibi alanlar `[REDACTED]` olarak depolanır. Bilgi istemine yapıştırılan anahtar bir alan değil metindir, dolayısıyla yazıldığı gibi saklanır.
+- **Kişisel veriler:** varsayılan olarak alındığı şekilde saklanır. `PII_RESPONSE_SANITIZATION` açıkken, `redact` (varsayılan mod) veya `block` modunda, seçilen türler** Kontrol Paneli → Ayarlar → Güvenlik → PII maskeleme** isteklerde ve yanıtlarda maskelenir. `PII_REDACTION_ENABLED` tek başına yeterli değildir: sağlayıcıya gönderilen isteği maskeler, istemcinin gönderdiği istek ve yanıtlar alındığı gibi saklanır. Bir bayrağın açılması halihazırda günlüğe kaydedilmiş aramaları değiştirmez.
+- **Kayıt tutmayan anahtarlar:** `noLog` API anahtarıyla yapılan bir çağrı hiçbir yük depolamaz, dolayısıyla dışa aktarılacak hiçbir şey yoktur.
 
 Yükler, dosya sistemi yapısından satır başına okunur, bu nedenle nemlendirme yalnızca onu isteyen hedefler için çalışır. Eksik veya bozuk bir yapıt, toplu işlemin başarısız olması ve imlecin zor durumda kalması yerine özetini boş verilerle dışarı aktarır.
 

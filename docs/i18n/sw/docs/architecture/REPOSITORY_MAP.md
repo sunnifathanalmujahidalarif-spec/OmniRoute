@@ -75,7 +75,7 @@ Faili zote zilizofuatiliwa kwenye mzizi wa hifadhi (`git ls-files | grep -v /`),
 | Faili       | Kusudi                                                                                         |
 | ----------- | ---------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Chanzo kimoja cha ukweli kwa kila msaidizi wa AI : mikusanyiko, milango ya ubora, Kanuni Ngumu |
-| `CLAUDE.md` | Claude Code-deltas maalum; inaagiza `AGENTS.md`                                                |
+| `CLAUDE.md` | Claude Code-maalum deltas; inaagiza `AGENTS.md`                                                |
 | `GEMINI.md` | Deltas maalum ya Gemini; pointi nyuma kwa `AGENTS.md`                                          |
 
 Miongozo iliyoangaziwa pia ipo karibu na msimbo wanaoelezea: `open-sse/services/AGENTS.md` na `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Miongozo iliyoangaziwa pia ipo karibu na msimbo wanaoelezea: `open-sse/services/
 | `eslint.complexity.config.mjs`            | Usanidi wa pekee ulio na `complexity` + `max-lines-per-function` ya msingi pekee (inayotumiwa na majaribio) |
 | `prettier.config.mjs` / `.prettierignore` | Prettier sheria na kutengwa                                                                                 |
 | `.editorconfig`                           | Chaguo-msingi za kihariri (ujongezaji wa nafasi 2)                                                          |
-| `.markdownlint.json`                      | Upande wa alama wa kuashiria (`npm run lint:md`)                                                            |
+| `.markdownlint.json`                      | Lint ya kuashiria alama ya ushauri (`npm run lint:md`), faili inaruka katika `.markdownlint-cli2.jsonc`     |
 | `.vale.ini`                               | Lint ya nathari ya ushauri (`npm run lint:prose`), msamiati katika `.vale/`                                 |
 
 ### Vipimo, tathmini na chanjo
@@ -557,11 +557,12 @@ Matrix kamili: `CONTRIBUTING.md` → "Majaribio ya Kuendesha" na [COVERAGE_PLAN.
 
 ## `deploy/` — Kubernetes
 
-| Njia                                               | Kusudi                                                                                                     |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Chati ya usukani (`Chart.yaml`, `values.yaml`, violezo vya kupelekwa, huduma, ingress, PVC, siri, usanidi) |
-| `deploy/kubernetes/base/`                          | Kustomize msingi (nafasi ya majina, kupeleka, huduma, PVC, usanidi, `secret.example.yaml`)                 |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Uwekeleaji mahususi wa nguzo (ingress, darasa la hifadhi, rasilimali, uchunguzi)                           |
+| Njia                                               | Kusudi                                                                                                       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `deploy/helm/omniroute/`                           | Chati ya usukani (`Chart.yaml`, `values.yaml`, violezo vya kupelekwa, huduma, ingress, PVC, siri, usanidi)   |
+| `deploy/kubernetes/base/`                          | Kustomize msingi (nafasi ya majina, upelekaji, huduma, PVC, usanidi, sera ya mtandao, `secret.example.yaml`) |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Uwekeleaji mahususi wa nguzo (darasa la hifadhi, rasilimali, uchunguzi)                                      |
+| `deploy/kubernetes/components/`                    | Chagua kuingia kwa ingress-nginx au Traefik, kila moja ikiwa na sheria yake ya kuruhusu NetworkPolicy        |
 
 Angalia [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

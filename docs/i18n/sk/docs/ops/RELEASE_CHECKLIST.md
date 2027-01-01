@@ -113,7 +113,7 @@ automaticky bez akéhokoľvek štítku.
   - Aktualizuje odznaky README.md
 - [ ] Manuálne skontrolujte CHANGELOG.md a v prípade potreby vyčistite správy odovzdania
 - [ ] Uistite sa, že najnovšia sekcia semver v `CHANGELOG.md` sa rovná verzii `package.json`
-- [ ] Ponechajte `## [Unreleased]` ako prvú sekciu changelogu pre nadchádzajúcu prácu
+- [ ] Ponechajte si `## [Unreleased]` ako prvú sekciu changelogu pre nadchádzajúcu prácu
 - [ ] Aktualizácia `docs/openapi.yaml` → `info.version` sa musí rovnať verzii `package.json`
 
 ### Kvalita kódu
@@ -147,7 +147,7 @@ Husky hooks žijú v `.husky/` a spúšťajú sa automaticky pri operáciách gi
 - **predtlačenie:** rýchle deterministické brány — `npm run check:any-budget:t11 && npm run check:tracked-artifacts` (aktivované 2026-06-13). Zámerne vylučuje `test:unit` (pomalé; pokryté úlohou CI `test-unit` ).
   - Pred stlačením uvoľňovacích vetiev spustite `npm run test:unit` manuálne.
 
-Ak háčik zlyhá: opravte základný problém, neobíďte ho pomocou `--no-verify`.
+Ak hák zlyhá: opravte základný problém, neobíďte ho pomocou `--no-verify`.
 
 ### Konvenčné záväzky
 
@@ -166,7 +166,7 @@ Prerušenie zmien: pridajte pätu `BREAKING CHANGE:` alebo `!` za rozsah (napr. 
 - [ ] `npm run check:env-doc-sync` výstupy 0 — kód ↔ `.env.example` ↔ `docs/reference/ENVIRONMENT.md` env zmluva je nedotknutá
 - [ ] `npm run check:doc-links` končí 0 — žiadne nefunkčné interné referencie znižovania po reštrukturalizácii
 - [ ] `docs/architecture/ARCHITECTURE.md` recenzované na storage/runtime drift
-- [ ] `docs/guides/TROUBLESHOOTING.md` recenzovaný pre env var a operačný drift
+- [ ] `docs/guides/TROUBLESHOOTING.md` preskúmané pre env var a prevádzkový drift
 - [ ] Ak sa `.env.example` zmenil: `docs/reference/ENVIRONMENT.md` aktualizované
 - [ ] Ak má nová funkcia UI: `docs/guides/USER_GUIDE.md` ju spomína
 - [ ] Ak má nová funkcia API: `docs/reference/API_REFERENCE.md` + `docs/openapi.yaml` aktualizované
@@ -251,6 +251,7 @@ Spustite NOT `npm run build` nasledované samostatným `npm run build:cli` na na
   - Otvorí GitHub Release s telom changelogu
   - Pripája inštalačné programy Electron (ak sú vytvorené)
 - [ ] Alebo ručne:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ Pred vydaním akejkoľvek verzie, ktorá obsahuje zmeny vstavaných služieb, ov
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` vráti `403 LOCAL_ONLY`
 - [ ] Chybové odpovede z `/api/services/*` neobsahujú `err.stack` ani absolútne cesty k súborom
 
-## Kontroly pre v3.8.0+
+## v3.8.0 kontroly +
 
-Pred vydaním akejkoľvek verzie v3.8.x overte aj tieto položky:
+Pred odoslaním akéhokoľvek vydania v3.8.x skontrolujte tieto dodatočné položky:
 
-- [ ] `omniroute --tray` sa spustí v systéme macOS (systray2 je nainštalovaný v `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` sa spustí v systéme Linux (vyžaduje DISPLAY; ak nie je nastavená, zobrazí sa zrozumiteľná chyba)
-- [ ] `omniroute --tray` sa spustí v systéme Windows (PowerShell NotifyIcon, bez ďalších binárnych súborov)
-- [ ] `omniroute config tray enable` vytvorí položku automatického spustenia; jej deaktivovanie ju odstráni
-- [ ] `npm install -g omniroute@<this-version>` spustí postinstall bez fatálneho ukončenia
-- [ ] Proces aktualizácie zachová voliteľné závislosti: `omniroute update --apply` a automatický aktualizátor
-      spúšťajú `npm install -g … --include=optional`, aby `optionalDependencies` (better-sqlite3,
-      keytar, tls-client a zásobník SLM llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) zostali zachované aj po aktualizácii. Úroveň SLM ultra s `modelPath` tiež vyžaduje
-      model tinybert, ktorý sa pri prvom použití automaticky stiahne do `${DATA_DIR}/models/llmlingua`. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) následne umiestni uzáver voliteľných závislostí SLM do
-      `dist/node_modules`, aby worker používal JEDINÚ inštanciu `@huggingface/transformers` ^4.2.0
-      — samostatné sledovanie zahŕňa iba transformers, nie dynamicky importované
-      voliteľné závislosti, takže bez toho by worker načítal llmlingua-2 voči transformers z koreňového adresára
-      a úroveň SLM by v prípade chyby bez upozornenia prešla na záložné správanie.
-- [ ] `omniroute status` funguje bez `.env` (cesta tokenu CLI, iba loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` vráti stav 401 (trvalo chránená trasa)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` vráti stav 401 (ochrana loopback)
-- [ ] Runtime SQLite sa pri prvom spustení nastaví na `bundled` (pribalený binárny súbor je platný pre danú platformu)
-- [ ] Runtime SQLite prejde na `runtime`, keď je `node_modules/better-sqlite3` odstránený
-- [ ] Inteligentný filter MCP skomprimuje skutočný výstup `playwright-mcp browser_snapshot` (zmenšenie o ≥50 %)
-- [ ] Všetkých 10 súborov `skills/omniroute*/SKILL.md` je verejne dostupných prostredníctvom priamej URL adresy GitHubu
-- [ ] Sprievodca úvodným nastavením pri novom nastavení zobrazí krok prehliadky úrovní „Ako to funguje“
-- [ ] Widget pokrytia úrovní na domovskom paneli zobrazuje počty nakonfigurovaných/aktívnych položiek
+- [ ] `omniroute --tray` bootuje na macOS (systray2 nainštalovaný do `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` spúšťa na Linux (vyžaduje DISPLAY; elegantná chyba, ak nie je nastavená)
+- [ ] `omniroute --tray` boots na Windows (PowerShell NotifyIcon, žiadne ďalšie binárne súbory)
+- [ ] `omniroute config tray enable` vytvorí položku automatického spustenia; Zakázať ho odstráni
+- [ ] `npm install -g omniroute@<this-version>` spustí postinštaláciu bez fatálneho ukončenia
+- [ ] Aktualizačná cesta uchováva voliteľné deps: `omniroute update --apply` a automatická aktualizácia spustia `npm install -g … --include=optional` takže `optionalDependencies` (better-sqlite3, keytar a zásobník llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) prežijú aktualizáciu. Úroveň ultra `modelPath` SLM tiež potrebuje model tinybert, ktorý sa pri prvom použití automaticky stiahne do `${DATA_DIR}/models/llmlingua`. Postinstall (`scripts/build/colocateOptionals.mjs`) potom spolulokalizuje voliteľné uzavretie SLM do `dist/node_modules`, takže pracovník vyrieši inštanciu SINGLE `@huggingface/transformers` ^4.3.2 — samostatné sledovanie zväzuje iba transformátory, nie dynamicky importované voliteľné položky, takže bez toho by pracovník načítal llmlingua-2 proti koreňovým transformátorom a SLM by ticho otvoril.
+- [ ] `omniroute status` funguje bez `.env` (cesta tokenu CLI, iba spätná slučka)
+- [ ] `curl http://localhost:20128/api/shutdown` vracia 401 (vždy chránená trasa)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` vracia 401 (ochrana spätnej slučky)
+- [ ] runtime SQLite sa pri prvom spustení rozdelí na `bundled` (binárny balík platný pre platformu)
+- [ ] Runtime SQLite sa po odstránení `node_modules/better-sqlite3` vráti späť na `runtime`
+- [ ] Inteligentný filter MCP komprimuje skutočný výstup `playwright-mcp browser_snapshot` (zníženie ≥ 50 %)
+- [ ] Všetkých 10 súborov `skills/omniroute*/SKILL.md` je verejne prístupných cez nespracovaný GitHub URL
+- [ ] Sprievodca registráciou zobrazuje krok prehliadky úrovne „Ako to funguje“ na novom nastavení
+- [ ] Miniaplikácia pokrytia úrovne domovského panela zobrazuje počty configured/active
 
 ---
 

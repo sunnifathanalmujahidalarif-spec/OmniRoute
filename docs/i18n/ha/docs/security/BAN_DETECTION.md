@@ -52,7 +52,9 @@ Lura: jimlar jimloli na yau da kullun kamar**`rate limit`** / `429` ana sarrafa 
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -62,28 +64,20 @@ upstream error response
       → connection is skipped during account selection (combo QUOTA_BLOCKING statuses)
 ```
 
-- Wasan shine a** ƙananan igiyoyi marasa hankali** bincika a kan amsa** jiki** (`isAccountDeactivated`, `accountFallback.ts`).
-- Ƙarshen `banned` na dindindin yana ƙone a kan haramtacciyar sigina a kowane matsayi HTTP** sai 408, 429 da 5xx** (Mataki na wucin gadi wanda kawai ke faɗin jumlar haram ba haram ba), ta hanyar `markAccountUnavailable` → `checkFallbackError`. Mafi kunkuntar**`deactivated`** alamar (`isActive=false` lokacin da haɗin ba shi da maɓallan API ) ta hanyar layin `chatCore.ts` a kan**HTTP 401/403** (an rarraba ta hanyar `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Lura hanyar `markAccountUnavailable()` tana rubuta matsayi na _different_ —**`expired`** — don siginar `ACCOUNT_DEACTIVATED` iri ɗaya (ta hanyar `resolveTerminalConnectionStatus`), don haka haramcin ɗaya zai iya fitowa kamar ko dai `deactivated` ko `expired` ya danganta da wace hanya ta karɓi amsa. (Sharhin lambar da ta gabata ta ce "lokacin da jiki na 401 ya ƙunshi waɗannan kirtani" — wanda ya rage halin yanzu.)
+- Wasan shine a** ƙananan igiyoyin da ba su da hankali** bincika a kan amsa** jiki** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** ginannen ciki** keyword yana ƙidaya kawai a cikin kalmomin mai bayarwa. Shafin HTML yana fitowa daga wakili ko CDN a gaban mai bayarwa, don haka ba hukunci ba ne. Kalma mai mahimmanci wanda kuskuren kawai ke maimaitawa tsakanin ƙididdiga (`Unknown value: '...'`) ba ɗaya ba ne.** Custom** keywords ba su da wani togiya.
+- Ƙarshen `banned` na dindindin yana ƙone a kan haramtacciyar sigina a kowane matsayi HTTP** sai 408, 429 da 5xx** (matsayin wucin gadi wanda kawai ke faɗin jumlar haram ba haramun bane), ta hanyar `markAccountUnavailable` → `checkFallbackError`. Mafi kunkuntar**`deactivated`** An rubuta tambarin ta hanyar `chatCore.ts` na layi a kunne**HTTP 401/403** (classified via `classifyProviderError` → `ACCOUNT_DEACTIVATED`) lokacin da haɗin ba shi da maɓallan API da ke sama kuma saitin da ke sama yana kashe shi. Tare da saitin da aka kashe, ko a wajen iyakarsa, wannan hanyar ta rubuta `banned` kuma ta bar `isActive` yadda yake. Lura hanyar `markAccountUnavailable()` tana rubuta matsayi na _different_ —**`expired`** — don siginar `ACCOUNT_DEACTIVATED` iri ɗaya (ta hanyar `resolveTerminalConnectionStatus`), don haka haramcin ɗaya zai iya fitowa kamar ko dai `deactivated` ko `expired` ya danganta da wace hanya ta karɓi amsa. (Sharhin lambar da ta gabata ta ce "lokacin da jikin 401 ya ƙunshi waɗannan kirtani" — wanda ya rage halin yanzu.)
 - An cire haɗin `banned` daga zaɓin duk inda aka tace tasha (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Iyaka — waɗanne providers ake bincikawa
+## Matsakaicin — waɗanne masu samarwa ne aka bincika
 
-**Duk providers.** Binciken yana gudana a cikin tsarin gama-gari na sarrafa kurakurai wanda
-duk wata buƙatar upstream da ta gaza ke bi — **ba** a keɓance shi ga
-OAuth/subscription scrapers ba. Matsayin terminal da ya haifar na kowane **connection** ne,
-ba na kowane provider ba.
+**Duk masu samarwa.** Binciken yana gudana a cikin bututun sarrafa kurakurai wanda duk wani buƙatu na sama ya gaza ta hanyar — shine** ba** gated zuwa OAuth/subscription scrapers. Sakamakon tasha jihar ne per** haɗi** , ba kowane mai bayarwa ba.
 
-Duk da haka, ginannun _strings_ an tsara su ne musamman don subscription/OAuth
-providers masu ainihin haɗarin dakatarwa (ChatGPT Web Codex, Claude Web, Codex, Muse Spark,
-Antigravity). Provider mai amfani da API-key zai kunna detector ne kawai idan jikin kuskurensa
-ya ƙunshi ɗaya daga cikin substrings ɗin a zahiri.
+Wannan ya ce, ginanniyar _strings_ an daidaita su zuwa masu samar da subscription/OAuth tare da haɗarin ban haƙiƙa (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). Mai ba da maɓalli na API zai yi wa mai ganowa tuƙi ne kawai idan jikin kuskurensa ya ƙunshi ɗaya daga cikin ƙananan igiyoyi.
 
-`autoDisableBannedScope` (`all` | `subscription`, tsoho `all`) yana sarrafa ko
-dacewa da alama zai kuma saita `isActive=false`. `subscription` na nufin kujeru irin na shiga
-(biyan kuɗin subscriptions da asusun kyauta, ciki har da zaman web-cookie). Har yanzu yana
-rikodin `testStatus=banned` ga prepaid API keys amma yana barinsu a cikin routing
-pool. Tsari mai ɗorewa shi ne override na kowane provider da kowane account; global
-enum shi ne matakin farko.
+`autoDisableBannedScope` (`all` | `subscription`, tsoho `all`) yana sarrafa ko wasa kuma yana juye `isActive=false`. `subscription` yana nufin kujerun shiga irin na shiga (biyan biyan kuɗi da asusun kyauta, gami da zaman kuki na yanar gizo). Har yanzu yana rikodin `testStatus=banned` don maɓallan API da aka riga aka biya amma yana barin su a cikin tafkin. Zane mai ɗorewa shine mai ba da kyauta da kowane asusu; enum na duniya shine farkon yanke.
+
+Tare da kashe `autoDisableBannedAccounts` (tsoho), ko a waje da iyaka, asusun da aka ƙi yana kiyaye `isActive=true`. Har yanzu ba ta samun zirga-zirga, saboda matsayin `banned` shi kaɗai ya keɓe shi daga zaɓin, kuma gwajin lafiya na lokaci-lokaci ya tsallake shi: gwajin shaidar wucewa baya tabbatar da cewa sama ta ɗaga ƙi. Ayyukan bayan fage waɗanda ke kiran sama da kansu (samfurin daidaitawa, ƙirar lafiyar lafiyar samfuri, pings da wakeups, sake saitin ƙididdigewa, shiga yau da kullun) suma tsallake asusun `banned`. Alamar wartsakewa, gazawar gwajin haɗin gwiwa ko sabon sanyi baya maye gurbin `banned` matsayi na asusun da aka bari akansa.
 
 ## Kalmomin dakatarwa na musamman
 
@@ -104,24 +98,15 @@ farfadowa da hannu). Keyword mai faɗin ma’ana na iya dakatar da connection ma
 Fi son jimla mafi tsawo marar shakku da provider ke mayarwa idan an yi dakatarwa ta gaske. Idan
 kana shakka, fara lura da `lastError` na connection, sannan ƙara ainihin kalmomin.
 
-## Maido da connection da aka yi wa alama
+## Ana dawo da alamar haɗi
 
-Matsayin terminal na `banned` / `deactivated` **ba sa taɓa farfaɗowa ta atomatik** (an cire su
-daga proactive-recovery tick — `unavailable` cooldowns ne kawai suke farfaɗowa da kansu).
-Dole ne operator ya share su a sarari:
+Terminal `banned` / jihohin `deactivated`** kar a sake dawowa ta atomatik** (an cire su daga alamar farfadowa-farfadowa — kawai `unavailable` cooldowns suna dawowa da kansu). Dole ne mai aiki ya share su a sarari:
 
-1. **Sake gwada connection** — aikin **Test** na dashboard
-   (`POST /api/providers/{id}/test`); probe mai nasara yana sake saita `testStatus` zuwa
-   `active` kuma yana share filayen kuskure.
-2. **Sake tabbatar da izini / gyara credentials** — ga OAuth providers, sake gudanar da tsarin login
-   / refresh; hanyoyin ƙirƙira/shigo da provider suna saita `isActive = true`.
-3. **Sake kunna connection** — idan auto-disable ya saita `isActive = false`
-   (scope `all`, ko `subscription` ga OAuth/cookie/session connection),
-   sake kunna shi bayan gyara account.
+1. **Sake gwada haɗin** — dashboard** Gwaji** aiki (`POST /api/providers/{id}/test`); bincike mai nasara yana sake saita `testStatus` zuwa `active` kuma yana share filayen kuskure.
+2. **Sake tabbatarwa / gyara takaddun shaida** — don masu samar da OAuth, sake shiga; don masu samar da maɓallin API, ajiye sabon maɓalli. Hanyoyin create/import mai bayarwa sun saita `isActive = true`. Alamar wartsakewa ita kaɗai baya share asusun da aka bari akansa.
+3. **Sake kunna haɗin** — idan an kashe ta atomatik saitin `isActive = false` (scope `all`, ko `subscription` don haɗin OAuth/cookie/session ), kunna shi baya bayan gyara asusun. Idan an bar asusun a kunne, kunna shi kuma a sake kunnawa. Ko ta yaya gwajin shaida na lokaci-lokaci na gaba zai iya share matsayin, sai dai a asusun Kimi Coding, wanda ƙin yarda da gwajin haɗin gwiwa ba ya share.
 
-Babu maɓallin "clear ban flag" na daban — farfadowa yana faruwa ne ta hanyar sake gwadawa, sake auth, ko
-sake kunnawa, daidai da dokar terminal-state ta gama-gari a cikin
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Babu keɓantaccen maɓalli na "bayyanannun tuta" ana sake gwadawa — sake gwadawa, sake tabbatarwa, ko sake kunnawa, daidai da ƙa'idar ƙasa ta gaba ɗaya a cikin [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
 
 ## Keɓe probe (model test-all)
 

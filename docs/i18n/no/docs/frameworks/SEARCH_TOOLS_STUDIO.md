@@ -55,7 +55,7 @@ Ny fane for å trekke ut innhold fra en URL via `POST /v1/web/fetch` (opprettet 
 - Send inn → fetch → render `ScrapeResult.tsx`.
 - `ScrapeResult` gjengir markdown forhåndsvisning + raw veksle.
 - Cap: if respons body >** 256 KB** , UI viser `(truncated, view raw)` og åpner rå i en Monaco-modal (D21).
-- Metadatapanel: leverandør (firecrawl/jina-reader/tavily-search/tinyfish/nimble-search/anysearch-search/parallel-search/keenable-search), ventetid, kostnad, svarstørrelse, antall koblinger.
+- Metadatapanel: leverandør (en av `WEB_FETCH_PROVIDERS` i `open-sse/config/webFetchProviders.ts`), ventetid, kostnad, svarstørrelse, antall koblinger.
 - Bruker `useScrapeFetch.ts` krok.
 
 ### Sammenlign Tab
@@ -100,6 +100,37 @@ Kjører samme query/URL over opp til** 4 tilbydere parallelt** (D22):
 
 ## Leverandørkatalog
 
+### Context.dev Søk og skrap
+
+Velg `contextdev-search` for å finne referanser og lese en offentlig side gjennom [Context.dev](https://docs.context.dev/keyless). Begge rutene kaller Context.dev direkte. De kjører bare når de er eksplisitt valgt og bruker ikke AI/ML API Toolbox-tilkoblingen. Bruk kun offentlige søk og URLs. Oppstrømmen mottar søkeordene og filtrene eller siden URL og gjengivelsesalternativer.
+
+Med OmniRoute som kjører lokalt, prøv disse forespørslene. Hvis gatewayen din krever autentisering, legg til den vanlige klientautorisasjonsoverskriften til begge kommandoene.
+
+```sh
+curl -sS http://localhost:20128/v1/search \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"contextdev-search","query":"TypeScript narrowing handbook","max_results":3}'
+
+curl -sS http://localhost:20128/v1/web/fetch \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"contextdev-search","url":"https://www.iana.org/","format":"markdown","include_metadata":true}'
+```
+
+Det første svaret viser kilder under `results`. For å lese en av dem, bytt ut URL i det andre eksemplet med `url` og inspiser `content` og `metadata`.
+
+| Operasjon                                                            | Uten en Context.dev-nøkkel                         | Med en Context.dev-tast                   |
+| -------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------- |
+| [Søk](https://docs.context.dev/api-reference/web-scraping/search)    | Satsbegrenset nettsøk, opptil 10 resultater        | Nett eller nyheter, opptil 100 resultater |
+| [Skrape](https://docs.context.dev/api-reference/web-scraping/scrape) | Markdown, HTML eller lenker hentet lokalt fra HTML | Også skjermbilder og velger venter        |
+
+For å bruke en nøkkel, legg til en Context.dev-tilkobling under** Søkeleverandører** `/dashboard/providers`. [Få en nøkkel](https://www.context.dev/dashboard/api-keys) og ha den på porten. Validering kjører et søk med ett resultat. Tastede forespørsler kan forbruke kreditter, inkludert validering. For et nøkkelsøk, registrerer gatewayen kredittene Context.dev rapporterer til en betal-som-du-go-pris på $2 per 1000, et estimat for andre planer. Sidelesninger registreres uten pris.
+
+Uten nøkkel deler søk og sideles én daglig kvote, ment for å prøve tjenesten. Når den går tom, svarer OmniRoute på nøkkelfrie forespørsler med HTTP 429 og ringer ikke Context.dev igjen før klokken 00:00 UTC. Forespørsler med nøkkel holdes ikke tilbake.
+
+Søk godtar også aliaset `contextdev`. Bruk spørringer på opptil 500 tegn, `language`, `time_range` og `filters.include_domains` eller `filters.exclude_domains`. Nyheter godtar bare ett av opptil 3 inkluderte domener, `country` eller `language`, og svarer HTTP 400 til en kombinasjon. Den filtrerer ekskluderte verter lokalt. Numeriske forskyvninger støttes ikke. For å lese en hel side, bruk henteruten med dybde 0. Den begrenser tekst til 100 000 tegn og oppstrømssvar ved 4 MiB. `links` formatet returnerer deduplisert URLs i `links`. Et skjermbilde er en data URL i `screenshot_url`.
+
+**Før du ruller tilbake til en versjon uten Context.dev** , se gjennom lagrede søke- og hentekombinasjoner som bruker `contextdev-search` eller dets `contextdev` alias. En eldre versjon kan i det stille hoppe over det målet og sende forespørselen til en annen leverandør i kombinasjonen. Hvis det ikke gjenstår noe kompatibelt mål, kan forespørselen mislykkes med HTTP 400. Før du nedgraderer, bytt berørte oppringere til en kombinasjon med godkjente leverandører eller pause dem. Etter tilbakerullingen, test hver kombinasjon med et ikke-sensitivt søk eller offentlig URL og kontroller hvilken leverandør som har håndtert det før du gjenopptar trafikken. Sjekk lagrede kombinasjoner på nytt ved oppgradering fordi et uendret Context.dev-mål kan bli aktivt igjen.
+
 <a id="deepseek-search-and-fetch"></a>
 
 ### DeepSeek Søk og hent
@@ -112,13 +143,13 @@ Bruk `provider: "deepseek-search"` med `POST /v1/search` eller `POST /v1/web/fet
 
 Land, pagineringsforskyvning, timeintervaller og `content_options.max_characters` avvises i stedet for å ignoreres stille. Fetch aksepterer HTTP(S) URLs uten innebygd legitimasjon, returnerer bare Markdown, begrenser returnert innhold til 100 000 tegn, og støtter ikke gjennomsøkingsdybde eller venting på velgere. Begge oppstrøms endepunktene er faste og omdirigeringer er deaktivert for å beskytte API nøkkelen.
 
-Hver vellykket ikke-tomme oppstrømsforespørsel koster** $0,00075** , uavhengig av resultattelling. Tomme søkeresultater og feil koster null; hurtigbufrede søkesvar foretar ikke et nytt oppstrømsanrop. Dette er frittstående API -priser: søk som modellen kjører gjennom DeepSeek serversideverktøy faktureres ikke per forespørsel (kun modelltokens er det). Se den [offisielle søk og hent-veiledningen](https://api-docs.deepseek.com/guides/search/).
+Hver vellykket ikke-tomme oppstrømsforespørsel koster** $0,00075** , uavhengig av resultattelling. Tomme søkeresultater og feil koster null; hurtigbufrede søkesvar foretar ikke et nytt oppstrømsanrop. Dette er frittstående API priser: søk modellen kjører gjennom DeepSeek serversideverktøy blir ikke fakturert per forespørsel (kun modelltokens er det). Se den [offisielle søk og hent-veiledningen](https://api-docs.deepseek.com/guides/search/).
 
 ### Katalogsvar
 
 `ProviderCatalog.tsx` viser hele leverandørlisten fra `GET /api/search/providers` (utvidet i F4 til å inkludere henteleverandører):
 
-| `kind` | `"search"` (24 leverandører) eller `"fetch"` (firecrawl, jina-reader, tavily-search, tinyfish, nimble-search, anysearch-search, parallel-search, keenable-search) |
+| `kind` | `"search"` (`SEARCH_PROVIDERS` i `open-sse/config/searchRegistry.ts`) eller `"fetch"` (`WEB_FETCH_PROVIDERS` i `open-sse/config/webFetchProviders.ts`) |
 
 Status er** utledet på forespørselstidspunktet** ved å sjekke om legitimasjon eksisterer og om alle nøklene for øyeblikket er i nedkjøling.
 
@@ -142,7 +173,7 @@ Bare én backend-endring var nødvendig for denne funksjonen:
 
 `src/app/api/search/providers/route.ts` ble utvidet til:
 
-- Inkluder hver henteleverandør (`firecrawl`, `jina-reader`, `tavily-search`, `tinyfish`, `nimble-search`, `anysearch-search`, `parallel-search`, `keenable-search`) i matrisen.
+- Inkluder hver henteleverandør (`WEB_FETCH_PROVIDERS` i `open-sse/config/webFetchProviders.ts`) i matrisen.
 - Legg til `kind: "search" | "fetch"` til hvert element.
 - Legg til `status: "configured" | "missing" | "rate_limited"` avledet fra live legitimasjonsstatus.
 - Oppretthold bakoverkompatibilitet — eksisterende felt (`id`, `name`, etc.) uendret.

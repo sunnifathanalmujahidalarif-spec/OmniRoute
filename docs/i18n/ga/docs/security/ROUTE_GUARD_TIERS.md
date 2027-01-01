@@ -68,7 +68,7 @@ Sceálann na bealaí seo próisis linbh nó cuireann siad cód ama rite i bhfeid
 
 Is féidir fothacar de chonairí LOCAL_ONLY MAY a rochtain freisin ó neamh-lúb siar más rud é agus sa chás sin amháin go bhfuil `Authorization: Bearer <api-key>` ag baint leis an iarratas a n-áirítear a meiteashonraí an scóip `manage` (nó `admin`). Tá geata sainráite ag an snoíodóireacht in aghaidh an chosáin trí `LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES` agus mar sin is é an réamhshocrú d’aon chosán LOCAL_ONLY nua ná cúl docht. Diúltaítear iarratais neamhdheimhnithe agus iarratais a bhfuil eochracha neamh-bhainistithe acu le `403 LOCAL_ONLY`.
 
-Is iad na réimíreanna réamhshocraithe do sheachbhóthar ná `/api/mcp/` agus `/api/resilience/connections`. Is é an dara ceann JSON inléite amháin a sceitheann rud ar bith; tá sé ar an liosta ionas go n-lódálann Resilience Connections > ar phainéal iargúlta (mar shampla bainistithe, tollán, seachfhreastalaí droim ar ais) le haghaidh seisiún deais fíordheimhnithe nó eochair `manage`, agus faigheann glaoiteoir cianda gan ainm fós `403 LOCAL_ONLY` — freisin nuair a `requireLogin=false`. Coinníonn suiteáil a stórálann a liosta féin an liosta sin. Tá `/api/cli-tools/runtime/` agus `/api/services/` eisiata d'aon ghnó toisc gur féidir leo fophróisis treallacha (`npm install`, `node`) a sceitheadh, arb é an rang CVE beacht a bhfuil an ciseal LOCAL_ONLY ann lena chosc.
+Is iad na réimíreanna réamhshocraithe do sheachbhóthar ná `/api/mcp/` agus `/api/resilience/connections`. Is é an dara ceann ná JSON inléite amháin nach sceith aon rud; tá sé ar an liosta ionas go n-lódálann Resilience Connections > ar phainéal iargúlta (mar shampla bainistithe, tollán, seachfhreastalaí droim ar ais) le haghaidh seisiún deais fíordheimhnithe nó eochair `manage`, agus faigheann glaoiteoir cianda gan ainm fós `403 LOCAL_ONLY` — freisin nuair a `requireLogin=false`. Coinníonn suiteáil a stórálann a liosta féin an liosta sin. Tá `/api/cli-tools/runtime/` agus `/api/services/` eisiata d'aon ghnó toisc gur féidir leo fophróisis treallacha (`npm install`, `node`) a sceitheadh, arb é an rang CVE beacht a bhfuil an ciseal LOCAL_ONLY ann lena chosc.
 
 #### Díolúintí modh léite
 
@@ -131,6 +131,7 @@ Tá na bealaí seo millteach nó do-aisiompaithe. Dá gceadófaí iad i suiteái
 | `/api/providers/health-autopilot/actions` | Déanann sé gníomhartha leasúcháin uathphíolótacha                       |
 | `/api/settings/obsidian`                  | Miontaí in-athúsáidte WebDAV creds le haghaidh aon fhréamh cruinneachán |
 | `/api/relay/tokens`                       | Miontaí, liostaí, athruithe agus cúlghairtear comharthaí sealaíochta    |
+| `/api/cli/tokens`                         | Cruthaíonn, liostaíonn agus cúlghaireann sé comharthaí rochtana CLI     |
 | `/api/agent-skills/generate`              | Scríobhann agus prunes fillteáin scileanna ar an ósta                   |
 | `/api/skills/marketplace/install`         | Suiteáil scil dhomhanda do gach eochair                                 |
 | `/api/skills/skillssh/install`            | Suiteáil scil dhomhanda do gach eochair                                 |

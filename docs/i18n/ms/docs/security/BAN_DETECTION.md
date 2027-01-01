@@ -59,7 +59,9 @@ Nota: frasa sementara biasa seperti**`rate limit`** / `429` dikendalikan oleh la
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,29 +72,19 @@ upstream error response
 ```
 
 - Perlawanan ialah a** subrentetan tidak peka huruf besar-besaran** cari pada jawapan** badan** (`isAccountDeactivated`, `accountFallback.ts`).
-- Penamatan `banned` kekal menyala pada badan isyarat terlarang pada mana-mana status HTTP** kecuali 408, 429 dan 5xx** (status sementara yang hanya memetik frasa larangan bukan larangan), melalui `markAccountUnavailable` → `checkFallbackError`. Semakin sempit**`deactivated`** label (`isActive=false` apabila sambungan tidak mempunyai kekunci API ganti) ditulis oleh laluan `chatCore.ts` sebaris pada**HTTP 401 / 403** (dikelaskan melalui `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Perhatikan laluan `markAccountUnavailable()` menulis status terminal _different_ —**`expired`** — untuk isyarat `ACCOUNT_DEACTIVATED` yang sama (melalui `resolveTerminalConnectionStatus`), jadi larangan yang sama boleh muncul sebagai `deactivated` atau `expired` bergantung pada laluan yang mengendalikan respons. (Komen kod lama menyatakan "apabila badan 401 mengandungi rentetan ini" — yang mengecilkan tingkah laku semasa.)
+- A** terbina dalam** kata kunci dikira hanya dalam perkataan penyedia sendiri. Halaman HTML datang daripada proksi atau CDN di hadapan penyedia, jadi ia bukan keputusan. Kata kunci yang ralat hanya diulang antara petikan (`Unknown value: '...'`) juga bukan satu.** Adat** kata kunci tidak mempunyai pengecualian.
+- Penamatan `banned` kekal menyala pada badan isyarat terlarang pada mana-mana status HTTP** kecuali 408, 429 dan 5xx** (status sementara yang hanya memetik frasa larangan bukan larangan), melalui `markAccountUnavailable` → `checkFallbackError`. Semakin sempit**`deactivated`** label ditulis oleh laluan `chatCore.ts` sebaris pada**HTTP 401 / 403** (dikelaskan melalui `classifyProviderError` → `ACCOUNT_DEACTIVATED`) apabila sambungan tidak mempunyai kekunci API ganti dan tetapan di atas mematikannya. Dengan tetapan dimatikan, atau di luar skopnya, laluan itu menulis `banned` dan meninggalkan `isActive` sebagaimana adanya. Perhatikan laluan `markAccountUnavailable()` menulis status terminal _different_ —**`expired`** — untuk isyarat `ACCOUNT_DEACTIVATED` yang sama (melalui `resolveTerminalConnectionStatus`), jadi larangan yang sama boleh muncul sebagai `deactivated` atau `expired` bergantung pada laluan yang mengendalikan respons. (Komen kod lama mengatakan "apabila badan 401 mengandungi rentetan ini" — yang mengecilkan tingkah laku semasa.)
 - Sambungan `banned` dikecualikan daripada pemilihan di mana-mana status terminal ditapis (`isTerminalConnectionStatus`, kombo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Skop — penyedia yang diimbas
+## Skop — penyedia mana yang diimbas
 
-**Semua penyedia.** Semakan dijalankan dalam saluran pengendalian ralat generik yang
-dilalui oleh setiap permintaan huluan yang gagal — ia **tidak** dihadkan kepada
-pengikis OAuth/langganan. Keadaan terminal yang terhasil adalah bagi setiap
-**sambungan**, bukan bagi setiap penyedia.
+**Semua pembekal.** Semakan dijalankan dalam saluran paip pengendalian ralat generik bahawa setiap permintaan huluan yang gagal mengalir melalui — ia adalah** bukan** berpagar kepada pengikis OAuth/subscription. Keadaan terminal yang terhasil ialah per** sambungan** , bukan setiap pembekal.
 
-Walau bagaimanapun, _rentetan_ terbina dalam berorientasikan penyedia
-langganan/OAuth yang mempunyai risiko sekatan sebenar (ChatGPT Web Codex, Claude
-Web, Codex, Muse Spark, Antigravity). Penyedia kunci API hanya akan mencetuskan
-pengesan jika kandungan ralatnya benar-benar mengandungi salah satu subrentetan
-tersebut.
+Yang berkata, _strings_ terbina dalam berorientasikan kepada penyedia subscription/OAuth dengan risiko larangan sebenar (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). Pembekal kunci API hanya akan menghalang pengesan jika badan ralatnya benar-benar mengandungi salah satu subrentetan.
 
-`autoDisableBannedScope` (`all` | `subscription`, lalai `all`) mengawal sama ada
-padanan turut menukar `isActive=false`. `subscription` bermaksud tempat duduk
-jenis log masuk (langganan berbayar dan akaun percuma, termasuk sesi kuki web).
-Ia masih merekodkan `testStatus=banned` untuk kunci API prabayar tetapi
-membiarkannya dalam kumpulan penghalaan. Reka bentuk jangka panjang ialah
-penggantian bagi setiap penyedia dan setiap akaun; enum global ialah pelaksanaan
-awal.
+`autoDisableBannedScope` (`all` | `subscription`, `all` lalai ) mengawal sama ada padanan juga menterbalikkan `isActive=false`. `subscription` bermaksud tempat duduk gaya log masuk (langganan berbayar dan akaun percuma, termasuk sesi kuki web). Ia masih merekodkan `testStatus=banned` untuk kunci API prabayar tetapi meninggalkannya dalam kumpulan penghalaan. Reka bentuk yang tahan lama ialah penggantian setiap pembekal dan setiap akaun; enum global adalah potongan pertama.
+
+Dengan `autoDisableBannedAccounts` dimatikan (lalai), atau di luar skop, akaun yang ditolak mengekalkan `isActive=true`. Ia masih tidak mendapat trafik, kerana status `banned` sahaja mengecualikannya daripada pemilihan, dan ujian kelayakan-kesihatan berkala melangkaunya: ujian kelayakan yang lulus tidak membuktikan bahawa pihak huluan menarik balik penolakan itu. Pekerjaan latar belakang yang memanggil huluan sendiri (penyegerakan model, pemeriksaan kesihatan model, ping kuota dan wakeup, set semula kredit, daftar masuk harian) melangkau akaun `banned` juga. Muat semula token, ujian sambungan yang gagal atau cooldown baharu tidak menggantikan status `banned` akaun yang dibiarkan hidup.
 
 ## Kata kunci sekatan tersuai
 
@@ -116,27 +108,15 @@ Utamakan frasa jelas yang paling panjang yang dikembalikan oleh penyedia apabila
 sekatan sebenar berlaku. Jika ragu-ragu, perhatikan `lastError` sambungan terlebih
 dahulu, kemudian tambahkan perkataan yang tepat.
 
-## Memulihkan sambungan yang ditandai
+## Memulihkan sambungan yang dibenderakan
 
-Keadaan terminal `banned` / `deactivated` **tidak pernah pulih secara automatik**
-(keadaan tersebut dikecualikan daripada detik pemulihan proaktif — hanya tempoh
-bertenang `unavailable` pulih dengan sendiri). Pengendali mesti
-mengosongkannya secara jelas:
+Terminal `banned` / `deactivated` negeri** tidak pernah pulih secara automatik** (mereka dikecualikan daripada tanda pemulihan proaktif — hanya tempoh tunggu `unavailable` pulih sendiri). Pengendali mesti mengosongkannya dengan jelas:
 
-1. **Uji semula sambungan** — tindakan **Test** pada papan pemuka
-   (`POST /api/providers/{id}/test`); pemeriksaan yang berjaya menetapkan semula
-   `testStatus` kepada `active` dan mengosongkan medan ralat.
-2. **Sahkan semula / edit kelayakan** — untuk penyedia OAuth, jalankan semula aliran
-   log masuk / muat semula; laluan penciptaan/import penyedia menetapkan
-   `isActive = true`.
-3. **Dayakan semula sambungan** — jika penyahdayaan automatik menetapkan
-   `isActive = false` (skop `all`, atau `subscription` untuk sambungan
-   OAuth/kuki/sesi), hidupkan semula selepas membetulkan akaun.
+1. **Uji semula sambungan** — papan pemuka** Ujian** tindakan (`POST /api/providers/{id}/test`); siasatan yang berjaya menetapkan semula `testStatus` kepada `active` dan mengosongkan medan ralat.
+2. **Sahkan semula / edit kelayakan** — untuk pembekal OAuth, log masuk semula; untuk pembekal kunci API, simpan kunci baharu. Pembekal laluan create/import menetapkan `isActive = true`. Muat semula token sahaja tidak mengosongkan akaun yang dibiarkan hidup.
+3. **Dayakan semula sambungan** — jika auto lumpuhkan tetapkan `isActive = false` (skop `all`, atau `subscription` untuk sambungan OAuth/cookie/session ), togolnya semula selepas membetulkan akaun. Jika akaun dibiarkan hidup, togol pada matikan dan hidupkan semula. Walau apa pun, ujian kelayakan berkala seterusnya boleh mengosongkan status, kecuali pada akaun Pengekodan Kimi, yang penolakannya tiada ujian sambungan diselesaikan.
 
-Tiada butang "kosongkan bendera sekatan" yang berasingan — pemulihan dilakukan
-melalui ujian semula, pengesahan semula atau pendayaan semula, selaras dengan
-peraturan umum keadaan terminal dalam
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Tiada butang "kosongkan bendera larangan" yang berasingan — pemulihan ujian semula, pengesahan semula atau dayakan semula, sepadan dengan peraturan keadaan terminal am dalam [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
 
 ## Pengasingan pemeriksaan (uji semua model)
 

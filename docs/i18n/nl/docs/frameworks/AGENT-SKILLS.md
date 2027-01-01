@@ -85,23 +85,25 @@ Bij het opnieuw genereren behoudt de generator de inhoud tussen `<!-- skill:cust
 
 ---
 
-## REST API-detectie
+## REST API Ontdekking
 
-| Endpoint                     | Methode | Beschrijving                                                             | Authenticatie |
-| :--------------------------- | :------ | :----------------------------------------------------------------------- | :------------ |
-| `/api/agent-skills`          | GET     | Catalogus weergeven (optioneel `?category=api\|cli\|config&area=<area>`) | geen          |
-| `/api/agent-skills/{id}`     | GET     | Metadata van één skill ophalen                                           | geen          |
-| `/api/agent-skills/{id}/raw` | GET     | SKILL.md ophalen als `text/markdown`                                     | geen          |
-| `/api/agent-skills/coverage` | GET     | Dekkingsstatistieken (hoeveel SKILL.md-bestanden er bestaan)             | geen          |
-| `/api/agent-skills/generate` | POST    | Generator activeren (dryRun/prune/onlyIds)                               | beheer        |
+| Eindpunt                     | Methode | Beschrijving                                                        | Aut    |
+| :--------------------------- | :------ | :------------------------------------------------------------------ | :----- |
+| `/api/agent-skills`          | GET     | Lijstcatalogus (optioneel `?category=api\|cli\|config&area=<area>`) | beheer |
+| `/api/agent-skills/{id}`     | GET     | Krijg metadata voor één vaardigheid                                 | beheer |
+| `/api/agent-skills/{id}/raw` | GET     | Haal SKILL.md op als `text/markdown`                                | beheer |
+| `/api/agent-skills/coverage` | GET     | Dekkingsstatistieken (hoeveel SKILL.md bestanden bestaan er)        | beheer |
+| `/api/agent-skills/generate` | POST    | Triggergenerator (dryRun/prune/onlyIds)                             | beheer |
 
-Voorbeeld — alle API-skills weergeven:
+Wanneer inloggen op het dashboard is uitgeschakeld, zijn de vier GET -routes open en vereist `generate` nog steeds authenticatie. Wanneer inloggen is ingeschakeld, voegt u `-H "Authorization: Bearer YOUR_KEY"` toe aan de `GET /api/agent-skills` voorbeelden in deze handleiding, met een API sleutel met de `manage` scope. Het GitHub voorbeeld heeft geen sleutel nodig.
+
+Voorbeeld — somt alle API -vaardigheden op:
 
 ```bash
 curl "http://localhost:20128/api/agent-skills?category=api"
 ```
 
-Voorbeeld — één SKILL.md ophalen:
+Voorbeeld — haalt een enkele SKILL.md op:
 
 ```bash
 curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-providers/raw"
@@ -167,7 +169,7 @@ Zie [A2A-SERVER.md](./A2A-SERVER.md) voor protocoldetails.
 | `omni-sync-cloud`      | synchronisatie-cloud | Cloudsynchronisatie                   |
 | `omni-db-backups`      | db-back-ups          | Databaseback-ups                      |
 | `omni-webhooks`        | webhaken             | Webhook-gebeurtenisverzender          |
-| `omni-mcp`             | mcp                  | MCP server (110 tools, 3 transporten) |
+| `omni-mcp`             | mcp                  | MCP server (stdio, SSE, HTTP stream)  |
 | `omni-agents-a2a`      | agents-a2a           | A2A -agentprotocol                    |
 | `omni-version-manager` | versiebeheer         | Versie- en updatebeheer               |
 | `omni-inference`       | gevolgtrekking       | Directe gevolgtrekking / aanvullingen |
@@ -212,10 +214,10 @@ Zie [A2A-SERVER.md](./A2A-SERVER.md) voor protocoldetails.
 
 ```bash
 # Get the full catalog
-curl "http://your-omniroute/api/agent-skills" | jq '.skills[] | {id, name, category}'
+curl "https://your-omniroute/api/agent-skills" | jq '.skills[] | {id, name, category}'
 
 # Get SKILL.md for context injection
-curl "http://your-omniroute/api/agent-skills/omni-providers/raw" > omni-providers.md
+curl "https://your-omniroute/api/agent-skills/omni-providers/raw" > omni-providers.md
 ```
 
 ### 2. Ontdekking via MCP
@@ -231,7 +233,7 @@ const result = await client.callTool("omniroute_agent_skills_list", { category: 
 ```python
 import requests
 
-resp = requests.post("http://your-omniroute/a2a", json={
+resp = requests.post("https://your-omniroute/a2a", json={
     "jsonrpc": "2.0", "id": "1",
     "method": "message/send",
     "params": {"skill": "list-capabilities", "messages": [{"role": "user", "content": "list"}]}

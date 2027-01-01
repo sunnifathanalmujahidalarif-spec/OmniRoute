@@ -6,17 +6,16 @@
 
 Norėdami sužinoti apie bendrinamą vykdomąjį aprašą, apribotas antrines aplinkas ir nuolatinę Gemini sąranką, žr. [CLI paleidimo sutartis](./CLI-LAUNCH-CONTRACTS.md).
 
-OmniRoute pristato `setup-*` komandų šeimą, kuri sukonfigūruoja kodavimą CLI (Codex, Claude Code, OpenCode, Cline, ...), kad OmniRoute būtų naudojamas kaip — užpakalinė programa, todėl įrankis kalba su** vienas** galutinis taškas ir OmniRoute nukreipia į tinkamą teikėją su automatiniu atsarginiu būdu. Sąrankos komandos naudoja aktyvų vietinį arba nuotolinį OmniRoute kontekstą ir sukonfigūruoja įrankį** tavo** mašina. Katalogu pagrįsti receptai paima modelius iš serverio; vieno modelio receptai priima `--model` arba ragina įvesti modelį ID. Raktas API nurodomas aplinkos kintamuoju visur, kur įrankis jį palaiko. Toliau nurodytos komandos, kurios išlieka įrankio vietinės aplinkos faile.
+OmniRoute pristato `setup-*` komandų šeimą, kuri sukonfigūruoja kodavimą CLI (Codex, Claude Code, OpenCode, Cline, ...), kad OmniRoute būtų naudojamas kaip — užpakalinė programa, todėl įrankis kalba su** vienas** galinis taškas ir OmniRoute nukreipia į tinkamą teikėją su automatiniu atsarginiu būdu. Sąrankos komandos naudoja aktyvų vietinį arba nuotolinį OmniRoute kontekstą ir sukonfigūruoja įrankį** tavo** mašina. Katalogu pagrįsti receptai paima modelius iš serverio; vieno modelio receptai priima `--model` arba ragina įvesti modelį ID. Raktas API nurodomas aplinkos kintamuoju visur, kur įrankis jį palaiko. Toliau nurodytos komandos, kurios išlieka įrankio vietinės aplinkos faile.
 
 Katalogas ir automatizavimo komandos apima įvairius įrankių rinkinius:
 
-| Paviršius                      | Suskaičiuoti      | Ką tai reiškia                                                                                                                                 |
-| ------------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Įrankių katalogas              | 39                | Dokumentuoti kodavimo įrankiai ir agentai, įskaitant rankinį ir IDE integravimą                                                                |
-| `omniroute setup-omp`          | O mano Pi (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`, klavišas per env-var NAME) + pasirinktinai `modelRoles` sujungti į `~/.omp/agent/config.yml` | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | Abu |
-| `omniroute run <target>`       | 8                 | Paleiskite adapterius, kurie pateikia taikinio galutinį tašką, kredencialus ir modelį                                                          |
-| `omniroute configure <target>` | 12                | Interaktyvūs konfigūracijos receptai, paremti `setup-*` komandomis                                                                             |
-| `setup-*` komandos             | 16                | Registruotos sąrankos komandos, įskaitant guided/manual redaktoriaus sąranką                                                                   |
+| Paviršius                      | Suskaičiuoti | Ką tai reiškia                                                                        |
+| ------------------------------ | ------------ | ------------------------------------------------------------------------------------- |
+| Įrankių katalogas              | 39           | Dokumentuoti kodavimo įrankiai ir agentai, įskaitant rankinį ir IDE integravimą       |
+| `omniroute run <target>`       | 8            | Paleiskite adapterius, kurie pateikia taikinio galutinį tašką, kredencialus ir modelį |
+| `omniroute configure <target>` | 12           | Interaktyvūs konfigūracijos receptai, paremti `setup-*` komandomis                    |
+| `setup-*` komandos             | 16           | Registruotos sąrankos komandos, įskaitant guided/manual redaktoriaus sąranką          |
 
 Skaičiai atspindi [įrankio aprašą](../../config/cli-tools-manifest.json) ir [komandų registrą](../../bin/cli/commands/registry.mjs) 2026-11-17. Katalogo įrašas nereiškia paleidimo adapterio. Visą inventorių rasite [CLI įrankių kataloge](../reference/CLI-TOOLS.md).
 
@@ -34,7 +33,7 @@ omniroute providers remove <connection-id> --yes
 
 Scenarijų atveju pirmenybę teikite `--credential-stdin` arba `--credential-env`; `--credential` saugomas kontroliuojamam vietiniam naudojimui. `providers remove` reikalauja `--yes` neinteraktyviame terminale, o visos penkios komandos gerbia aktyvųjį kontekstą arba visuotines `--base-url`/`--api-key` parinktis.
 
-Teikėjų parinkikliai atmeta dviprasmiškus ID priešdėlius, pavadinimus ar teikėjų pavadinimus; naudokite pilną ryšį ID kai sutampa kelios jungtys. Kurti ir redaguoti komandas nuskaito išsaugotą ryšį, o pašalinimas patvirtina, kad jis nebeįskaitomas. Importuojant praleidžiama esama provider/name pora. Importuoti įrašai negali nepaisyti valdymo galutinio taško, konteksto ar valdymo kredencialų, pateiktų CLI.
+Teikėjų parinkikliai atmeta dviprasmiškus ID priešdėlius, pavadinimus ar teikėjų pavadinimus; naudokite pilną ryšį ID kai sutampa kelios jungtys. Kurti ir redaguoti komandas nuskaito išsaugotą ryšį, o pašalinimas patikrina, ar jis nebeįskaitomas. Importuojant praleidžiama esama provider/name pora. Importuoti įrašai negali nepaisyti valdymo galutinio taško, konteksto ar valdymo kredencialų, pateiktų CLI.
 
 Norėdami sužinoti vienkartinę, ranka parašytą dviejų turtingiausių integracijų bazinę sąranką, žr. kiekvienam įrankiui skirtą giluminį nardymą:
 
@@ -47,7 +46,7 @@ Norėdami sužinoti vienkartinę, ranka parašytą dviejų turtingiausių integr
 
 ## Meistras stalas
 
-Kiekviena komanda gerbia** aktyvus kontekstas** (nustatyta su `omniroute connect`, žr. [Nuotolinis režimas](./REMOTE-MODE.md) ) arba aiškias `--remote <url> --api-key <key>` vėliavas. „Vietinis ir nuotolinis“ toliau reiškia: be vėliavėlių jis taikomas `http://localhost:20128`; su `--remote` (arba aktyviu nuotoliniu kontekstu) sukonfigūruoja tą serverį kaip užpakalinę programą ir įrašo konfigūraciją vietoje. Katalogu pagrįsti receptai taip pat gauna modelius iš to serverio.
+Kiekviena komanda gerbia** aktyvus kontekstas** (nustatyta su `omniroute connect`, žr. [Nuotolinis režimas](./REMOTE-MODE.md) ) arba aiškios `--remote <url> --api-key <key>` vėliavėlės. „Vietinis ir nuotolinis“ toliau reiškia: be vėliavėlių jis taikomas `http://localhost:20128`; su `--remote` (arba aktyviu nuotoliniu kontekstu) sukonfigūruoja tą serverį kaip užpakalinę programą ir įrašo konfigūraciją vietoje. Katalogu pagrįsti receptai taip pat gauna modelius iš to serverio.
 
 | komandą                    | Įrankis                           | Ką rašo                                                                                                                                                             | Raktų vėliavėlės                                                                                                                           | Vietinis vs nuotolinis |
 | -------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
@@ -67,6 +66,7 @@ Kiekviena komanda gerbia** aktyvus kontekstas** (nustatyta su `omniroute connect
 | `omniroute setup-gemini`   | Gemini CLI (vietinis Gemini API)  | `~/.gemini/settings.json` — autentifikavimo pasirinkimas ir modelis; `~/.gemini/.env` — raktas, serverio šaknis ir Gemini aplinka                                   | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | Abu                    |
 | `omniroute setup-5dive`    | 5 nardymas (agentinis laivynas)   | Niekas pagal `$HOME` — nerašo 5dive** Auth profilis** (`/var/lib/5dive/auth-profiles/<name>/`) per `5dive agent auth set`; tik šakninis, veikia laivyno priegloboje | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | Abu                    |
 | `omniroute setup-whycodes` | WhyCodes                          | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); kelias yra `$WHYCODES_HOME/config.toml` arba `~/.whycodes/config.toml`                        | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | Abu                    |
+| `omniroute setup-omp`      | O mano Pi (`omp`)                 | `~/.omp/agent/models.yml` (`providers.omniroute`, klavišas per env-var NAME) + pasirinktinai `modelRoles` sujungti į `~/.omp/agent/config.yml`                      | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | Abu                    |
 | `omniroute run <target>`   | Vykdymo laikas (bendras)          | Nieko — spawn `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` su tinkama env ir args; Qwen ir Gemini naudojasi laikinais izoliuotais namais  | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | Abu                    |
 | `omniroute launch`         | Claude kodas                      | Nieko — nesukuria `claude` su `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` injekcija                                                                                 | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | Abu                    |
 | `omniroute launch <tool>`  | Bet koks paleidžiamas įrankis     | Nieko jūsų konfigūracijoje: paleidimo konfigūracija privačiame laikinajame kataloge, seanso prieigos raktas                                                         | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | Abu                    |
@@ -78,7 +78,7 @@ Pastabos dėl vėliavėlių (patvirtinta komandų šaltinyje):
 - `--only <patterns>` — kableliais atskirtos poeilutės; pasilikti tik atitinkantį IDs modelį (pvz., `--only glm,kimi`). Galima naudoti `setup-codex`, `setup-claude`, `setup-opencode`, `setup-continue`, `setup-cursor`, `setup-crush`, `setup-zed`.
 - `--dry-run` — spausdina tiksliai tai, kas būtų parašyta, neliesdami failų sistemos. Galima su kiekviena `setup-*` komanda** išskyrus** `setup-cursor` (kuri niekada nerašo failo).
 - `--model <id>` — reikalingas (arba parenkamas interaktyviai) įrankiams, kurie neturi automatinio modelio atradimo: Cline, Kilo, Roo, Goose, Qwen, Gemini, Aider, 5dive, WhyCodes. Tie įrankiai taip pat priima `--yes` neinteraktyviems paleidimams (tam reikia `--model`). `setup-opencode` naudoja `--model`, kad nustatytų numatytąjį aukščiausio lygio modelį. `setup-omp` turi automatinį modelio aptikimą, todėl vėliavėlės nereikia: `--model` prisega `default` vaidmenį, o `--role <name>=<id[:thinking]>` (pakartojamas arba `--roles-all`) sujungia kiekvieno vaidmens kaiščius į `modelRoles`; `@alias` reikšmės nurodytos rašytinėje YAML.
-- `--model <id>` ant `omniroute run` atitinka aprašo tikslinę laidą (`bin/cli/cli-manifest.mjs`):** pagalbininkas** gauna `--model openai/<id>`, ir** atvirasis kodas** ir** omp** gauti `--model omniroute/<id>` (priešdėlis pridedamas tik tada, kai id jo dar neturi);** qwen** ir** dvyniai** gauti ID pažodžiui;** claude** gauna per `ANTHROPIC_MODEL`,** žąsis** per `GOOSE_MODEL`,** kodėl kodai** per `-P omniroute -m <id>` ir** kodeksas** per `-c model_providers.omniroute.*` args.**Qwen yra vienintelis vykdomas taikinys, kuriam labai reikia `--model`** — `omniroute run qwen` be jo išeina iš `2` su aiškia klaida.
+- `--model <id>` esantis `omniroute run` atitinka apraše nurodytą tikslinę laidą (`bin/cli/cli-manifest.mjs`):** pagalbininkas** gauna `--model openai/<id>`, ir** atvirasis kodas** ir** omp** gauti `--model omniroute/<id>` (priešdėlis pridedamas tik tada, kai id jo dar neneša);** qwen** ir** dvyniai** gauti ID pažodžiui;** claude** gauna per `ANTHROPIC_MODEL`,** žąsis** per `GOOSE_MODEL`,** kodėl kodai** per `-P omniroute -m <id>` ir** kodeksas** per `-c model_providers.omniroute.*` args.**Qwen yra vienintelis vykdomas taikinys, kuriam labai reikia `--model`** — `omniroute run qwen` be jo išeina iš `2` su aiškia klaida.
 - `--port <port>` — vietinis OmniRoute prievadas (numatytasis `20128`, ignoruojamas, kai nustatytas `--remote` ). Yra visose `setup-*` ir abiejose paleidimo priemonėse.
 - `omniroute run` išėjimo kodai: paties vaiko CLI išėjimo kodas skleidžiamas pažodžiui; `2` = neteisingi argumentai (nepalaikomas tikslas, trūksta būtino `--model`, konteinerio apsauga); `127` = tikslinės dvejetainės reikšmės nėra `PATH`; `130`/`143`/`129`, kai paleidimas baigiamas `SIGINT`/`SIGTERM`/`SIGHUP`; `1` = kitas vykdymo laiko paleidimo gedimas.
 - Dvi paleidimo priemonės (`launch`, `launch-codex`) priima `--profile <name>`, kad pasirinktų profilį, parašytą `setup-claude` / `setup-codex`, ir pagrindinės `claude` / `codex` dvejetainės reikšmės.
@@ -95,7 +95,7 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` šiuo metu deleguoja į išbandytus `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` ir `omp` receptus . Tik IDE, MITM ir tik vadovo katalogo įrašai išlieka aiškūs `setup-*`/manual srautai ir nėra pateikiami kaip paleistini objektai.
+`configure` šiuo metu deleguoja į išbandytus `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` ir `omp` receptus . Tik IDE, MITM ir tik vadovo katalogo įrašai išlieka aiškūs `setup-*` /manual srautai ir nėra pateikiami kaip paleistini objektai.
 
 > `setup-opencode` yra** lengvas atviras suderinamas** OpenCode integracija. Taip pat yra turtingesnis įskiepių integravimas — `omniroute setup opencode` —, kuris įdiegia `@omniroute/opencode-plugin`. Tai skirtingos komandos; aukščiau esančioje lentelėje dokumentai `setup-opencode`.
 >
@@ -105,14 +105,14 @@ omniroute configure omp          # per-role model picker, then delegates to setu
 
 ## OpenCode 2.x: modelio suderinamumo nustatymai
 
-OpenCode 2.x (patikrinta 2.4.5) kiekviename modelyje nuskaito pasirenkamą `compatibility` bloką. Jame OpenCode pasakojama apie šio modelio API ypatumus. `setup-opencode` nerašo nieko. Blokas egzistuoja tik 2.x `providers` žemėlapyje. `provider` įrašas, kurį rašo `setup-opencode` modeliuose neturi `compatibility` lauko, todėl pridėkite antrą teikėją po nauju ID, pvz., `omniroute-compat`.
+OpenCode 2.x (patikrinta 2.4.5) kiekviename modelyje nuskaito pasirenkamą `compatibility` bloką. Jame OpenCode pasakojama apie šio modelio API ypatumus. `setup-opencode` nerašo. Blokas egzistuoja tik 2.x `providers` žemėlapyje. `provider` įrašas, kurį rašo `setup-opencode` modeliuose neturi `compatibility` lauko, todėl pridėkite antrą teikėją po nauju ID, pvz., `omniroute-compat`.
 
 | Nustatymas                            | Nustatykite jį                                                            | Ką OmniRoute daro su juo                                                                                                                                                                                                                                                                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `reasoningField: "reasoning_content"` | Mąstymo modeliai, kuriems reikia grąžinti argumentus, pvz. DeepSeek, Kimi | OpenCode siunčia argumentavimo lauką kiekviename ankstesniame asistento pranešime. Taip pat įjungiamas `requireReasoning`, kurį OpenCode jau įjungia DeepSeek modelio ID. OmniRoute išlaiko `reasoning_content` ankstesniuose įrankio iškvietimo posūkiuose tiekėjams, kuriems to reikia.                                                 |
 | `supportsPromptCacheKey: true`        | Modeliai, kurių prieš srovę priima `prompt_cache_key`                     | OpenCode tada siunčia stabilų `prompt_cache_key`. OmniRoute išsaugo kliento išsiųstą raktą, o ne sukuria savo, naudoja jį kaip giminystės raktą, kai kombinacija nustato talpyklos įvykių taikinius, ir saugo jį OpenAI formato turinyje. Jis numeta NVIDIA NIM raktą. Palikite nenustatytą, kai priešsrovė atmeta nežinomus kūno laukus. |
 
-`cacheFormat` neturi įtakos Claude modeliams, kuriuos OmniRoute aptarnauja numatytuoju režimu. OmniRoute įdeda savo talpyklos lūžio taškus Claude užklausoms ir atmeta `cache_control` žymeklius, kuriuos prideda OpenCode, nes išlaiko kliento žymeklius tik Claude kodui (ir aiškiems žymekliams DigitalOcean taikiniuose). `Always Preserve Client Cache` nustatymas pakeičia teikėjų, kurie priima OpenAI formato žymeklius, nuostatas.
+`cacheFormat` neturi įtakos Claude modeliams, kuriuos OmniRoute aptarnauja numatytuoju režimu. OmniRoute įdeda savo talpyklos lūžio taškus Claude užklausoms ir atmeta `cache_control` žymeklius, kuriuos prideda OpenCode, nes Claude formato taikiniuose kliento žymeklius išlaiko tik Claude kodui (ir aiškiems DigitalOcean taikinių žymekliams). Taikiniai, kurie priima OpenAI formato žymeklius, pvz., Bedrock ir OpenRouter `anthropic/*` modeliai, išsaugo kiekvieno kliento žymeklius.
 
 ```json
 {
@@ -173,7 +173,7 @@ omniroute setup-qwen --model qwen/qwen3.8-max-preview
 omniroute setup-continue --dry-run
 ```
 
-Paleiskite išvis neįrašę jokios konfigūracijos (tik env-injection):
+Paleiskite visiškai neįrašę konfigūracijos (tik env-injection):
 
 ```bash
 omniroute launch                 # Claude Code → local OmniRoute
@@ -196,34 +196,32 @@ omniroute run claude -- --print-system-prompt "review this diff"
 
 ## Nuotolinis naudojimas
 
-Nukreipkite bet kurią sąrankos komandą į nuotolinį OmniRoute naudodami `--remote` + `--api-key`.
-Katalogas gaunamas iš nuotolinio serverio, o konfigūracija įrašoma jūsų vietiniame kompiuteryje.
+Nukreipkite bet kurią sąrankos komandą į nuotolinį OmniRoute naudodami `--remote` + `--api-key`. Katalogas paimamas iš nuotolinio valdymo pulto; konfigūracija parašyta jūsų vietiniame kompiuteryje.
 
 ```bash
-# OpenCode su nuotoliniu VPS, paliekant tik glm/kimi modelius
-omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key oma_live_xxx \
+# OpenCode against a remote VPS, keep only glm/kimi models
+omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key sk-xxx \
   --only glm,kimi
-opencode -m omniroute/glm/glm-5.2 "..."   # pirmiausia eksportuoti OMNIROUTE_API_KEY
+opencode -m omniroute/glm/glm-5.2 "..."   # export OMNIROUTE_API_KEY first
 
-# Codex profiliai iš nuotolinio katalogo
-omniroute setup-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Codex profiles from a remote catalog
+omniroute setup-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Paleisti CLI tiesiogiai su nuotoliniu serveriu
-omniroute launch       --remote http://192.168.0.15:20128 --api-key oma_live_xxx
-omniroute launch-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Launch a CLI straight against the remote
+omniroute launch       --remote http://192.168.0.15:20128 --api-key sk-xxx
+omniroute launch-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 ```
 
-Užuot kiekvieną kartą perdavę `--remote`/`--api-key`, prisijunkite vieną kartą ir leiskite
-**aktyviajam kontekstui** juos pateikti automatiškai:
+Užuot kiekvieną kartą praleidę `--remote`/`--api-key`, prisijunkite vieną kartą ir leiskite** aktyvus kontekstas** pateikti juos automatiškai:
 
 ```bash
-omniroute connect 192.168.0.15        # sukuria ribotos apimties prieigos raktą ir išsaugo kontekstą
-omniroute setup-codex                 # ← dabar naudoja nuotolinį katalogą
-omniroute setup-opencode              # ← taip pat
-omniroute launch                      # ← Claude Code su nuotoliniu serveriu
+omniroute connect 192.168.0.15        # mints a scoped token, stores the context
+omniroute setup-codex                 # ← now uses the remote catalog
+omniroute setup-opencode              # ← same
+omniroute launch                      # ← Claude Code against the remote
 ```
 
-Apie kontekstus, apimtis ir prieigos raktų valdymą žr. [Nuotolinis režimas](./REMOTE-MODE.md).
+Norėdami sužinoti kontekstus, apimtis ir prieigos raktų valdymą, žr. [Nuotolinis režimas](./REMOTE-MODE.md).
 
 ---
 

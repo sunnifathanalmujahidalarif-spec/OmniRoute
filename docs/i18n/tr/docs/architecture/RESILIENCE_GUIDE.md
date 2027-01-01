@@ -10,6 +10,8 @@ OmniRoute üç farklı ancak birbiriyle ilişkili esneklik mekanizması vardır.
 
 > Kaynak: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
+<!-- -->
+
 > **Esneklik geçişleri için Env-vs-dashboard önceliği.** — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — ortamından tohumlanan isteğe bağlı esneklik geçişleri yalnızca _default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`) sağlar. `resilienceSettings` bir boole varlığını sürdürdü (Kontrol Paneli →** Ayarlar → Esneklik** / `PATCH /api/resilience`, `key_value` içinde saklanır) env değerini kazanır: normalleştirme (`toBoolean`, `src/lib/resilience/settings/normalize.ts`), mevcut olduğu sürece depolanan boole değerini korur. Kontrol panelinin `false` zaten kaydettiği bir dağıtımda böyle bir env var'ı `true` olarak ayarlamak hiçbir şeyi değiştirmez — geçişi çevirir** Ayarlar → Esneklik** (veya saklanan alanı temizleyin).
 
 ## 1. Sağlayıcı Devre Kesici
@@ -84,7 +86,7 @@ Eşiğin altında sağlayıcı** Olumsuz** soğutma olarak kabul edilir; bir ba�
 
 - OAuth tabanı: 5s
 - API anahtarı tabanı: 3 sn
-- API anahtarı 429: yukarı akış `Retry-After`/reset headers/parseable sıfırlama metnini tercih eder
+- API anahtarı 429: yukarı akış `Retry-After` /reset headers/parseable sıfırlama metnini tercih eder
 - Geri çekilme: `baseCooldownMs * 2 ** failureIndex`
 
 **Sağlayıcı başına yeniden deneme gecikmesi.** Sağlayıcı ayrıntı sayfasında bir** Gecikmeyi yeniden dene** (Otomatik, 15 saniyeden 1 saate kadar) seçeneğini seçin. `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` kaydeder (1–21600, `PATCH /api/resilience` aracılığıyla). Hız sınırı hatası herhangi bir yukarı akış yeniden deneme ipucu taşımadığında, bu değer sağlayıcı için ölçeklendirilmiş geri çekilmenin yerini alır ve `backoffLevel` 0'a (`open-sse/services/rotationConfig.ts::overrideFor`) sıfırlar. Hız sınırlı hatanın önceliği, önce en yüksek: yukarı akış yeniden deneme ipucu, ardından bağlantı başına `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, ardından sağlayıcı başına yeniden deneme gecikmesi, ardından env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS` ve ardından ölçeklendirilmiş geri çekilme. Alanı otomatik olarak kaldırır. Yalnızca hız sınırı nedenini etkiler, hiçbir zaman terminal durumlarını etkilemez.
@@ -107,11 +109,11 @@ Eşiğin altında sağlayıcı** Olumsuz** soğutma olarak kabul edilir; bir ba�
 
 **Akıl yürütme çerçeveleri içerik duraklama bütçesini yeniden başlatır.** Bir akıl yürütme modeli, ilk görünür belirtecinden önce dakikalarca düşünebilir: Claude düşünme metni boş olabilecek `thinking_delta` çerçevelerini akıtır ve Yanıtlar API bir akıl yürütme öğesini birbiri ardına akıtır. `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) bu kareleri tanır ve gözlemci, dönüşü iptal etmek yerine her biri için bütçesini yeniden başlatır. Bunlar hala model çıktısı değil, dolayısıyla yalnızca akıl yürütmeyle biten bir dönüş hala boş olarak bildiriliyor ve akıl yürütmeyi durduran ve yalnızca kalp atışı gönderen bir dönüş yine de bekçi köpeğini şaşırtıyor.
 
-Kiro boş olmayan imzaya sahip ikili `reasoningContentEvent` çerçeveleri, yürütücü aracılığıyla bu muhakeme faaliyetini boş bir `reasoning_content` deltası olarak korur. İmza iletilmiyor. Meta veriler, eksik çerçeveler ve boş imzalar içerik bütçesini yeniden başlatmaz; bağımsız aktif akış zaman aşımı ve istemci iptali hala geçerlidir (`open-sse/executors/kiro/reasoning.ts`).
+Kiro boş olmayan imzaya sahip ikili `reasoningContentEvent` çerçeveleri, bu muhakeme faaliyetini yürütücü aracılığıyla boş bir `reasoning_content` deltası olarak korur. İmza iletilmiyor. Meta veriler, tamamlanmamış çerçeveler ve boş imzalar içerik bütçesini yeniden başlatmaz; bağımsız aktif akış zaman aşımı ve istemci iptali hala geçerlidir (`open-sse/executors/kiro/reasoning.ts`).
 
 **Terminal durumları (NOT bekleme süreleri):**
 
-- `banned` —, yasaklı anahtar kelime / hesap yasağı tespiti ile ayarlanır (bkz. [BAN_DETECTION](../security/BAN_DETECTION.md) ). İstek başına yukarı akış retleri (`request_rejected`, örn. Anthropic OAuth 403 "İsteğe izin verilmiyor") bunu asla ayarlamaz: bağlantı ve model başına sayılırlar ve `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 saat) ile sınırlı artan bir bekleme süresiyle bu modeli rotasyondan çıkarırlar veya hiçbir model bilinmediğinde bağlantıyı soğuturlar — `open-sse/services/requestRejectedStreak.ts`
+- `banned` —, yasaklı anahtar kelime / hesap yasağı tespiti ile ayarlandı (bkz. [BAN_DETECTION](../security/BAN_DETECTION.md) ). İstek başına yukarı akış retleri (`request_rejected`, örn. Anthropic OAuth 403 "İsteğe izin verilmiyor") bunu asla ayarlamaz: bağlantı ve model başına sayılırlar ve `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 saat) ile sınırlı artan bir bekleme süresiyle bu modeli rotasyondan çıkarırlar veya hiçbir model bilinmediğinde bağlantıyı soğuturlar — `open-sse/services/requestRejectedStreak.ts`
 - `expired` (sınırlı yeniden denemelerden sonra terminale geçişler — `EXPIRED_RETRY_MAX = 3` üstel gerileme ile — böylece geçici OAuth hataları, hesap kalıcı olarak devre dışı bırakılmadan önce kendi kendini onarabilir)
 - `credits_exhausted`
 
@@ -171,7 +173,7 @@ Regresyon korumaları: `tests/unit/claude-low-priority-mode.test.ts`, `tests/uni
 
 **Uygulama:**
 
-- Saf karar (her iki yol için belirlenmiş tek kural): `src/lib/usage/bankedResetPolicy.ts::decideBankedReset()`
+- Saf karar (her iki yol için belirlenmiş tek bir kural): `src/lib/usage/bankedResetPolicy.ts::decideBankedReset()`
 - Arka plan işi: `src/lib/services/bankedResetAutoApply.ts` ( `src/instrumentation-node.ts` başladı)
 - Claude istek yolu kapısı: `src/lib/usage/claudeSessionResetPolicy.ts`, `open-sse/services/claudeLimitReset.ts` `setClaudeLimitResetPolicy()` aracılığıyla kayıtlı
 - Geçmiş, büyük harfler ve web kancası: `src/lib/usage/bankedResetAudit.ts`
@@ -206,12 +208,12 @@ Regresyon korumaları: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/ban
 
 - TTL çözünürlüğü: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Yeni pinler: `fill-first`, `priority` ve `cost-optimized` yeni bir oturumu öncelik sırasına göre ilk uygun hesaba sabitler (hesapların eşzamanlılık sınırında atlanması), böylece daha düşük öncelikler yalnızca yük devretmede kalır. Diğer hesap stratejileri onu en az kullanılan hesaba (`startsNewSessionsOnLru()`) bağlar.
+- Yeni pinler: `fill-first`, `priority` ve `cost-optimized` yeni bir oturumu öncelik sırasına göre ilk uygun hesaba sabitler (hesapların eşzamanlılık sınırında atlanması), böylece daha düşük öncelikler yalnızca yük devretmede kalır. `expiry-first` ve `expiryFirstOrder: "deadline"` bunu kotası ilk sıfırlanan hesaba sabitler. Diğer hesap stratejileri ve varsayılan `rate` sırasındaki `expiry-first`, onu en son kullanılan hesaba (`startsNewSessionsOnLru()`) sabitler.
 - Başlık çıkarma (genel, herhangi bir sağlayıcı): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Kalıcı pin tablosu: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Ayar: `sessionAffinityTtlMs` (ms cinsinden global TTL, `0` devre dışı bırakılır) — `src/lib/db/settings.ts`. Önceden yapılandırılmış herhangi bir Codex TTL yeni varsayılan olarak taşıyan `124_generic_session_affinity_ttl.sql` geçişiyle Yalnızca Codex `codexSessionAffinityTtlMs` yeniden adlandırıldı.
 
-#7274 önce, `resolveSessionAffinityTtlMs()`, `codex` dışındaki tüm sağlayıcılar için `0` sabit bir şekilde bağlanıyordu; bu nedenle, sabitleme mekanizması ve başlık çıkarma zaten sağlayıcıdan bağımsız olmasına rağmen TTL ayarının (ve oturum başlıklarının) başka hiçbir yerde etkisi yoktu. Düzeltme bu erken dönüşü ortadan kaldırdı; TTL artık genel olarak `0` üzerinde ayarlandığında her sağlayıcı için aynı şekilde geçerlidir.
+#7274 önce, `resolveSessionAffinityTtlMs()`, `codex` dışındaki tüm sağlayıcılar için `0` sabit bir şekilde bağlanıyordu; bu nedenle, sabitleme mekanizması ve başlık çıkarma zaten sağlayıcıdan bağımsız olmasına rağmen TTL ayarının (ve oturum başlıklarının) başka hiçbir yerde etkisi yoktu. Düzeltme bu erken dönüşü ortadan kaldırdı; TTL artık global olarak `0` üzerinde ayarlandığında her sağlayıcı için aynı şekilde uygulanıyor.
 
 Üç oturum benzeşimi başlığı hiçbir zaman yukarı akışa iletilmez — uygulayıcıları, istemci üstbilgilerini aktarmak yerine sıfırdan kendi yukarı akış başlıklarını oluştururlar, dolayısıyla bu yalnızca dahili bir korelasyon kimliği olarak kalır.
 
@@ -342,6 +344,8 @@ Abonelik hesapları (GLM, MiniMax vb.) genellikle yalnızca ~ 1-3 eşzamanlı is
 
 Her sağlayıcı bağlantısı bir `max_concurrent` tavanı bildirebilir (`provider_connections.max_concurrent`, / API / DB bağlantı modelinde ayarlanır). Sınırsız olarak boş bırakın. Bu, — altındaki serileştirme katmanını hesabın gerçek eşzamanlılığına ayarlayan tek düğmedir (örn. GLM ~ 1, MiniMax ~ 2).
 
+Sıralı bir stratejiyle yapılan bir kombinasyonda, bağlantıları tamamen sınırda olan bir hedef atlanırken başka bir hedef isteğe hizmet edebilir. Bir adımda bağlantı yok denildiğinde, sağlayıcının hesap stratejisi hala yuvası olan bağlantılar arasından seçim yapar. Hiçbiri yapamadığında veya kombonun tek bir hedefi olduğunda, hiçbir bağlantının bulunmadığını belirten bir adım bir yuva bekler. Bağlantısını adlandıran veya stratejinin bağlantı başına bir hedefe genişletildiği bir adım, sağlayıcısının kendi hesap kuyruğu olmadığı sürece beklemez: her adım bu şekilde atlandığında cevap `429 concurrency_limited` olur. Komboda `queueDepth` `0` olması durumunda, her iki adım türü de kombo ilerlemeden önce bir yuva için `queueTimeoutMs` kadar bekler.
+
 ### Model başına eşzamanlılık sınırları (`modelConcurrency`)
 
 Bir bağlantı ayrıca `rateLimitOverrides` haritasında model başına kesin eşzamanlılık tavanlarını bildirebilir:
@@ -355,7 +359,7 @@ Bir bağlantı ayrıca `rateLimitOverrides` haritasında model başına kesin e�
 }
 ```
 
-Bağlantı modunda ayarlayın (** Hız sınırı → geçersiz kılar Model başına eşzamanlılık sınırları** , satır başına bir `model=cap` ) veya aynı JSON şekline sahip `PATCH /api/providers/[id]` yoluyla. Anahtar anlambilim:
+Bağlantı modunda ayarlayın (** Hız sınırı → geçersiz kılar Model başına eşzamanlılık sınırları** , satır başına bir `model=cap` ) veya aynı JSON şekline sahip `PATCH /api/providers/[id]` aracılığıyla. Anahtar anlambilim:
 
 - **Bağlantı genelinde ve modele özel:** `maxConcurrent` bağlantı genelinde paylaşılan tavan olmaya devam ediyor. Her ikisi de geçerli olduğunda, her iki geçit de aynı bileşik geçitte (`global → provider → account → model`) atomik olarak elde edilir; etkili davranış daha katı uygulanabilir sınırdır.
 - **Tam model-anahtar eşleşmesi:** anahtar, — çözümünü yönlendirdikten sonra yürütücüye iletilen model dizisidir, normalde istemci tarafı `provider/model` takma adı değil (`zai/glm-5` `glm-5` ile eşleşmez), çıplak yukarı akış model kimliğidir (`glm-5`). Değerler pozitif tamsayı eşzamanlı istek tavanlarıdır.
@@ -368,15 +372,34 @@ glm-5=1
 glm-4.7=3
 ```
 
+### Bağlantı başına günlük istek sınırı (`rpd`)
+
+`rateLimitOverrides.rpd` bir bağlantının günde kaç sohbet isteği gönderdiğini sınırlar. Bağlantı modunda ayarlayın (** Hız limiti → RPD geçersiz kılar** ) veya API aracılığıyla; `0` veya boş alan, sınır olmadığı anlamına gelir:
+
+```json
+{ "rateLimitOverrides": { "rpd": 200, "rpdResetMode": "fixed", "rpdResetTime": "08:30" } }
+```
+
+- **Sıfırla:** `rolling` (varsayılan) son 24 saati sayar; `fixed` yeni bir güne `rpdResetTime` başlar (UTC, varsayılan `00:00`).
+- **Pencere:** `rpdWindowHours` (1–24, varsayılan 24), tavanın kapsadığı süreyi kısaltır. Yuvarlanma o kadar saat geriye doğru sayılır. Sabit sayım pencereleri `rpdResetTime` bu uzunluktadır ve her gün buradan başlar: `00:00` `5` 05, 10, 15, 20 ve 00'da sıfırlanır.
+- **Önemli olan:** Sağlayıcıya iletilen tüm sohbet denemeleri, başarısız olanlar ve kontrol paneli modeli testleri dahildir. Yerel kuyruğun reddettiği bir istek yuvasını geri verir.
+- **Kapakta:** bağlantı bir sonraki sıfırlamasında `rate_limited_until` = alır ve istek başka bir hesaba veya birleşik hedefe gider. Hiçbiri kalmadığında istemci bir hız sınırı hatası alır. Bu yerel bir rettir: kesici arızası yok, model kilitlenmesi yok.
+- **Kapağın değiştirilmesi** eskisinin yazdığı duraklamayı kaldırır ve sayımı sürdürür. Sağlayıcı tarafından belirlenen daha uzun bekleme süresi hiçbir zaman kısaltılmaz veya kaldırılmaz.
+- **Tekrar başlat:** sayımlar `key_value` (ad alanı `rpdCounters`) tutulur, 15 saniye içinde ve kapatıldığında yazılır.
+
 ### Kota paylaşımı isteği serileştirme
 
-Bir kota paylaşımı gönderimi, pozitif `max_concurrent` bildiren bir bağlantıyı hedeflediğinde, buna yönelik eşzamanlı istekler** hesap** bağlantı başına bir semafor (anahtar `qsconn:<connectionId>`) aracılığıyla serileştirilir: aşırı istekler** kuyrukta bekle** hesabı su basmak yerine. öyle** arızalı açma** — doymuş bir kuyruk veya zaman aşımı, dağıtılabilir bir isteği reddetmek yerine, bir yuva olmadan ilerler. Geçiş yap** Ayarlar → Dayanıklılık → Bağlantı başına kota paylaşımı eşzamanlılığı** (`resilienceSettings.quotaShareConcurrencyLimit.enabled`, varsayılan olarak açık). `max_concurrent` sınırı olmadan davranış değişmez.
+Bir kota paylaşımı gönderimi, pozitif `max_concurrent` bildiren bir bağlantıyı hedeflediğinde, buna yönelik eşzamanlı istekler** hesap** bağlantı başına bir semafor (anahtar `qsconn:<connectionId>`) aracılığıyla serileştirilir: aşırı istekler** kuyrukta bekle** hesabı su basmak yerine. öyle** arızalı açma** — doymuş bir kuyruk veya zaman aşımı, dağıtılabilir bir isteği reddetmek yerine bir yuva olmadan ilerler. Geçiş yap** Ayarlar → Dayanıklılık → Bağlantı başına kota paylaşımı eşzamanlılığı** (`resilienceSettings.quotaShareConcurrencyLimit.enabled`, varsayılan olarak açık). `max_concurrent` sınırı olmadan davranış değişmez.
 
 > Kota paylaşımlı yönlendirme kapısının (`selectQuotaShareTarget`, DRR + P2C) kendisi arıza durumunda açıktır ve yalnızca sabit sınırlayamadığı tek bağlantı havuzuna sahip bir üst sınır bağlantısı — önceliklerini kaldırır, dolayısıyla bu semafor aslında seli içeren şeydir.
 
 ### Kombine soğuma süresine duyarlı yeniden deneme
 
-Her kombo stratejisi için (etkinleştirildiğinde), bir SHORT geçici bekleme süresi için 429'u kristalize edecek bir istek, onu bekler ve 429 — döndürmek yerine yeniden gönderir; bu, çoklu model kombolarda Gemini sınıfı TPM/RPM pencerelerini (~ 60s yeniden deneme) kapsar, örneğin 2 modelli kombonun her iki hedefi de model başına hız sınırına ulaşır. `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) ile sınırlanmıştır** Ayarlar → Esneklik** . Asla `quota_exhausted` (gece yarısına kadar kilitli) veya auth/not-found nedenlerini beklemez. `comboTimeoutMs` setiyle, bu son tarihten önce bitemeyen bir bekleme başlamaz (#18998): kombo, `COMBO_TIMEOUT` 504 yerine terminal yanıtıyla hemen yanıt verir.
+Round-robin, fusion ve Pipeline (etkinleştirildiğinde) dışındaki her kombo stratejisi için, bir SHORT geçici soğuma süresi için 429'u kristalize edecek bir istek onu bekler ve 429 — döndürmek yerine yeniden gönderir; bu, çok modelli kombolarda Gemini sınıfı TPM/RPM pencerelerini (~ 60'lar yeniden deneme sonrası) kapsar, örneğin 2 modelli kombonun her iki hedefi de model başına hız limitine ulaşır. `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) ile sınırlanmıştır** Ayarlar → Esneklik** ; `COMBO_COOLDOWN_WAIT_*` env vars, bir değer oraya kaydedilene kadar varsayılanları ayarlar. Asla `quota_exhausted` (gece yarısına kadar kilitli) veya auth/not-found nedenlerini beklemez. `comboTimeoutMs` setiyle, bu son tarihten önce tamamlanamayan bir bekleme başlamaz (#18998): kombo, `COMBO_TIMEOUT` 504 yerine terminal yanıtıyla hemen yanıt verir.
+
+Daha yavaş bir hedef hala reddederken kilidi biten bir hedef zaten ücretsizdir, bu nedenle kombo daha yavaş olanı beklemek yerine tek seferde fazladan bir tur başlatır. Ekstra tur `maxAttempts` sayılmaz, ancak çağrıları `maxGlobalAttempts` sayılır. Başarısız olursa, bir sonraki bekleme, başlatıldığında hala kilitli olan hedefler için yapılır ve bu bekleme sayılır. Beklemeye izin verilmediğinde veya `comboTimeoutMs` son turun harcadığından daha az süre bıraktığında ekstra tur yoktur.
+
+Round-robin hala bu beklemeyi tek bir bağlantıya sabitlenmiş yerel Codex dönüşü için kullanıyor.
 
 Bir kombinasyon `config.comboCooldownWaitEnabled: false` ile devre dışı bırakılabilir. Yalnızca değişmez `false` bu paylaşılan birleşik beklemeleri (gönderim sonrası soğuma süresi ve dağıtım öncesi circuit-open/model-lock beklemeleri) ve bunların bekleme bütçesi zaman aşımı taban uzatmasını devre dışı bırakır. Eksik veya `true` küresel politikayı korur; `true` genel olarak devre dışı bırakılmış beklemeyi etkinleştiremez. Açık bir `targetTimeoutMs` hala kazanıyor. Bu vazgeçme, ayrı yerel Kodeks dönüş pimi dağıtım öncesi bekleme süresini değiştirmez.
 
@@ -596,7 +619,7 @@ Bir kuralın `scope` (`model` / `provider` / `connection`), `FULL_TEXT_RULE_PROV
 
 - **22 yönlendirme stratejisi** (öncelik, ağırlıklı, hepsini bir kez deneme, bağlam aktarımı, önce doldurma, p2c, rastgele, en az kullanılan, maliyet açısından optimize edilmiş, sıfırlamaya duyarlı, sıfırlama penceresi, önce sona erme, boşluk payı, kota ağırlıklı, katı rastgele, otomatik, lkgp, bağlam için optimize edilmiş, önbellek için optimize edilmiş, füzyon, ardışık düzen, jev) — bkz. [AUTO-COMBO.md](../routing/AUTO-COMBO.md).
 - **Sıfırlamaya duyarlı yönlendirme** (v3.8.0) — kota sıfırlama süresine göre bağlantılara öncelik verir.
-- **Arka plan modunda bozulma** — Yanıtları API `background: true` uyarıyla senkronize edilecek şekilde bozuldu.
+- **Arka plan modunda bozulma** — Sohbet Tamamlamalar üzerinden geçen Yanıtlar API isteği, `background: true` kaybeder ve günlükte bir uyarıyla eşzamanlı olarak tamamlanır. Responses API doğrudan kullanan sağlayıcılar bunu henüz desteklememektedir: bkz [. Sorun Giderme](../guides/TROUBLESHOOTING.md#responses-api-background-true-fails-or-is-ignored).
 - **Dinamik takım sınırı tespiti** — takım sayısı limitlerine ulaşıldığında sağlayıcıları geri çeker.
 - **Acil durum geri dönüşü** — `OMNIROUTE_EMERGENCY_FALLBACK` tarafından kontrol edilir; operatörler, yeniden başlatmaya gerek kalmadan Özellik Bayrakları sayfasından bunu geçersiz kılabilir. Birleşik hedefler ve otomatik yoklamalar (kontrol paneli hesap testi, birleşik canlı test, değerlendirmeler) hiçbir zaman bunu almaz; dolayısıyla bir test, test edilen hesabın kendi hatasını bildirir.
 

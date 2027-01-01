@@ -111,8 +111,8 @@ quality-gate, quality-extended) ומשאיר את שערי הבדיקה המהי
   - בליטות `package.json`, `electron/package.json`
   - מחדש `CHANGELOG.md` מ-git commits מאז התג האחרון
   - מעדכן את תגי README.md
-- [ ] סקור באופן ידני CHANGELOG.md ונקה הודעות commit במידת הצורך
-- [ ] ודא שקטע הסמר האחרון ב- `CHANGELOG.md` שווה ל- `package.json`
+- [ ] בדוק באופן ידני CHANGELOG.md ונקה הודעות commit במידת הצורך
+- [ ] ודא שהסעיף האחרון ב- `CHANGELOG.md` שווה ל- `package.json`
 - [ ] שמור `## [Unreleased]` כקטע יומן השינויים הראשון לעבודה הקרובה
 - [ ] עדכון `docs/openapi.yaml` → `info.version` חייב להיות שווה לגרסת `package.json`
 
@@ -153,7 +153,7 @@ quality-gate, quality-extended) ומשאיר את שערי הבדיקה המהי
 
 כל ההתחייבויות הקשורות לשחרור חייבות להיות בפורמט `type(scope): subject`.
 
-**סוגים תקפים:** `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `style`, `ci`
+**סוגים חוקיים:** `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `style`, `ci`
 
 **היקפים תקפים:** `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker`, `ci`, `mcp`, `a2a`, `memory`, `skills`, `cloud-agent`, `guardrails`, `compression`, `auto-combo`, `resilience`, `providers`, `executors`, `translator`, `domain` `authz`
 
@@ -162,7 +162,7 @@ quality-gate, quality-extended) ומשאיר את שערי הבדיקה המהי
 ### תיעוד
 
 - [ ] אישורי `npm run check:docs-sync` (הפעלה אוטומטית על ידי התחייבות מראש)
-- [ ] `npm run check:docs-all` עובר. ה- `check:deprecated-versions` המייעצי שלו מסמן גרסאות המיוחסות במפורש ל- OmniRoute (3.6.x ומעלה) ומתעלם מתאריכים.
+- [ ] `npm run check:docs-all` עובר. `check:deprecated-versions` המייעצת שלו מסמן גרסאות המיוחסות במפורש ל- OmniRoute (3.6.x ומעלה) ומתעלם מתאריכים.
 - [ ] `npm run check:env-doc-sync` exits 0 — code ↔ `.env.example` ↔ `docs/reference/ENVIRONMENT.md` env חוזה שלם
 - [ ] `npm run check:doc-links` יוצא מ-0 — ללא אזכורים פנימיים שבורים לאחר ארגון מחדש
 - [ ] `docs/architecture/ARCHITECTURE.md` נבדק עבור storage/runtime drift
@@ -216,9 +216,9 @@ quality-gate, quality-extended) ומשאיר את שערי הבדיקה המהי
 
 המאגר משתמש בשלוש ספריות פלט נפרדות — אף פעם לא מערבבים ביניהן:
 
-| מַדרִיך   | מַטָרָה                                                     | במעקב?        |
+| מַדרִיך     | מַטָרָה                                                        | במעקב?        |
 | --------- | ----------------------------------------------------------- | ------------- |
-| `src/`    | מקור יישום (TypeScript / TSX)                               | כֵּן          |
+| `src/`    | מקור יישום (TypeScript / TSX)                               | כֵּן            |
 | `.build/` | בניית תוצרי ביניים — `next build` (`distDir`)               | לא (בגייגנור) |
 | `dist/`   | חבילת npm — הניתן למשלוח מורכבת על ידי `assembleStandalone` | לא (בגייגנור) |
 
@@ -251,6 +251,7 @@ npm run build:release
   - פותח GitHub Release עם גוף השינויים
   - מצרף מתקיני Electron (אם בנויים)
 - [ ] או ידנית:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,33 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` מחזיר `403 LOCAL_ONLY`
 - [ ] תגובות שגיאה מ-`/api/services/*` אינן מכילות `err.stack` או נתיבי קבצים מוחלטים
 
-## בדיקות עבור v3.8.0+
+## v3.8.0 בדיקות +
 
-לפני הפצת גרסת v3.8.x כלשהי, יש לוודא גם את הפריטים הבאים:
+לפני משלוח כל מהדורת v3.8.x, אמת את הפריטים הנוספים הבאים:
 
-- [ ] `omniroute --tray` עולה ב-macOS‏ (systray2 מותקן בתוך `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` עולה ב-Linux‏ (דורש DISPLAY; שגיאה מבוקרת אם הוא אינו מוגדר)
-- [ ] `omniroute --tray` עולה ב-Windows‏ (PowerShell NotifyIcon, ללא קבצים בינאריים נוספים)
-- [ ] `omniroute config tray enable` יוצר רשומת הפעלה אוטומטית; השבתה מסירה אותה
-- [ ] `npm install -g omniroute@<this-version>` מפעיל את postinstall ללא יציאה קטלנית
-- [ ] נתיב העדכון שומר על תלויות אופציונליות: `omniroute update --apply` ומנגנון העדכון האוטומטי
-      מפעילים `npm install -g … --include=optional` כדי ש-`optionalDependencies`‏ (better-sqlite3,
-      keytar, tls-client, ומחסנית ה-SLM של llmlingua:‏ `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) ישרדו עדכון. שכבת ה-SLM מסוג ultra עם `modelPath` זקוקה גם למודל
-      tinybert, שמורד אוטומטית אל `${DATA_DIR}/models/llmlingua` בשימוש הראשון. לאחר מכן, postinstall
-      (`scripts/build/colocateOptionals.mjs`) ממקם יחד את מכלול התלויות האופציונליות של ה-SLM בתוך
-      `dist/node_modules`, כך שה-worker פותר מופע יחיד של `@huggingface/transformers` ^4.2.0
-      — ה-trace העצמאי מאגד רק את transformers, ולא את התלויות האופציונליות המיובאות דינמית,
-      ולכן בלעדי זאת ה-worker יטען את llmlingua-2 מול transformers שבשורש, ושכבת ה-SLM תיכשל בשקט במצב fail-open.
-- [ ] `omniroute status` פועל ללא `.env` (נתיב אסימון CLI,‏ loopback בלבד)
-- [ ] `curl http://localhost:20128/api/shutdown` מחזיר 401 (נתיב מוגן תמיד)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` מחזיר 401 (הגנת loopback)
-- [ ] סביבת הריצה של SQLite מזוהה כ-`bundled` בהפעלה הראשונה (הקובץ הבינארי המצורף תקין עבור הפלטפורמה)
-- [ ] סביבת הריצה של SQLite חוזרת ל-`runtime` כאשר `node_modules/better-sqlite3` נמחק
-- [ ] מסנן MCP החכם דוחס פלט אמיתי של `playwright-mcp browser_snapshot` (הפחתה של 50% לפחות)
-- [ ] כל 10 הקבצים `skills/omniroute*/SKILL.md` זמינים לציבור דרך כתובת URL גולמית של GitHub
-- [ ] אשף הקליטה מציג את שלב הסיור בשכבות "כיצד זה עובד" בהגדרה חדשה
-- [ ] ווידג'ט כיסוי השכבות בלוח הבקרה הראשי מציג ספירות של שכבות מוגדרות/פעילות
+- [ ] מגפי `omniroute --tray` ב- macOS (systray2 מותקן ב- `~/.omniroute/runtime/`)
+- [ ] מגפי `omniroute --tray` ב- Linux (דורש DISPLAY; שגיאה חיננית אם לא הוגדרה)
+- [ ] מגפי `omniroute --tray` על Windows (PowerShell NotifyIcon, ללא קבצים בינאריים נוספים)
+- [ ] `omniroute config tray enable` יוצר כניסה אוטומטית; השבתה מסיר אותו
+- [ ] `npm install -g omniroute@<this-version>` פועל לאחר ההתקנה ללא יציאה קטלנית
+- [ ] נתיב העדכון שומר על הגדרות אופציונליות: `omniroute update --apply` והעדכון האוטומטי מפעילים `npm install -g … --include=optional` כך `optionalDependencies` (better-sqlite3, keytar ו-llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) ישרדו עדכון. שכבת ה-ultra `modelPath` SLM זקוקה גם לדגם ה-tinybert, שהוורד אוטומטית ל- `${DATA_DIR}/models/llmlingua` בשימוש ראשון. Postinstall (`scripts/build/colocateOptionals.mjs`) לאחר מכן מאתר את הסגירה האופציונלית SLM לתוך `dist/node_modules` כך שהעובד פותר מופע SINGLE `@huggingface/transformers` ^4.3.2 — המעקב העצמאי מאגד רק שנאים, לא את האופציונליים המיובאים באופן דינמי, כך שבלעדיו העובד יטען llmlingua-2 כנגד שכבת השנאים של ה-sil-ent של השורש ויפתח את ה- SLM.
+- [ ] `omniroute status` עובד ללא `.env` (נתיב אסימון CLI, loopback בלבד)
+- [ ] `curl http://localhost:20128/api/shutdown` מחזירה 401 (מסלול מוגן תמיד)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` מחזירה 401 (לופ-בק גארד)
+- [ ] זמן ריצה SQLite נפתר ל- `bundled` בריצה ראשונה (בינארי מאגד תקף לפלטפורמה)
+- [ ] זמן הריצה SQLite חוזר ל- `runtime` כאשר `node_modules/better-sqlite3` נמחק
+- [ ] מסנן MCP חכם דוחס פלט `playwright-mcp browser_snapshot` אמיתי (הפחתה של 50%≥)
+- [ ] כל 10 קבצי `skills/omniroute*/SKILL.md` ניתנים לשליפה ציבורית באמצעות URLGitHub
+- [ ] אשף ההטמעה מציג את שלב הסיור בשכבת "איך זה עובד" בהגדרה חדשה
+- [ ] ווידג'ט כיסוי שכבת לוח המחוונים הביתי מציג ספירת configured/active
 
 ---
 

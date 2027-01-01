@@ -31,7 +31,7 @@ Domin `codex-app-server` baya sake yin alama, ba ya ɗaukar faɗakarwa na sake k
                              read by the sidecar's codex app-server)
 ```
 
-- Sidecar na saurara** kawai** a kan hanyar sadarwa ta ciki (`ws://codex-app-server:1456`) a bayan alamar iyawa. Yana da** taba** an buga shi ga mai watsa shiri ko intanet.
+- Sidecar tana saurare** kawai** a kan hanyar sadarwa ta ciki (`ws://codex-app-server:1456`) a bayan alamar iyawa. Yana da** taba** an buga shi ga mai watsa shiri ko intanet.
 - Motar gefe tana amfani da `omniroute:cli-no-docker`, wanda aka gina daga maƙasudin `runner-cli-no-docker`, wanda ya haɗa da Codex CLI.
 
 ## 2. Kaddamar da shi
@@ -56,15 +56,15 @@ Dashboard ɗin ba ya taɓa ƙoshin lafiya data kasance `~/.codex/auth.json` — 
 
 ### Amfani da asusun ajiya da ƙididdiga
 
-Bude** Amfani → Iyakar Mai bayarwa** don ganin tagogin amfani da asusun Codex App Server ɗin da aka sa hannu, da ma'aunin ƙiredit da aka biya, da kiredit ɗin sake saitin banki lokacin da Codex ya bayar. Wannan kuma yana aiki don haɗin Codex wanda aka tsara a sarari don amfani da jigilar App Server. Shiga cikin dashboard, sannan zaɓi kuma tabbatar da ƙimar banki a cikin mai karɓar kiredit don sake saita iyakokin amfani da asusun Sabar App. abokan ciniki API suna buƙatar takardar shaidar gudanarwa don jeri ko fansar kiredit na banki. Siffofin Sabar App ko asusun da suka tsallake bayanan sake saitin-kiredit na iya nuna ƙidayar ba tare da bayar da sake saiti ba.
+Bude** Amfani → Iyakar Mai bayarwa** don ganin windows ɗin amfani da asusun Codex App Server ɗin da aka sa hannu, da ma'aunin ƙiredit da aka biya, da kiredit ɗin sake saitin banki lokacin da Codex ya bayar. Wannan kuma yana aiki don haɗin Codex wanda aka tsara a sarari don amfani da jigilar App Server. Shiga cikin dashboard, sannan zaɓi kuma tabbatar da ƙimar banki a cikin mai karɓar kiredit don sake saita iyakokin amfani da asusun Sabar App. abokan ciniki API suna buƙatar takardar shaidar gudanarwa don jeri ko fansar kiredit na banki. Siffofin Sabar App ko asusun da suka tsallake bayanan sake saitin-kiredit na iya nuna ƙidayar ba tare da bayar da sake saiti ba.
 
-Sake saitin da aka tabbatar baya share sanyin keɓanta na gida na OmniRoute don haɗin kai ta tsohuwa: sanyi yana gudana zuwa ƙarshensa. Kunna tutar fasalin `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` don share ta, da kuma kulle ƙirar dangi na Codex na haɗin gwiwa, da zaran sabon karatu daga daemon iri ɗaya da rahoton asusun cewa an sake barin amfani na yau da kullun.
+Sake saitin da aka tabbatar baya share sanyin keɓanta na gida na OmniRoute don haɗin kai ta tsohuwa: sanyi yana gudana zuwa ƙarshensa. Kunna alamar fasalin `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` don share ta, da kuma kulle ƙirar dangi na Codex na haɗin gwiwa, da zaran sabon karatu daga daemon iri ɗaya da rahoton asusun cewa an sake barin amfani na yau da kullun.
 
 ### Yanayin dagewa
 
 Aika `persistent_mode: true` (ko `reasoning.effort: "persistent"`) zuwa `POST /v1/responses` don barin juyawa yayi gudu har zuwa awanni 24. Dole ne uwar garken app ya gudanar da Codex CLI 0.178.0 ko sabo, a sanya hannu, kuma a jera `persistent` a cikin ƙoƙarce-ƙoƙarcen da aka goyan bayan ƙirar. In ba haka ba buƙatar ta gaza tare da lambar kuskuren `persistent_*` kafin farawa ya fara.
 
-A kan buƙatun da ba na yawo ba, ƙara `background: true` don samun mayar da martani yayin da juyowar ke ci gaba da gudana. Yi amfani da wannan id don karanta halin, soke juyowa ko tuƙa shi. Dubi [Fage da Amsoshi masu dagewa](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Aika bukatar da `stream: true`. Buƙatun da ba yawo tare da `background: true` ya gaza tare da 502 yayin da juzu'i ke ci gaba da gudana, kuma ba za a iya karantawa, soke ko sarrafa ta id ba tukuna. Dubi [Fage da Amsoshi masu dagewa](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Yanayin ƙaddamarwa
 

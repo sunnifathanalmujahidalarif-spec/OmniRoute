@@ -329,7 +329,7 @@ Genereerib 9Routeri jaoks uue API võtme, krüpteerib selle puhkeolekus ja taask
 | `200` | `{ keyRotated: true, restarted: boolean }` |
 | `500` | Pööramine ebaõnnestus                      |
 
-**Turvalisus:** Uut võtit vastuses kunagi ei tagastata (mandaadi leke puudub). See salvestatakse krüpteeritult (AES-256-GCM) `version_manager` tabelisse.
+**Turvalisus:** Uut võtit vastuses kunagi ei tagastata (mandaat ei leki). See salvestatakse krüpteeritult (AES-256-GCM) `version_manager` tabelisse.
 
 ---
 
@@ -398,11 +398,11 @@ SSE elavate logide voog 9Routeri stdout/stderr ringpuhvrist.
 
 **SSE sündmused:**
 
-| Sündmus     | Andmed      | Kirjeldus                        |
-| ----------- | ----------- | -------------------------------- |
-| `snapshot`  | `LogLine[]` | Esialgne ajalooline saba         |
-| `log`       | `LogLine`   | Live logi rida                   |
-| `heartbeat` | `{}`        | Hoidke elus iga 15 sekundi järel |
+| Sündmus     | Andmed      | Kirjeldus                      |
+| ----------- | ----------- | ------------------------------ |
+| `snapshot`  | `LogLine[]` | Esialgne ajalooline saba       |
+| `log`       | `LogLine`   | Live logi rida                 |
+| `heartbeat` | `{}`        | Hoia elus iga 15 sekundi järel |
 
 **LogLine skeem:**
 
@@ -430,7 +430,7 @@ CLIProxyAPI on sama lõpp-punkti kujuga kui 9Router miinus `rotate-key`, pluss `
 | `POST` | `/api/services/cliproxy/start`      | Alusta CLIProxyAPI                          |
 | `POST` | `/api/services/cliproxy/stop`       | Lõpeta CLIProxyAPI                          |
 | `POST` | `/api/services/cliproxy/restart`    | Taaskäivitage CLIProxyAPI                   |
-| `POST` | `/api/services/cliproxy/update`     | Värskenda uuemale versioonile               |
+| `POST` | `/api/services/cliproxy/update`     | Värskendage uuemale versioonile             |
 | `GET`  | `/api/services/cliproxy/status`     | Reaalajas + DB olek (no `apiKeyMasked`)     |
 | `POST` | `/api/services/cliproxy/auto-start` | Automaatkäivituse sisse- ja väljalülitamine |
 
@@ -464,12 +464,22 @@ Bifrost on Go AI-lüüsi relee taustaprogramm (`@maximhq/bifrost`). See kasutab 
 | `POST` | `/api/services/bifrost/start`      | Käivitage Bifrost pordist 8080 (vaikeseade)                      |
 | `POST` | `/api/services/bifrost/stop`       | Peatage Bifrost                                                  |
 | `POST` | `/api/services/bifrost/restart`    | Taaskäivitage Bifrost                                            |
-| `POST` | `/api/services/bifrost/update`     | Värskenda uuemale versioonile                                    |
+| `POST` | `/api/services/bifrost/update`     | Värskendage uuemale versioonile                                  |
 | `GET`  | `/api/services/bifrost/status`     | Reaalajas + DB olek                                              |
 | `POST` | `/api/services/bifrost/auto-start` | Automaatkäivituse sisse- ja väljalülitamine                      |
 | `GET`  | `/api/services/bifrost/logs`       | SSE log saba (jagatud `[name]/logs` dünaamilise marsruudi kaudu) |
 
 **Juhtmete suunamine:** Kui `BIFROST_BASE_URL` on määramata ja jälgitav Bifrosti eksemplar töötab, kasutab `getBifrostRoutingConfig()` (väljas `routingBackend.ts`) automaatselt `http://127.0.0.1:{port}` relee baasina URL. Eksplitsiitne `BIFROST_BASE_URL` env on alati ülimuslik.
+
+**Päringud, mis jäävad algsele konveierile:** Bifrost valib oma teenusepakkuja konto. Päringud, mis vajavad kontot või OmniRoute kirjeid, teenindab OmniRoute ise. `/v1/chat/completions` ja `/v1/messages` puhul kannavad nad päist `X-Routing-Fallback: bifrost-ineligible`, samuti kui `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- redigeerimislüliti on sisse lülitatud (request PII, response PII või mandaadid);
+- globaalne eelpäringu konks või pistikprogramm on aktiivne;
+- võtmel on väljalogimine või päring kannab `x-omniroute-no-log`;
+- mudel on kombineeritud või `auto` marsruut või võti või päring parandab mõnda teist mudelit;
+- API võtmel on lubatud või eelistatud kontod, väljaminev puhverserver, kvoodikogumid, samaaegsete seansside limiit, eelarve (oma, rühma või meeskonna eelarve), loa limiit või minuti või kuu võtmekvoot.
+
+Sellise taotluse jaoks on vaja teenusepakkuja kontot OmniRoute; konto, mis eksisteerib ainult Bifrosti konfiguratsioonis, seda ei teeninda. Enne külgkorvi väljakutsumist kontrollitakse mudeleid, lõpp-punkte, ajakava ja võtme päringupiiranguid.
 
 ---
 
@@ -487,7 +497,7 @@ open-wa (`@open-wa/wa-automate`) juhib ilma peata Chromiumi eksemplari (Puppetee
 | `POST` | `/api/services/openwa/start`      | Käivitage avamine pordis 8323 (vaikimisi)                        |
 | `POST` | `/api/services/openwa/stop`       | Peatage lahti-wa                                                 |
 | `POST` | `/api/services/openwa/restart`    | Taaskäivitage open-wa                                            |
-| `POST` | `/api/services/openwa/update`     | Värskenda uuemale versioonile                                    |
+| `POST` | `/api/services/openwa/update`     | Värskendage uuemale versioonile                                  |
 | `GET`  | `/api/services/openwa/status`     | Reaalajas + DB olek                                              |
 | `POST` | `/api/services/openwa/auto-start` | Automaatkäivituse sisse- ja väljalülitamine                      |
 | `GET`  | `/api/services/openwa/logs`       | SSE log saba (jagatud `[name]/logs` dünaamilise marsruudi kaudu) |
@@ -507,7 +517,7 @@ LLMLingua on kiire kokkusurumisega külgkorvi ümbris `@atjsh/llmlingua-2` (tõe
 | `POST` | `/api/services/llmlingua/install`              | npm-install `@atjsh/llmlingua-2` + eakaaslased, kirjutage külgkorvi serveri skript        |
 | `POST` | `/api/services/llmlingua/start`                | Käivitage külgkorv pordis 20135 (vaikeseade)                                              |
 | `POST` | `/api/services/llmlingua/stop`                 | Peatage külgkorv                                                                          |
-| `POST` | `/api/services/llmlingua/restart`              | Käivitage külgkorv uuesti                                                                 |
+| `POST` | `/api/services/llmlingua/restart`              | Taaskäivitage külgkorv                                                                    |
 | `POST` | `/api/services/llmlingua/update`               | Värskendage paketi uuemale versioonile                                                    |
 | `GET`  | `/api/services/llmlingua/status`               | Reaalajas + DB olek                                                                       |
 | `POST` | `/api/services/llmlingua/auto-start`           | Automaatkäivituse sisse- ja väljalülitamine                                               |

@@ -4,13 +4,15 @@
 
 ---
 
-> **TL;DR** — trzy polecenia, jeden lokalny punkt końcowy, zero miesięcznych opłat. Brak rozliczeń SaaS, brak izolacji dla wielu dzierżawców, brak hostowanych przeskoków do szybkiego przetwarzania. Twoje podpowiedzi trafiają bezpośrednio do wybranego dostawcy.
+> **TL;DR** — trzy polecenia, jeden lokalny punkt końcowy, zero miesięcznych opłat. Bez rozliczeń SaaS, bez izolacji dla wielu dzierżawców, bez hostowanych przeskoków do szybkiego przetwarzania. Twoje podpowiedzi trafiają bezpośrednio do wybranego dostawcy.
+
+<!-- -->
 
 > **Uwaga dotycząca wersji:** ten przepływ obowiązuje od** v3.8.51** NA. Dwa używane przez niego pliki (`docker-compose.selfhost.yml` i `.env.selfhost.example`) nie znajdują się w tagu v3.8.50 ani żadnym wcześniejszym. W wersji 3.8.50 użyj zamiast tego [przepływu `docker run` z jednym kontenerem w przewodniku Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Nie jest potrzebny żaden zestaw narzędzi do kompilacji, żaden węzeł, nie je
 
 ## Krok 1 — Konfiguracja (1 min)
 
-Pobierz dwa pliki self-host do pustego katalogu, przypięte do znacznika wydania i utwórz `.env` na podstawie szablonu:
+Pobierz dwa pliki self-host do pustego katalogu i utwórz `.env` na podstawie szablonu. Oddział `main` zawiera najnowszą wersję:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ Pozostałe zmienne (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEM
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Pobiera `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB skompresowany) i `redis:8.8.5-alpine`, uruchamia oba i czeka, aż Redis będzie zdrowy, zanim aplikacja zostanie uruchomiona.
+Pobiera `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB skompresowany) i `redis:8.8.6-alpine`, uruchamia oba i czeka, aż Redis będzie zdrowy, zanim aplikacja zostanie uruchomiona.
 
 ### Krok 3 — Weryfikacja (30 s)
 
@@ -151,7 +153,7 @@ Pamięć to sufit sterty V8; natywne bufory (SQLite, ONNX, better-sqlite3) znajd
 Wolisz plik binarny niż Docker? Pakiet npm to ten sam kod:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,9 +174,9 @@ npm run build && npm start
 
 **Nie** odwróć `APP_BIND_HOST=0.0.0.0` podczas `REQUIRE_API_KEY=false`. To publikuje otwarte proxy `/v1` na każdym interfejsie LAN/WAN — każdy w sieci może spalić przydziały twojego dostawcy. Kolejność jest ustalona:
 
-1. Ustaw `REQUIRE_API_KEY=true` w `.env`.
+1. Ustaw `REQUIRE_API_KEY=true` w `.env`, a następnie uruchom ponownie OmniRoute: czyta ten plik tylko podczas uruchamiania. Za pomocą Docker Compose uruchom ponownie `docker compose -f docker-compose.selfhost.yml up -d`, ponieważ `docker restart` zachowuje starą wartość.
 2. Utwórz hasło logowania w kreatorze wdrożenia (patrz wyżej) i zaloguj się.
-3. _Tylko wtedy_ ustaw `APP_BIND_HOST=0.0.0.0` (lub umieść z przodu odwrotne proxy wymuszające autoryzację i zachowaj pętlę zwrotną).
+3. _Tylko wtedy_ ustaw `APP_BIND_HOST=0.0.0.0` (lub umieść z przodu wymuszające autoryzację odwrotne proxy i zachowaj pętlę zwrotną).
 
 W przypadku domeny TLS /a uruchom Caddy lub Traefik z przodu i pozostaw `APP_BIND_HOST` w `127.0.0.1`. Zobacz sekcje [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) i [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel), aby zapoznać się z konfiguracjami typu „kopiuj-wklej” odwrotnego proxy.
 
@@ -184,15 +186,23 @@ W przypadku domeny TLS /a uruchom Caddy lub Traefik z przodu i pozostaw `APP_BIN
 
 - **Dane reż** : `./data` (podłączony do `/app/data`). Wszystkie SQLite DBs, migracje, ścieżka audytu i zaszyfrowane klucze dostawców znajdują się tutaj.
 - **Kopie zapasowe** : automatyczne tworzenie kopii zapasowych SQLite jest domyślnie włączone (`DISABLE_SQLITE_AUTO_BACKUP` jest wyłączone → jest włączone). W przypadku ręcznej migawki:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Przywróć za pomocą `./bin/restore-data.sh`.
-- **Zresetuj hasło do panelu kontrolnego** :
+
+- **Zresetuj hasło do panelu kontrolnego** (wersja 3.8.57 lub nowsza):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Kilka sekund później możesz zalogować się przy użyciu nowego hasła. W przypadku starszych obrazów, npm i aplikacji komputerowej zobacz [Nie pamiętam hasła do pulpitu nawigacyjnego](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Zresetuj zasady** (routing/failover/quota do ustawień fabrycznych):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ W przypadku domeny TLS /a uruchom Caddy lub Traefik z przodu i pozostaw `APP_BIN
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Pliki hostowane samodzielnie nie znajdują się w bieżącym katalogu. Najpierw je pobierz (patrz [krok 1](#step-1--configure-1-min) ); są dostarczane od wersji 3.8.51, więc URLs z przypiętymi tagami nie istnieją w wersji 3.8.50 i wcześniejszych. W wersji 3.8.50 użyj [przepływu `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Pliki hostowane samodzielnie nie znajdują się w bieżącym katalogu. Najpierw je pobierz (patrz [krok 1](#step-1--configure-1-min) ). Dotyczą wersji 3.8.51 i nowszych. W wersji 3.8.50 użyj [przepływu `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -230,7 +240,7 @@ Lub, przy pełnym utworzeniu, wybierz profil: `docker compose --profile base up 
 
 - Sprawdź, Redis działa: `docker inspect --format '{{.State.Health.Status}}' omniroute-redis`
 - Sprawdź dzienniki aplikacji: `docker logs omniroute`
-- Kontrola kondycji sonduje `/healthz` i domyślnie zezwala na okres początkowy wynoszący 180 s. Zwiększ wartość `start_period` w pliku Compose, jeśli dzienniki aplikacji wskazują, że migracja bazy danych przy pierwszym uruchomieniu trwa dłużej niż 180 s na hoście.
+- Kontrola kondycji sonduje `/healthz` i domyślnie zezwala na okres początkowy wynoszący 180 s. Zwiększ wartość `start_period` w pliku Compose, jeśli dzienniki aplikacji wskazują, że migracja bazy danych przy pierwszym uruchomieniu na hoście trwa dłużej niż 180 s.
 
 </details>
 
@@ -243,7 +253,7 @@ Podnieś `OMNIROUTE_MEMORY_MB` w `.env` (np. `4096`), a następnie `docker compo
 <details>
 <summary><code>EACCES: permission denied</code> pisze do <code>/app/data</code></summary>
 
-`docker-compose.selfhost.yml` bind domyślnie montuje `./data:/app/data`, więc kontener dziedziczy własność katalogu hosta. Na niektórych platformach do wdrażania zarządzanego uruchamiany jest demon Docker jako root, podczas gdy proces kontenera działa jako użytkownik nieuprzywilejowany, co może powodować wystąpienie `EACCES` przy pierwszym zapisie.
+`docker-compose.selfhost.yml` bind domyślnie montuje `./data:/app/data`, więc kontener dziedziczy własność katalogu hosta. Na niektórych platformach do wdrażania zarządzanego uruchamiany jest demon Docker jako root, podczas gdy proces kontenera działa jako użytkownik nieuprzywilejowany, co może spowodować, że `EACCES` przy pierwszym zapisie.
 
 Można to naprawić na dwa sposoby, bez zmiany udokumentowanych ustawień domyślnych:
 

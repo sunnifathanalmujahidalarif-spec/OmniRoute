@@ -10,6 +10,8 @@ OmniRoute verfügt über drei unterschiedliche, aber verwandte Resilienzmechanis
 
 > Quelle: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
+<!-- -->
+
 > **Env-vs-Dashboard-Priorität für Resilienz-Umschaltungen.** Die Opt-in-Resilienz-Schalter, die aus der Umgebung — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — geseed werden, stellen nur den _default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`) bereit. Ein boolescher Wert blieb in `resilienceSettings` bestehen (Dashboard →** Einstellungen → Resilienz** / `PATCH /api/resilience`, gespeichert in `key_value`) gewinnt über den env-Wert: Normalisierung (`toBoolean`, `src/lib/resilience/settings/normalize.ts`) behält den gespeicherten booleschen Wert bei, wann immer einer existiert. Das Festlegen einer solchen Umgebungsvariable auf `true` in einer Bereitstellung, in der das Dashboard `false` bereits gespeichert hat, ändert daher nichts. — schalten den Schalter ein** Einstellungen → Resilienz** (oder löschen Sie stattdessen das gespeicherte Feld).
 
 ## 1. Leistungsschalter des Anbieters
@@ -84,7 +86,7 @@ Unterhalb der Schwelle liegt der Anbieter** nicht** als Kühlung betrachtet; ein
 
 - OAuth Basis: 5s
 - API-Schlüsselbasis: 3s
-- API-Schlüssel 429: bevorzugt Upstream-Text zum Zurücksetzen von `Retry-After`/reset headers/parseable
+- API-Schlüssel 429: bevorzugt Upstream- `Retry-After` /reset headers/parseable -Reset-Text
 - Backoff: `baseCooldownMs * 2 ** failureIndex`
 
 **Wiederholungsverzögerung pro Anbieter.** Die Anbieterdetailseite verfügt über eine** Wiederholungsverzögerung** Wählen Sie (Auto, 15s bis 1h). Es spart `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, bis `PATCH /api/resilience`). Wenn ein Ratenbegrenzungsfehler keinen Upstream-Wiederholungshinweis enthält, ersetzt dieser Wert den skalierten Backoff für den Anbieter und setzt `backoffLevel` auf 0 (`open-sse/services/rotationConfig.ts::overrideFor`) zurück. Priorität für einen ratenbegrenzten Fehler, die höchste zuerst: Upstream-Wiederholungshinweis, dann pro Verbindung `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, dann die Wiederholungsverzögerung pro Anbieter, dann env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, dann das skalierte Backoff. Automatisch entfernt das Feld. Es betrifft nur den Ratenbegrenzungsgrund, niemals Endzustände.
@@ -95,7 +97,7 @@ Unterhalb der Schwelle liegt der Anbieter** nicht** als Kühlung betrachtet; ein
 - Wenn die Obergrenze festgelegt ist, wird `Retry-After` streng gelesen: positive ganze Sekunden oder ein zukünftiges HTTP Datum. `60junk`, `-1`, `0`, `1.5` und abgelaufene Daten werden verworfen, und ein gültiges `X-RateLimit-Reset` gilt dann weiterhin mit seiner ursprünglichen Dauer (es ist nie begrenzt).
 - Explizite Regelabklingzeiten, die täglichen (TPD), wöchentlichen und Sitzungskontingentpfade, Body-/`RetryInfo` -Hinweise und die synthetische Gateway-Neuformulierung behalten ihre eigenen Fristen.
 - Der an Clients zurückgesendete `Retry-After` ist durch diese Einstellung nicht begrenzt, mit oder ohne Wert, sowohl bei Streaming- als auch bei Nicht-Streaming-Fehlern: Er bleibt so, wie er vom Upstream gesendet wurde, und unterliegt nur `CLIENT_RETRY_AFTER_MAX_SECONDS`.
-- Ein Anbieter ohne Wert behält das bisherige Verhalten genau bei. Es gibt kein Feature-Flag.
+- Ein Anbieter ohne Wert behält das bisherige Verhalten exakt bei. Es gibt kein Feature-Flag.
 
 **Anti-Donner-Herdenwächter:** verhindert, dass gleichzeitige Fehler die Abklingzeit überziehen oder `backoffLevel` verdoppeln.
 
@@ -103,7 +105,7 @@ Unterhalb der Schwelle liegt der Anbieter** nicht** als Kühlung betrachtet; ein
 
 **Stream-Content-Störungen kühlen das Konto nicht ab.** Wenn der Content-Stall-Watchdog (`open-sse/utils/streamHandler.ts`) einen Stream aufgibt, der rechtzeitig keine Modellausgabe gesendet hat, zeichnet `markAccountUnavailable()` den Fehler auf der Verbindung auf, legt aber keine Abklingzeit fest: Der Stall gehört zu dieser Anfrage, meist eine lange Argumentationsrunde ohne bisherige Ausgabe. Betreiber können sich mit `resilienceSettings.streamStallCooldown.enabled` (Standard `false`) wieder anmelden.
 
-**Opt-in-Latenzsignal für `p2c` -Kontoauswahl.** Jeder gesendete Versuch zeichnet seine Zeit bis zum ersten Byte und sein Ergebnis pro Verbindung (und pro Verbindungs + -Modell) in einem rollierenden In-Memory-Fenster auf: die letzten 20 Proben innerhalb von 15 Minuten (`open-sse/services/connectionLatencyTracker.ts`, aufgezeichnet von `safeLogEvents()` in `src/sse/handlers/chatHelpers.ts`). Wenn `resilienceSettings.p2cLatency.weight` über `0` liegt (Bereich 0–20, Standard `0` = aus), summiert sich `compareP2CConnections()` in `src/sse/services/auth.ts` zu `weight` -Punkten für jeden Kandidaten des Paares. Die Hälfte davon stammt aus der Latenz als Verhältnis zum schnelleren Kandidaten (doppelt so langsam braucht die volle Hälfte) und die andere Hälfte aus der rollierenden Fehlerrate. Der Begriff gilt nur, wenn beide Kandidaten über mindestens drei Stichproben verfügen, sodass neue Konten nicht bestraft werden und die Obergrenze unter den Strafen für gesperrte und erschöpfte Quoten bleibt. Diese Regel bedeutet, dass ein langsamer Account weiterhin Unentschieden gegen einen Account gewinnt, der noch nie ausprobiert wurde, sodass der noch nicht ausprobierte Account nie seine ersten Stichproben erhält. `p2cLatency.oneSidedFloorMs` (Bereich 0-600000, Standard `0` = aus) entscheidet sich für einen einseitigen Vergleich: Wenn nur ein Kandidat 3 Stichproben hat, erhält er die Latenzstrafe, wenn sein durchschnittlicher TTFB über dem Boden liegt, gemessen am Boden (das Doppelte des Bodens nimmt die volle Hälfte), plus die Hälfte seiner Fehlerrate. Der unerprobte Kandidat wird niemals bestraft. Es fügt keinen eigenen Schaltkreis hinzu: Ausgefallene Konten werden immer noch von den Cooldown-, Lockout- und Breaker-Ebenen behandelt. Stellen Sie es mit `PATCH /api/resilience` `{ "p2cLatency": { "weight": 10 } }` oder `{ "p2cLatency": { "weight": 10, "oneSidedFloorMs": 20000 } }` ein, um den einseitigen Boden hinzuzufügen.
+**Opt-in-Latenzsignal für `p2c` -Kontoauswahl.** Jeder gesendete Versuch zeichnet seine Zeit bis zum ersten Byte und sein Ergebnis pro Verbindung (und pro Verbindungs + Modell) in einem rollierenden In-Memory-Fenster auf: die letzten 20 Proben innerhalb von 15 Minuten (`open-sse/services/connectionLatencyTracker.ts`, aufgezeichnet von `safeLogEvents()` in `src/sse/handlers/chatHelpers.ts`). Wenn `resilienceSettings.p2cLatency.weight` über `0` liegt (Bereich 0–20, Standard `0` = aus), summiert sich `compareP2CConnections()` in `src/sse/services/auth.ts` zu `weight` -Punkten für jeden Kandidaten des Paares. Die Hälfte davon stammt aus der Latenz als Verhältnis zum schnelleren Kandidaten (doppelt so langsam braucht die volle Hälfte) und die andere Hälfte aus der rollierenden Fehlerrate. Der Begriff gilt nur, wenn beide Kandidaten über mindestens drei Stichproben verfügen, sodass neue Konten nicht bestraft werden und die Obergrenze unter den Strafen für gesperrte und erschöpfte Quoten bleibt. Diese Regel bedeutet, dass ein langsamer Account weiterhin Unentschieden gegen einen Account gewinnt, der noch nie ausprobiert wurde, sodass der noch nicht ausprobierte Account nie seine ersten Stichproben erhält. `p2cLatency.oneSidedFloorMs` (Bereich 0-600000, Standard `0` = aus) entscheidet sich für einen einseitigen Vergleich: Wenn nur ein Kandidat 3 Stichproben hat, erhält er die Latenzstrafe, wenn sein durchschnittlicher TTFB über dem Boden liegt, gemessen am Boden (das Doppelte des Bodens nimmt die volle Hälfte), plus die Hälfte seiner Fehlerrate. Der unerprobte Kandidat wird niemals bestraft. Es fügt keinen eigenen Schaltkreis hinzu: Ausgefallene Konten werden immer noch von den Cooldown-, Lockout- und Breaker-Ebenen behandelt. Stellen Sie es mit `PATCH /api/resilience` `{ "p2cLatency": { "weight": 10 } }` oder `{ "p2cLatency": { "weight": 10, "oneSidedFloorMs": 20000 } }` ein, um den einseitigen Boden hinzuzufügen.
 
 **Argumentationsrahmen starten das Content-Stall-Budget neu.** Ein Argumentationsmodell kann Minuten lang nachdenken, bevor es sein erstes sichtbares Token erhält: Claude streamt `thinking_delta` Frames, deren Denktext möglicherweise leer ist, und das Responses API streamt ein Argumentationselement nach dem anderen. `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) erkennt diese Frames und der Watchdog startet sein Budget bei jedem einzelnen Frame neu, anstatt die Runde abzubrechen. Sie sind immer noch keine Modellausgabe, daher wird ein Zug, der nur mit Argumentation endet, immer noch als leer gemeldet, und ein Zug, der mit dem Denken aufhört und nur Herzschläge sendet, löst immer noch den Watchdog aus.
 
@@ -153,7 +155,7 @@ Terminalzustände (`banned`, `expired`, `credits_exhausted`, `deactivated`) unte
 **Zurücksetzen des Sitzungslimits** (`autoLimitReset`, vor der Spur versucht, wenn beide eingeschaltet sind):
 
 - `GET https://api.anthropic.com/api/oauth/usage?at_wall=1&skip_spend=1` → `juniper_tide` Block; wenn `arm: "reset"` und `available: true`, `POST https://api.anthropic.com/api/organizations/{orgUUID}/reset_rate_limits` mit `{ "program": "juniper_tide" }` (Organisation UUID von `providerSpecificData.organizationUUID`, Bootstrap-Fallback).
-- `result: reset|not_limited` → Die Anfrage wird mit voller Geschwindigkeit wiederholt (kein langsamer Header). `already_used` / `not_offered` memoise `next_available_at` (Standard eine Woche); Jeder Fehler verzögert sich um 15 Minuten. Die Zurücksetzung erfolgt einmal pro Woche und wird weiterhin auf das wöchentliche Limit angerechnet.
+- `result: reset|not_limited` → Die Anfrage wird mit voller Geschwindigkeit wiederholt (kein langsamer Header). `already_used` / `not_offered` memoise `next_available_at` (Standard eine Woche); Jeder Fehler verzögert sich um 15 Minuten. Die Zurücksetzung erfolgt einmal pro Woche und zählt weiterhin zum wöchentlichen Limit.
 
 Regressionswächter: `tests/unit/claude-low-priority-mode.test.ts`, `tests/unit/claude-limit-reset.test.ts`, `tests/unit/claude-low-priority-executor.test.ts`.
 
@@ -206,7 +208,7 @@ Regressionswächter: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banke
 
 - TTL -Auflösung: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Neue Pins: `fill-first`, `priority` und `cost-optimized` heften eine neue Sitzung an das erste berechtigte Konto in der Reihenfolge ihrer Priorität (wobei Konten mit ihrer Parallelitätsobergrenze übersprungen werden), sodass niedrigere Prioritäten nur für Failover gelten. Die anderen Kontostrategien heften es an das zuletzt verwendete Konto (`startsNewSessionsOnLru()`).
+- Neue Pins: `fill-first`, `priority` und `cost-optimized` heften eine neue Sitzung an das erste berechtigte Konto in der Reihenfolge ihrer Priorität (wobei Konten mit ihrer Parallelitätsobergrenze übersprungen werden), sodass niedrigere Prioritäten nur für Failover gelten. `expiry-first` mit `expiryFirstOrder: "deadline"` pinnt es an das Konto, dessen Kontingent zuerst zurückgesetzt wird. Die anderen Kontostrategien und `expiry-first` in der standardmäßigen `rate` Reihenfolge heften es an das zuletzt verwendete Konto (`startsNewSessionsOnLru()`).
 - Header-Extraktion (generisch, jeder Anbieter): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Persistierte Pin-Tabelle: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Einstellung: `sessionAffinityTtlMs` (globales TTL in ms, `0` deaktiviert) — `src/lib/db/settings.ts`. Durch Migration vom reinen Codex `codexSessionAffinityTtlMs` in `124_generic_session_affinity_ttl.sql` umbenannt, das alle zuvor konfigurierten Codex TTL als neuen Standard übernimmt.
@@ -223,7 +225,7 @@ Die drei Sitzungsaffinitäts-Header werden niemals an Upstream- — Ausführer w
 
 - Einstellung: `revokedCredentialFailover: { mode, providers }` — `mode` ist `any-account` (Standard), `other-workspace` (Konten mit demselben `providerSpecificData.workspaceId` überspringen, der Wert, Codex als `chatgpt-account-id` sendet) oder `none` (kein anderes Konto des Anbieters; der Client erhält den 401). `providers` überschreibt `mode` pro Anbieter-ID. Schema: `src/shared/validation/settingsSchemas.ts`; Auflösung: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
 - Durchsetzung: `src/sse/handlers/chat/revokedCredentialFailover.ts` (Klassifikator und anforderungsbezogener Schutz), in `handleSingleModelChat` mit `src/sse/handlers/chat.ts` verbunden. Auf ein vom Wächter blockiertes Kombinationsziel wird lokal mit `revoked_credential_failover_blocked` geantwortet, einem anforderungsspezifischen Code, sodass das Konto, das nie angerufen wurde, nicht abgekühlt wird.
-- Nur das In-Request-Failover ändert sich. Das widerrufene Konto wird weiterhin wie zuvor durch `markAccountUnavailable` und den Aktualisierungspfad gekennzeichnet, und eine spätere Anfrage wird normal weitergeleitet. Konten ohne Workspace-ID werden niemals so behandelt, als würden sie eine teilen. Verwenden Sie `none`, wenn das zu freizügig ist.
+- Es ändert sich nur das In-Request-Failover. Das widerrufene Konto wird weiterhin wie zuvor durch `markAccountUnavailable` und den Aktualisierungspfad gekennzeichnet, und eine spätere Anfrage wird normal weitergeleitet. Konten ohne Workspace-ID werden niemals so behandelt, als würden sie eine teilen. Verwenden Sie `none`, wenn das zu freizügig ist.
 
 Regressionswächter: `tests/unit/revoked-credential-failover.test.ts`.
 
@@ -342,6 +344,8 @@ Abonnementkonten (GLM, MiniMax usw.) akzeptieren häufig nur 1–3 gleichzeitige
 
 Jede Anbieterverbindung kann eine `max_concurrent` Obergrenze deklarieren (`provider_connections.max_concurrent`, festgelegt im Verbindungsmodal / API / DB). Lassen Sie es leer, damit es keine Begrenzung gibt. Dies ist der einzelne Knopf, der die darunter liegende Serialisierungsschicht steuert. — stellt ihn auf die tatsächliche Parallelität des Kontos ein (z. B. GLM ~ 1, MiniMax ~ 2).
 
+Bei einer Kombination mit einer geordneten Strategie wird ein Ziel, dessen Verbindungen alle ihre Kapazitätsgrenze erreicht haben, übergangen, während ein anderes Ziel die Anfrage bedienen kann. Wenn ein Schritt keine Verbindung nennt, wählt die Kontostrategie des Anbieters unter den Verbindungen aus, die noch über einen Slot verfügen. Wenn keine Verbindung möglich ist oder wenn die Combo ein einzelnes Ziel hat, wartet ein Schritt, der keine Verbindung angibt, auf einen Slot. Ein Schritt, der seine Verbindung benennt oder die Strategie auf ein Ziel pro Verbindung erweitert, wartet nicht, es sei denn, sein Anbieter verfügt über eine eigene Kontowarteschlange: Wenn jeder Schritt auf diese Weise übersprungen wird, lautet die Antwort `429 concurrency_limited`. Wenn `queueDepth` über `0` in der Combo steht, warten beide Arten von Schritten bis `queueTimeoutMs` auf einen Slot, bevor die Combo weitergeht.
+
 ### Parallelitätsobergrenzen pro Modell (`modelConcurrency`)
 
 Eine Verbindung kann zusätzlich in ihrer `rateLimitOverrides` -Karte genaue Obergrenzen für die Parallelität pro Modell deklarieren:
@@ -368,6 +372,21 @@ glm-5=1
 glm-4.7=3
 ```
 
+### Tägliche Anforderungsobergrenze pro Verbindung (`rpd`)
+
+`rateLimitOverrides.rpd` begrenzt, wie viele Chatanfragen eine Verbindung pro Tag sendet. Stellen Sie es im Verbindungsmodal ein (** Ratenbegrenzung überschreibt → RPD** ) oder über API; `0` oder ein leeres Feld bedeutet keine Obergrenze:
+
+```json
+{ "rateLimitOverrides": { "rpd": 200, "rpdResetMode": "fixed", "rpdResetTime": "08:30" } }
+```
+
+- **Zurücksetzen:** `rolling` (Standard) zählt die letzten 24 Stunden; `fixed` beginnt einen neuen Tag um `rpdResetTime` (UTC, Standard `00:00`).
+- **Fenster:** `rpdWindowHours` (1–24, Standard 24) verkürzt den Zeitraum, den die Obergrenze abdeckt. Das Rollen zählt so viele Stunden zurück. Zählt fest Fenster dieser Länge ab `rpdResetTime` und beginnt jeden Tag von dort neu: `5` von `00:00` wird um 05, 10, 15, 20 und 00 Uhr zurückgesetzt.
+- **Was zählt:** Jeder an den Anbieter übergebene Chat-Versuch, fehlgeschlagene und Dashboard-Modelltests inklusive. Eine Anfrage, die die lokale Warteschlange ablehnt, gibt ihren Platz zurück.
+- **An der Kappe:** Die Verbindung erhält `rate_limited_until` = beim nächsten Zurücksetzen und die Anfrage geht an ein anderes Konto oder Kombinationsziel. Wenn keine übrig bleibt, erhält der Client einen Ratenbegrenzungsfehler. Es handelt sich um eine lokale Weigerung: kein Leistungsschalterausfall, keine Modellsperre.
+- **Kappe wechseln** hebt die Pause auf, die der alte geschrieben hat, und behält die Zählung bei. Eine vom Anbieter festgelegte längere Abklingzeit wird niemals verkürzt oder aufgehoben.
+- **Neustart:** Zählungen werden in `key_value` (Namespace `rpdCounters`) gespeichert und innerhalb von 15 Sekunden und beim Herunterfahren geschrieben.
+
 ### Serialisierung von Kontingentanteil-Anfragen
 
 Wenn ein Quota-Share-Dispatch auf eine Verbindung abzielt, die ein positives `max_concurrent` deklariert, werden gleichzeitige Anfragen an diese gesendet** Konto** werden über ein verbindungsspezifisches Semaphor (Schlüssel `qsconn:<connectionId>`) serialisiert: überschüssige Anfragen** in der Warteschlange warten** anstatt das Konto zu überschwemmen. Es ist** Fail-Open** Bei einer gesättigten Warteschlange oder einer Zeitüberschreitung wird — ohne einen Slot fortgesetzt, anstatt jemals eine zuteilbare Anfrage abzulehnen. Einschalten** Einstellungen → Resilience → Kontingentanteil pro Verbindung Parallelität** (`resilienceSettings.quotaShareConcurrencyLimit.enabled`, standardmäßig aktiviert). Ohne eine `max_concurrent` Obergrenze bleibt das Verhalten unverändert.
@@ -376,7 +395,11 @@ Wenn ein Quota-Share-Dispatch auf eine Verbindung abzielt, die ein positives `ma
 
 ### Kombinierter, abklingzeitabhängiger Wiederholungsversuch
 
-Für jede Combo-Strategie (sofern aktiviert) wartet eine Anfrage, die einen 429 für eine vorübergehende SHORT Abklingzeit kristallisieren würde, ab und sendet sie erneut, anstatt den 429 — zurückzugeben. Dies deckt TPM/RPM Fenster der Gemini-Klasse (~ 60 Sekunden Wiederholung nach) bei Multi-Modell-Combos ab, z. B. wenn beide Ziele einer 2-Modell-Combo ein Ratenlimit pro Modell erreichen. Begrenzt durch `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) in** Einstellungen → Resilienz** . Es wird nie auf `quota_exhausted` (bis Mitternacht gesperrt) oder auth/not-found Gründe gewartet. Wenn `comboTimeoutMs` festgelegt ist, beginnt eine Wartezeit, die nicht vor Ablauf dieser Frist beendet werden kann, nicht (#18998): Die Combo antwortet sofort mit ihrer Terminalantwort anstelle eines `COMBO_TIMEOUT` 504.
+Für jede Combo-Strategie mit Ausnahme von Round-Robin, Fusion und Pipeline (sofern aktiviert) wartet eine Anfrage, die einen 429 für eine vorübergehende SHORT Abklingzeit kristallisieren würde, ab und sendet sie erneut, anstatt den 429 — zurückzugeben. Dies deckt TPM/RPM Fenster der Gemini-Klasse (~ 60 Sekunden Wiederholung nach) bei Multi-Modell-Combos ab, z. B. wenn beide Ziele einer 2-Modell-Combo ein Ratenlimit pro Modell erreichen. Begrenzt durch `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) in** Einstellungen → Resilienz** ; `COMBO_COOLDOWN_WAIT_*` env vars legen die Standardeinstellungen fest, bis dort ein Wert gespeichert wird. Es wird nie auf `quota_exhausted` (bis Mitternacht gesperrt) oder auth/not-found Gründe gewartet. Wenn `comboTimeoutMs` festgelegt ist, beginnt eine Wartezeit, die nicht vor Ablauf dieser Frist beendet werden kann, nicht (#18998): Die Combo antwortet sofort mit ihrer Terminalantwort anstelle eines `COMBO_TIMEOUT` 504.
+
+Ein Ziel, dessen Ziel erschöpft ist, während ein langsameres Ziel sich noch weigerte, ist bereits frei, sodass die Combo sofort eine zusätzliche Runde startet, anstatt auf das langsamere zu warten. Die zusätzliche Runde zählt nicht für `maxAttempts`, aber ihre Aufrufe zählen für `maxGlobalAttempts`. Wenn dies fehlschlägt, wird als nächstes auf die Ziele gewartet, die beim Start noch gesperrt waren, und diese Wartezeit zählt. Es gibt keine zusätzliche Runde, wenn keine Wartezeit zulässig ist oder wenn `comboTimeoutMs` weniger Zeit übrig lässt, als die letzte Runde benötigt hat.
+
+Round-Robin verwendet diese Wartezeit immer noch für einen nativen Codex-Turn, der an eine Verbindung angeheftet ist.
 
 Eine Kombination kann mit `config.comboCooldownWaitEnabled: false` deaktiviert werden. Nur das wörtliche `false` deaktiviert diese gemeinsamen Combo-Wartezeiten (Abklingzeit nach dem Versand und circuit-open/model-lock -Wartezeiten vor dem Versand) und ihre Verlängerung des Wartebudget-Timeouts. Fehlt oder `true` bleibt die globale Richtlinie erhalten; `true` kann das global deaktivierte Warten nicht aktivieren. Ein explizites `targetTimeoutMs` gewinnt immer noch. Durch diese Abmeldung ändert sich nichts an der separaten Wartezeit vor dem Versand des Native-Codex-Turn-Pins.
 
@@ -526,7 +549,7 @@ Anbieter in `EGRESS_BUCKETED_LOCK_PROVIDERS` (Opencode-Familie) werden als IP-Bu
 
 - **22 Routing-Strategien** (Priorität, gewichtet, Round-Robin, Kontext-Relay, Fill-First, P2C, zufällig, am wenigsten verwendet, kostenoptimiert, Reset-fähig, Reset-Fenster, Ablauf-zuerst, Headroom, Quotengewichtet, strikt-zufällig, automatisch, lkgp, kontextoptimiert, Cache-optimiert, Fusion, Pipeline, Jev) — siehe [AUTO-COMBO.md](../routing/AUTO-COMBO.md).
 - **Reset-fähiges Routing** (v3.8.0) — priorisiert Verbindungen nach der Zeit zum Zurücksetzen des Kontingents.
-- **Verschlechterung des Hintergrundmodus** — -Antworten API `background: true` wurden zur Synchronisierung mit Warnung herabgestuft.
+- **Verschlechterung des Hintergrundmodus** Eine — -Response- API -Anfrage, die Chat-Abschlüsse durchläuft, verliert `background: true` und wird synchron mit einer Warnung im Protokoll abgeschlossen. Anbieter, die den Responses API direkt nutzen, unterstützen ihn noch nicht: siehe [Fehlerbehebung](../guides/TROUBLESHOOTING.md#responses-api-background-true-fails-or-is-ignored).
 - **Dynamische Erkennung der Werkzeuggrenzen** — zieht sich von Anbietern zurück, wenn Grenzwerte für die Werkzeuganzahl erreicht werden.
 - **Notfall-Fallback** — wird von `OMNIROUTE_EMERGENCY_FALLBACK` gesteuert; Operatoren können es auf der Seite „Feature Flags“ ohne Neustart überschreiben. Combo-Ziele und automatisierte Tests (Dashboard-Kontotest, Combo-Live-Test, Bewertungen) nehmen es nie an, daher meldet ein Test den eigenen Fehler des getesteten Kontos.
 

@@ -48,8 +48,8 @@ Deze aanbieders bieden aanmeldingssubsidies of promotietegoeden, afhankelijk van
 
 Deze aanbieders hebben** gratis niveaus** met specifieke limieten:
 
-| Aanbieder                      | Gratis limiet                                                                                        | Modellen                                        | Beste voor |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------- |
+| Aanbieder                      | Gratis limiet                                                                                        | Beste voor                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | **GitHub modellen**            | Geauditeerde gedeelde pool schat ~ 18 miljoen tokens/month                                           | Brede modelevaluatie                            |
 | **Knuffelend gezicht**         | Kleine terugkerende maandelijkse pool                                                                | Experimenten en modelvariëteit                  |
 | **OpenRouter gratis modellen** | Gedeeld, op verzoek beperkt zwembad; Optionele eenmalige opwaardering verhoogt het periodieke bedrag | Brede reservecatalogus                          |

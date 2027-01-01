@@ -4,7 +4,7 @@
 
 ---
 
-**OmniCopilot** doda vaše modele klepeta OmniRoute in kombinacije v izvorni izbirnik modelov klepeta Copilot. Uporabite urejevalnik obstoječe poteke dela za klepet in agenta s klicanjem orodij in vizijo, če to podpira izbrani model.
+**OmniCopilot** doda vaše modele klepeta OmniRoute in kombinacije v izvorni izbirnik modelov klepeta Copilot. Uporabite urejevalnik obstoječe poteke dela za klepet in agente s klicanjem orodij in vizijo, če to podpira izbrani model.
 
 |                           |                                                                                                                                      |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -12,19 +12,19 @@
 | **Namesti (odpri VSX)**   | [Open VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — zahteva združljivega ponudnika jezikovnega modela in chat APIs |
 | **Vir / težave**          | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                                   |
 | **Zahteva**               | koda VS 1.104 + (1.122 + za uporabo brez prijave GitHub ali načrta Copilot )                                                         |
-| **Trenutna izdaja**       | OmniCopilot v1.5.5 v obeh trgovinah (izdano 2026-12-13)                                                                              |
+| **Trenutna izdaja**       | OmniCopilot v1.5.6 v obeh trgovinah (izdano 29.12.2026)                                                                              |
 
 Shrani posnetek na** 2026-12-02 (13:25 UTC)** , trenutna izdaja:** 54.469 namestitev Marketplace** in** 23.856 odprtih prenosov VSX** . To so različne meritve trgovine, ne skupno število uporabnikov. Viri: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) in [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
 Odprta razpoložljivost VSX sama po sebi ne zagotavlja združljivosti z vsakim urejevalnikom, ki uporablja ta register. Preverite urednikov klepet in podporo API za jezikovni model.
 
-> **Za klepet BYOK v kodi VS 1.122 + ni potrebna naročnina na Copilot.** Microsoft podpira klepet, orodja in MCP brez prijave GitHub, ko je ponudnik konfiguriran. Na kodi VS 1.104–1.121 razširitev še vedno deluje, vendar koda VS zahteva vpisan načrt Copilot. Vgrajeni predlogi in funkcije, ki temeljijo na vdelavah, ostanejo zunaj ponudnika API in še vedno zahtevajo Copilot; Copilot skrbniki Business/Enterprise lahko s pravilnikom onemogočijo ponudnike modelov tretjih oseb; fork prikazuje modele le, če implementira ponudnika klepeta API. Uporaba ponudnika navzgor lahko še vedno povzroči stroške. Oglejte si [opombe ob izdaji kode VS 1.122](https://code.visualstudio.com/updates/v1_122#_use-byok-without-a-github-sign-in) in [vodnik po jezikovnem modelu](https://code.visualstudio.com/docs/agent-customization/language-models).
+> **Za klepet BYOK v kodi VS 1.122 + ni potrebna naročnina na Copilot.** Microsoft podpira klepet, orodja in MCP brez prijave GitHub, ko je ponudnik konfiguriran. Na kodi VS 1.104–1.121 razširitev še vedno deluje, vendar koda VS zahteva vpisan načrt Copilot. Vgrajeni predlogi in funkcije, ki temeljijo na vdelavah, ostanejo zunaj ponudnika API in še vedno potrebujejo Copilot; Copilot skrbniki Business/Enterprise lahko s pravilnikom onemogočijo ponudnike modelov tretjih oseb; fork prikazuje modele le, če implementira ponudnika klepeta API. Uporaba ponudnika navzgor lahko še vedno povzroči stroške. Oglejte si [opombe ob izdaji kode VS 1.122](https://code.visualstudio.com/updates/v1_122#_use-byok-without-a-github-sign-in) in [vodnik po jezikovnem modelu](https://code.visualstudio.com/docs/agent-customization/language-models).
 
 ---
 
 ## Nastavitev
 
-1. **Zaženite OmniRoute** — `npm install -g omniroute && omniroute` (nadzorna plošča na `http://localhost:20128`).
+1. **Zaženite OmniRoute** : namestite ga z `npm install -g --ignore-scripts --include=optional omniroute`, nato zaženite `omniroute` (nadzorna plošča na `http://localhost:20128`).
 2. **Namestite razširitev** — poiščite »OmniRoute« v pogledu razširitev.
 3. **Povežite se** — obdržite privzeti `http://localhost:20128` ali nastavite ključ URL in API vašega strežnika**OmniRoute: Upravljanje povezave** .
 4. **Izberite model** — Copilot Klepet → izbirnik modela →** Upravljanje modelov …** →**OmniRoute** , nato označite, kar želite.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Kako ste namestili         | Ali lahko omogočite vdelavo?                                                                                                                    |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Iz vira                    | Nastavite spremenljivko v ukazu build, kot zgoraj                                                                                               |
-| `npm install -g omniroute` | Objavljeni paket namesto tega pošilja vnaprej zgrajen paket — build iz vira                                                                     |
-| slika Docker               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — vnaprej pripravljena slika na Docker Hub ni omogočena za vdelavo |
+| Kako ste namestili      | Ali lahko omogočite vdelavo?                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Iz vira                 | Nastavite spremenljivko v ukazu build, kot zgoraj                                                                                               |
+| npm globalna namestitev | Objavljeni paket namesto tega pošilja vnaprej zgrajen paket — build iz vira                                                                     |
+| slika Docker            | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — vnaprej pripravljena slika na Docker Hub ni omogočena za vdelavo |
 
 Brez gradnje, ki omogoča vdelavo, stran noče uokviriti, razširitev to zazna iz glav odgovorov in se vrne v zunanji brskalnik — nič se ne pokvari, in to pove enkrat. Glejte [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) in izdajte [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

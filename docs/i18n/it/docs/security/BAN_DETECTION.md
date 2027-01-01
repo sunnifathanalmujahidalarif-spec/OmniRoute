@@ -59,7 +59,9 @@ Nota: frasi transitorie comuni come**`rate limit`** / `429` sono gestiti dal per
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,27 +72,19 @@ upstream error response
 ```
 
 - La partita è a** sottostringa senza distinzione tra maiuscole e minuscole** cercare nella risposta** corpo** (`isAccountDeactivated`, `accountFallback.ts`).
-- La terminalizzazione `banned` permanente si attiva su un corpo del segnale vietato in qualsiasi stato HTTP** tranne 408, 429 e 5xx** (uno stato transitorio che cita solo una frase di divieto non è un divieto), tramite `markAccountUnavailable` → `checkFallbackError`. Il più stretto**`deactivated`** label (`isActive=false` quando la connessione non ha chiavi API di riserva) viene scritta dal percorso `chatCore.ts` in linea su**HTTP 401 / 403** (classificato tramite `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Nota che il percorso `markAccountUnavailable()` scrive uno stato del terminale _diverso_ —**`expired`** — per lo stesso segnale `ACCOUNT_DEACTIVATED` (tramite `resolveTerminalConnectionStatus`), quindi lo stesso divieto può emergere come `deactivated` o `expired` a seconda del percorso che ha gestito la risposta. (Il commento del codice più vecchio dice "quando un corpo 401 contiene queste stringhe" — che minimizza il comportamento attuale.)
+- UN** integrato** la parola chiave conta solo con le parole del fornitore. Una pagina HTML proviene da un proxy o da uno CDN davanti al provider, quindi non è un verdetto. Nemmeno una parola chiave che l'errore ripete solo tra virgolette (`Unknown value: '...'`) non lo è.** Costume** le parole chiave non hanno alcuna eccezione.
+- La terminalizzazione `banned` permanente si attiva su un corpo del segnale vietato in qualsiasi stato HTTP** tranne 408, 429 e 5xx** (uno stato transitorio che cita solo una frase di divieto non è un divieto), tramite `markAccountUnavailable` → `checkFallbackError`. Il più stretto**`deactivated`** l'etichetta è scritta dal percorso `chatCore.ts` in linea su**HTTP 401 / 403** (classificato tramite `classifyProviderError` → `ACCOUNT_DEACTIVATED`) quando la connessione non ha chiavi API di riserva e l'impostazione sopra la disattiva. Con l'impostazione disattivata, o al di fuori del suo ambito, quel percorso scrive `banned` e lascia `isActive` così com'è. Nota che il percorso `markAccountUnavailable()` scrive uno stato terminale _diverso_ —**`expired`** — per lo stesso segnale `ACCOUNT_DEACTIVATED` (tramite `resolveTerminalConnectionStatus`), quindi lo stesso divieto può emergere come `deactivated` o `expired` a seconda del percorso che ha gestito la risposta. (Il commento del codice più vecchio dice "quando un corpo 401 contiene queste stringhe" — che minimizza il comportamento attuale.)
 - Una connessione `banned` è esclusa dalla selezione ovunque gli stati dei terminali siano filtrati (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Ambito — quali provider vengono analizzati
+## Ambito — quali fornitori vengono scansionati
 
-**Tutti i provider.** Il controllo viene eseguito nella pipeline generica di gestione degli errori
-attraverso cui passa ogni richiesta upstream non riuscita — **non** è limitato agli
-scraper OAuth/degli abbonamenti. Lo stato terminale risultante è relativo alla **connessione**,
-non al provider.
+**Tutti i fornitori.** Il controllo viene eseguito nella pipeline di gestione degli errori generica secondo la quale ogni richiesta upstream non riuscita passa attraverso —** non** recintato ai raschiatori OAuth/subscription. Lo stato terminale risultante è per** connessione** , non per fornitore.
 
-Detto questo, le _stringhe_ integrate sono orientate ai provider con
-abbonamento/OAuth che presentano un rischio effettivo di ban (ChatGPT Web Codex, Claude Web, Codex, Muse Spark,
-Antigravity). Un provider con chiave API attiverà il rilevatore solo se il corpo dell'errore
-contiene letteralmente una delle sottostringhe.
+Detto questo, le _stringhe_ integrate sono orientate verso fornitori subscription/OAuth con rischio di divieto reale (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). Un fornitore di chiavi API farà scattare il rilevatore solo se il corpo dell'errore contiene letteralmente una delle sottostringhe.
 
-`autoDisableBannedScope` (`all` | `subscription`, valore predefinito `all`) determina se
-una corrispondenza imposta anche `isActive=false`. `subscription` indica postazioni con accesso
-(abbonamenti a pagamento e account gratuiti, incluse le sessioni basate su cookie web). Registra comunque
-`testStatus=banned` per le chiavi API prepagate, ma le mantiene nel pool di routing.
-La soluzione definitiva prevede un'eccezione per provider e per account; l'enumerazione
-globale è la prima implementazione.
+`autoDisableBannedScope` (`all` | `subscription`, default `all`) controlla se una corrispondenza inverte anche `isActive=false`. `subscription` significa posti in stile login (abbonamenti a pagamento e account gratuiti, comprese le sessioni di cookie web). Registra comunque `testStatus=banned` per le chiavi API prepagate ma le lascia nel pool di routing. La progettazione duratura è una sostituzione per fornitore e per account; l'enumerazione globale è il primo taglio.
+
+Con `autoDisableBannedAccounts` disattivato (impostazione predefinita) o fuori dall'ambito, un account rifiutato mantiene `isActive=true`. Non riceve ancora traffico, perché il solo stato `banned` lo esclude dalla selezione, e il test periodico di integrità delle credenziali lo salta: un test delle credenziali superato non dimostra che l'upstream abbia revocato il rifiuto. Anche i processi in background che richiamano autonomamente l'upstream (sincronizzazione del modello, controllo dello stato del modello, ping e risvegli di quota, reimpostazione dei crediti, check-in giornaliero) saltano un account `banned`. Un aggiornamento del token, un test di connessione fallito o un nuovo cooldown non sostituiscono lo stato `banned` di un account rimasto attivo.
 
 ## Parole chiave personalizzate per i ban
 
@@ -113,22 +107,13 @@ dubbio, controlla prima `lastError` della connessione, quindi aggiungi la formul
 
 ## Ripristino di una connessione contrassegnata
 
-Gli stati terminali `banned` / `deactivated` **non vengono mai ripristinati automaticamente** (sono esclusi
-dal ciclo di ripristino proattivo — solo i periodi di sospensione `unavailable` si risolvono
-autonomamente). Un operatore deve cancellarli esplicitamente:
+Stati terminali `banned` / `deactivated`** mai il ripristino automatico** (sono esclusi dal segno di spunta del ripristino proattivo — solo i tempi di recupero `unavailable` si ripristinano da soli). Un operatore deve cancellarli esplicitamente:
 
-1. **Verifica nuovamente la connessione** — l'azione **Test** della dashboard
-   (`POST /api/providers/{id}/test`); una verifica riuscita reimposta `testStatus` su
-   `active` e cancella i campi degli errori.
-2. **Ripeti l'autenticazione / modifica le credenziali** — per i provider OAuth, esegui nuovamente il flusso di accesso
-   / aggiornamento; le route di creazione/importazione del provider impostano `isActive = true`.
-3. **Riabilita la connessione** — se la disattivazione automatica ha impostato `isActive = false`
-   (ambito `all`, oppure `subscription` per una connessione OAuth/cookie/sessione),
-   riattivala dopo aver corretto l'account.
+1. **Testare nuovamente la connessione** — il cruscotto** Test** azione (`POST /api/providers/{id}/test`); un'analisi riuscita reimposta `testStatus` su `active` e cancella i campi di errore.
+2. **Riautenticare/modificare le credenziali** — per i fornitori OAuth, accedi nuovamente; per i fornitori di chiavi API, salva una nuova chiave. Le rotte create/import del provider impostano `isActive = true`. Il solo aggiornamento del token non cancella un account rimasto attivo.
+3. **Riattivare la connessione** — se si disabilita automaticamente impostato `isActive = false` (ambito `all` o `subscription` per una connessione OAuth/cookie/session ), riattivarlo dopo aver corretto l'account. Se l'account è stato lasciato attivo, disattivalo e riattivalo. In ogni caso, il successivo test periodico delle credenziali potrebbe cancellare lo stato, tranne che per gli account Kimi Coding, i cui rifiuti non vengono cancellati da nessun test di connessione.
 
-Non esiste un pulsante separato per "cancellare il flag di ban" — il ripristino avviene tramite una nuova verifica, una nuova autenticazione o
-una riabilitazione, in conformità alla regola generale degli stati terminali descritta in
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Non esiste un pulsante "cancella flag di divieto" separato. Il ripristino — prevede un nuovo test, una nuova autenticazione o una riattivazione, corrispondente alla regola generale dello stato del terminale in [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
 
 ## Isolamento delle verifiche (test di tutti i modelli)
 

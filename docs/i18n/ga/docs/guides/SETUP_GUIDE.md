@@ -25,13 +25,13 @@
 ### npm (molta)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 Osclaíonn an painéal ag `http://localhost:20128` agus is URL bonn API `http://localhost:20128/v1`.
 
-> **úsáideoirí npm:** Má thugann npm rabhadh gur cuireadh bac ar scripteanna suiteála (m.sh. , `omniroute`, `better-sqlite3`), féach [Fabhtcheartú — npm install-scripts blocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
+> **úsáideoirí npm:** Scipeann an t-ordú pacáiste scripteanna a shuiteáil de réir a chéile. Tá na comhaid dhúchasacha réamhthógtha ar na pacáistí cheana féin. Le haghaidh conas iad a sheiceáil, féach [npm install-scripts blocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### pnpm
 
@@ -58,13 +58,15 @@ npm install
 PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm run dev
 ```
 
-> **nóta Windows :** De réir réamhshocraithe, úsáideann OmniRoute `%APPDATA%\omniroute` nuair nach bhfuil an t-eolaire oidhreacht `%USERPROFILE%\.omniroute` i láthair. Socraigh `DATA_DIR` chun suíomh eolaire sonraí difriúil a roghnú.
+> **nóta Windows :** De réir réamhshocraithe, úsáideann OmniRoute `%APPDATA%\omniroute` nuair nach bhfuil an t-eolaire oidhreachta `%USERPROFILE%\.omniroute` i láthair. Socraigh `DATA_DIR` chun suíomh eolaire sonraí difriúil a roghnú.
+
+<!-- -->
 
 > **Nóta:** Gineann `npm install` `.env` huathoibríoch ó `.env.example` ar an gcéad rith. Ní fhorscríobhfaidh suiteálacha ina dhiaidh sin `.env` atá ann cheana féin, mar sin coinnítear saincheaptha. Chun athshíolú a dhéanamh, scrios `.env` sula n-athrithfidh sé.
 
 ### Docker
 
-Féach ar an [Treoir Docker](./DOCKER_GUIDE.md) le haghaidh socruithe iomlána Docker lena n-áirítear Cum próifílí agus Caddy HTTPS.
+Féach an [Treoir Docker](./DOCKER_GUIDE.md) le haghaidh socruithe iomlána Docker lena n-áirítear Compose profiles agus Caddy HTTPS.
 
 ### Aip Deisce (Electron)
 
@@ -94,23 +96,23 @@ In éineacht le env vars (`INITIAL_PASSWORD`, `OMNIROUTE_WS_BRIDGE_SECRET`, etc.
 
 ### CLI
 
-| Ordú                    | Cur síos                                                                     |
-| ----------------------- | ---------------------------------------------------------------------------- |
-| `omniroute`             | Tosaigh freastalaí (`PORT=20128`, API agus painéal ar an bport céanna)       |
-| `omniroute setup`       | Onboarding CLI treoraithe le haghaidh pasfhocal agus an chéad soláthraí      |
-| `omniroute doctor`      | Rith seiceálacha sláinte áitiúla gan an freastalaí a thosú                   |
-| `omniroute providers`   | Faigh amach, liostaigh, bailíochtaigh, agus tástáladh soláthraithe ó CLI     |
-| `omniroute config`      | cumraíocht uirlis CLI liosta —, faigh, socraigh, bailíochtaigh cumraíochtaí  |
-| `omniroute status`      | Leagan — painéal stádais as líne, DB, uirlisí, cumraíocht                    |
-| `omniroute logs`        | Sruth logaí úsáide ón API (tacaíonn le `--follow`)                           |
-| `omniroute update`      | Seiceáil le haghaidh nuashonruithe OmniRoute nó cuir i bhfeidhm iad          |
-| `omniroute provider`    | Bainistigh naisc soláthraí — cuir leis, liostáil, bain, tástáil, réamhshocrú |
-| `omniroute --port 3000` | Socraigh port canonical/API go 3000                                          |
-| `omniroute --mcp`       | Tosaigh freastalaí MCP (iompar stdio)                                        |
-| `omniroute --no-open`   | Ná hoscail an brabhsálaí go huathoibríoch                                    |
-| `omniroute --help`      | Taispeáin cabhair                                                            |
+| Ordú                    | Cur síos                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| `omniroute`             | Tosaigh freastalaí (`PORT=20128`, API agus painéal ar an bport céanna)        |
+| `omniroute setup`       | Onboarding CLI treoraithe le haghaidh pasfhocal agus an chéad soláthraí       |
+| `omniroute doctor`      | Rith seiceálacha sláinte áitiúla gan an freastalaí a thosú                    |
+| `omniroute providers`   | Faigh amach, liostaigh, bailíochtaigh, agus tástáladh soláthraithe ó CLI      |
+| `omniroute config`      | cumraíocht uirlis CLI liosta —, faigh, socraigh, bailíochtaigh cumraíochtaí   |
+| `omniroute status`      | Leagan — painéal stádais as líne, DB, uirlisí, cumraíocht                     |
+| `omniroute logs`        | Sruth logaí úsáide ón API (tacaíonn le `--follow`)                            |
+| `omniroute update`      | Seiceáil le haghaidh nuashonruithe OmniRoute nó cuir i bhfeidhm iad           |
+| `omniroute provider`    | Bainistigh naisc soláthraí — cuir leis, liostaigh, bain, tástáil, réamhshocrú |
+| `omniroute --port 3000` | Socraigh port canonical/API go 3000                                           |
+| `omniroute --mcp`       | Tosaigh freastalaí MCP (iompar stiúideo)                                      |
+| `omniroute --no-open`   | Ná hoscail an brabhsálaí go huathoibríoch                                     |
+| `omniroute --help`      | Taispeáin cabhair                                                             |
 
-Is féidir socrú gan cheann a scriptiú le bratacha nó le hathróga timpeallachta:
+Is féidir socrú gan cheann a scríobh le bratacha nó le hathróga timpeallachta:
 
 ```bash
 omniroute setup --non-interactive --password "$OMNIROUTE_PASSWORD"
@@ -140,47 +142,48 @@ omniroute providers validate
 
 ---
 
-## Cumraíocht Uirlis CLI
+## CLI Cumraíocht Uirlis
 
-### 1) Ceangail Soláthraithe agus Cruthaigh Eochair API
+### 1) Soláthraithe Ceangail agus Cruthaigh API Eochair
 
-1. Oscail Dashboard → `Providers` agus ceangail soláthraí amháin ar a laghad (OAuth nó eochair API).
-2. Oscail Dashboard → `Endpoints` agus cruthaigh eochair API.
-3. (Roghnach) Oscail Dashboard → `Combos` agus socraigh do shlabhra cúltaca.
+1. Oscail an Deais → `Providers` agus ceangail soláthraí amháin ar a laghad (eochair OAuth nó API ).
+2. Oscail an Deais → `Endpoints` agus cruthaigh eochair API.
+3. (Roghnach) Oscail Painéal na nIonstraimí → `Combos` agus socraigh do slabhra fallback.
 
-### 2) Cumraigh d’Uirlis Ríomhchláraithe
-
-```txt
-Bun-URL: http://localhost:20128/v1
-Eochair API:  [cóipeáil ón leathanach Endpoint]
-Samhail:    if/qwen3.8-max-preview (nó réimír soláthraí/samhla ar bith)
-```
-
-Mura féidir le d’eagarthóir `Authorization: Bearer ...` a sheoladh, bain úsáid as an mbonn comhoiriúnachta tokenaithe ina ionad:
+### 2) Pointe Do Uirlis Codála
 
 ```txt
-Bun-URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-URL na Samhlacha: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-URL Comhrá: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-URL Clibeanna Ollama: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Oibríonn sé le Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode, agus SDKanna atá comhoiriúnach le OpenAI.
+Mura féidir le d'eagarthóir `Authorization: Bearer ...` a sheoladh, bain úsáid as an mbonn comhoiriúnachta tokenized ina ionad sin:
 
-#### Uathchumraigh le `setup-*`
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
 
-In ionad an bun-URL agus an eochair a ghreamú de láimh, lig do OmniRoute cumraíocht
-gach uirlise a scríobh ón gcatalóg bheo samhlacha. Ordú amháin in aghaidh na huirlise:
+Stórálann an loga iarratais agus an stair úsáide na cosáin seo le `[redacted]` in ionad na heochrach. Feiceann seachfhreastalaí droim ar ais nó logáil rochtana os comhair OmniRoute an URL iomlán fós, mar sin is fearr an ceanntásc `Authorization` aon uair is féidir leis an eagarthóir é a sheoladh.
+
+Oibríonn sé le Cód Claude, Codex CLI, Cursor, Cline, OpenClaw, OpenCode, agus OpenAI-comhoiriúnach SDKs.
+
+#### Cumraigh go huathoibríoch le `setup-*`
+
+In ionad an URL bonn agus an eochair a ghreamú de láimh, lig do OmniRoute cumraíocht gach uirlis féin a scríobh ón gcatalóg samhlacha beo. Ordú amháin in aghaidh an uirlis:
 
 ```bash
-omniroute setup-codex        # próifílí ~/.codex/<name>.config.toml
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (comhoiriúnach le OpenAI)
-omniroute setup-cline        # socruithe Cline CLI + eisínteacht VS Code
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # priontálann sé céimeanna Cursor laistigh den aip
-omniroute setup-roo          # iompórtáil Roo Code + pointeoir autoImport
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -188,23 +191,17 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Glacann gach ceann acu le `--remote <url> --api-key <key>` chun uirlis áitiúil a chumrú i gcoinne
-OmniRoute **cianda**, chomh maith le `--dry-run` chun réamhamharc a dhéanamh. Chun CLI a thosú leis an
-timpeallacht cheart insteallta agus gan aon chumraíocht a scríobh ar chor ar bith, úsáid an tosaitheoir ginearálta
-`omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini);
-tá na tosaitheoirí oidhreachta in aghaidh na huirlise `omniroute launch` (Claude Code) agus
-`omniroute launch-codex` (Codex) ar fáil fós.
+Glacann gach ceann acu le `--remote <url> --api-key <key>` chun uirlis áitiúil a chumrú i gcoinne a** iargúlta** OmniRoute, móide `--dry-run` chun réamhamharc. Chun CLI a sheoladh leis an env ceart instealladh agus gan aon chumraíocht scríofa ar chor ar bith, bain úsáid as an tosaitheoir cineálach `omniroute run <target>` (claude, codex, aider, gé, opencode, qwen, gemini); tá na lainseálaithe oidhreachta in aghaidh an uirlis `omniroute launch` ( Cód Claude ) agus `omniroute launch-codex` (Codex) fós ar fáil.
 
-Chun an tábla iomlán a fheiceáil (cad a scríobhann gach ordú, gach bratach, áitiúil i gcomparáid le cianda, coinbhinsiúin
-`/v1` don bhun-URL), féach **[Comhtháthuithe CLI](./CLI-INTEGRATIONS.md)**.
+Le haghaidh an tábla iomlán (an méid a scríobhann gach ordú, gach bratach, coinbhinsiúin áitiúla vs cianda, bonn-URL `/v1` ), féach** [Comhtháthú CLI](./CLI-INTEGRATIONS.md)** .
 
-Le haghaidh cumraíocht mhionsonraithe de réir uirlise (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot, agus tuilleadh), féach an **[Treoir d’Uirlisí CLI](../reference/CLI-TOOLS.md)** tiomnaithe.
+Le haghaidh cumraíocht mhionsonraithe in aghaidh an uirlis ( Cód Claude, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot, agus níos mó), féach ar an tiomnaithe** [Treoir uirlisí CLI](../reference/CLI-TOOLS.md)** .
 
 ---
 
 ## Socrú Prótacail (MCP + A2A)
 
-### MCP Socrú (Prótacal Comhthéacs Samhail)
+### Socrú MCP (Prótacal Comhthéacs Samhail)
 
 Tosaigh iompar MCP i mód stdio:
 
@@ -261,9 +258,9 @@ Nó, nuair a bhíonn `mcpTransport` `streamable-http` (socraigh ar `/dashboard/m
 
 Taistealaíonn an eochair mar `Authorization: Bearer <api-key>` (féach [MCP Server → Cianrochtain](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) d’óstach iargúlta; tá gá le `mcp:connect` agus a scóip read/write ar eochair iargúlta).
 
-**Doiciméadúchán iomlán MCP :** [Freastalaí MCP README](../../open-sse/mcp-server/README.md) — 110 uirlisí, IDE configs, cliaint Python/TS/Go. Tagairt oibreora do na huirlisí comhbhrú CCR/dedup (marcóirí, réamhriachtanais, scopes in aghaidh an uirlis, uimhriú aisghabhála, diagnóisic): [Innill Chomhbhrú → Réamhriachtanais / treoir oibreoir](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Doiciméadúchán iomlán MCP :** [Freastalaí MCP uirlisí README](../../open-sse/mcp-server/README.md) —, IDE configs, Python/TS/Go. Tagairt oibreora do na huirlisí comhbhrú CCR/dedup (marcóirí, réamhriachtanais, scopes in aghaidh an uirlis, uimhriú aisghabhála, diagnóisic): [Innill Chomhbhrú → Réamhriachtanais / treoir oibreoir](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
-### Socrú A2A (Prótacal Gníomhaire go Gníomhaire)
+### A2A Socrú (Prótacal Gníomhaire-go-Gníomhaire)
 
 Fíoraigh an Cárta Gníomhaire:
 
@@ -366,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -416,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

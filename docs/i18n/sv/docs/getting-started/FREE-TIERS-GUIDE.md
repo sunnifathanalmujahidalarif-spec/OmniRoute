@@ -35,7 +35,7 @@ Dessa leverantörer har en återkommande, nyckelfri eller obegränsad sökväg f
 
 ### Registreringsbidrag och leverantörsspecifika krediter
 
-Dessa leverantörer erbjuder registreringsbidrag eller kampanjkrediter, med förbehåll för deras behörighetsregler. Som verifierad 2026-10-08 kräver [Cerebras prissättning](https://www.cerebras.ai/pricing) en betalningsmetod för en engångskredit på 5 USD som löper ut efter 30 dagar; det är inte en återkommande tokenkvot. [Prisgränserna Gemini](https://ai.google.dev/gemini-api/docs/rate-limits) varierar beroende på projekt, modell och nivå, så de omvandlas inte till ett garanterat månatligt tokenbidrag.
+Dessa leverantörer erbjuder registreringsbidrag eller kampanjkrediter, med förbehåll för deras behörighetsregler. Som verifierats 2026-10-08 kräver [Cerebras prissättning](https://www.cerebras.ai/pricing) en betalningsmetod för en engångskredit på 5 USD som upphör efter 30 dagar; det är inte en återkommande tokenkvot. [Prisgränserna Gemini](https://ai.google.dev/gemini-api/docs/rate-limits) varierar beroende på projekt, modell och nivå, så de omvandlas inte till ett garanterat månatligt tokenbidrag.
 
 | Leverantör    | Gratis krediter                                                           | Modeller                    | Hur man får                                                  |
 | ------------- | ------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------ |
@@ -48,8 +48,8 @@ Dessa leverantörer erbjuder registreringsbidrag eller kampanjkrediter, med för
 
 Dessa leverantörer har** gratis nivåer** med specifika gränser:
 
-| Leverantör                     | Gratis gräns                                                                                  | Modeller                                | Bäst för |
-| ------------------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------- | -------- |
+| Leverantör                     | Gratis gräns                                                                                  | Bäst för                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------- |
 | **GitHub modeller**            | Reviderad delad pool uppskattar ~ 18M tokens/month                                            | Bred modellutvärdering                  |
 | **Kramar ansikte**             | Liten återkommande månadspool                                                                 | Experiment och modellvariation          |
 | **OpenRouter gratis modeller** | Delad pool med begränsad begäran; valfri engångspåfyllning ökar den återkommande ersättningen | Bred reservkatalog                      |

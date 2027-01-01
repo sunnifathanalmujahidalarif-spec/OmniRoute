@@ -102,7 +102,7 @@ Ti o ba ṣiṣẹ OmniRoute lẹhin aṣoju iyipada tabi oju eefin (nginx, Cadd
 
 #### Awọn ipa ọna ti o le de ọdọ jijin pẹlu ẹnu-ọna iwadii aaye ipe kan
 
-Diẹ ninu awọn ipa-ọna gbọdọ wa ni arọwọto lati dasibodu jijin ṣugbọn ṣiṣe iwadii ẹgbẹ-ogun (`which <binary>`, `<binary> --version`, `tailscale status --json`) fun awọn olupe agbegbe. Nwpn ko LOCAL_ONLY fun `GET`; dipo olutọju naa ka idajọ ẹlẹgbẹ ti o gbẹkẹle pẹlu `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) ati pe o nṣiṣẹ iwadi nikan fun awọn olupe `loopback` / `lan`. Olupe `remote` kan n gba apẹrẹ esi kanna ti a ṣe lati awọn orisun ti kii-spawing (ipinle ti o tẹsiwaju, awọn eto, awọn sọwedowo fs), `probed: false` ti asia.
+Diẹ ninu awọn ipa-ọna gbọdọ wa ni wiwa lati dasibodu latọna jijin ṣugbọn ṣiṣe iwadii ẹgbẹ-ogun (`which <binary>`, `<binary> --version`, `tailscale status --json`) fun awọn olupe agbegbe. Nwpn ko LOCAL_ONLY fun `GET`; dipo olutọju naa ka idajọ ẹlẹgbẹ ti o gbẹkẹle pẹlu `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) ati pe o nṣiṣẹ iwadi nikan fun awọn olupe `loopback` / `lan`. Olupe `remote` kan n gba apẹrẹ idahun kanna ti a ṣe lati awọn orisun ti kii-spawing (ipinle ti o tẹsiwaju, awọn eto, awọn sọwedowo fs), `probed: false` ti asia.
 
 | Ona                                                              | Iwadi skipped fun awọn olupe latọna jijin                         |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -131,6 +131,7 @@ Awọn ipa-ọna wọnyi jẹ apanirun tabi ti ko le yipada. Gbigba wọn laaye 
 | `/api/providers/health-autopilot/actions` | Ṣiṣẹ awọn iṣẹ atunṣe autopilot                                    |
 | `/api/settings/obsidian`                  | Mints reusable WebDAV creds fun eyikeyi vault root                |
 | `/api/relay/tokens`                       | Mints, awọn atokọ, awọn atunṣe ati awọn ifasilẹ awọn ami isọdọtun |
+| `/api/cli/tokens`                         | Ṣẹda, ṣe atokọ ati fagile awọn ami iraye si CLI                   |
 | `/api/agent-skills/generate`              | Kọ ati ki o prunes olorijori awọn folda lori ogun                 |
 | `/api/skills/marketplace/install`         | Fi imọ-ẹrọ agbaye sori ẹrọ fun bọtini kọọkan                      |
 | `/api/skills/skillssh/install`            | Fi imọ-ẹrọ agbaye sori ẹrọ fun bọtini kọọkan                      |
@@ -143,7 +144,7 @@ Awọn ipa-ọna wọnyi jẹ apanirun tabi ti ko le yipada. Gbigba wọn laaye 
 
 **Idahun lori irufin:** `401 Authentication required`
 
-`/api/settings/obsidian` bo ọmọ `/webdav` rẹ: `POST` tọkasi iṣẹ faili WebDAV — ti a nṣe nipasẹ aṣa Node Layer ṣaaju Next.js, ni ita opo gigun ti epo — ni gbongbo olupe ti o yan ati ṣe atunwi awọn iwe-ẹri Ipilẹ ti a ṣẹṣẹ tuntun, `DELETE` yi wọn pada, ati pe obi `POST` tọju ami Obsidian REST API. GHSA-62vw nikan boju boju-boju ọrọ igbaniwọle `GET` ; ipinfunni naa tun wa lori ipele ṣiṣi-ikuna (GHSA-7pq4-8pvv-rx7r). `enableObsidianVaultSync()` ni afikun kọ ifinkan kan ti o jẹ, joko inu, tabi ni iwe ilana data ninu.
+`/api/settings/obsidian` bo ọmọ `/webdav` rẹ: `POST` tọkasi iṣẹ faili WebDAV — ti a nṣe nipasẹ aṣa Node Layer ṣaaju Next.js, ni ita opo gigun ti epo — ni gbongbo olupe ti o yan ati ṣe atunwi awọn iwe-ẹri Ipilẹ ti a ṣẹṣẹ tuntun, `DELETE` yi wọn pada, ati pe obi `POST` tọju ami Obsidian REST API. GHSA-62vw nikan ni o boju mu ifihan ọrọ igbaniwọle `GET` ; ipinfunni naa tun wa lori ipele ṣiṣi-ikuna (GHSA-7pq4-8pvv-rx7r). `enableObsidianVaultSync()` ni afikun kọ ifinkan kan ti o jẹ, joko inu, tabi ni iwe ilana data ninu.
 
 #### Awọn ọja okeere ti ijẹrisi ati imupadabọ jẹ oniṣẹ ẹrọ nikan
 

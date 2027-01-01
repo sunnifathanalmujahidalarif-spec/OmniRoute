@@ -51,7 +51,9 @@ Google கிளவுட் குறியீடு / Antigravity அதை `4
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -62,16 +64,19 @@ upstream error response
 ```
 
 - போட்டி ஏ** கேஸ்-சென்சிட்டிவ் சப்ஸ்ட்ரிங்** பதிலைத் தேடுங்கள்** உடல்** (`isAccountDeactivated`, `accountFallback.ts`).
-- நிரந்தர `banned` டெர்மினலைசேஷன் எந்த HTTP நிலையிலும் தடை செய்யப்பட்ட-சிக்னல் அமைப்பில் சுடுகிறது** 408, 429 மற்றும் 5xx தவிர** (தடை சொற்றொடரை மட்டும் மேற்கோள் காட்டும் ஒரு தற்காலிக நிலை தடை அல்ல), `markAccountUnavailable` → `checkFallbackError` வழியாக . குறுகலானது**`deactivated`** லேபிள் (இணைப்பில் உதிரி API விசைகள் இல்லாதபோது`isActive=false` ) இன்லைன் `chatCore.ts` பாதையால் எழுதப்படுகிறது**HTTP 401 / 403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` வழியாக வகைப்படுத்தப்பட்டுள்ளது). `markAccountUnavailable()` பாதை _different_ டெர்மினல் நிலை — எழுதுகிறது என்பதை நினைவில் கொள்க**`expired`** அதே `ACCOUNT_DEACTIVATED` சிக்னலுக்கான — ( `resolveTerminalConnectionStatus` வழியாக), எனவே அதே தடையானது எந்தப் பாதை பதிலைக் கையாளுகிறது என்பதைப் பொறுத்து `deactivated` அல்லது `expired` ஆக இருக்கலாம். (பழைய குறியீடு கருத்து "401 உடல் இந்த சரங்களைக் கொண்டிருக்கும் போது" — தற்போதைய நடத்தையை குறைத்து காட்டுகிறது.)
+- ஏ** உள்ளமைக்கப்பட்ட** முக்கிய வார்த்தை வழங்குநரின் சொந்த வார்த்தைகளில் மட்டுமே கணக்கிடப்படுகிறது. ஒரு HTML பக்கம் ஒரு ப்ராக்ஸி அல்லது வழங்குநருக்கு முன்னால் ஒரு CDN இருந்து வருகிறது, எனவே இது ஒரு தீர்ப்பு அல்ல. மேற்கோள்களுக்கு (`Unknown value: '...'`) இடையில் மட்டுமே பிழை மீண்டும் நிகழும் ஒரு முக்கிய வார்த்தை ஒன்று அல்ல.** தனிப்பயன்** முக்கிய வார்த்தைகளுக்கு விதிவிலக்கு இல்லை.
+- நிரந்தர `banned` டெர்மினலைசேஷன் எந்த HTTP நிலையிலும் தடை செய்யப்பட்ட-சிக்னல் அமைப்பில் சுடுகிறது** 408, 429 மற்றும் 5xx தவிர** (தடை சொற்றொடரை மட்டும் மேற்கோள் காட்டும் ஒரு தற்காலிக நிலை தடை அல்ல), `markAccountUnavailable` → `checkFallbackError` வழியாக . குறுகலானது**`deactivated`** இன்லைன் `chatCore.ts` பாதையில் லேபிள் எழுதப்பட்டுள்ளது**HTTP 401 / 403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` வழியாக வகைப்படுத்தப்படும்) இணைப்பில் உதிரி API விசைகள் இல்லாதபோது மேலே உள்ள அமைப்பு அதை அணைக்கும். அமைக்கப்பட்டவுடன் அல்லது அதன் நோக்கத்திற்கு வெளியே, அந்த பாதை `banned` எழுதி `isActive` அப்படியே விட்டுவிடும். `markAccountUnavailable()` பாதை _different_ டெர்மினல் நிலை — எழுதுகிறது என்பதை நினைவில் கொள்க**`expired`** அதே `ACCOUNT_DEACTIVATED` சிக்னலுக்கான — ( `resolveTerminalConnectionStatus` வழியாக), எனவே அதே தடையானது பதிலைக் கையாளும் பாதையைப் பொறுத்து `deactivated` அல்லது `expired` ஆக இருக்கலாம். (பழைய குறியீடு கருத்து "401 உடல் இந்த சரங்களைக் கொண்டிருக்கும் போது" — என்று கூறுகிறது, இது தற்போதைய நடத்தையை குறைத்து காட்டுகிறது.)
 - டெர்மினல் நிலைகள் வடிகட்டப்படும் (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`) எல்லா இடங்களிலும் தேர்வில் இருந்து `banned` இணைப்பு விலக்கப்பட்டுள்ளது.
 
-## வரம்பு — எந்த வழங்குநர்கள் ஸ்கேன் செய்யப்படுகிறார்கள்
+## வழங்குநர்கள் ஸ்கேன் செய்யப்படும் ஸ்கோப் —
 
-**அனைத்து வழங்குநர்களும்.** தோல்வியடைந்த ஒவ்வொரு upstream கோரிக்கையும் கடந்து செல்லும் பொதுவான பிழை-கையாளல் pipeline-இல் இந்தச் சரிபார்ப்பு இயங்குகிறது — இது OAuth/subscription scrapers-க்கு மட்டும் கட்டுப்படுத்தப்படவில்லை. இதன் விளைவாக உருவாகும் terminal நிலை ஒவ்வொரு **connection**-க்கும் உரியது, ஒவ்வொரு provider-க்கும் அல்ல.
+**அனைத்து வழங்குநர்கள்.** காசோலையானது பொதுவான பிழை-கையாளுதல் பைப்லைனில் இயங்குகிறது, ஒவ்வொரு தோல்வியுற்ற அப்ஸ்ட்ரீம் கோரிக்கையும் — வழியாக பாய்கிறது.** இல்லை** OAuth/subscription ஸ்கிராப்பர்களுக்கு வாயில். இதன் விளைவாக வரும் முனைய நிலை பெர்** இணைப்பு** , வழங்குநருக்கு அல்ல.
 
-இருப்பினும், உள்ளமைந்த _strings_ உண்மையான தடை அபாயம் கொண்ட subscription/OAuth வழங்குநர்களை மையமாகக் கொண்டவை (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). API-key வழங்குநரின் பிழை body-இல் substring-களில் ஒன்று அப்படியே இருந்தால் மட்டுமே அது detector-ஐத் தூண்டும்.
+அதாவது, உள்ளமைக்கப்பட்ட _strings_ உண்மையான தடை அபாயத்துடன் (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity) subscription/OAuth வழங்குநர்களை நோக்கியதாக உள்ளது. ஒரு ஏபிஐ-விசை வழங்குநர், டிடெக்டரை அதன் எர்ரர் பாடியில் சப்ஸ்ட்ரிங்க்களில் ஏதேனும் இருந்தால் மட்டுமே ட்ரிப் செய்யும்.
 
-`autoDisableBannedScope` (`all` | `subscription`, இயல்புநிலை `all`) ஒரு பொருத்தம் `isActive=false` என்றும் மாற்ற வேண்டுமா என்பதைக் கட்டுப்படுத்துகிறது. `subscription` என்பது login-பாணியிலான seats-ஐக் குறிக்கிறது (கட்டண subscriptions மற்றும் இலவச accounts, web-cookie sessions உட்பட). Prepaid API keys-க்கு இது இன்னும் `testStatus=banned` எனப் பதிவுசெய்யும், ஆனால் அவற்றை routing pool-இல் தொடர்ந்து வைத்திருக்கும். நீடித்த வடிவமைப்பு என்பது ஒவ்வொரு provider மற்றும் ஒவ்வொரு account-க்குமான override ஆகும்; global enum அதன் முதல் செயலாக்கமாகும்.
+`autoDisableBannedScope` (`all` | `subscription`, இயல்புநிலை `all`) ஒரு பொருத்தம் `isActive=false` புரட்டுகிறதா என்பதைக் கட்டுப்படுத்துகிறது. `subscription` என்பது உள்நுழைவு-பாணி இருக்கைகள் (கட்டண சந்தாக்கள் மற்றும் இலவச கணக்குகள், இணைய குக்கீ அமர்வுகள் உட்பட). இது இன்னும் ப்ரீபெய்ட் API விசைகளுக்கு `testStatus=banned` பதிவு செய்கிறது, ஆனால் அவற்றை ரூட்டிங் பூலில் விட்டுவிடுகிறது. நீடித்த வடிவமைப்பு என்பது ஒவ்வொரு வழங்குநருக்கும் மற்றும் ஒவ்வொரு கணக்கிற்கும் மேலெழுதுவதற்கும் ஆகும்; உலகளாவிய enum முதல் வெட்டு.
+
+`autoDisableBannedAccounts` ஆஃப் (இயல்புநிலை) அல்லது எல்லைக்கு வெளியே, மறுக்கப்பட்ட கணக்கு `isActive=true` வைத்திருக்கும். அது இன்னும் ட்ராஃபிக்கைப் பெறவில்லை, ஏனெனில் `banned` நிலை மட்டுமே அதைத் தேர்விலிருந்து விலக்குகிறது, மேலும் காலமுறை நற்சான்றிதழ்-சுகாதார சோதனை அதைத் தவிர்க்கிறது: தேர்ச்சி நற்சான்றிதழ் சோதனையானது அப்ஸ்ட்ரீம் மறுப்பை நீக்கியது என்பதை நிரூபிக்கவில்லை. அப்ஸ்ட்ரீமைத் தாங்களாகவே அழைக்கும் பின்னணி வேலைகள் (மாடல் ஒத்திசைவு, மாடல் ஹெல்த் செக், கோட்டா பிங்ஸ் மற்றும் வேக்கப்ஸ், ரீசெட் கிரெடிட்கள், தினசரி செக்-இன்) `banned` கணக்கையும் தவிர்க்கின்றன. டோக்கன் புதுப்பிப்பு, தோல்வியுற்ற இணைப்புச் சோதனை அல்லது புதிய கூல்டவுன் ஆகியவை மீதமுள்ள கணக்கின் `banned` நிலையை மாற்றாது.
 
 ## தனிப்பயன் தடைசெய்யப்பட்ட முக்கியச் சொற்கள்
 
@@ -85,21 +90,15 @@ upstream error response
 
 உண்மையான தடையின்போது provider திருப்பித் தரும் மிக நீளமான, குழப்பமற்ற சொற்றொடரைத் தேர்ந்தெடுக்கவும். சந்தேகம் இருந்தால், முதலில் connection-இன் `lastError`-ஐக் கவனித்து, பின்னர் அதிலுள்ள சரியான வாசகத்தையே சேர்க்கவும்.
 
-## குறியிடப்பட்ட connection-ஐ மீட்டெடுத்தல்
+## கொடியிடப்பட்ட இணைப்பை மீட்டெடுக்கிறது
 
-Terminal `banned` / `deactivated` நிலைகள் **ஒருபோதும் தானாக மீளாது** (அவை proactive-recovery tick-இலிருந்து விலக்கப்பட்டுள்ளன — `unavailable` cooldowns மட்டுமே தாமாக மீளும்). Operator அவற்றை வெளிப்படையாக நீக்க வேண்டும்:
+டெர்மினல் `banned` / `deactivated` நிலைகள்** ஒருபோதும் தானாக மீட்க முடியாது** (அவை ப்ராக்டிவ்-ரீகவரி டிக் — இலிருந்து விலக்கப்பட்டுள்ளன, `unavailable` கூல்டவுன்கள் மட்டுமே தானாக மீட்கப்படும்). ஒரு ஆபரேட்டர் அவற்றை வெளிப்படையாக அழிக்க வேண்டும்:
 
-1. **Connection-ஐ மீண்டும் சோதிக்கவும்** — dashboard-இன் **Test** செயல்
-   (`POST /api/providers/{id}/test`); வெற்றிகரமான probe, `testStatus`-ஐ
-   `active` என மீட்டமைத்து பிழை fields-ஐ அழிக்கும்.
-2. **மீண்டும் authenticate செய்யவும் / credentials-ஐத் திருத்தவும்** — OAuth providers-க்கு, login
-   / refresh flow-ஐ மீண்டும் இயக்கவும்; provider create/import routes `isActive = true` என அமைக்கும்.
-3. **Connection-ஐ மீண்டும் இயக்கவும்** — auto-disable `isActive = false` என அமைத்திருந்தால்
-   (`all` scope, அல்லது OAuth/cookie/session connection-க்கு `subscription`),
-   account-ஐச் சரிசெய்த பிறகு அதை மீண்டும் இயக்கவும்.
+1. **இணைப்பை மீண்டும் சோதிக்கவும்** — டாஷ்போர்டை** சோதனை** நடவடிக்கை (`POST /api/providers/{id}/test`); ஒரு வெற்றிகரமான ஆய்வு `testStatus` `active` க்கு மீட்டமைத்து பிழை புலங்களை அழிக்கிறது.
+2. **நற்சான்றிதழ்களை மீண்டும் அங்கீகரிக்கவும் / திருத்தவும்** OAuth வழங்குநர்களுக்கான —, மீண்டும் உள்நுழையவும்; API-விசை வழங்குநர்களுக்கு, புதிய விசையைச் சேமிக்கவும். வழங்குநர் create/import வழிகள் `isActive = true` அமைக்கப்பட்டுள்ளன. டோக்கன் புதுப்பிப்பு மட்டுமே மீதமுள்ள கணக்கை அழிக்காது.
+3. **இணைப்பை மீண்டும் இயக்கவும்** — தானாக முடக்கப்பட்டால் `isActive = false` செட் (ஸ்கோப் `all`, அல்லது OAuth/cookie/session இணைப்புக்கான `subscription` ), கணக்கை சரிசெய்த பிறகு அதை மீண்டும் இயக்கவும். கணக்கு இயக்கப்பட்டிருந்தால், அதை முடக்கி மீண்டும் இயக்கவும். எந்த விதத்திலும், அடுத்த காலமுறை நற்சான்றிதழ் சோதனையானது, Kimi குறியீட்டு கணக்குகளைத் தவிர, எந்த இணைப்புச் சோதனையும் நிராகரிக்கப்படாது.
 
-தனியான "clear ban flag" button எதுவும் இல்லை — recovery என்பது re-test, re-auth அல்லது re-enable ஆகும்; இது
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md)-இல் உள்ள பொதுவான terminal-state விதியுடன் பொருந்துகிறது.
+"தெளிவான தடைக் கொடி" என்ற தனி பொத்தான் — மீட்பு இல்லை, [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md) இல் உள்ள பொதுவான முனைய-நிலை விதியுடன் பொருந்தி, மறு-சோதனை, மறு அங்கீகாரம் அல்லது மீண்டும் இயக்கு.
 
 ## Probe தனிமைப்படுத்தல் (model test-all)
 
@@ -147,12 +146,12 @@ Fail-safe: flag அல்லது settings lookup exception எழுப்ப�
 
 ## மூலக் கோப்புகள்
 
-| தொடர்புடைய அம்சம்                       | கோப்பு                                                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| தொடர்புடைய அம்சம்                    | கோப்பு                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | சிக்னல் அட்டவணைகள் + பொருத்தம்          | `open-sse/services/accountFallback.ts`                                                                        |
-| இறுதிநிலைப்படுத்தல் / நிலைத்த சேமிப்பு  | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
-| தானாக முடக்கும் வரம்பு                  | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
-| உட்பொதிந்த வகைப்படுத்தல்                | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
-| இறுதிநிலை மீட்பு விலக்கு                | `src/lib/quota/connectionRecovery.ts`                                                                         |
-| தனிப்பயன் முக்கியச்சொல் இயக்கநேர ஏற்றம் | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
-| அமைப்புகள் பயனர் இடைமுகம்               | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |
+| இறுதிநிலைப்படுத்தல் / நிலைத்த சேமிப்பு | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
+| தானாக முடக்கும் வரம்பு               | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
+| உட்பொதிந்த வகைப்படுத்தல்               | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
+| இறுதிநிலை மீட்பு விலக்கு             | `src/lib/quota/connectionRecovery.ts`                                                                         |
+| தனிப்பயன் முக்கியச்சொல் இயக்கநேர ஏற்றம்   | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
+| அமைப்புகள் பயனர் இடைமுகம்             | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |

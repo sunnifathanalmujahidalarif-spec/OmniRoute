@@ -65,7 +65,7 @@ En bekreftet tilbakestilling sletter ikke OmniRoute lokale kvoteavkjøling for t
 
 Send `persistent_mode: true` (eller `reasoning.effort: "persistent"`) til `POST /v1/responses` for å la en sving gå i opptil 24 timer. App-serveren må kjøre Codex CLI 0.178.0 eller nyere, være pålogget og liste `persistent` blant modellens støttede innsats. Ellers mislykkes forespørselen med en `persistent_*` feilkode før svingen starter.
 
-På en ikke-streaming-forespørsel, legg til `background: true` for å få tilbake en svar-ID mens turen fortsetter å kjøre. Bruk den ID-en til å lese statusen, avbryte svingen eller styre den. Se [Bakgrunn og vedvarende svar](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Send forespørselen med `stream: true`. En ikke-streaming-forespørsel med `background: true` mislykkes med 502 mens svingen fortsetter å kjøre, og en løpende sving kan ikke leses, kanselleres eller styres av id ennå. Se [Bakgrunn og vedvarende svar](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Implementeringsscenarier
 

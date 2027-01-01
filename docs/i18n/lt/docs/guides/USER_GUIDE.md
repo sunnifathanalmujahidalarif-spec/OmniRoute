@@ -12,22 +12,22 @@ Išsamus paslaugų teikėjų konfigūravimo, derinių kūrimo, CLI įrankių int
 
 ## Turinys
 
-- [Trumpa kainų apžvalga](#-pricing-at-a-glance)
+- [Kainos iš pirmo žvilgsnio](#-pricing-at-a-glance)
 - [Naudojimo atvejai](#-use-cases)
-- [Teikėjų sąranka](#-provider-setup)
-- [CLI integravimas](#-cli-integration)
+- [Teikėjo sąranka](#-provider-setup)
+- [CLI integracija](#-cli-integration)
 - [Diegimas](#-deployment)
-- [Prieinami modeliai](#-available-models)
+- [Galimi modeliai](#-available-models)
 - [Išplėstinės funkcijos](#-advanced-features)
-- [Automatinis nukreipimas (be konfigūracijos)](#-auto-routing-zero-config)
-- [MCP ir A2A integravimas](#-mcp--a2a-integration)
+- [Automatinis maršruto parinkimas (nulinės konfigūracijos)](#-auto-routing-zero-config)
+- [MCP ir A2A integracija](#-mcp--a2a-integration)
 - [Įgūdžių sistema](#-skills-system)
 - [Atminties sistema](#-memory-system)
-- [Žiniatinklio sąsajos](#-webhooks)
-- [Debesijos agentai](#-cloud-agents)
-- [Programinis valdymas](#-programmatic-management)
-- [Vidinė CLI](#-internal-cli)
-- [Darbalaukio programa („Electron“)](#-desktop-application-electron)
+- [Webhooks](#-webhooks)
+- [Debesų agentai](#️-cloud-agents)
+- [Programinis valdymas](#️-programmatic-management)
+- [Vidinis CLI](#-internal-cli)
+- [Darbalaukio programa (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -247,7 +247,9 @@ Modeliai: kr/claude-sonnet-4.5, kr/claude-haiku-4.5
 
 ## 🎨 Combos
 
-Galite iš naujo užsisakyti kombinuotas korteles tiesiogiai** Prietaisų skydelis → Combos** vilkdami kiekvienos kortelės rankenėlę. Užsakymas saugomas SQLite ir atkuriamas įkėlus iš naujo.
+Galite tiesiogiai užsisakyti kombinuotas korteles** Prietaisų skydelis → Combos** vilkdami kiekvienos kortelės rankenėlę. Užsakymas saugomas SQLite ir atkuriamas įkėlus iš naujo.
+
+Jei derinys neturi pokalbių taikinių, jo kortelėje rodomas kiekvienam netuščiam galimybių maršrutui sukonfigūruotų taikinių skaičius. Redagavimas atidaromas pokalbyje, jei jame yra tikslai, arba pirmoje sukonfigūruotoje galimybėje, kitaip. Vadovaujantis režimu žingsnių etapas rodo pasirinkto maršruto tikslus; perjungimo iš Steps galimybės išlaiko tą etapą atvirą.
 
 ### Raskite teikėją, modelį arba paskyrą
 
@@ -366,7 +368,7 @@ Modelis: cc/claude-opus-4-7
 ### Visuotinis npm diegimas (rekomenduojama)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 
 # Create config directory
 mkdir -p ~/.omniroute
@@ -533,60 +535,60 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	# Determine target CPU arch for node-gyp
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  # Determine target CPU arch for node-gyp
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	# 1) Install all deps – skip scripts
-	NODE_ENV=development npm ci --ignore-scripts
+  # 1) Install all deps – skip scripts
+  NODE_ENV=development npm ci --ignore-scripts
 
-	# 2) Build the Next.js standalone bundle
-	npm run build
+  # 2) Build the Next.js standalone bundle
+  npm run build
 
-	# 3) Copy static assets into standalone
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  # 3) Copy static assets into standalone
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	# 4) Compile better-sqlite3 native binding
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  # 4) Compile better-sqlite3 native binding
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	# 5) Place the compiled binding into the standalone bundle
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  # 5) Place the compiled binding into the standalone bundle
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	# 6) Remove arch-specific sharp bundles
-	rm -rf .next/standalone/node_modules/@img
+  # 6) Remove arch-specific sharp bundles
+  rm -rf .next/standalone/node_modules/@img
 
-	# 7) Copy pino runtime deps omitted by Next.js static analysis:
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  # 7) Copy pino runtime deps omitted by Next.js static analysis:
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	# Prevent removal of empty Next.js app router dirs by the post-install hook
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  # Prevent removal of empty Next.js app router dirs by the post-install hook
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -594,11 +596,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 
@@ -608,7 +610,7 @@ post_install() {
 
 | Kintamasis                                     | Numatytoji                                       | Aprašymas                                                                                                                                                      |
 | ---------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JWT_SECRET`                                   | _(automatiškai sugeneruota)_                     | JWT pasirašymo paslaptis — automatiškai sugeneruota pirmą kartą paleidus ir išliko iki `server.env`; aiškiai nustatyti, kai duomenų katalogas yra trumpalaikis |
+| `JWT_SECRET`                                   | _(automatiškai sugeneruotas)_                    | JWT pasirašymo paslaptis — automatiškai sugeneruota pirmą kartą paleidus ir išliko iki `server.env`; aiškiai nustatyti, kai duomenų katalogas yra trumpalaikis |
 | `INITIAL_PASSWORD`                             | _(nustatyta)_                                    | Pirmasis prisijungimo slaptažodis. `.env.example` tuščia, todėl npm/source diegimas prasideda be jo, o prisijungimo vedlys to prašo                            |
 | `DATA_DIR`                                     | `~/.omniroute`                                   | Duomenų katalogas (db, naudojimas, žurnalai)                                                                                                                   |
 | `PORT`                                         | numatytosios sistemos                            | Aptarnavimo prievadas (`20128` pavyzdžiuose)                                                                                                                   |
@@ -616,7 +618,7 @@ post_install() {
 | `NODE_ENV`                                     | vykdymo laikas pagal nutylėjimą                  | Nustatyti `production` diegimui                                                                                                                                |
 | `NEXT_PUBLIC_BASE_URL`                         | `http://localhost:20128`                         | Viešas bazinis URL pateiktas prietaisų skydelyje ir rodomas serveryje (pakeičia seną `BASE_URL`)                                                               |
 | `NEXT_PUBLIC_CLOUD_URL`                        | `https://omniroute.dev`                          | Debesų sinchronizavimo pabaigos taško bazė URL (pakeičia seną `CLOUD_URL`)                                                                                     |
-| `API_KEY_SECRET`                               | _(automatiškai sugeneruota)_                     | HMAC paslaptis sugeneruotiems API raktams — automatiškai sugeneruojama pirmą kartą ir išliko `server.env`                                                      |
+| `API_KEY_SECRET`                               | _(automatiškai sugeneruotas)_                    | HMAC paslaptis sugeneruotiems API raktams — automatiškai sugeneruojama pirmą kartą ir išliko `server.env`                                                      |
 | `REQUIRE_API_KEY`                              | `false`                                          | Įgalinkite nešiklio API klavišą `/v1/*`                                                                                                                        |
 | `ALLOW_API_KEY_REVEAL`                         | `false`                                          | Leiskite autentifikuotiems prietaisų skydelio naudotojams pareikalavus atskleisti visas išsaugotas API raktų reikšmes                                          |
 | `PROVIDER_LIMITS_SYNC_INTERVAL_MINUTES`        | `70`                                             | Talpykloje saugomų teikėjo apribojimų duomenų atnaujinimo dažnis serverio pusėje; UI atnaujinimo mygtukai vis tiek suaktyvina rankinį sinchronizavimą          |
@@ -641,7 +643,7 @@ Visą aplinkos kintamojo nuorodą rasite [README](../README.md).
 
 > Toliau pateiktas sąrašas sudarytas iš `open-sse/config/providerRegistry.ts`, skirta v3.8.0. Debesų katalogai (Gemini, OpenRouter ir kt.) dinamiškai sinchronizuojami —, kad būtų atidarytas visas tiesioginis katalogas** Dashboard → Providers → [provider] → Galimi modeliai** arba skambinkite `GET /api/models/catalog`.
 >
-> Jei paslaugų teikėjo integruotas sąrašas nukrypo, naudokite** Importuoti iš /models** tame puslapyje (arba įgalinkite** Automatinis sinchronizavimas** ), kad ištrauktumėte tiesioginį katalogą. Tai buvo patikrinta 3.8.50 versijose LLM7.io (`gemini-3.1-flash-lite`) ir UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`); Apdulkinimo anoniminė prieiga buvo apribota prieš srovę to paties bandymo metu.
+> Jei paslaugų teikėjo integruotas sąrašas nukrypo, naudokite** Importas iš /models** tame puslapyje (arba įgalinkite** Automatinis sinchronizavimas** ), kad ištrauktumėte tiesioginį katalogą. Tai buvo patikrinta 3.8.50 versijoje, skirtoje LLM7.io (`gemini-3.1-flash-lite`) ir UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`); Apdulkinimo anoniminė prieiga buvo apribota prieš srovę to paties bandymo metu.
 
 **Claude kodas (`cc/`)** — Pro/Max OAuth: `cc/claude-opus-4-8`, `cc/claude-opus-4-7`, `cc/claude-opus-4-6`, `cc/claude-opus-4-5-20251101`, `cc/claude-sonnet-4-6`, `cc/claude-sonnet-4-5-20250929`, `cc/claude-haiku-4-5-20251001`
 
@@ -685,11 +687,11 @@ Visą aplinkos kintamojo nuorodą rasite [README](../README.md).
 
 **Gemini (Google Cloud `gemini/`)** : Sinchronizuota tiesiogiai per API klavišą iš Google — be statinio sąrašo. Prijunkite raktą** Prietaisų skydelio → teikėjai** tada naudokite** Galimi modeliai** importuoti esamą katalogą (pvz., `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
 
-#### Vertex AI su programos numatytaisiais kredencialais
+### Vertex AI su programos numatytaisiais kredencialais
 
-ADC pagal numatytuosius nustatymus yra išjungtas. Pirmiausia nustatykite `OMNIROUTE_VERTEX_ADC=true` serveryje: tai leidžia berakčiui „Vertex“ ryšiui naudoti paties OmniRoute pagrindinio kompiuterio Google Cloud“ tapatybę.
+ADC pagal numatytuosius nustatymus yra išjungtas. Pirmiausia serveryje nustatykite `OMNIROUTE_VERTEX_ADC=true` : tai leidžia berakčiui „Vertex“ ryšiui naudoti paties OmniRoute pagrindinio kompiuterio Google Cloud“ tapatybę.
 
-Vietiniame OmniRoute serveryje vykdykite šias komandas kaip serverį valdantis vartotojas:
+Vietiniam OmniRoute serveriui paleiskite šias komandas kaip serverį valdantis vartotojas:
 
 ```bash
 gcloud auth application-default login
@@ -698,7 +700,7 @@ export GOOGLE_CLOUD_PROJECT=my-vertex-project
 
 Pradėkite OmniRoute nuo tos aplinkos. Į** Prietaisų skydelio → teikėjai** , pridėkite a** Viršūnė AI** arba** Vertex AI partneriai** ryšį. Kredencialų lauką palikite tuščią, įveskite Google Cloud project ID jei norite nepaisyti serverio projekto, ir pasirinkite regioną. Numatytasis regionas yra `us-central1`. Naudokite** Patikrinkite** kad patvirtintumėte, kad prieš išsaugant serveris gali gauti prieigos raktą.
 
-Pateiktas API raktas arba paslaugos paskyros kredencialas turi pirmenybę. Kai laukas tuščias, OmniRoute patikrina, ar `GOOGLE_APPLICATION_CREDENTIALS` yra paslaugos paskyra arba įgalioto naudotojo JSON failas, tada vietinis ADC failas, sukurtas gcloud, tada pridedama paslaugos paskyra Google Cloud. Paleiskite gcloud, kur OmniRoute procesas gali nuskaityti savo ADC failą. Jei naudojate nuotolinį serverį arba konteinerį, pateikite kredencialus toje aplinkoje.
+Pateiktas API raktas arba paslaugos paskyros kredencialas turi pirmenybę. Kai laukas tuščias, OmniRoute patikrina, ar `GOOGLE_APPLICATION_CREDENTIALS` yra paslaugos paskyra arba įgalioto vartotojo JSON failas, tada vietinis ADC failas, sukurtas gcloud, ir pridedama paslaugos paskyra Google Cloud. Paleiskite gcloud, kur OmniRoute procesas gali nuskaityti savo ADC failą. Jei naudojate nuotolinį serverį arba konteinerį, pateikite kredencialus toje aplinkoje.
 
 Ryšio projektas turi viršenybę prieš `GOOGLE_CLOUD_PROJECT` ir `GCLOUD_PROJECT`. Jei nenustatyta, paslaugos paskyros failas arba Google Cloud Runtime“ gali pateikti savo projektą. „gcloud“ vartotojo ADC failas gali nustatyti kvotos projektą atskirai nuo „Vertex“ išteklių projekto. Žr. [Google Cloud ADC sąrankos vadovą](https://docs.cloud.google.com/docs/authentication/provide-credentials-adc) ir [REST kvotos projekto reikalavimus](https://docs.cloud.google.com/docs/authentication/rest).
 
@@ -735,9 +737,19 @@ Pastabos:
 
 ### Integruotas Anthropic su tinkintu Messages galutiniu tašku
 
-Norėdami išsiųsti įmontuotą**Anthropic** API rakto ryšys per šliuzą, redaguokite ryšį, pasirinkite** Išplėstinė: nepaisyti bazinio URL** , ir įveskite visą šliuzo Messages galinį tašką, pavyzdžiui `https://gateway.example/v1/messages?deployment=blue`. OmniRoute naudoja tą URL užklausoms ir ryšio tikrinimui. Jis prideda `beta=true` tik tada, kai užklausoje nėra `beta` parametro, o likusi užklausos dalis paliekama taip, kaip parašyta, todėl pasirašytas URL veikia toliau. URL, kuris neanalizuoja arba nėra `http` ar `https`, užklausos neįvykdo, o ne grįžta į `api.anthropic.com`.
+Norėdami išsiųsti įmontuotą**Anthropic** API rakto ryšys per šliuzą, redaguokite ryšį, pasirinkite** Išplėstinė: nepaisyti bazinio URL** , ir įveskite visą šliuzo „Messages“ galinį tašką, pavyzdžiui `https://gateway.example/v1/messages?deployment=blue`. OmniRoute naudoja tą URL užklausoms ir ryšio tikrinimui. Jis prideda `beta=true` tik tada, kai užklausoje nėra `beta` parametro, o likusi užklausos dalis paliekama taip, kaip parašyta, todėl pasirašytas URL veikia ir toliau. URL, kuris neanalizuoja arba nėra `http` ar `https`, užklausos neįvykdo, o ne grįžta į `api.anthropic.com`.
 
 Galutinis taškas taikomas tik API klavišams. Šio ryšio Claude OAuth raktas (`sk-ant-oat…`) išlaiko paties Anthropic galinį tašką. Sąrankos prieigos raktai priklauso Claude kodo teikėjui, žr. [Claude kodas su `claude setup-token` prieigos raktu](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+
+### Amazon uolienų apsauginiai turėklai
+
+Norėdami pritaikyti „Bedrock“ apsauginį turėklą kiekvienai ryšio užklausai, įdėkite šiuos raktus į jo `providerSpecificData` (pavyzdžiui, per `PUT /api/providers/{id}`). Prietaisų skydelyje jiems nėra lauko:
+
+- `guardrailIdentifier`: apsauginis turėklas ID arba ARN. Be jo apsauginiai turėklai nesiunčiami.
+- `guardrailVersion`: naudojama versija. Numatytasis yra `DRAFT`.
+- `guardrailTrace`: `enabled`, `disabled` arba `enabled_full`. Tai neprivaloma.
+
+Apsauginis turėklas uždengia pokalbius su srautu arba be jo. Ji neapima įterpimų.
 
 ### Pasirinktiniai su OpenAI suderinami teikėjai
 
@@ -754,7 +766,7 @@ Mazgas gauna vidinį id formos `openai-compatible-<apiType>-<uuid>`; niekada ner
 
 #### Rezervuoti priešdėliai
 
-Priešdėlis negali būti nei integruoto teikėjo ID arba slapyvardis (pvz., `openai`, `cf`), nei pasitraukusio teikėjo ID. Modelių sprendiklis tikrina įtaisytuosius ID ir slapyvardžius prieš pasirinktinius mazgus, todėl mazgas, kuriame naudojamas vienas iš šių priešdėlių, niekada negautų srauto: vietoj to `<prefix>/model` būtų nukreiptas į integruotą teikėją arba nepavyktų uždaryti, jei teikėjas būtų pašalintas. Sukurti ar redaguoti mazgą su tokiu priešdėliu atmetama naudojant:
+Priešdėlis negali būti nei integruoto teikėjo ID arba slapyvardis (pvz., `openai`, `cf`), nei pasitraukusio teikėjo ID. Modelių sprendiklis tikrina įtaisytuosius ID ir slapyvardžius prieš pasirinktinius mazgus, todėl mazgas, kuriame naudojamas vienas iš šių priešdėlių, niekada negautų srauto: vietoj to `<prefix>/model` būtų nukreiptas į integruotą teikėją arba nepavyktų uždaryti, jei teikėjas būtų pašalintas. Sukurti arba redaguoti mazgą su tokiu priešdėliu atmetama naudojant:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -768,7 +780,7 @@ Pasirinkite atskirą priešdėlį (`mygw`, `acme-proxy`). Jei užklausos tinkint
 
 - `toolNameMaxLength` (sveikasis skaičius, 1–1024) — skirtas su OpenAI pokalbių formatu suderinamoms jungtims, kurių šliuzas atmeta ilgus įrankių pavadinimus. Ilgesni vardai siunčiami kaip trumpi slapyvardžiai ir atkuriami atsakyme. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go ir Muse Code jau yra daugiau nei 64 simbolių slapyvardžiai be jokio nustatymo. Ryšio reikšmė pakeičia Azure OpenAI / Azure AI Foundry numatytąjį nustatymą (Azure ryšį už griežtesnio šliuzo) ir nustato tinkinto suderinamo mazgo ribą; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go ir Muse Code laikosi savo registro limito ir jo nepaiso.
 - `quotaEndpoint` — šliuzo quota/credits galinis taškas, skaitykite prietaisų skydelio kvotų juostą ir kvotą žinantį maršrutą. Veikia su OpenAI ir Anthropic suderinamomis jungtimis; visa forma yra dokumentuota `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: nustatykite jį į `"openai-format"`, kad klientų `cache_control` žymekliai liktų OpenAI formato užklausose, juos priimančiose aukštesnėse srovėse, pvz. LiteLLM arba su Anthropic suderinamuose tarpiniuose serveriuose. Pagal numatytuosius nustatymus jis išjungtas. Su OpenAI suderinamos jungtys taip pat yra prietaisų skydelyje, kaip** Talpyklos valdymo perėjimas** dialogo lange Pridėti ir redaguoti ryšį. Vien šios galimybės neužtenka. Su** Kliento talpyklos valdymas** automatiškai (numatytasis), žymekliai saugomi tik Claude kodo užklausoms ir tik tada, kai ryšys taip pat nustato `cache.supportsPromptCaching` į `true`, kaip toliau pateiktame pavyzdyje. Norėdami, kad jie liktų kiekvienam klientui, pasirinkite** Visada Išsaugoti** vietoj to. `PUT` pakeičia visą `cache` objektą, todėl siųskite abu raktus.
+- `cache.cacheControlPassthrough`: nustatykite jį į `"openai-format"`, kad klientų `cache_control` žymekliai liktų OpenAI formato užklausose, juos priimančiose aukštesnėse srovėse, pvz. LiteLLM arba su Anthropic suderinamuose tarpiniuose serveriuose. Pagal numatytuosius nustatymus jis išjungtas. Su OpenAI suderinamos jungtys taip pat yra prietaisų skydelyje, kaip** Talpyklos valdymo perėjimas** dialogo lange Pridėti ir redaguoti ryšį. Vien šios galimybės neužtenka. Su** Kliento talpyklos valdymas** automatiniame (numatytasis) žymekliai išsaugomi tik tada, kai ryšys taip pat nustato `cache.supportsPromptCaching` į `true`, kaip nurodyta toliau pateiktame pavyzdyje. Jei norite, kad jie liktų be šio rakto, palikite įjungtą perėjimą ir nustatykite** Kliento talpyklos valdymas** į** Visada Išsaugoti** . `PUT` pakeičia visą `cache` objektą, todėl siųskite abu raktus.
 
 ```json
 {
@@ -786,7 +798,7 @@ Pasirinkite atskirą priešdėlį (`mygw`, `acme-proxy`). Jei užklausos tinkint
 
 ### Grandininis OmniRoute Peers
 
-Kitas OmniRoute šliuzas gali būti pridėtas kaip a** Pasirinktinis su OpenAI suderinamas** teikėjas. Naudokite lygiavertės programos `/v1` bazę URL ir tam skirtą, mažiausių privilegijų API raktą, išleistą to bendraamžio.
+Kitas OmniRoute šliuzas gali būti pridėtas kaip a** Pasirinktinis su OpenAI suderinamas** teikėjas. Naudokite lygiavertės programos `/v1` bazę URL ir tam skirtą, mažiausią privilegiją turintį API raktą, išduotą to bendraamžio.
 
 Abipusėms arba kelių šuolių grandinėms įjunkite pasirinkimo kilpos apsaugą kiekviename šliuze:
 
@@ -806,7 +818,7 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 Tik užklausos, išsiųstos aiškiai įtrauktam lygiaverčiui URL sąrašui, gauna `X-OmniRoute-Peer-Trace` antraštę. Šliuzas atmeta kartotinį ID egzempliorių arba išnaudotą šuolio biudžetą su HTTP `508 Loop Detected`; paprasti tiekėjai negauna lygiaverčių metaduomenų.
 
-Bendradarbiavimo grandinė nėra duomenų bazės replikacija arba pagrindinio kompiuterio perkėlimas. Kiekvienas šliuzas išlaiko nepriklausomą SQLite būseną, talpyklas, tarifų skaitiklius ir seansus. Norėdami nustatyti active/passive arba active/active pasiekiamumą, naudokite patikrintą atvirkštinio tarpinio serverio arba kliento perjungimą ir niekada nejunkite vienos SQLite duomenų bazės į kelis veikiančius OmniRoute egzempliorius.
+Bendradarbiavimo grandinė nėra duomenų bazės replikacija ar pagrindinio kompiuterio perkėlimas. Kiekvienas šliuzas išlaiko nepriklausomą SQLite būseną, talpyklas, tarifų skaitiklius ir seansus. Norėdami nustatyti active/passive arba active/active pasiekiamumą, naudokite patikrintą atvirkštinio tarpinio serverio arba kliento perjungimą ir niekada nejunkite vienos SQLite duomenų bazės į kelis veikiančius OmniRoute egzempliorius.
 
 ### Dedikuotų paslaugų teikėjų maršrutai
 
@@ -836,7 +848,7 @@ curl -X POST http://localhost:20128/api/settings/proxy/test \
   -d '{"proxy":{"type":"socks5","host":"proxy.example.com","port":"1080"}}'
 ```
 
-**Pirmenybė:** Konkretaus rakto → Kombinuoti specifinis → Konkrečiam teikėjui skirtas → Global → aplinka.
+**Pirmenybė:** Konkretaus rakto → Kombinuoti specifinė → Konkrečiam teikėjui skirta → Visuotinė → aplinka.
 
 ### Modelių katalogas API
 
@@ -849,7 +861,7 @@ Pateikiami modeliai, sugrupuoti pagal teikėją ir tipus (`chat`, `embedding`, `
 ### Debesų sinchronizavimas
 
 - Sinchronizuokite teikėjus, derinius ir nustatymus visuose įrenginiuose
-- Automatinis foninis sinchronizavimas su skirtuoju laiku + greitai
+- Automatinis fono sinchronizavimas su skirtuoju laiku + greitai
 - Gamyboje teikti pirmenybę serverio `NEXT_PUBLIC_BASE_URL`/`NEXT_PUBLIC_CLOUD_URL`
 
 ### Cloudflare greitasis tunelis
@@ -904,7 +916,7 @@ Konfigūruoti per** Prietaisų skydelis → Nustatymai → Maršrutas** . Prieta
 | **P2C (dviejų pasirinkimų galia)** | Pasirenka 2 — paskyras ir maršrutus į sveikesnę                                                             |
 | **Atsitiktinis**                   | Atsitiktinai pasirenka paskyrą kiekvienai užklausai naudodamas Fisher-Yates shuffle                         |
 | **Mažiausiai naudotas**            | Maršrutai į paskyrą su seniausia `lastUsedAt` laiko žyma, tolygiai paskirstant srautą                       |
-| **Optimizuotos išlaidos**          | Maršrutai į paskyrą, kurios prioriteto vertė yra mažiausia, optimizuojama mažiausios kainos teikėjams       |
+| **Optimizuotos išlaidos**          | Maršrutai į paskyrą, kurios prioriteto vertė yra mažiausia, optimizuojama pigiausių paslaugų teikėjams      |
 
 **Išplėstinės kombinuotos ir automatinės strategijos** (konfigūruojama kombinacijoje arba naudojant `auto/*` priešdėlius — žr. [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
@@ -921,7 +933,7 @@ Konfigūruoti per** Prietaisų skydelis → Nustatymai → Maršrutas** . Prieta
 
 #### Išorinė lipni seanso antraštė
 
-Jei norite sužinoti apie išorinius seansus (pvz., Claude Code/Codex agentai už atvirkštinių tarpinių serverių), atsiųskite:
+Dėl išorinių seansų giminingumo (pvz., Claude Code/Codex agentai už atvirkštinių tarpinių serverių), atsiųskite:
 
 ```http
 X-Session-Id: your-session-key
@@ -1008,7 +1020,7 @@ omniroute combo create free-stack \
 
 #### 3. Multimodalinis / Vision & Text Pipeline
 
-Specializuotų regėjimo modelių susiejimas su greitu teksto generavimu darbo eigoms, apimančioms vaizdo supratimą ir kodo generavimą.
+Specializuotų regėjimo modelių susiejimas su didelės spartos teksto generavimu darbo eigoms, apimančioms vaizdo supratimą ir kodo generavimą.
 
 - **Šablonas** : `Priority` derinys, kuriame pirmiausia pateikiami regėjimą turintys modeliai, o paskutinis – didelio našumo text/code modelis.
 - **Modeliai** :
@@ -1033,12 +1045,13 @@ OmniRoute įgyvendina teikėjo lygio atsparumą su penkiais komponentais:
    - **Bazinis aušinimas** — Numatytasis atvėsimo langas, skirtas pakartotinai bandomiems gedimams prieš srautą
    - **Naudokite prieš srovę bandyti dar kartą patarimus** — Gerbia autoritetingas `Retry-After` arba iš naujo nustatytas užuominas
    - **Maks. atsitraukimo žingsniai** — Maksimalus eksponentinis atsitraukimo lygis pasikartojantiems gedimams
+
 3. **Tiekėjo grandinės pertraukiklis** — seka galutinio tiekėjo triktis, pažymi teikėją, kuris pablogėjo iki sukonfigūruoto įspėjimo slenksčio, ir atidaro pertraukiklį, kai pasiekiamas sukonfigūruotas gedimo slenkstis:
    - **Degradacijos slenkstis** — Iš eilės teikėjo gedimai prieš įeinant į `DEGRADED`
    - **Nesėkmės slenkstis** — Iš eilės teikėjo gedimai prieš įeinant į `OPEN`
    - **Iš naujo nustatyti skirtąjį laiką** — Laiko langas, kol teikėjas bus išbandytas dar kartą
    - **CLOSED** (Sveikas) — Užklausos vyksta normaliai
-   - **DEGRADED** — Užklausos vis dar vyksta, kol stebimi didesni gedimai
+   - **DEGRADED** — Užklausos vis tiek vyksta, kol stebimi didesni gedimai
    - **OPEN** — teikėjas laikinai blokuojamas po pasikartojančių gedimų
    - **HALF_OPEN** — Tikrinama, ar teikėjas atsigavo
 
@@ -1142,10 +1155,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` yra vietinis Deepgram maršrutas ir jam reikia Deepgram API rakto. Jei sukonfigūruotas tik OpenRouter, naudokite `openrouter/deepgram/nova-3`.
+Priešdėlis pasirenka teikėją. Kai tas teikėjas neturi rakto, užklausa siunčiama pirmam prijungtam tiekėjui, kuriame pateikiamas tas pats modelis, todėl `deepgram/nova-3` pereina per OpenRouter, jei tik OpenRouter turi raktą.
 
 **Kalbos keitimas į tekstą (transkripcija)** teikėjai:
 
@@ -1156,6 +1169,10 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `nvidia/` (parakeet, Kanarų salos)
 - `huggingface/` (šnabždesio variantai)
 - `qwen/`
+- `lemonfox/` (šnabždesys large-v3)
+- `speechflow/` (skaito garsą angliškai, nebent užklausoje nurodyta kalba)
+- `voicegain/` (iki 60 sekundžių garso)
+- `google-cloud-speech/` (apie vieną minutę garso ir be MP3)
 
 **Tekstas į kalbą (`POST /v1/audio/speech`)** teikėjai:
 
@@ -1167,12 +1184,14 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `huggingface/`
 - `inworld/`
 - `cartesia/`
-- `playht/`
 - `kie/`
 - `aws-polly/`
 - `xiaomi-mimo/`
 - `coqui/`, `tortoise/`
 - `qwen/`
+- `speechify/`, `lemonfox/`, `unreal-speech/`, `rime/`
+- `typecast/`, `camb-ai/`, `smallest-ai/`, `google-cloud-tts/`
+- `tts-ai/` (kiekvienam modeliui, išskyrus `tts-ai/kokoro` užklausoje reikia `voice` )
 
 Palaikomi transkripcijos garso formatai: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`. TTS išvesties formatai priklauso nuo teikėjo (mp3, wav, opus, pcm, mulaw).
 
@@ -1186,14 +1205,14 @@ Konfigūruokite derinį balansavimą** Prietaisų skydelis → Combos → Create
 | ------------------------- | ---------------------------------------------------------------------------------- |
 | **Round-Robin**           | Paeiliui sukasi per modelius                                                       |
 | **Pirmenybė**             | Visada bando pirmąjį modelį; grįžta tik klaidos atveju                             |
-| **Atsitiktinis**          | Kiekvienai užklausai iš derinio pasirenka atsitiktinį modelį                       |
+| **Atsitiktinis**          | Kiekvienai užklausai iš kombinacijos pasirenka atsitiktinį modelį                  |
 | **Svertinis**             | Maršrutai proporcingai pagrįsti priskirtais svoriais kiekvienam modeliui           |
 | **Mažiausiai naudotas**   | Maršrutai į modelį su mažiausiai naujausių užklausų (naudojama kombinuota metrika) |
 | **Optimizuotas sąnaudas** | Maršrutai į pigiausią turimą modelį (naudoja kainų lentelę)                        |
 
 Galima nustatyti visuotinius kombinuotus numatytuosius nustatymus** Dashboard → Settings → Routing → Combo Numatytieji nustatymai** . Pagal numatytuosius nustatymus kombinuoti tiksliniai skirtieji laikotarpiai paveldi dabartinį užklausos skirtąjį laiką. Naudokite** Tikslinis skirtasis laikas (sekundėmis)** naudojant numatytuosius kombinuotus nustatymus arba atskirą derinį tik tada, kai trumpesnė tikslinė riba turėtų suaktyvinti greitesnį atsarginį režimą.
 
-Nulinės delsos derinio optimizavimas yra pasirenkamas. Palikti** Nulinės delsos optimizavimas** išjungta, kad šios delsos funkcijos negalėtų lenktyniauti su atsarginiais tikslais, praleisti taikinius pagal TTFT istoriją arba suspausti atsarginių užklausų; Įgalinus jį, galima sukonfigūruoti apsidraudimą, nuspėjamą TTFT praleidimą ir aktyvų atsarginį glaudinimą, kad būtų galima pakeisti routing/request tikslumą ir sumažinti uodegos delsą.
+Nulinės delsos derinio optimizavimas yra pasirenkamas. Palikti** Nulinės delsos optimizavimas** išjungta, kad šios delsos funkcijos negalėtų lenktyniauti su atsarginiais tikslais, praleisti taikinius pagal TTFT istoriją arba suspausti atsarginių užklausų; Įgalinus jį galima sukonfigūruoti apsidraudimą, nuspėjamą TTFT praleidimą ir aktyvų atsarginį glaudinimą, kad būtų galima pakeisti routing/request tikslumą ir sumažinti uodegos delsą.
 
 Išjungti** Samprotavimo prieigos rakto buferis** kai tiekėjai reikalauja griežtų `max_tokens` / `maxOutputTokens` apribojimų. Kai įjungta, kombinuotasis maršruto parinkimas prideda tik modelių, kurių išvesties riba yra žinoma, samprotavimo modelio laisvumą ir palieka kliento prieigos rakto ribą nepakitusią, kai saugi buferio vertė viršytų šią ribą. Jei kliento riba jau viršija žinomą viršutinę ribą, OmniRoute sumažina ją iki tos ribos prieš siųsdama užklausą prieš srovę.
 
@@ -1249,17 +1268,17 @@ Automatinis maršruto parinktuvas yra visiškai aprašytas [AUTO-COMBO.md](../ro
 
 ## 🔌 MCP ir A2A integracija
 
-„OmniRoute“ yra ir **MCP serveris** („Model Context Protocol“), ir **A2A serveris** („Agent-to-Agent JSON-RPC 2.0“). Bet kuri su MCP suderinama IDE ar agentų prieglobos sistema gali tiesiogiai iškviesti „OmniRoute“ įrankius — papildomas tarpinis komponentas nereikalingas.
+OmniRoute yra tiek an**MCP serveris** (Model Context Protocol) ir an**A2A serveris** (Agent-to-Agent JSON-RPC 2.0). Bet kuris su MCP suderinamas IDE arba agento pagrindinis kompiuteris gali tiesiogiai iškviesti OmniRoute įrankius — nereikia jokio papildomo įpakavimo.
 
-### MCP perdavimo būdai
+### MCP transportas
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Srautinis HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (IDE papildiniams, kurie pirmenybę teikia stdio)
+- **Srautinis HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (skirta IDE papildiniams, kurie teikia pirmenybę stdio)
 
-### „Claude Desktop“ prijungimas
+### Prijunkite Claude Desktop“.
 
-Redaguokite `~/Library/Application Support/Claude/claude_desktop_config.json` („macOS“) arba atitinkamą failą „Windows“ / „Linux“ sistemoje:
+Redaguoti `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) arba lygiavertį Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1291,13 @@ Redaguokite `~/Library/Application Support/Claude/claude_desktop_config.json` (�
 }
 ```
 
-### „Cursor“ / „Continue“ / „VS Code MCP“ prijungimas
+### Prijunkite Cursor / Tęsti / VS Kodas MCP
 
-Naudokite SSE URL `http://localhost:20128/api/mcp/sse` ir „Bearer“ API raktą, sugeneruotą skiltyje **Valdymo skydelis → API raktai**.
+Naudokite SSE URL `http://localhost:20128/api/mcp/sse` ir nešiklio API raktą, sugeneruotą** Prietaisų skydelio → API klavišai** .
 
-### Aprėptys
+### Taikymo sritis
 
-Šiuo metu MCP apibrėžia 32 įvardytas aprėptis. Kiekvieną „Bearer“ raktą galima apriboti konkrečiomis aprėptimis — autoritetingą aprėpčių ir įrankių sąrašą rasite dokumente [MCP-SERVER.md](../frameworks/MCP-SERVER.md), o JSON-RPC schemą — dokumente [A2A-SERVER.md](../frameworks/A2A-SERVER.md).
+MCP apibrėžia pavadintas sritis. Kiekvienas nešiklio raktas gali būti apribotas konkrečiomis apimtimis — žr. [MCP-SERVER.md](../frameworks/MCP-SERVER.md) autoritetingą apimtį ir įrankių inventorių ir [A2A-SERVER.md](../frameworks/A2A-SERVER.md) JSON-RPC schemą.
 
 ---
 

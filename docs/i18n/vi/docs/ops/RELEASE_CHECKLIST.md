@@ -157,7 +157,7 @@ Tất cả các cam kết ràng buộc phát hành phải tuân theo định d�
 
 **Phạm vi hợp lệ:** `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker`, `ci`, `mcp`, `a2a`, `memory`, `skills`, `cloud-agent`, `guardrails`, `compression`, `auto-combo`, `resilience`, `providers`, `executors`, `translator`, `domain`, `authz`
 
-Những thay đổi mang tính đột phá: thêm chân trang `BREAKING CHANGE:` hoặc `!` sau phạm vi (ví dụ `feat(api)!: drop /v0`).
+Những thay đổi đột phá: thêm chân trang `BREAKING CHANGE:` hoặc `!` sau phạm vi (ví dụ `feat(api)!: drop /v0`).
 
 ### Tài liệu
 
@@ -241,7 +241,7 @@ Do NOT chạy `npm run build` theo sau là một `npm run build:cli` riêng đ�
 - [ ] `npm run build:release` thành công và `dist/BUILD_SHA` == `git rev-parse --short HEAD`
 - [ ] `npm run check:pack-artifact` clean — no `app.__qa_backup`, `scripts/scratch`, `package-lock.json` hoặc dư lượng cục bộ khác
 - [ ] `dist/server.js` tồn tại sau khi xây dựng
-- [ ] Khói thời gian chạy đóng gói cục bộ tùy chọn: `npm run dev:candidate -- validate` sau `npm run dev:candidate -- build` khởi động tarball được đóng gói trên `DATA_DIR` bị cô lập và kiểm tra `/api/health` + `/v1/models` (xem [Con đường vàng đóng góp](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
+- [ ] Khói thời gian chạy đóng gói cục bộ tùy chọn: `npm run dev:candidate -- validate` sau khi `npm run dev:candidate -- build` khởi động tarball được đóng gói trên một `DATA_DIR` bị cô lập và kiểm tra `/api/health` + `/v1/models` (xem [Con đường vàng đóng góp](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
 
 ### Gắn thẻ và phát hành
 
@@ -251,6 +251,7 @@ Do NOT chạy `npm run build` theo sau là một `npm run build:cli` riêng đ�
   - Mở bản phát hành GitHub với nội dung thay đổi
   - Đính kèm trình cài đặt Electron (nếu được xây dựng)
 - [ ] Hoặc bằng tay:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ Trước khi phát hành bất kỳ bản phát hành nào có thay đổi đố
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` trả về `403 LOCAL_ONLY`
 - [ ] Các phản hồi lỗi từ `/api/services/*` không chứa `err.stack` hoặc đường dẫn tệp tuyệt đối
 
-## Các bước kiểm tra cho v3.8.0+
+## kiểm tra + v3.8.0
 
-Trước khi phát hành bất kỳ bản phát hành v3.8.x nào, hãy xác minh thêm các mục sau:
+Trước khi gửi bất kỳ bản phát hành v3.8.x nào, hãy xác minh các mục bổ sung sau:
 
-- [ ] `omniroute --tray` khởi động trên macOS (systray2 được cài đặt vào `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` khởi động trên Linux (yêu cầu DISPLAY; báo lỗi hợp lý nếu chưa được đặt)
+- [ ] khởi động `omniroute --tray` trên macOS (systray2 được cài đặt vào `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` khởi động trên Linux (yêu cầu DISPLAY; lỗi duyên dáng nếu không được đặt)
 - [ ] `omniroute --tray` khởi động trên Windows (PowerShell NotifyIcon, không có tệp nhị phân bổ sung)
-- [ ] `omniroute config tray enable` tạo mục tự động khởi động; thao tác vô hiệu hóa sẽ xóa mục đó
-- [ ] `npm install -g omniroute@<this-version>` chạy postinstall mà không thoát do lỗi nghiêm trọng
-- [ ] Quá trình cập nhật giữ lại các dependency tùy chọn: `omniroute update --apply` và trình tự động cập nhật
-      chạy `npm install -g … --include=optional` để `optionalDependencies` (better-sqlite3,
-      keytar, tls-client và ngăn xếp SLM llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) vẫn tồn tại sau khi cập nhật. Tầng SLM ultra `modelPath` cũng cần mô hình
-      tinybert, được tự động tải xuống `${DATA_DIR}/models/llmlingua` trong lần sử dụng đầu tiên. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) sau đó đặt closure tùy chọn của SLM vào cùng vị trí trong
-      `dist/node_modules` để worker phân giải MỘT instance `@huggingface/transformers` ^4.2.0
-      DUY NHẤT — trace độc lập chỉ đóng gói transformers, không đóng gói các dependency tùy chọn được import động,
-      vì vậy nếu không có bước này, worker sẽ tải llmlingua-2 với transformers ở root
-      và tầng SLM sẽ âm thầm chuyển sang chế độ fail-open.
-- [ ] `omniroute status` hoạt động khi không có `.env` (đường dẫn token CLI, chỉ loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` trả về 401 (route luôn được bảo vệ)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` trả về 401 (bộ bảo vệ loopback)
-- [ ] Runtime SQLite phân giải thành `bundled` trong lần chạy đầu tiên (tệp nhị phân đi kèm hợp lệ cho nền tảng)
-- [ ] Runtime SQLite chuyển sang `runtime` khi `node_modules/better-sqlite3` bị xóa
-- [ ] Bộ lọc MCP thông minh nén đầu ra thực tế của `playwright-mcp browser_snapshot` (mức giảm ≥50%)
-- [ ] Tất cả 10 tệp `skills/omniroute*/SKILL.md` đều có thể được truy xuất công khai qua URL GitHub raw
-- [ ] Trình hướng dẫn làm quen hiển thị bước giới thiệu các tầng "Cách thức hoạt động" khi thiết lập mới
-- [ ] Tiện ích phạm vi tầng trên bảng điều khiển chính hiển thị số lượng đã cấu hình/đang hoạt động
+- [ ] `omniroute config tray enable` tạo mục tự khởi động; vô hiệu hóa loại bỏ nó
+- [ ] `npm install -g omniroute@<this-version>` chạy sau khi cài đặt mà không có lối thoát nguy hiểm
+- [ ] Đường dẫn cập nhật giữ các deps tùy chọn: `omniroute update --apply` và trình cập nhật tự động chạy `npm install -g … --include=optional` để `optionalDependencies` (better-sqlite3, keytar và ngăn xếp lllmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) tồn tại trong bản cập nhật. Cấp siêu `modelPath` SLM cũng cần mô hình tinybert, được tự động tải xuống `${DATA_DIR}/models/llmlingua` trong lần sử dụng đầu tiên. Sau khi cài đặt (`scripts/build/colocateOptionals.mjs`) sau đó đặt vị trí đóng tùy chọn SLM vào `dist/node_modules` để nhân viên giải quyết một phiên bản SINGLE `@huggingface/transformers` ^4.3.2 — dấu vết độc lập chỉ gói các máy biến áp, không phải các tùy chọn được nhập động, vì vậy nếu không có điều này, nhân viên sẽ tải llmlingua-2 vào các máy biến áp của thư mục gốc và tầng SLM sẽ âm thầm không mở được.
+- [ ] `omniroute status` hoạt động không có `.env` (đường dẫn mã thông báo CLI, chỉ lặp lại)
+- [ ] `curl http://localhost:20128/api/shutdown` trả về 401 (tuyến luôn được bảo vệ)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` trả về 401 (bảo vệ loopback)
+- [ ] thời gian chạy SQLite phân giải thành `bundled` trong lần chạy đầu tiên (gói nhị phân hợp lệ cho nền tảng)
+- [ ] thời gian chạy SQLite quay trở lại `runtime` khi `node_modules/better-sqlite3` bị xóa
+- [ ] Bộ lọc MCP thông minh nén đầu ra `playwright-mcp browser_snapshot` thực (giảm ≥ 50%)
+- [ ] Tất cả 10 tệp `skills/omniroute*/SKILL.md` đều có thể tìm nạp công khai qua GitHub URL thô
+- [ ] Trình hướng dẫn giới thiệu hiển thị bước tham quan cấp độ "Cách thức hoạt động" khi thiết lập mới
+- [ ] Tiện ích bao phủ cấp trang tổng quan chính hiển thị số lượng configured/active
 
 ---
 

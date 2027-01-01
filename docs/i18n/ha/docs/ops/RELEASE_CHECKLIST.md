@@ -121,7 +121,7 @@ ta atomatik, ba tare da wani lakabi ba.
 - [ ] `npm run lint` — 0 kurakurai (gargadin sun riga sun kasance)
 - [ ] `npm run typecheck:core` — mai tsabta
 - [ ] `npm run typecheck:noimplicit:core` — mai tsafta (tsattsauran ra'ayi)
-- [ ] `npm run check:cycles:ratchet` — a cikin daskararre `metrics.cycles` silin (danda `check:cycles` yana fita 1 akan kowane zagayowar, #15281)
+- [ ] `npm run check:cycles:ratchet` — a cikin daskararre rufin `metrics.cycles` (bare `check:cycles` yana fita 1 akan kowane zagayowar, #15281)
 - [ ] `npm run check:any-budget:t11` — cikin kasafin kudi
 - [ ] `npm run check:route-validation:t06` — mai tsabta
 - [ ] `npm run check:node-runtime` — goyon bayan runtime bene hadu (`>=22.22.2 <23`, `>=24.0.0 <27`, per `SUPPORTED_NODE_RANGE` a `src/shared/utils/nodeRuntimeSupport.ts`; masu daidaitawa da `package.json` `engines`)
@@ -162,23 +162,23 @@ Canje-canje masu karya: ƙara ƙafar `BREAKING CHANGE:` ko `!` bayan iyakar (mis
 ### Takaddun bayanai
 
 - [ ] `npm run check:docs-sync` wucewa (aiki ta atomatik ta hanyar ƙaddamarwa)
-- [ ] `npm run check:docs-all` wuce. Shawarwarinsa `check:deprecated-versions` yana fitar da sifofin da aka danganta ga OmniRoute (3.6.x da baya) kuma yayi watsi da kwanan wata.
+- [ ] `npm run check:docs-all` wuce. Shawarwarinsa `check:deprecated-versions` yana fitar da sifofin tutocin da aka danganta ga OmniRoute (3.6.x da baya) kuma yayi watsi da kwanan wata.
 - [ ] `npm run check:env-doc-sync` fita 0 — code ↔ `.env.example` ↔ `docs/reference/ENVIRONMENT.md` kwangilar env ba ta cika ba
-- [ ] `npm run check:doc-links` yana fita 0 — babu karya cikin nassoshi na alamar ciki bayan an sake fasalin
+- [ ] `npm run check:doc-links` yana fita 0 — babu ɓoyayyiyar alamar alamar ciki bayan an sake fasalinta
 - [ ] `docs/architecture/ARCHITECTURE.md` aka bita don drift na storage/runtime
 - [ ] `docs/guides/TROUBLESHOOTING.md` yayi bita don env var da drift mai aiki
 - [ ] Idan `.env.example` ya canza: `docs/reference/ENVIRONMENT.md` updated
 - [ ] Idan sabon fasali yana da UI: `docs/guides/USER_GUIDE.md` ya ambace shi
-- [ ] Idan sabon fasali yana da API: `docs/reference/API_REFERENCE.md` + `docs/openapi.yaml` an sabunta shi
-- [ ] Idan sabon siffa module ce: sadaukar da `docs/<MODULE>.md` akwai
+- [ ] Idan sabon fasalin yana da API: `docs/reference/API_REFERENCE.md` + `docs/openapi.yaml` an sabunta shi
+- [ ] Idan sabon siffa wani tsari ne: sadaukarwar `docs/<MODULE>.md` ta wanzu
 - [ ] Idan canje-canje mai raguwa: `docs/guides/TROUBLESHOOTING.md` yana da bayanin ƙaura
 
 ### ina 18n
 
 - [ ] `npm run i18n:check` yana fita 0 jihar fassarar — (`.i18n-state.json`) a daidaitawa tare da takaddun tushe (babu maɓuɓɓugan maɓuɓɓuka a cikin tsayayyen yanayi; shawara-yanayin faɗakarwa ana karɓa don taɓawar doc na minti na ƙarshe, amma yakamata ya zama 0 kafin yin alama)
 - [ ] `npm run i18n:check-ui-coverage` yana fita 0 — kowane yanki UI a ko sama da 80% ɗaukar hoto
-- [ ] `npm run i18n:sync-ui:dry` ya ba da rahoton maɓallan 0 da suka ɓace a duk wuraren da aka yi niyya 66 (kowane yanki sai tushen `en` )
-- [ ] Idan tushen takardun Ingilishi ya canza, gudanar da `npm run i18n:run` (yana buƙatar `OMNIROUTE_TRANSLATION_API_KEY` a cikin `.env`) kafin yin alama
+- [ ] `npm run i18n:sync-ui:dry` ta ba da rahoton maɓallan 0 da suka ɓace a duk wuraren da aka yi niyya 66 (kowane yanki sai tushen `en` )
+- [ ] Idan tushen takardun Ingilishi ya canza, kunna `npm run i18n:run` (yana buƙatar `OMNIROUTE_TRANSLATION_API_KEY` a cikin `.env`) kafin yin alama
 - [ ] Ana iya jinkirin gudunmawar fassarar zuwa saki na gaba idan ƙarami (waƙa a cikin CHANGELOG)
 
 ### Database Hijira
@@ -241,7 +241,7 @@ Shin NOT gudanar da `npm run build` yana biye da `npm run build:cli` daban don t
 - [ ] `npm run build:release` nasara kuma `dist/BUILD_SHA` == `git rev-parse --short HEAD`
 - [ ] `npm run check:pack-artifact` tsaftace — no `app.__qa_backup`, `scripts/scratch`, `package-lock.json`, ko sauran ragowar gida
 - [ ] `dist/server.js` yana wanzuwa bayan ginawa
-- [ ] Na zaɓi hayaƙi na lokaci-lokaci na kunshe-kunshe: `npm run dev:candidate -- validate` bayan `npm run dev:candidate -- build` ya buga ƙwallon ƙwallon ƙafa a keɓe `DATA_DIR` kuma ya duba `/api/health` + `/v1/models` (duba [Tafarkin Zinare](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
+- [ ] Na zaɓi hayaƙi na lokacin fakitin gida na zaɓi: `npm run dev:candidate -- validate` bayan `npm run dev:candidate -- build` ya buga ƙwallon ƙwallon ƙafa a keɓe `DATA_DIR` kuma ya duba `/api/health` + `/v1/models` (duba [Tafarkin Zinare](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
 
 ### Tagging & Saki
 
@@ -251,6 +251,7 @@ Shin NOT gudanar da `npm run build` yana biye da `npm run build:cli` daban don t
   - Yana buɗe sakin GitHub tare da jikin canji
   - Haɗa masu shigar Electron (idan an gina su)
 - [ ] Ko da hannu:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -287,12 +288,12 @@ Shin NOT gudanar da `npm run build` yana biye da `npm run build:cli` daban don t
 An yi sanarwar radar da gangan tare da `active: false`. Kunnawa canji daban ne bayan an tabbatar da kowane abu a ƙasa:
 
 - [ ] Duk Radar PRs da aka tattara an haɗe su kuma CI ɗin-saki kore ne
-- [ ] Aiwatar da tabbatar da cewa ana iya ganin allon Radar ta tsohuwa kuma daidaitawar ciyarwa yana zama mara aiki har sai an shiga
+- [ ] Aiwatar da tabbatar da cewa ana iya ganin allon Radar ta tsohuwa kuma daidaitawar ciyarwa yana zama mara amfani har sai an shiga
 - [ ] Shan taba `GET /planos`, `/termos`, `/privacidade`, da `/reembolso` akan mai masaukin Radar mai suna
-- [ ] Mai rikodi identity/contact/address da nazartar doka da aka yarda da mai shi a cikin sabis na sirri
+- [ ] Mai rikodi identity/contact/address da nazartar doka ta mai shi a cikin sabis na sirri
 - [ ] Exercipe Stripe Checkout da sa hannun gidan yanar gizo a cikin yanayin gwaji kawai
 - [ ] Yi aikin rufaffiyar isar da saƙon-email ɗin ma'amala ɗaya tare da ingantaccen sender/domain
-- [ ] Tabbatar da maido da madogara da kuma wanda ake kulawa, gudanar da bincike mai cike da kasafin kuɗi
+- [ ] Tabbatar da maido da madogara da kulawa guda ɗaya, gudanar da bincike mai cike da kasafin kuɗi
 - [ ] Amince da manufar bitar BRL/PIX kafin karɓar shaidar gudummawa
 - [ ] Kunna Binciken Jama'a kawai bayan ƙofofin da suka gabata, sannan kunna sabuwar `news.json` ID
 - [ ] Tabbatar da banner na Gida yana amfani da kwafi na gida kuma sabon ID ya sake bayyana bayan an kori tsohon ID
@@ -335,34 +336,25 @@ Kafin fitar da kowace siga da ta ƙunshi sauye-sauyen sabis da aka girka, tabbat
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` yana dawo da `403 LOCAL_ONLY`
 - [ ] Amsoshin kuskure daga `/api/services/*` ba sa ƙunsar `err.stack` ko cikakkun file paths
 
-## Binciken v3.8.0+
+## v3.8.0 + cak
 
-Kafin fitar da kowace siga ta v3.8.x, tabbatar da waɗannan ƙarin abubuwa:
+Kafin jigilar kowane sakin v3.8.x, tabbatar da waɗannan ƙarin abubuwan:
 
-- [ ] `omniroute --tray` yana farawa a macOS (an girka systray2 cikin `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` yana farawa a Linux (yana buƙatar DISPLAY; yana nuna kuskure cikin tsari idan ba a saita shi ba)
-- [ ] `omniroute --tray` yana farawa a Windows (PowerShell NotifyIcon, babu ƙarin binaries)
-- [ ] `omniroute config tray enable` yana ƙirƙirar shigarwar autostart; disable yana cire ta
-- [ ] `npm install -g omniroute@<this-version>` yana gudanar da postinstall ba tare da fatal exit ba
-- [ ] Hanyar sabuntawa tana riƙe optional deps: `omniroute update --apply` da auto-updater
-      suna gudanar da `npm install -g … --include=optional` domin `optionalDependencies` (better-sqlite3,
-      keytar, tls-client, da tarin llmlingua SLM: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) su tsira bayan sabuntawa. Matakin ultra `modelPath` SLM yana kuma buƙatar
-      tinybert model, wanda ake sauke shi ta atomatik zuwa `${DATA_DIR}/models/llmlingua` a farkon amfani. Daga nan postinstall
-      (`scripts/build/colocateOptionals.mjs`) yana haɗa optional closure na SLM cikin
-      `dist/node_modules` domin worker ya yi amfani da instance GUDA ƊAYA na `@huggingface/transformers` ^4.2.0
-      — standalone trace yana haɗa transformers kawai, ba optionals da ake dynamic import ba,
-      saboda haka idan babu wannan worker zai loda llmlingua-2 da transformers na root
-      kuma matakin SLM zai kasa a ɓoye ta hanyar fail-open.
-- [ ] `omniroute status` yana aiki ba tare da `.env` ba (hanyar token ta CLI, loopback kawai)
-- [ ] `curl http://localhost:20128/api/shutdown` yana dawo da 401 (route da ake karewa koyaushe)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` yana dawo da 401 (kariyar loopback)
-- [ ] SQLite runtime yana komawa `bundled` a farkon gudanarwa (bundled binary yana aiki a kan platform ɗin)
-- [ ] SQLite runtime yana komawa `runtime` idan an goge `node_modules/better-sqlite3`
-- [ ] Smart MCP filter yana matse ainihin output na `playwright-mcp browser_snapshot` (raguwar ≥50%)
-- [ ] Dukkan fayilolin `skills/omniroute*/SKILL.md` guda 10 ana iya samunsu a fili ta raw GitHub URL
-- [ ] Onboarding wizard yana nuna matakin yawon shakatawa na tier mai suna "Yadda Yake Aiki" a sabon setup
-- [ ] Widget na tier coverage a home dashboard yana nuna adadin da aka saita/masu aiki
+- [ ] takalma `omniroute --tray` akan macOS (systray2 shigar cikin `~/.omniroute/runtime/`)
+- [ ] takalma `omniroute --tray` akan Linux (yana buƙatar DISPLAY; kuskure mai kyau idan ba a saita ba)
+- [ ] takalma `omniroute --tray` akan Windows (PowerShell NotifyIcon, babu ƙarin binaries)
+- [ ] `omniroute config tray enable` ƙirƙirar shigarwa ta atomatik; kashe shi yana cire shi
+- [ ] `npm install -g omniroute@<this-version>` yana gudanar da postinstall ba tare da fita mai mutuwa ba
+- [ ] Hanyar Ɗaukaka tana kiyaye deps na zaɓi: `omniroute update --apply` da mai sabunta atomatik suna gudu `npm install -g … --include=optional` don haka `optionalDependencies` (better-sqlite3, keytar, da llmlingua SLM tari: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) tsira daga sabuntawa. ultra `modelPath` SLM tier shima yana buƙatar ƙirar ƙarami, ana saukar da shi ta atomatik zuwa `${DATA_DIR}/models/llmlingua` a farkon amfani. Postinstall (`scripts/build/colocateOptionals.mjs`) sannan ya haɗa SLM na zaɓin rufewa zuwa `dist/node_modules` don haka ma'aikacin ya warware SINGLE `@huggingface/transformers` ^4.3.2 misali — daure kawai taswira, ba zaɓin da aka shigo da shi ba, don haka idan ba tare da wannan ma'aikacin zai loda llmlingua-2 akan na'urorin wutar lantarki na tushen kuma SLM ya kasa yin shiru.
+- [ ] `omniroute status` yana aiki ba tare da `.env` ba (hanyar alamar CLI, loopback kawai)
+- [ ] `curl http://localhost:20128/api/shutdown` ya dawo 401 (hanya mai kariya koyaushe)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` ya dawo 401 (Mai tsaro)
+- [ ] SQLite runtime ya yanke shawarar zuwa `bundled` a farkon gudu (haɗin binary yana aiki don dandamali)
+- [ ] SQLite runtime yana komawa zuwa `runtime` lokacin da aka goge `node_modules/better-sqlite3`
+- [ ] Smart MCP tace yana matsar fitowar `playwright-mcp browser_snapshot` na gaske (raguwar ≥ 50%)
+- [ ] Duk fayilolin `skills/omniroute*/SKILL.md` 10 ana iya samun su ta hanyar danyen GitHub URL
+- [ ] Mayen hawan hawan yana nuna "Yadda Yana Aiki" matakin yawon shakatawa akan sabobin saiti
+- [ ] Widget ɗin ɗaukar hoto na gida dashboard yana nuna ƙidayar configured/active
 
 ---
 

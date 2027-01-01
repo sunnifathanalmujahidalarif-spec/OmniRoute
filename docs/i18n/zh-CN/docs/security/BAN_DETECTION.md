@@ -51,7 +51,9 @@ Note: common transient phrases like**`rate limit`** / `429`由速率限制/连�
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -62,16 +64,19 @@ upstream error response
 ```
 
 - 这场比赛是一场**不区分大小写的子字符串**搜索响应**身体**（`isAccountDeactivated`， `accountFallback.ts`）。
-- 永久`banned`终端化会在任何HTTP状态下对禁止信号体进行触发**408、429 和 5xx 除外**（仅引用禁令短语的短暂状态不是禁令），通过`markAccountUnavailable` → `checkFallbackError`。越窄**`deactivated`**标签（当连接没有备用API密钥时为`isActive=false` ）由内联`chatCore.ts`路径写入**HTTP 401 / 403** （通过`classifyProviderError` → `ACCOUNT_DEACTIVATED`分类）。注意`markAccountUnavailable()`路径写入_不同_终端状态—**`expired`** —对于相同的`ACCOUNT_DEACTIVATED`信号（通过`resolveTerminalConnectionStatus`），因此相同的禁令可以作为`deactivated`或`expired`出现，具体取决于处理响应的路径。 （较旧的代码注释说“当 401 主体包含这些字符串时” —低估了当前的行为。）
+- 一个**内置**关键字仅计入提供者自己的字数。 HTML页面来自提供者前面的代理或CDN ，因此它不是一个判决。错误仅在引号 (`Unknown value: '...'`) 之间重复的关键字也不是一个。**风俗**关键词也不例外。
+- 永久`banned`终端化会在任何HTTP状态下对禁止信号体进行触发**408、429 和 5xx 除外**（仅引用禁令短语的短暂状态不是禁令），通过`markAccountUnavailable` → `checkFallbackError`。越窄**`deactivated`**标签由内联`chatCore.ts`路径写入**HTTP 401 / 403** （通过`classifyProviderError` → `ACCOUNT_DEACTIVATED`分类）当连接没有备用API密钥且上述设置将其关闭时。当设置关闭或超出其范围时，该路径将写入`banned`并保持`isActive`不变。注意`markAccountUnavailable()`路径写入_不同_终端状态—**`expired`** —对于相同的`ACCOUNT_DEACTIVATED`信号（通过`resolveTerminalConnectionStatus`），因此相同的禁令可以表现为`deactivated`或`expired`具体取决于处理响应的路径。 （较旧的代码注释说“当 401 主体包含这些字符串时” —低估了当前的行为。）
 - 在任何终端状态被过滤的地方（`isTerminalConnectionStatus`、组合`QUOTA_BLOCKING_CONNECTION_STATUSES`）， `banned`连接都会被排除在选择之外。
 
-## 范围 — 扫描哪些提供者
+## —扫描哪些提供者的范围
 
-**所有提供者。** 该检查在通用错误处理管线中运行，每个失败的上游请求都会经过该管线——它**不**仅限于 OAuth/订阅抓取器。最终产生的终止状态是针对每个**连接**的，而不是每个提供者。
+**所有提供者。**检查在通用错误处理管道中运行，确保每个失败的上游请求都流过—**不是**门禁到OAuth/subscription刮刀。最终的最终状态是**联系**，不是每个提供者。
 
-不过，内置的_字符串_主要面向确实存在封禁风险的订阅/OAuth 提供者（ChatGPT Web Codex、Claude Web、Codex、Muse Spark、Antigravity）。只有当 API 密钥提供者的错误响应正文确实包含其中某个子字符串时，才会触发检测器。
+也就是说，内置_strings_面向具有真正禁令风险的subscription/OAuth提供者（ChatGPT Web Codex、 Claude Web、 Codex、Muse Spark、 Antigravity）。仅当 API 密钥提供程序的错误正文确实包含子字符串之一时，才会触发检测器。
 
-`autoDisableBannedScope`（`all` | `subscription`，默认为 `all`）控制匹配后是否同时将 `isActive=false`。`subscription` 表示登录式席位（付费订阅和免费账户，包括 Web Cookie 会话）。对于预付费 API 密钥，它仍会记录 `testStatus=banned`，但会将其保留在路由池中。长期设计方案是提供按提供者和按账户的覆盖设置；全局枚举只是第一版实现。
+`autoDisableBannedScope` （`all` | `subscription`，默认`all`）控制匹配是否也翻转`isActive=false`。 `subscription`表示登录式席位（付费订阅和免费帐户，包括网络 cookie 会话）。它仍然记录预付费API密钥的`testStatus=banned` ，但将它们保留在路由池中。耐用的设计是针对每个提供者和每个帐户的覆盖；全局枚举是第一个切口。
+
+当`autoDisableBannedAccounts`关闭（默认）或超出范围时，被拒绝的帐户将保留`isActive=true`。它仍然没有流量，因为`banned`状态本身就将其排除在选择之外，并且定期的凭证运行状况测试会跳过它：通过的凭证测试并不能证明上游解除了拒绝。自行调用上游的后台作业（模型同步、模型运行状况检查、配额 ping 和唤醒、重置积分、每日签入）也会跳过`banned`帐户。令牌刷新、失败的连接测试或新的冷却时间不会替换保留的帐户的`banned`状态。
 
 ## 自定义封禁关键词
 
@@ -85,22 +90,15 @@ upstream error response
 
 优先使用提供者在真实封禁时返回的、最长且没有歧义的短语。如果不确定，请先观察连接的 `lastError`，然后添加其准确措辞。
 
-## 恢复被标记的连接
+## 恢复标记的连接
 
-终止状态 `banned` / `deactivated` **永远不会自动恢复**（它们会被排除在主动恢复定时任务之外——只有 `unavailable` 冷却状态会自行恢复）。操作人员必须显式清除它们：
+终端`banned` / `deactivated`状态**从不自动恢复**（它们被排除在主动恢复标记—之外，只有`unavailable`冷却时间可以自行恢复）。操作员必须显式清除它们：
 
-1. **重新测试连接**——使用仪表板中的**测试**操作
-   （`POST /api/providers/{id}/test`）；探测成功后会将 `testStatus` 重置为
-   `active`，并清除错误字段。
-2. **重新进行身份验证 / 编辑凭据**——对于 OAuth 提供者，重新运行登录
-   / 刷新流程；提供者创建/导入路由会设置 `isActive = true`。
-3. **重新启用连接**——如果自动禁用将 `isActive = false`
-   （范围为 `all`，或者对于 OAuth/Cookie/会话连接，范围为 `subscription`），
-   请在修复账户后将其重新开启。
+1. **重新测试连接**—仪表板**测试**行动（`POST /api/providers/{id}/test`）；成功的探测会将`testStatus`重置为`active`并清除错误字段。
+2. **重新验证/编辑凭据**—对于OAuth提供者，重新登录；对于 API 密钥提供者，保存新密钥。提供者create/import路由设置`isActive = true`。仅凭令牌刷新并不能清除保留的帐户。
+3. **重新启用连接**—如果自动禁用设置`isActive = false` （范围`all`或`subscription`用于OAuth/cookie/session连接），请在修复帐户后将其重新打开。如果帐户保持打开状态，请将其关闭然后再次打开。无论哪种方式，下一次定期凭证测试都可以清除状态，但Kimi编码帐户除外，其拒绝连接测试不会清除。
 
-没有单独的“清除封禁标记”按钮——恢复方式是重新测试、重新身份验证或重新启用，这与
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md)
-中的通用终止状态规则一致。
+没有单独的“清除禁止标志”按钮—恢复是重新测试、重新验证或重新启用，与[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md)中的一般终端状态规则匹配。
 
 ## 探测隔离（模型全量测试）
 

@@ -10,13 +10,12 @@ OmniRoute levert een familie van `setup-*` -commando's die een codering CLI conf
 
 De catalogus en de automatiseringsopdrachten omvatten verschillende sets tools:
 
-| Oppervlak                      | Graaf              | Wat het betekent                                                                                                                              |
-| ------------------------------ | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gereedschapscatalogus          | 39                 | Gedocumenteerde codeertools en agents, inclusief handmatige en IDE -integraties                                                               |
-| `omniroute setup-omp`          | Oh Mijn Pi (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`, sleutel via env-var NAME) + optioneel `modelRoles` samenvoegen in `~/.omp/agent/config.yml` | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | Beide |
-| `omniroute run <target>`       | 8                  | Start adapters die het eindpunt, de inloggegevens en het model van het doel leveren                                                           |
-| `omniroute configure <target>` | 12                 | Interactieve configuratierecepten ondersteund door `setup-*` -opdrachten                                                                      |
-| `setup-*` -opdrachten          | 16                 | Geregistreerde setup-opdrachten, inclusief setup van guided/manual -editor                                                                    |
+| Oppervlak                      | Graaf | Wat het betekent                                                                    |
+| ------------------------------ | ----- | ----------------------------------------------------------------------------------- |
+| Gereedschapscatalogus          | 39    | Gedocumenteerde codeertools en agents, inclusief handmatige en IDE -integraties     |
+| `omniroute run <target>`       | 8     | Start adapters die het eindpunt, de inloggegevens en het model van het doel leveren |
+| `omniroute configure <target>` | 12    | Interactieve configuratierecepten ondersteund door `setup-*` -opdrachten            |
+| `setup-*` -opdrachten          | 16    | Geregistreerde setup-opdrachten, inclusief setup van guided/manual -editor          |
 
 De tellingen weerspiegelen het [toolmanifest](../../config/cli-tools-manifest.json) en [het opdrachtregister](../../bin/cli/commands/registry.mjs) op 17-11-2026. Een catalogusvermelding impliceert geen startadapter. Zie de [CLI gereedschapscatalogus](../reference/CLI-TOOLS.md) voor de volledige inventaris.
 
@@ -67,6 +66,7 @@ Elke opdracht eert de** actieve context** (ingesteld met `omniroute connect`, zi
 | `omniroute setup-gemini`   | Gemini CLI (native Gemini API) | `~/.gemini/settings.json` — auth selectie en model; `~/.gemini/.env` — sleutel, serverroot en Gemini -omgeving                                                                    | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | Beide                    |
 | `omniroute setup-5dive`    | 5dive (agentvloot)             | Niets onder `$HOME` — schrijft een 5-duik** auth profiel** (`/var/lib/5dive/auth-profiles/<name>/`) via `5dive agent auth set`; alleen root, draait op de vloothost               | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | Beide                    |
 | `omniroute setup-whycodes` | WhyCodes                       | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); pad is `$WHYCODES_HOME/config.toml` of `~/.whycodes/config.toml`                                            | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | Beide                    |
+| `omniroute setup-omp`      | Oh Mijn Pi (`omp`)             | `~/.omp/agent/models.yml` (`providers.omniroute`, sleutel via env-var NAME) + optioneel `modelRoles` samenvoegen in `~/.omp/agent/config.yml`                                     | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | Beide                    |
 | `omniroute run <target>`   | Runtime-lancering (algemeen)   | Niets — spawn `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` met de juiste env en args; Qwen en Gemini maken gebruik van een tijdelijk geïsoleerde woning | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | Beide                    |
 | `omniroute launch`         | Claude -code                   | Niets — spawnt `claude` met `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` geïnjecteerd                                                                                              | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | Beide                    |
 | `omniroute launch <tool>`  | Elk startbaar hulpmiddel       | Niets in uw eigen configuratie: configuratie per lancering in een privé tijdelijke map, een sessietoken                                                                           | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | Beide                    |
@@ -78,7 +78,7 @@ Opmerkingen over vlaggen (geverifieerd in de opdrachtbron):
 - `--only <patterns>` — door komma's gescheiden subtekenreeksen; bewaar alleen het model IDs dat overeenkomt (bijvoorbeeld `--only glm,kimi`). Beschikbaar op `setup-codex`, `setup-claude`, `setup-opencode`, `setup-continue`, `setup-cursor`, `setup-crush`, `setup-zed`.
 - `--dry-run` — drukt precies af wat er zou worden geschreven zonder het bestandssysteem aan te raken. Beschikbaar op elke `setup-*` opdracht** behalve** `setup-cursor` (die nooit een bestand schrijft).
 - `--model <id>` — vereist (of interactief gekozen) voor de tools die geen automatische detectie van modellen hebben: Cline, Kilo, Roo, Goose, Qwen, Gemini, Aider, 5dive, WhyCodes. Deze tools accepteren ook `--yes` voor niet-interactieve uitvoeringen (waarvoor dan `--model` vereist is). `setup-opencode` heeft `--model` nodig om het standaardmodel op het hoogste niveau in te stellen. `setup-omp` heeft auto-discovery van modellen, dus er is geen vlag vereist: `--model` pint de `default` -rol en `--role <name>=<id[:thinking]>` (herhaalbaar of `--roles-all`) voegt pinnen per rol samen in `modelRoles`; `@alias` -waarden worden vermeld in de geschreven YAML.
-- `--model <id>` op `omniroute run` volgt de per-doel bedrading van het manifest (`bin/cli/cli-manifest.mjs`):** hulp** ontvangt `--model openai/<id>`, en** opencode** En** omp** `--model omniroute/<id>` ontvangen (het voorvoegsel wordt alleen toegevoegd als de id dit nog niet bevat);** qwen** En** tweeling** ontvang de id woordelijk;** claude** krijgt het via `ANTHROPIC_MODEL`,** gans** via `GOOSE_MODEL`,** waaromcodes** via `-P omniroute -m <id>`, en** codex** via `-c model_providers.omniroute.*` args.**Qwen is het enige hardloopdoel dat `--model` vereist** — `omniroute run qwen` zonder dat `2` wordt afgesloten met een expliciete fout.
+- `--model <id>` op `omniroute run` volgt de bedrading per doel van het manifest (`bin/cli/cli-manifest.mjs`):** hulp** ontvangt `--model openai/<id>`, en** opencode** En** omp** `--model omniroute/<id>` ontvangen (het voorvoegsel wordt alleen toegevoegd als de id dit nog niet bevat);** qwen** En** tweeling** ontvang de id woordelijk;** claude** krijgt het via `ANTHROPIC_MODEL`,** gans** via `GOOSE_MODEL`,** waaromcodes** via `-P omniroute -m <id>`, en** codex** via `-c model_providers.omniroute.*` args.**Qwen is het enige hardloopdoel dat `--model` vereist** — `omniroute run qwen` zonder dat `2` wordt afgesloten met een expliciete fout.
 - `--port <port>` — lokale OmniRoute poort (standaard `20128`, genegeerd wanneer `--remote` is ingesteld). Aanwezig op alle `setup-*` en beide draagraketten.
 - `omniroute run` exitcodes: de eigen exitcode van het kind CLI wordt woordelijk doorgegeven; `2` = ongeldige argumenten (niet-ondersteund doel, ontbrekende vereiste `--model`, containerwacht); `127` = het binaire doelbestand bevindt zich niet in `PATH`; `130`/`143`/`129` wanneer de lancering wordt beëindigd door `SIGINT`/`SIGTERM`/`SIGHUP`; `1` = andere runtime-startfout.
 - De twee draagraketten (`launch`, `launch-codex`) accepteren `--profile <name>` om een profiel te selecteren dat is geschreven door `setup-claude` / `setup-codex`, plus pass-through args voor het onderliggende `claude` / `codex` binaire bestand.
@@ -95,7 +95,7 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` delegeert momenteel de geteste recepten voor `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` en `omp`. IDE-only, MITM en guide-only catalogusitems blijven expliciete `setup-*`/manual-stromen en worden niet gepresenteerd als startbare doelen.
+`configure` delegeert momenteel de geteste recepten voor `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` en `omp`. IDE-only, MITM en guide-only catalogusitems blijven expliciete `setup-*` /manual stromen en worden niet gepresenteerd als startbare doelen.
 
 > `setup-opencode` is de** lichtgewicht openai-compatibel** OpenCode integratie. Er is ook een rijkere plug-in-integratie — `omniroute setup opencode` — die `@omniroute/opencode-plugin` installeert. Het zijn verschillende commando's; de tabel hierboven documenteert `setup-opencode`.
 >
@@ -107,12 +107,12 @@ omniroute configure omp          # per-role model picker, then delegates to setu
 
 OpenCode 2.x (aangevinkt in 2.4.5) leest een optioneel `compatibility` blok op elk model. Het vertelt OpenCode over de eigenaardigheden van de API achter dat model. `setup-opencode` schrijft geen. Het blok bestaat alleen in de 2.x `providers` kaart. De `provider` -invoer die `setup-opencode` schrijft heeft geen `compatibility` veld op zijn modellen, dus voeg een tweede provider toe onder een nieuwe id, zoals `omniroute-compat`.
 
-| Instelling                            | Stel het in voor                                                                   | Wat OmniRoute ermee doet                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `reasoningField: "reasoning_content"` | Denkmodellen waarvan de redenering moet worden teruggestuurd, zoals DeepSeek, Kimi | OpenCode verzendt het redeneerveld bij elk eerder assistent-bericht. Dit schakelt ook `requireReasoning` in, wat OpenCode al aanzet voor DeepSeek -model-ID's. OmniRoute houdt `reasoning_content` bij eerdere tool-call-beurten voor providers die het nodig hebben.                                                                                                                                                             |
-| `supportsPromptCacheKey: true`        | Modellen waarvan de upstream `prompt_cache_key` accepteert                         | OpenCode stuurt vervolgens een stabiele `prompt_cache_key`. OmniRoute bewaart een sleutel die de client heeft verzonden in plaats van zijn eigen sleutel te maken, gebruikt deze als de affiniteitssleutel wanneer een combo doelen bestelt voor cachehits, en bewaart deze in de OpenAI-formaat body. Het laat de sleutel voor NVIDIA NIM vallen. Laat het uitgeschakeld als de stroomopwaarts onbekende lichaamsvelden afwijst. |
+| Instelling                            | Stel het in voor                                                                   | Wat OmniRoute ermee doet                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reasoningField: "reasoning_content"` | Denkmodellen waarvan de redenering moet worden teruggestuurd, zoals DeepSeek, Kimi | OpenCode verzendt het redeneerveld bij elk eerder assistent-bericht. Dit schakelt ook `requireReasoning` in, wat OpenCode al aanzet voor DeepSeek -model-ID's. OmniRoute houdt `reasoning_content` bij eerdere tool-call-beurten voor providers die het nodig hebben.                                                                                                                                                      |
+| `supportsPromptCacheKey: true`        | Modellen waarvan de upstream `prompt_cache_key` accepteert                         | OpenCode stuurt dan een stabiele `prompt_cache_key`. OmniRoute bewaart een sleutel die de client heeft verzonden in plaats van zijn eigen sleutel te maken, gebruikt deze als de affiniteitssleutel wanneer een combo doelen bestelt voor cachehits, en bewaart deze in de OpenAI-formaat body. Het laat de sleutel voor NVIDIA NIM vallen. Laat het uitgeschakeld als de stroomopwaarts onbekende lichaamsvelden afwijst. |
 
-`cacheFormat` heeft geen effect op Claude modellen die door OmniRoute in de standaardmodus worden bediend. OmniRoute plaatst zijn eigen cache-breekpunten op Claude -verzoeken en laat de `cache_control` -markeringen vallen die OpenCode toevoegt, omdat het alleen clientmarkeringen bewaart voor Claude -code (en voor expliciete markeringen op DigitalOcean doelen). De `Always Preserve Client Cache` instelling verandert dat voor providers die OpenAI-formaatmarkeringen accepteren.
+`cacheFormat` heeft geen effect op Claude modellen die door OmniRoute in de standaardmodus worden bediend. OmniRoute plaatst zijn eigen cache-breekpunten op Claude -verzoeken en laat de `cache_control` markeringen vallen die OpenCode toevoegt, omdat het op Claude-formaat doelen alleen clientmarkeringen bewaart voor Claude code (en voor expliciete markeringen op DigitalOcean doelen). Doelen die markeringen in OpenAI-indeling accepteren, zoals Bedrock- en OpenRouter `anthropic/*` -modellen, behouden de markeringen van elke client.
 
 ```json
 {
@@ -196,31 +196,29 @@ omniroute run claude -- --print-system-prompt "review this diff"
 
 ## Gebruik op afstand
 
-Richt een installatieopdracht op een externe OmniRoute met `--remote` + `--api-key`. De
-catalogus wordt opgehaald van de externe server; de configuratie wordt op je lokale machine geschreven.
+Wijs een setup-opdracht naar een externe OmniRoute met `--remote` + `--api-key`. De catalogus wordt opgehaald van de afstandsbediening; de configuratie wordt op uw lokale machine geschreven.
 
 ```bash
-# OpenCode met een externe VPS; behoud alleen glm/kimi-modellen
-omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key oma_live_xxx \
+# OpenCode against a remote VPS, keep only glm/kimi models
+omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key sk-xxx \
   --only glm,kimi
-opencode -m omniroute/glm/glm-5.2 "..."   # exporteer eerst OMNIROUTE_API_KEY
+opencode -m omniroute/glm/glm-5.2 "..."   # export OMNIROUTE_API_KEY first
 
-# Codex-profielen uit een externe catalogus
-omniroute setup-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Codex profiles from a remote catalog
+omniroute setup-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Start een CLI rechtstreeks tegen de externe server
-omniroute launch       --remote http://192.168.0.15:20128 --api-key oma_live_xxx
-omniroute launch-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Launch a CLI straight against the remote
+omniroute launch       --remote http://192.168.0.15:20128 --api-key sk-xxx
+omniroute launch-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 ```
 
-In plaats van telkens `--remote`/`--api-key` mee te geven, meld je je één keer aan en laat je de
-**actieve context** deze automatisch leveren:
+In plaats van elke keer `--remote`/`--api-key` door te geven, logt u één keer in en laat u de** actieve context** automatisch leveren:
 
 ```bash
-omniroute connect 192.168.0.15        # maakt een token met beperkt bereik aan en slaat de context op
-omniroute setup-codex                 # ← gebruikt nu de externe catalogus
-omniroute setup-opencode              # ← hetzelfde
-omniroute launch                      # ← Claude Code tegen de externe server
+omniroute connect 192.168.0.15        # mints a scoped token, stores the context
+omniroute setup-codex                 # ← now uses the remote catalog
+omniroute setup-opencode              # ← same
+omniroute launch                      # ← Claude Code against the remote
 ```
 
 Zie [Externe modus](./REMOTE-MODE.md) voor contexten, bereiken en tokenbeheer.

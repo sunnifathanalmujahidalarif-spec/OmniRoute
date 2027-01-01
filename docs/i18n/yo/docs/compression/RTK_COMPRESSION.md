@@ -163,7 +163,7 @@ Abajade ọpa le ṣe akopọ nipasẹ ọna kika rẹ dipo gige nipasẹ awọn
 
 - O nṣiṣẹ lori iṣẹjade atilẹba, ṣaaju eyikeyi àlẹmọ, dedup tabi truncation. Akopọ ti o gba n lọ taara si iṣiro tokini ati idaduro aise-jade.
 - Ọna kika naa wa lati aṣẹ ikarahun ti o ni ibatan (`git diff` / `git show`) nigbati ọkan ba wa, bibẹẹkọ lati ibuwọlu iyatọ lori laini akọkọ. Awọn irinṣẹ ti kii ṣe ikarahun, ọrọ oluranlọwọ ati awọn bulọọki koodu kii ṣe ipalọlọ nibi, pẹlu iyasọtọ kan: ohun elo `Grep` abinibi (wo “Awọn ibaamu Wa” ni isalẹ), ti a yan nipasẹ orukọ irinṣẹ; ninu ara Awọn idahun nikan `local_shell_call_output` ti o yẹ ni. Anthropic `tool_result` awọn bulọọki ti o samisi `is_error: true` tabi gbigbe `cache_control` ni a da pada laifọwọkan, bii ti iṣaaju.
-- Iyatọ ti a mọ ti ko le ṣe akopọ ni otitọ jẹ pada** ko yipada** : ni idapo (darapọ) awọn iyatọ, awọn ami ikọlu, awọn apakan alakomeji (`Binary files … differ`, `GIT binary patch`), awọn hunks ti awọn iṣiro laini ti a kede ko baramu, iṣelọpọ ọrọ-ọrọ (`--word-diff`, `--color-words`, tabi hunk ti ko ni laini yipada), awọn apakan ge tabi ọrọ itọpa. Kanna kan nigbati akopọ ba kọja `maxLinesPerResult` / `maxCharsPerResult` (lẹhin ti iwọn kikankikan ti `effectiveMaxLines`, eyiti ko lọ si isalẹ laini kan, nitorinaa `maxLinesPerResult` ti `0` jẹ isuna ila kan nibi ni deede bi ni ọna ti ogún) tabi ko kere si ni awọn ami.
+- Iyatọ ti a mọ ti ko le ṣe akopọ ni otitọ jẹ pada** ko yipada** : ni idapo (darapọ) awọn iyatọ, awọn ami ikọlu, awọn apakan alakomeji (`Binary files … differ`, `GIT binary patch`), awọn hunks ti awọn iṣiro laini ti a kede ko baramu, iṣelọpọ ọrọ-ọrọ (`--word-diff`, `--color-words`, tabi hunk ti ko ni laini yipada), awọn apakan ge tabi ọrọ itọpa. Kanna kan nigbati akopọ ba kọja `maxLinesPerResult` / `maxCharsPerResult` (lẹhin ti iwọn kikankikan ti `effectiveMaxLines`, eyiti ko lọ si isalẹ laini kan, nitorinaa `maxLinesPerResult` ti `0` jẹ isuna ila kan nibi; ni ọna inira o ge eyikeyi abajade to gun ju laini kan ṣugbọn o tọju ori ati iru ni kikun) tabi ko kere si ni awọn ami.
 - Aja itupale: titẹ sii ju 512 KiB, awọn laini 8,192 tabi 16 KiB (awọn baiti UTF-8 ) lori laini kan fo parser o si nlo RTK julọ; ofin `rtk:structural:over-budget` ti wa ni igbasilẹ ki iṣẹlẹ naa le ṣe iwọn.
 - Ise agbese kan tabi àlẹmọ agbaye ti o baamu aṣẹ naa, eyikeyi àlẹmọ ti o ṣiṣẹ ni gbangba, tabi àlẹmọ ti o baamu ti wa ni alaabo ni gbangba n tọju ọna ogún. Àtòkọ ààyè `rtkConfig.renderers` ti baamu si orukọ ọna kika (`git-diff`, `shell-grep`, `git-status`, `docker-logs`, `json-output`, `aws`, orukọ olusare fun iṣelọpọ idanwo, ati awọn ọna kika atokọ ni isalẹ).
 
@@ -209,8 +209,8 @@ Ilana naa gbọdọ beere fun ọna kika yii (`--porcelain`, `--porcelain=v1`, `
 
 `engines/rtk/renderers/jsonOutput.ts` (`renderJsonOutput`) ṣe akopọ iwe-ipamọ JSON kan ti o ni indented. O ṣe ifọwọsi gbogbo ọrọ pẹlu `JSON.parse` ati lẹhinna yọkuro nikan ni aaye funfun laarin awọn ami (aaye, taabu, CR, LF) pẹlu ọlọjẹ okun-laini kan, nitorinaa abajade kii ṣe atunṣe-serialisation: aṣẹ bọtini, awọn bọtini pidánpidán, awọn nọmba lexemes (`9007199254740993`, `1.50`, `1E+400`) ati okun yọ kuro ni inu-bytespace, ati pe okun yọ kuro ni inu ati asopo funfun.
 
-- Ipa ọna: aṣẹ ti o ni ibatan gbọdọ jẹ `jq`, `cat <file>.json`, tabi `aws` pẹlu ko si asia `--output` tabi `--output json` (eyikeyi `--output` miiran duro lori ọna julọ). Ọrọ gbọdọ bẹrẹ pẹlu `{` tabi `[`. Ipe ti ko ni aṣẹ ko ni darí si JSON. Atokọ iyọọda `rtkConfig.renderers` baamu `json-output` fun `jq`/`cat` ati `aws` fun `aws`, awọn orukọ kanna ti aṣawari ogún nlo.
-- Tẹlẹ iwapọ JSON, tabi iwe-ipamọ ti ko si aaye funfun lati yọkuro, jẹ pada** ko yipada** . Ko si iṣapẹẹrẹ tabi ipo imukuro.
+- Ipa ọna: aṣẹ ti o ni ibatan gbọdọ jẹ `jq`, `cat <file>.json`, tabi `aws` pẹlu ko si asia `--output` tabi `--output json` (eyikeyi `--output` miiran duro lori ọna julọ). Ọrọ gbọdọ bẹrẹ pẹlu `{` tabi `[`. Ipe ti ko si aṣẹ ko ni darí si JSON. Atokọ iyọọda `rtkConfig.renderers` baamu `json-output` fun `jq`/`cat` ati `aws` fun `aws`, awọn orukọ kanna ti aṣawari ogún nlo.
+- Tẹlẹ iwapọ JSON, tabi iwe-ipamọ ti ko si aaye funfun lati yọkuro, jẹ pada** ko yipada** . Ko si iṣapẹẹrẹ tabi ipo aimọ.
 - Ọrọ ti kii ṣe iwe-ifọwọyi kan pato (ti a ge, idẹsẹ itọpa, ọpọlọpọ awọn iwe aṣẹ ti a so pọ, awọn ọrọ itọpa) jẹ pada ko yipada.
 - Iwe-ipamọ ti ko baamu ti ko baamu `maxCharsPerResult` ni a da pada laisi iyipada, bi fun eyikeyi ọna kika miiran.
 - Iṣagbewọle lori orule onínọmbà (512 KiB, awọn laini 8,192, 16 KiB lori laini kan) lọ si RTK ogún laisi pe a npe ni parser (`rtk:structural:over-budget`).
@@ -437,6 +437,8 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 
 Mejeji awọn** ori** ati** iru** ti kọọkan apakan ti wa ni ipamọ; Akoonu aarin ti lọ silẹ nigbati gige gige ba bẹrẹ. Awọn ila ti o buruju ati awọn ila ti o baamu `preserve.*Patterns` àlẹmọ ni a tọju ni ita awọn ege wọnyẹn, ati ami `[rtk:truncated N lines]` naa ni a tun ka lẹhin ti char kọja, nitorina nọmba ti o wa ninu ọrọ nigbagbogbo baamu ohun ti o nsọnu.
 
+Nigbati `maxLinesPerResult` jẹ `1` tabi diẹ ẹ sii ati pe isuna ti iwọn ti kere ju fun ori ati iru ni kikun, fila ipari yoo dinku mejeeji ni iwọn titi ti wọn yoo fi baamu, laini isamisi pẹlu. Awọn laini iwuwo tun wa lori oke, nitorinaa abajade pẹlu ọpọlọpọ ninu wọn le gun ju isuna lọ. Igbesẹ ila yii nigbagbogbo fi akọkọ ati laini ikẹhin silẹ, nitorina abajade ti o kere julọ jẹ awọn ila mẹta; ti ohun kikọ silẹ iye to si tun le ge siwaju. `0` tọju ori ati iru ni kikun, ati `headLines` / `tailLines` ti ara rẹ ko dinku rara.
+
 ### Ohun ti Duro vs Ohun ti o Ge
 
 | Akoonu                                    | iwonba      | boṣewa      | ibinu       |
@@ -452,7 +454,7 @@ Mejeji awọn** ori** ati** iru** ti kọọkan apakan ti wa ni ipamọ; Akoonu 
 ### Awọn iṣeduro ti awọn ipele ila
 
 - **Abajade laini ye.** Laini ipo ijade (`exit code 0` / `exit code 1`), aami ipo ipo nla gẹgẹbi awọn iwe afọwọkọ ti a tẹjade lori ayẹwo ti o kọja, ati awọn ami `[rtk:...]` / `[dedup:...]` / `[ccr:...]` / `[COMPRESSED:...]` ti opo gigun ti ara ni a yọkuro lati `dropPatterns`, nigbagbogbo tọju nipasẹ `includePatterns`, ati pe ko ṣubu (`severityVocabulary.ts:isOutcomeLine`, ti a pe lati `lineFilter.ts`). Verbose fun-igbeyewo laini (ila-igbeyewo ti o pari ni `ok`, tabi laini `PASS` kan ti n sọ faili idanwo kan) jẹ ṣi silẹ: iyẹn ni ohun ti jest/cargo pẹlu awọn atokọ wa fun.
-- **Àlẹmọ le pa awọn laini rẹ nikan nigbati aṣẹ rẹ ba jẹrisi.** Aṣayan àlẹmọ tun ṣubu pada si àlẹmọ ti ara `match.patterns`, ati pe akoonu kan to buruju jẹ igbẹkẹle `0.25`. Awọn ipele piparẹ laini (`includePatterns` / `dropPatterns` / `collapsePatterns`) nitorina nilo igbẹkẹle oluwari `>= 0.5` tabi apẹrẹ `commands` àlẹmọ tirẹ ti o baamu aṣẹ ti a rii (`index.ts:258`, `filterLoader.ts:filterMatchesCommand`). Lori ẹri alailagbara àlẹmọ naa tun ṣe alabapin awọn ilana preserve/priority rẹ, ko kan le pa ohunkohun rẹ.
+- **Àlẹmọ le pa awọn laini rẹ nikan nigbati aṣẹ rẹ ba jẹrisi.** Aṣayan àlẹmọ tun ṣubu pada si `match.patterns` ti ara àlẹmọ, ati pe akoonu kan to buruju jẹ igbẹkẹle `0.25`. Awọn ipele piparẹ laini (`includePatterns` / `dropPatterns` / `collapsePatterns`) nitorina nilo igbẹkẹle oluwari `>= 0.5` tabi apẹrẹ `commands` àlẹmọ tirẹ ti o baamu aṣẹ ti a rii (`index.ts:258`, `filterLoader.ts:filterMatchesCommand`). Lori ẹri alailagbara àlẹmọ naa tun ṣe alabapin awọn ilana preserve/priority rẹ, ko kan le pa ohunkohun rẹ.
 - **Awọn abajade faili lọpọlọpọ jẹ imukuro fun faili kan.** Abajade ọpa kan ti o ṣajọpọ awọn faili pupọ (`--- path ---`, `=== path ===`, `<file path=...>`) ti pin si awọn apakan ati pe ọkọọkan tọju akọsori tirẹ pẹlu ege ti akoonu tirẹ, ọkọọkan pẹlu kika idinku tirẹ (`smartTruncate.ts:splitFileSegments`). Kere ju awọn akọsori meji tumọ si pe ko si pipin, nitorinaa kika faili ẹyọkan ko tun ṣe atunṣe rara.
 - **Iwe kika ti kii ṣe ikarahun ko ni kọlu lori oluṣawari akoonu kan.** Fun awọn irinṣẹ ara `read`/`glob`/`grep` ipin kan nilo awọn ilana akoonu ti o ni ibamu meji ṣaaju ki fila line/char jeneriki kan (`index.ts:isDocumentLikeRead`).
 
@@ -499,7 +501,7 @@ Mejeji awọn** ori** ati** iru** ti kọọkan apakan ti wa ni ipamọ; Akoonu 
 
 **Ti eto** :
 
-`rtkEngine` (`@omniroute/open-sse/services/compression/engines/rtk`) jẹ `CompressionEngine` kan ko si ni ọna `updateConfig`. Ṣe imudojuiwọn atunto engine kan nipasẹ oluranlọwọ iforukọsilẹ dipo:
+`rtkEngine` (`@omniroute/open-sse/services/compression/engines/rtk`) jẹ `CompressionEngine` kan ko si ni ọna `updateConfig`. Ṣe imudojuiwọn atunto ẹrọ nipasẹ oluranlọwọ iforukọsilẹ dipo:
 
 ```ts
 import { updateEngineConfig } from "@omniroute/open-sse/services/compression/engines/registry";

@@ -470,6 +470,16 @@ Bifrost to backend przekaźnika bramy Go AI (`@maximhq/bifrost`). Używa tego sa
 
 **Okablowanie trasujące:** Kiedy `BIFROST_BASE_URL` jest rozbrojone i działa nadzorowana instancja Bifrost, `getBifrostRoutingConfig()` (w `routingBackend.ts`) automatycznie używa `http://127.0.0.1:{port}` jako podstawowego przekaźnika URL. Jawne `BIFROST_BASE_URL` env zawsze ma pierwszeństwo.
 
+**Żądania pozostające w natywnym potoku:** Bifrost wybiera własne konto dostawcy. Żądania wymagające konta lub zapisów OmniRoute są obsługiwane przez samo OmniRoute. Na `/v1/chat/completions` i `/v1/messages` noszą nagłówek `X-Routing-Fallback: bifrost-ineligible`, także gdy `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- przełącznik redakcji jest włączony (żądanie PII, odpowiedź PII lub poświadczenia);
+- aktywny jest globalny hak do żądania wstępnego lub wtyczka;
+- klucz został wylogowany lub żądanie przenosi `x-omniroute-no-log`;
+- model jest kombinacją lub trasą `auto`, kluczem lub żądaniem naprawia inny model;
+- klucz API ma dozwolone lub preferowane konta, wychodzący serwer proxy, pule przydziałów, limit jednoczesnych sesji, budżet (własny, swojej grupy lub zespołu), limit tokenów lub przydział klucza na minutę lub miesiąc.
+
+Takie żądanie wymaga konta dostawcy w OmniRoute; konto, które istnieje tylko w konfiguracji Bifrost, nie obsługuje go. Modele, punkty końcowe, harmonogram i limity żądań klucza są sprawdzane przed wywołaniem przyczepki bocznej.
+
 ---
 
 ### 4.5 Punkty końcowe Dario (12 tras)
@@ -515,7 +525,7 @@ LLMLingua to opakowanie boczne `@atjsh/llmlingua-2` z szybką kompresją (prawdz
 
 **Umowa z wózkiem bocznym:** skrypt serwera udostępnia `GET /health` (natychmiastowy — nie czeka na model) i `POST /compress` (`{ text, rate }` → `{ text, compressed, ratio }`). Model ładuje się leniwie przy pierwszym wywołaniu `/compress`.
 
-**Okablowanie kompresyjne:** `open-sse/services/compression/engines/llmlingua/index.ts` `httpSidecarBackend` wywołuje `LLMLINGUA_BASE_URL` (domyślnie `http://127.0.0.1:20135`) i akceptuje odpowiedź wózka bocznego tylko wtedy, gdy jest ona ściśle krótsza niż dane wejściowe; każda awaria (brak działania, przekroczenie limitu czasu, reakcja na brak operacji) wraca do zaplecza wątku roboczego w procesie (`./worker.ts`).
+**Okablowanie kompresyjne:** `open-sse/services/compression/engines/llmlingua/index.ts` `httpSidecarBackend` wywołuje `LLMLINGUA_BASE_URL` (domyślnie `http://127.0.0.1:20135`) i akceptuje odpowiedź wózka bocznego tylko wtedy, gdy jest ona ściśle krótsza niż wejście; każda awaria (brak działania, przekroczenie limitu czasu, odpowiedź na brak operacji) wraca do zaplecza wątku roboczego w procesie (`./worker.ts`).
 
 ---
 

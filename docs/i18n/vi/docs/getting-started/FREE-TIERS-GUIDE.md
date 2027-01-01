@@ -45,8 +45,8 @@ Các nhà cung cấp này cung cấp các khoản tài trợ đăng ký hoặc t
 
 Những nhà cung cấp này có** bậc miễn phí** với giới hạn cụ thể:
 
-| nhà cung cấp                    | Giới hạn miễn phí                                                                | Người mẫu                            | Tốt nhất cho |
-| ------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------ | ------------ |
+| nhà cung cấp                    | Giới hạn miễn phí                                                                | Tốt nhất cho                         |
+| ------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------ |
 | **mô hình GitHub**              | Ước tính nhóm chia sẻ đã được kiểm toán ~ 18 triệu tokens/month                  | Đánh giá mô hình rộng                |
 | **ôm mặt**                      | Nhóm định kỳ nhỏ hàng tháng                                                      | Thí nghiệm và sự đa dạng của mô hình |
 | **mô hình miễn phí OpenRouter** | Nhóm chia sẻ giới hạn yêu cầu; tùy chọn nạp tiền một lần sẽ tăng trợ cấp định kỳ | Danh mục dự phòng rộng               |

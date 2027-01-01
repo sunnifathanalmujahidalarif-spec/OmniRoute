@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | फ़ाइल        | उद्देश्य                                                               |
 | ----------- | ------------------------------------------------------------------- |
 | `AGENTS.md` | प्रत्येक AI सहायक के लिए सत्य का एकल स्रोत: सम्मेलन, गुणवत्ता द्वार, कठिन नियम |
-| `CLAUDE.md` | क्लाउड कोड-विशिष्ट डेल्टा; `AGENTS.md` आयात करता है                      |
+| `CLAUDE.md` | Claude कोड-विशिष्ट डेल्टा; आयात `AGENTS.md`                            |
 | `GEMINI.md` | मिथुन-विशिष्ट डेल्टा; `AGENTS.md` पर वापस इंगित करता है                   |
 
 नेस्टेड गाइड उनके द्वारा वर्णित कोड के बगल में भी मौजूद हैं: `open-sse/services/AGENTS.md` और `src/lib/db/AGENTS.md`।
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | केवल कोर `complexity` + `max-lines-per-function` के साथ स्टैंडअलोन कॉन्फ़िगरेशन (परीक्षणों द्वारा प्रयुक्त) |
 | `prettier.config.mjs` / `.prettierignore` | Prettier नियम और बहिष्करण                                                                      |
 | `.editorconfig`                           | संपादक डिफ़ॉल्ट (2-स्पेस इंडेंटेशन)                                                                    |
-| `.markdownlint.json`                      | सलाहकार मार्कडाउन लिंट (`npm run lint:md`)                                                      |
+| `.markdownlint.json`                      | सलाहकार मार्कडाउन लिंट (`npm run lint:md`), फ़ाइलें इसे `.markdownlint-cli2.jsonc` में छोड़ देती हैं      |
 | `.vale.ini`                               | सलाहकार गद्य लिंट (`npm run lint:prose`), `.vale/` में शब्दावली                                    |
 
 ### परीक्षण, मूल्यांकन और कवरेज
@@ -171,7 +171,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `.env.homolog.example`      | होमोलोगेशन रनर के लिए टेम्पलेट (`npm run homolog`)                                |
 | `.env.devin-bridge.example` | Devin ब्रिज सेटअप के लिए उदाहरण env फ़ाइल                                        |
 | `.i18n-state.json`          | वृद्धिशील अनुवाद स्थिति (स्रोत हैश प्रति दस्तावेज़ और स्थान)                            |
-| `news.json`                 | स्थानीयकृत घोषणा फ़ीड (स्कीमा v2) डैशबोर्ड द्वारा पढ़ी जाती है                        |
+| `news.json`                 | स्थानीयकृत घोषणा फ़ीड (स्कीमा v2) डैशबोर्ड द्वारा पढ़ी गई                            |
 
 ---
 
@@ -217,7 +217,7 @@ src/
 | `app/api/` (अन्य फ़ोल्डर्स)                                             | प्रबंधन और व्यवस्थापक मार्ग: प्रदाता, कॉम्बो, सेटिंग्स, कुंजी, उपयोग, लॉग, एमसीपी, ए2ए, एसीपी, मेमोरी, कौशल, ईवल्स, वेबहुक, सुरंगें, प्लगइन्स, रडार, टूल्स, ...  |
 | `app/api/tools/agent-bridge/`                                       | AgentBridge REST API — [AGENTBRIDGE.md](../frameworks/AGENTBRIDGE.md)                                                                    |
 | `app/api/tools/traffic-inspector/`                                  | यातायात निरीक्षक REST API — [TRAFFIC_INSPECTOR.md देखें](../frameworks/TRAFFIC_INSPECTOR.md)                                                 |
-| `app/(dashboard)/dashboard/`                                        | प्रति डैशबोर्ड अनुभाग में एक फ़ोल्डर (प्रदाता, कॉम्बो, लॉग, उपयोग, लागत, कैश, संपीड़न, मेमोरी, खेल का मैदान, खोज-उपकरण, सेटिंग्स, उपकरण,…)                  |
+| `app/(dashboard)/dashboard/`                                        | प्रति डैशबोर्ड अनुभाग एक फ़ोल्डर (प्रदाता, कॉम्बो, लॉग, उपयोग, लागत, कैश, संपीड़न, मेमोरी, खेल का मैदान, खोज-उपकरण, सेटिंग्स, उपकरण,…)                    |
 | `app/(dashboard)/home/`                                             | होम स्क्रीन और उसके विजेट                                                                                                                    |
 | `app/docs/`                                                         | डॉक्स व्यूअर `source.config.ts` में सूचीबद्ध फ्यूमडॉक्स अनुभागों को प्रस्तुत कर रहा है                                                                   |
 | `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | रूट लेआउट, रूट एंट्री (रीडायरेक्ट), PWA मेनिफ़ेस्ट, ग्लोबल CSS                                                                                       |
@@ -267,8 +267,8 @@ API मार्ग `Route → CORS → Zod validation → optional auth → pol
 | `db/core.ts`          | `getDbInstance()` सिंगलटन (WAL जर्नलिंग)                                                             |
 | `db/migrations/`      | क्रमांकित, निष्क्रिय `.sql` माइग्रेशन (लेखन के समय 281 फ़ाइलें; `check-migration-numbering.mjs` गार्ड क्रमांकन) |
 | `db/migrationRunner/` | प्रवास धावक                                                                                        |
-| `db/adapters/`        | SQLite ड्राइवर एडाप्टर (better-sqlite3, नोड:sqlite, bun:sqlite, sql.js)                             |
-| `db/repositories/`    | SQLite रिपॉजिटरी कार्यान्वयन (कॉम्बो, खेल का मैदान प्रीसेट, रूटिंग कॉन्फ़िगरेशन)                              |
+| `db/adapters/`        | SQLite ड्राइवर एडेप्टर (better-sqlite3, नोड:sqlite, bun:sqlite, sql.js)                              |
+| `db/repositories/`    | SQLite रिपोजिटरी कार्यान्वयन (कॉम्बो, खेल का मैदान प्रीसेट, रूटिंग कॉन्फ़िगरेशन)                              |
 | `db/<domain>.ts`      | लगभग 213 डोमेन मॉड्यूल (प्रदाता, कॉम्बो, apiKeys, सेटिंग्स, उपयोग,…) — हमेशा इन्हें सीधे आयात करते हैं            |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
@@ -278,7 +278,7 @@ API मार्ग `Route → CORS → Zod validation → optional auth → pol
 | `domain/policyEngine.ts`                                       | नीति इंजन                                                                                                                                       |
 | `domain/fallbackPolicy.ts`, `lockoutPolicy.ts`, `costRules.ts` | फ़ॉलबैक निर्णय, तालाबंदी नीति, लागत नियम                                                                                                           |
 | `domain/quotaCache*.ts`, `quotaSnapshot*.ts`                   | कोटा कैश और स्नैपशॉट दृढ़ता                                                                                                                         |
-| `domain/assessment/`                                           | मॉडल मूल्यांकन (मूल्यांकनकर्ता, वर्गीकरणकर्ता, स्व-उपचारक)                                                                                               |
+| `domain/assessment/`                                           | मॉडल मूल्यांकन (मूल्यांकनकर्ता, वर्गीकरणकर्ता, स्व-उपचारकर्ता)                                                                                            |
 | `server/authz/`                                                | प्राधिकरण पाइपलाइन और रूट गार्ड (`routeGuard.ts`) — देखें [AUTHZ_GUIDE.md](AUTHZ_GUIDE.md), [ROUTE_GUARD_TIERS.md](../security/ROUTE_GUARD_TIERS.md) |
 | `server/origin/`, `server/cors/`                               | Public/MCP/WS मूल रिज़ॉल्यूशन और CORS — [CORS.md](../security/CORS.md) देखें                                                                          |
 | `server/ws/`                                                   | लाइव डैशबोर्ड WebSocket सर्वर                                                                                                                     |
@@ -560,8 +560,9 @@ scripts/
 | पथ                                                 | उद्देश्य                                                                                        |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `deploy/helm/omniroute/`                           | हेल्म चार्ट (`Chart.yaml`, `values.yaml`, परिनियोजन के लिए टेम्पलेट, सेवा, प्रवेश, PVC, गुप्त, कॉन्फिगमैप) |
-| `deploy/kubernetes/base/`                          | आधार को अनुकूलित करें (नेमस्पेस, परिनियोजन, सेवा, PVC, कॉन्फिगमैप, `secret.example.yaml`)              |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | क्लस्टर-विशिष्ट ओवरले (प्रवेश, भंडारण वर्ग, संसाधन, जांच)                                              |
+| `deploy/kubernetes/base/`                          | आधार को अनुकूलित करें (नेमस्पेस, परिनियोजन, सेवा, PVC, कॉन्फिगमैप, नेटवर्क नीति, `secret.example.yaml`)  |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | क्लस्टर-विशिष्ट ओवरले (भंडारण वर्ग, संसाधन, जांच)                                                    |
+| `deploy/kubernetes/components/`                    | इनग्रेस-एनगिनएक्स या ट्रैफिक के लिए ऑप्ट-इन इनग्रेस, प्रत्येक अपने NetworkPolicy अनुमति नियम के साथ         |
 
 [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md) देखें।
 

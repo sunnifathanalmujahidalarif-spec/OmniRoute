@@ -6,6 +6,8 @@
 
 > **For brukere** : Leter du etter en enkel guide? Se [Free Tiers Guide](../getting-started/FREE-TIERS-GUIDE.md) for trinnvise instruksjoner for å få gratis AI.
 
+<!-- -->
+
 > **Sist revidert:** 2026-11-23. Hver rad med en kvote, hvert pensjonert tilbud og hver kortport ble gjenåpnet mot leverandørens egen side den dagen (`config/quality/free-catalog-evidence.json`). Tidligere passeringer: 2026-06-17-undersøkelsen per leverandør og 2026-09-02 delvis ny revisjon.** Sannhetens kilde (katalog):** `open-sse/config/freeModelCatalog.ts` (per-MODEL-budsjetter, pool-deduped). Token-budsjett-tallene nedenfor kommer fra live nettforskning og er en** tilnærming** — se [Metodikk og forbehold](#methodology--caveats).
 
 ## TL;DR — hvor mye fri slutning samler OmniRoute egentlig?
@@ -106,34 +108,34 @@ Hvis rad-for-rad-måten å telle slutter å være vanlig, eller vedlikeholderen 
 
 Leverandører hvis gratistilbud ble avsluttet eller ikke kunne bekreftes. De forblir i registeret med `hasFree: false` (eller er trukket tilbake fra den gratis katalogen) og teller aldri i noen gratis tall. Dette er ikke listen over leverandører som er fjernet fra OmniRoute på forespørsel (`docs/reference/REMOVED_PROVIDERS.md`).
 
-| Leverandør               | Siden      | Hvorfor                                                                                      | Kilde                                         |
-| ------------------------ | ---------- | -------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `logfare`                | 2026-12-17 | Selskapet stengt (nettstedet og API mørkt); leverandøren er helt fjernet                     | logfare.ai                                    |
-| `mistral`                | 2026-11-23 | Gratismodusen inkluderer ikke lenger API tilgang                                             | docs.mistral.ai (bruksgrenser)                |
-| `nara`                   | 2026-11-23 | Gratisplanen viser ingen modeller                                                            | `router.bynara.id/api/plans`                  |
-| `llm7`                   | 2026-11-23 | Ingen offisiell side publiserer en gratis kvote                                              | leverandørens nettsted                        |
-| `navy`                   | 2026-11-23 | Ingen gratis kvote kunne bekreftes på de offisielle sidene                                   | api.navy                                      |
-| `bluesminds`             | 2026-11-23 | Bruk krever kreditt kjøpt fra leverandøren                                                   | `api.bluesminds.com/api/status`               |
-| `arcee-ai`               | 2026-11-23 | Kun betalte priser                                                                           | docs.arcee.ai (priser)                        |
-| `huggingface`            | 2026-11-23 | Gratis kontoer må kjøpe kreditt eller oppgradere til PRO                                     | huggingface.co (Inferensleverandørers priser) |
-| `huggingchat`            | 2026-11-23 | Hugging Face inferens trenger kjøpte kreditter eller PRO                                     | huggingface.co (Inferensleverandørers priser) |
-| `ainative`               | 2026-11-23 | Hobbyist-planen betales etter en 3-dagers prøveperiode                                       | leverandørens prisside                        |
-| `stepfun`                | 2026-11-23 | Kun betaling per bruk-pris                                                                   | leverandørens prisside                        |
-| `predibase`              | 2026-11-23 | Produktet er utgått                                                                          | predibase.com                                 |
-| `poolside`               | 2026-10-31 | Direkte slutning stengt                                                                      | platform.poolside.ai                          |
-| `amazon-q`               | 2026-05-15 | Ingen nye Free Tier-registreringer                                                           | leverandørsiden                               |
-| `chat-oripe`             | 2026-11-23 | API verten svarer HTTP 530                                                                   | API vert                                      |
-| `naga-ai`                | 2026-11-23 | Duplikat av Naga.ac-leverandøren                                                             | api.naga.ac                                   |
-| `dxnt`                   | 2026-11-23 | Registreringsbonusen finnes, men ingen modell godtar den                                     | dxnt.com                                      |
-| `ollama-cloud`           | 2026-11-09 | Skymodeller betales per token eller dekkes av betalte planer                                 | ollama.com (#19334)                           |
-| `chutes`                 | 2026-03    | Gratis lag er avsluttet                                                                      | leverandørsiden                               |
-| `phind`                  | 2026-01    | Selskapet lagt ned                                                                           | leverandørsiden                               |
-| `kluster`                | 2026-06-09 | Solnedgang (flyttet til MITO)                                                                | leverandørsiden                               |
-| `gitlawb`, `gitlawb-gmi` | 2026-05-24 | MiMo gratis tilbakekalt; Nemotron-kampanjen ble avsluttet 2026-06 (re-verifisert 2026-06-18) | leverandørsiden                               |
-| `aimlapi`                | 2026-06-18 | Gratis nivå satt på pause                                                                    | leverandørsiden                               |
-| `yi`                     | 2026-06-18 | Yi-Light pensjonert, lønnsomt                                                                | leverandørsiden                               |
-| `featherless-ai`         | 2026-06    | Ingen nåværende gratis nivå                                                                  | leverandørsiden                               |
-| `chipotle`               | 2026-09-15 | Chat-widgeten bak den svarer 404 på hver rute (#13131, #4037)                                | amelia.chipotle.com                           |
+| Leverandør       | Siden      | Hvorfor                                                                  | Kilde                                         |
+| ---------------- | ---------- | ------------------------------------------------------------------------ | --------------------------------------------- |
+| `logfare`        | 2026-12-17 | Selskapet stengt (nettstedet og API mørkt); leverandøren er helt fjernet | logfare.ai                                    |
+| `mistral`        | 2026-11-23 | Gratismodusen inkluderer ikke lenger API tilgang                         | docs.mistral.ai (bruksgrenser)                |
+| `nara`           | 2026-11-23 | Gratisplanen viser ingen modeller                                        | `router.bynara.id/api/plans`                  |
+| `llm7`           | 2026-11-23 | Ingen offisiell side publiserer en gratis kvote                          | leverandørens nettsted                        |
+| `navy`           | 2026-11-23 | Ingen gratis kvote kunne bekreftes på de offisielle sidene               | api.navy                                      |
+| `bluesminds`     | 2026-11-23 | Bruk krever kreditt kjøpt fra leverandøren                               | `api.bluesminds.com/api/status`               |
+| `arcee-ai`       | 2026-11-23 | Kun betalte priser                                                       | docs.arcee.ai (priser)                        |
+| `huggingface`    | 2026-11-23 | Gratis kontoer må kjøpe kreditt eller oppgradere til PRO                 | huggingface.co (Inferensleverandørers priser) |
+| `huggingchat`    | 2026-11-23 | Hugging Face inferens trenger kjøpte kreditter eller PRO                 | huggingface.co (Inferensleverandørers priser) |
+| `ainative`       | 2026-11-23 | Hobbyist-planen betales etter en 3-dagers prøveperiode                   | leverandørens prisside                        |
+| `stepfun`        | 2026-11-23 | Kun betaling per bruk-pris                                               | leverandørens prisside                        |
+| `predibase`      | 2026-11-23 | Produktet er utgått                                                      | predibase.com                                 |
+| `poolside`       | 2026-10-31 | Direkte slutning stengt                                                  | platform.poolside.ai                          |
+| `amazon-q`       | 2026-05-15 | Ingen nye Free Tier-registreringer                                       | leverandørsiden                               |
+| `chat-oripe`     | 2026-11-23 | API verten svarer HTTP 530                                               | API vert                                      |
+| `naga-ai`        | 2026-11-23 | Duplikat av Naga.ac-leverandøren                                         | api.naga.ac                                   |
+| `dxnt`           | 2026-11-23 | Registreringsbonusen finnes, men ingen modell godtar den                 | dxnt.com                                      |
+| `ollama-cloud`   | 2026-11-09 | Skymodeller betales per token eller dekkes av betalte planer             | ollama.com (#19334)                           |
+| `chutes`         | 2026-03    | Gratis lag er avsluttet                                                  | leverandørsiden                               |
+| `phind`          | 2026-01    | Selskapet lagt ned                                                       | leverandørsiden                               |
+| `kluster`        | 2026-06-09 | Solnedgang (flyttet til MITO)                                            | leverandørsiden                               |
+| `gitlawb-gmi`    | 2026-12-25 | Duplikat av `gitlawb`; leverandør fjernet                                | leverandørdokumenter                          |
+| `aimlapi`        | 2026-06-18 | Gratis nivå satt på pause                                                | leverandørsiden                               |
+| `yi`             | 2026-06-18 | Yi-Light pensjonert, lønnsomt                                            | leverandørsiden                               |
+| `featherless-ai` | 2026-06    | Ingen nåværende gratis nivå                                              | leverandørsiden                               |
+| `chipotle`       | 2026-09-15 | Chat-widgeten bak den svarer 404 på hver rute (#13131, #4037)            | amelia.chipotle.com                           |
 
 `iflytek` / `sparkdesk` forblir oppført med en ToS-advarselsmerknad: Spark Lite er gratis, men ToS begrenser proxy- og relébruk.
 
@@ -218,7 +220,9 @@ De fleste "gratis tokens per måned"-tall i dette området er summer av etikette
 
 ## ToS oppmerksomhetstabell
 
-> **ToS flagget er rådgivende, ikke en rutegate.** Leverandører merket `tos` er fortsatt inkludert i ruting og combo/fallback som standard; flagget dukker bare opp på `/dashboard/free-tiers` og `/api/free-tier/summary`. `excludeTosAvoid` -spørringsparameteren påvirker bare sammendragsvisningen, ikke global ruting. Dommen lever i `open-sse/config/freeTierCatalog.ts` (informasjon, ikke lest av rutemotorer).
+> **`avoid` holder også en leverandør unna `auto` -ruter.** Som standard (`excludeTosAvoid`), hopper automatisk ruting over leverandører merket `avoid`, selv med en konto tilkoblet; å be om modellen direkte fungerer fortsatt. For å inkludere dem, slå på "Inkluder leverandører merket ToS: unngå i auto" på kombinasjonssiden. De andre dommene er rådgivende og dukker kun opp på `/dashboard/free-tiers` og `/api/free-tier/summary`. `excludeTosAvoid` -spørringsparameteren til det endepunktet filtrerer bare sammendraget, ikke ruting. Dommen lever i `open-sse/config/freeTierCatalog.ts`.
+
+<!-- -->
 
 > En rask lesning av hver leverandørs vilkår for en selvvertsbasert, enkeltbruker personlig proxy. `caution` = en klausul for personlig bruk eller proxy som er verdt å sjekke; `ambiguous` = uklart; `ok` = er eksplisitt tillatt. Informasjonsmessig, ikke juridisk rådgivning — du bestemmer.
 
@@ -228,7 +232,7 @@ De fleste "gratis tokens per måned"-tall i dette området er summer av etikette
 
 | Leverandør       | Note                                                                                                                                                                        |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agy`            | Google Antigravity ToS forbyr eksplisitt bruk av tredjeparts programvare, verktøy eller tjenester (inkludert proxyer) for å få tilgang til tjenesten via OAuth; gjør...     |
+| `agy`            | Google Antigravity ToS forbyr eksplisitt bruk av tredjeparts programvare, verktøy eller tjenester (inkludert proxyer) for å få tilgang til tjenesten via OAuth; gjør …      |
 | `ai21`           | ToS §4.2/§8.2 forbyr underlisensiering eller distribusjon av API -tilgang til tredjeparter; §3.3 begrenser trial/evaluation produkter til "intern evaluering på...          |
 | `amazon-q`       | Produktet er avviklet for nye registreringer; eksisterende brukere er underlagt AWS -kundeavtalen som regulerer bruken av administrerte tjenester — self-hosted pro...      |
 | `blackbox`       | ToS forbyr eksplisitt underlisensiering, videresalg, tilgjengeliggjøring av tjenesten for tredjeparter, og bygging av avledede tjenester — en selvvertsbasert per...        |
@@ -250,10 +254,9 @@ De fleste "gratis tokens per måned"-tall i dette området er summer av etikette
 | ---------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `aimlapi`        | tvetydig     | ToS gir en ikke-eksklusiv brukslisens, men tillater eller forbyr ikke eksplisitt egenvertsbasert proxy eller videresalg; ingen "pers...                                     |
 | `baichuan`       | tvetydig     | Ikke noe eksplisitt forbud mot personlige fullmektiger som er vert for seg selv i offentlig tilgjengelige dokumenter; men M3 Plus gratis pl…                                |
-| `bluesminds`     | tvetydig     | Ingen eksplisitte ToS klausuler funnet angående egenvertsfullmektig eller videresalg; prissiden fokuserer på feature/rate grenser...                                        |
+| `bluesminds`     | tvetydig     | Ingen eksplisitte ToS klausuler funnet angående egenvertsfullmektig eller videresalg; prissiden fokuserer på feature/rate grenser ...                                       |
 | `bytez`          | tvetydig     | Ingen eksplisitt ToS -side var tilgjengelig (404); ingen klausuler som kun er for offentlig evaluering eller ingen fullmakt funnet i dokumenter, men plattformen ...        |
 | `doubao`         | tvetydig     | Ingen eksplisitt proxy/resale forbud funnet i offentlig indeksert dokumentasjon; Volcengine er en utviklerorientert sky ...                                                 |
-| `gitlawb-gmi`    | tvetydig     | Det ble ikke funnet noen eksplisitt ToS klausul som forbyr personlig proxybruk som er vert for egen vert; den gratis Nemotron-modellen har en NVIDIA -plate ...             |
 | `monsterapi`     | tvetydig     | MonsterAPIToS side (monsterapi.ai/terms-of-service) var utilgjengelig under forskning; ingen spesifikk proxy/resale/person...                                               |
 | `nous-research`  | tvetydig     | Nous Portal i seg selv er en aggregator/proxy tjeneste; ved å bruke den som en backend for en annen selvbetjent proxy oppretter en proxy-...                                |
 | `stepfun`        | tvetydig     | Ingen eksplisitt forbud mot egenvertsbasert personlig proxy funnet, men Step Plan ToS retter seg mot utviklere som bruker spesifikke co...                                  |
@@ -277,13 +280,13 @@ De fleste "gratis tokens per måned"-tall i dette området er summer av etikette
 | `huggingchat`    | forsiktighet | Hugging Face ToS forbyr ikke eksplisitt personlige egenvertsbaserte proxyer, men tilleggsvilkår (referert, men ikke fullstendig ...                                         |
 | `huggingface`    | forsiktighet | ToS gir en begrenset lisens til access/use -tjenesten; dokumentet tillater eller forbyr ikke eksplisitt en enkeltbruker...                                                  |
 | `hyperbolic`     | forsiktighet | ToS gir API -tilgang "kun for dine egne personlige eller interne forretningsformål" og forbyr eksplisitt lisensiering, ...                                                  |
-| `inference-net`  | forsiktighet | ToS forbyr eksplisitt "underlisensiere, videreselge, distribuere" og overføring av API -nøkler uten skriftlig samtykke; en singel...                                        |
+| `inference-net`  | forsiktighet | ToS forbyr eksplisitt "underlisensiere, videreselge, distribuere" og overføre API nøkler uten skriftlig samtykke; en singel...                                              |
 | `jina-ai`        | forsiktighet | Gratis 10M tokens er eksplisitt ikke-kommersielle (CC-BY-NC 4.0-modelllisens); en enkeltbruker personlig proxy for personlig L...                                           |
 | `jina-reader`    | forsiktighet | ToS forbyr bruk av utdata for å bygge konkurrerende tjenester og forbyr "automatiserte metoder for å trekke ut informasjon via skraping ...                                 |
 | `llm7`           | forsiktighet | ToS posisjonerer tjenesten som for "eksperimentering, utvikling og forskning"; ikke noe eksplisitt forbud mot personlig vertskap for personlig ...                          |
-| `longcat`        | forsiktighet | API Platform Service Agreement (longcat.chat/platform/private/) tillater kommersiell integrasjon og apper som er vert for seg selv...                                       |
+| `longcat`        | forsiktighet | API -plattformtjenesteavtalen (longcat.chat/platform/private/) tillater kommersiell integrasjon og selvdrevne apper...                                                      |
 | `mistral`        | forsiktighet | Forbruker ToS sier eksplisitt at APIs bare kan brukes til "personlige behov" og forbyr å gjøre API nøkler tilgjengelig for ...                                              |
-| `morph`          | forsiktighet | ToS tillater kommersiell bruk generelt; selvhostede proxy-implementeringer krever eksplisitt avtale med salg. Seksjon 18...                                                 |
+| `morph`          | forsiktighet | ToS tillater kommersiell bruk generelt; selvvertsbaserte proxy-implementeringer krever eksplisitt avtale med salg. Seksjon 18...                                            |
 | `nebius`         | forsiktighet | ToS (seksjon 5f) forbyr eksplisitt videresalg, redistribusjon eller å tilby tjenesten "på frittstående basis" — a self-…                                                    |
 | `nomic`          | forsiktighet | ToS gir en ikke-eksklusiv, ikke-overførbar API lisens; Seksjon 6.b forbyr å bygge en konkurransedyktig tjeneste. Bruker t...                                                |
 | `novita`         | forsiktighet | ToS forbyr videresalg og konkurrerende tjenester, men adresserer ikke eksplisitt personlige selvvertsbaserte proxyer; personlig bruk...                                     |
@@ -311,9 +314,9 @@ De fleste "gratis tokens per måned"-tall i dette området er summer av etikette
 | `360ai`          | ukjent       | ToS for utvikler API ikke offentlig tilgjengelig uten registrering; tilgang krever søknadsgodkjenning, noe som innebærer ...                                                |
 | `chutes`         | ukjent       | ToS siden finnes på chutes.ai/terms, men innholdet var ikke tilgjengelig via henting; ingen eksplisitte proxy/resale -klausuler funnet i ...                                |
 | `freemodel-dev`  | ukjent       | Siden med vilkår for bruk (freemodel.dev/terms) returnerte kun en overskrift uten lesbart innhold via WebFetch; ingen klausul...                                            |
-| `gitlawb`        | ukjent       | Ingen ToS eller retningslinjer for akseptabel bruk funnet; proxy/resale restriksjoner ukjente — antar forsiktighet for egenvertsbasert proxy-bruk.                          |
+| `gitlawb`        | ukjent       | Ingen ToS eller retningslinjer for akseptabel bruk funnet; proxy/resale restriksjoner ukjente — antar forsiktighet for egenvertsbasert proxybruk.                           |
 | `liquid`         | ukjent       | Ingen vertsbasert API eksisterer til proxy; kommersiell bruk av åpen kildekodemodell er gratis for organisasjoner under $10 millioner årlig omsetning. Ingen selvhushold... |
-| `yi`             | ukjent       | ToS ikke offentlig tilgjengelig uten pålogging; ingen proxy/resale klausuler kunne gjennomgås. Egen vertskap for personlig proxy bruker st...                               |
+| `yi`             | ukjent       | ToS ikke offentlig tilgjengelig uten pålogging; ingen proxy/resale klausuler kunne gjennomgås. Egen vertskap for personlig proxy bruk st...                                 |
 | `comfyui`        | ok           | GPL-3.0 åpen kildekode-lisens tillater eksplisitt egenvertsbasert personlig proxy-bruk; Comfy Org ToS bekrefter kommersiell bruk av...                                      |
 | `scaleway`       | ok           | Scaleways generelle vilkår for tjenester er en standard kommersiell skyavtale uten eksplisitt forbud mot selv-hosting...                                                    |
 | `sdwebui`        | ok           | AGPL-3.0-lisens: gratis til selv-vert for personlig bruk uten begrensninger på bruksvolum; en personlig proxy som bruker denne …                                            |
@@ -443,14 +446,14 @@ De fleste "gratis tokens per måned"-tall i dette området er summer av etikette
 - **`dify`** — Den sendte freeNote ("Gratis åpen kildekode AI -appbygger + RAG") er retningsnøyaktig, men ufullstendig. Det skyfrie nivået er mer begrenset enn antydet: 200 meldingskreditter ser ut til å være en enkelt...
 - **`doubao`** — Den sendte freeNote "Gratis Doubao-modeller (ByteDance)" er retningsmessig korrekt, men underspesifisert. Nåværende virkelighet er mer strukturert: det er et kvantifisert, tilbakevendende daglig gratis nivå (2M tokens/day v...
 - **`duckduckgo-web`** — Kjernebeskrivelsen for "gratis anonym tilgang" gjelder fortsatt, men tjenesten har modnet betydelig: den har nå eksplisitte betalte nivåer (Plus/Pro) med høyere grenser som antyder at gratisnivået er rate-konstruert...
-- **`exa-search`** — katalogen sender freeNote "(ingen)", men Exa har et dokumentert tilbakevendende gratisnivå på 1000 requests/month. Dette er et betydelig gap — det gratis nivået eksisterer og er permanent.
+- **`exa-search`** — Den gratis startplanen er $10 i kreditt hver måned, tilbakestilt på den første dagen i måneden, pluss en engangs $10 etter onboarding ( [priser](https://exa.ai/docs/admin/pricing.md), les 2026-12-30). Bare en brukers førstelag får dem.
 - **`featherless-ai`** — Vår sendte freeNote sier "Free tier available", men det er ingen generell gratis tier. Den eneste gratis tilgangen er gjennom et invitation/application-based Builder Series-program, som ikke er en standard gratis ...
 - **`firecrawl`** — Vår katalog ble sendt freeNote "(ingen)", noe som antyder at det ikke er noe gratis lag. I virkeligheten har Firecrawl en dokumentert tilbakevendende gratis plan med 1000 credits/month — katalogoppføringen er feil.
 - **`freemodel-dev`** — Vår sendte freeNote er "(ingen)" — dette var sannsynligvis en plassholder som betyr at leverandøren ennå ikke var katalogisert. I virkeligheten har leverandøren et engangskreditttilbud på $300. Dette er imidlertid bl.a.
 - **`friendliai`** — Den leverte freeNote ("Free tier for serverless inference") er delvis nøyaktig, men misvisende. Det er gratis tilgang via Tier 0 og gratis utpekte modeller, men satsgrensene er udefinerte og ad...
 - **`gemini`** — Den leverte freeNote sier "1500 req/day for Gemini 2.5 Flash" — dette var nøyaktig før desember 2025. Google kuttet grensene for frie lag med 50–80 % i desember 2025, og reduserte Gemini 2.5 Flash fra 1500 R…
 - **`gitlawb`** — Den sendte freeNote "Free tier available" er faktisk foreldet. Den originale gratis MiMo tilgangen ble fjernet i mai 2026; det eneste gjenværende "gratis" alternativet er en midlertidig kampanjemodell (Nemotron 3 U...
-- **`gitlawb-gmi`** — fortsatt delvis nøyaktig — free tier eksisterer, men er nå begrenset til en enkelt modell (Nemotron 3 Ultra) etter at MiMo gratis tilgang ble opphevet i slutten av mai 2026. Den sendte notaten "Free tier available" unders...
+- **`gitlawb-gmi`** — Fjernet i v3.8.57. Det var en andre oppføring for `gitlawb`, som blir værende: operatøren dokumenterer nå en enkelt API adresse.
 - **`groq`** — Den sendte freeNote "30 RPM / 14.4K RPD" er nøyaktig kun for llama-3.1-8b-instant. De fleste andre modeller (inkludert llama-3.3-70b-allsidig) har en mye lavere 1K RPD hette. Notatet utelater modellspesifikke …** Løst 2026-09-02:** `freeNote` står nå "Gratis plan: per modell caps (200K tokens/day per chat modell; se console.groq.com/docs/rate-limits for RPM/RPD) — ingen betalingsmåte på fil." og katalogen har fem 6M caps per modell (llama-3.3-70b-allsidig pensjonert fra gratisnivået 2026-08-16) — se [2026-09-02 re-revisjonsnotatet](#tldr--how-much-free-inference-does-omniroute-actually-aggregate).
 - **`huggingchat`** — Den sendte freeNote ("Gratis LLM chat — ingen abonnement kreves. Satsgrenser gjelder.") er delvis nøyaktig, men undervurderer begrensningene betydelig. Gratisnivået opererer nå på en hard $0,10/...
 - **`huggingface`** — Betydelig strammet. Den sendte freeNote ("Free Inference API for tusenvis av modeller") antydet unlimited/generous fri tilgang, men fra og med mid-2025 er gratisnivået begrenset til $0.10/month i gjentakende ...
@@ -466,11 +469,11 @@ De fleste "gratis tokens per måned"-tall i dette området er summer av etikette
 - **`monsterapi`** — Den sendte freeNote sier "Gratis kreditter for desentralisert GPU inferens" som er delvis nøyaktig — det er engangsprøvekreditter ved registrering. Imidlertid har det tilbakevendende gratisnivået 0 credits/month...
 - **`morph`** — Den sendte freeNote nevner "250K credits/month" som samsvarer med gjeldende kreditttildeling; Imidlertid er den mer betydningsfulle begrensningen 200 requests/month som ikke ble fanget i den originale c...
 - **`muse-spark-web`** — Den sendte freeNote ("Gratis med pålogging — Meta AI plattform med Llama modeller") er stort sett nøyaktig angående påloggingskrav og Llama modelltilgang. Ingen stramming av det frie laget ble oppdaget; det r…
-- **`nlpcloud`** — Den sendte freeNote sier "Prøvekreditter for nye kontoer", som innebærer en engangsprøve. I virkeligheten er NLP Clouds gratislag en tilbakevendende månedlig gratisplan (10 000 requests/month), ikke prøveversjon...
-- **`nomic`** — Våre sendte freeNote sier "Free Nomic Embed API" uten kvalifikasjoner, noe som innebærer kontinuerlig gratis tilgang. Reality er en engangs 1M-token prøvekreditt bare — etter at tokenbudsjettet er forbrukt, betalte abonnementer...
+- **`nlpcloud`** — Den sendte freeNote sier "Prøvekreditter for nye kontoer", som innebærer en engangsprøve. I virkeligheten er NLP Clouds gratislag en gjentakende månedlig gratisplan (10 000 requests/month), ikke prøveversjon...
+- **`nomic`** — Vår sendte freeNote sier "Free Nomic Embed API" uten kvalifikasjoner, noe som antyder kontinuerlig gratis tilgang. Reality er en engangs 1M-token prøvekreditt bare — etter at tokenbudsjettet er forbrukt, betalte subs...
 - **`nous-research`** — Resjekket 2026-10-15: [Nous Portal Free-planen](https://portal.nousresearch.com/) tilbyr gratis modeller med $0 månedlige kreditter, men etablerer ikke gratis tilgang for Hermes-4-405B eller Hermes-4-70B. Begge ubekreftede oppføringer er ekskludert fra den gratis leverte katalogen. Dette fastslår ikke at Nous ikke har noen gratis modeller. Siden #19562 leser gratis-importen Nous' live-modellliste på samme måte som SiliconFlow's (#17028): en modell hvis live-ID ender på `:free` importeres som gratis, og et eksplisitt betalt flagg eller en positiv pris i samme oppføring nedlegger veto mot det. Hermes-4 er gratis bare hvis Nous egen modellliste markerer det.
 - **`nvidia`** — De to aktive frikatalogendepunktene (Gemma 4 31B og Nemotron 3.5 Super VL) er klassifisert som `recurring-uncapped`: [NVIDIAFAQ](https://docs.api.nvidia.com/nim/docs/product) gir Developer Program-medlemmer gratis API -tilgang for prototyping, og modellsidene deres annonserer gratis endepunkter. En konto og API nøkkel kreves. [Varselet om kataloghastighetsgrense](https://build.nvidia.com/search) publiserer opptil 40 RPM og 10 000 requests/day, underlagt modell- og trafikkregulering; den publiserer ingen numerisk token-godtgjørelse. Null token/credit beløp betyr ubegrenset tilgang, ikke ubegrenset gjennomstrømming eller en faktureringsgaranti. Begrensninger for prøvebruk gjenstår (`tos: caution`); prøvevilkårene kan tillate kreditter. Den gamle `openai/gpt-oss-120b` -raden håndteres separat i [#18443](https://github.com/cheaper-inference/OmniRoute/pull/18443) og er ekskludert fra de to aktive modellene ovenfor.
-- **`ollama-cloud`** — revidert 2026-11-09 (#19334): Ollama avsluttet sitt gratis nivå og overførte alle skymodeller til betal-som-du-go per token (https://ollama.com/pricing). Fjernet fra free-tier-katalogen.
+- **`ollama-cloud`** — revidert 2026-11-09 (#19334): Ollama avsluttet sitt gratis nivå og overførte alle skymodeller til betal-som-du-go per token (<https://ollama.com/pricing>). Fjernet fra free-tier-katalogen.
 - **`openrouter`** — RPD strammet inn fra 200 til 50 for nullkredittkontoer (RPM uendret ved 20). Katalognotatet var nøyaktig på RPM, men overvurderte RPD med 4x for basislinjenivået uten kreditt.** Kjøretidssporing (#6842)** : dette er ikke lenger bare et statisk notat — `open-sse/services/openrouterQuotaFetcher.ts` avstemninger `/api/v1/key` + `/api/v1/credits` for per-nøkkel kreditt cap/remaining/reset og daily/weekly/monthly USD spend, og `open-sse/services/openrouterFreeWindow.ts` sporer lokalt `:free` -model 50-eller-1000-per-dag + 20 RPM vinduene beskrevet ovenfor (korrigert fra `X-RateLimit-*` response-hodetavler), →.
 - **`phind`** — Phind la ned 16. januar 2026. Tilbyderen har nå vært** helt fjernet** fra katalogen (register, executor, og både web-cookie og API-nøkkel katalogoppføringer) — som samsvarer med død-tjeneste-fjerning presedens (#5246 Gemini CLI).
 - **`pollinations`** — samsvarer delvis med — påstanden "ingen API nøkkel kreves" er fortsatt sant for anonym tilgang, men katalogen freeNote utelater at: (1) rategrenser gjelder (intervallgass på ~ 1 req/6-15s for anonym ...

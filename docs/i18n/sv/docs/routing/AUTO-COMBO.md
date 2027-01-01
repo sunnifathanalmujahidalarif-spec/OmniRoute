@@ -4,9 +4,11 @@
 
 ---
 
-> **För användare**: Letar du efter en snabbstart? Se [användarguiden för Auto-Combo](../getting-started/AUTO-COMBO-GUIDE.md) för enkla förklaringar och exempel.
+> **För användare** : Letar du efter en snabbstart? Se [Auto-Combo User Guide](../getting-started/AUTO-COMBO-GUIDE.md) för enkla förklaringar och exempel.
 
-> Självhanterande modellkedjor med adaptiv poängsättning + automatisk dirigering utan konfiguration
+<!-- -->
+
+> Självhanterande modellkedjor med adaptiv poängsättning + zero-config auto-routing
 
 ## Zero-Config Auto-routing (`auto/` prefix)
 
@@ -14,20 +16,22 @@ Ingen kombination krävs. Använd `auto` eller en `auto/` -variant direkt i din 
 
 ### Snabba exempel
 
-| Modell ID           | Beteende                                                                                                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auto`              | Kvalificerade leverantörsmodeller, LKGP -strategi och balanserade vikter                                                                                   |
-| `auto/coding`       | Vikter i första hand för kodningsuppgifter                                                                                                                 |
-| `auto/fast`         | Förespråkar lägre latens och friska leverantörer                                                                                                           |
-| `auto/cheap`        | Kostnadsbesparande vikter: gynnar lägre katalogpriser; håller LKGP klibbighet, inte en strikt billigaste-först sort                                        |
-| `auto/subscription` | Endast kvot som ingår i planen, verifierad live; en tom pool returnerar HTTP 503, aldrig en fakturerad reserv                                              |
-| `auto/thrifty`      | prenumeration → keyless → gratis → billig → premium, ett steg i taget; kan fakturera                                                                       |
-| `auto/offline`      | gynnar kvottillgänglighet och leverantörshälsa (`offline-friendly` pack); inte offline slutledning — -förfrågningar går fortfarande till fjärrleverantörer |
-| `auto/smart`        | Vikter i första hand med 10 % prospekteringsgrad                                                                                                           |
-| `auto/lkgp`         | Explicit LKGP, med samma vikter som standard `auto`                                                                                                        |
-| `auto/chaos`        | Parallell panel med en modell per leverantör, upp till fem som standard, vilket ger ett svar                                                               |
+| Modell ID           | Beteende                                                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auto`              | Kvalificerade leverantörsmodeller, LKGP -strategi och balanserade vikter                                                                                     |
+| `auto/coding`       | Vikter i första hand för kodningsuppgifter                                                                                                                   |
+| `auto/fast`         | Förespråkar lägre latens och friska leverantörer                                                                                                             |
+| `auto/cheap`        | Kostnadsbesparande vikter: betygsätter modellerna från den senast kända bra leverantören; priset väger mest, men det är inte en strikt billigaste-först sort |
+| `auto/subscription` | Endast kvot som ingår i planen, verifierad live; en tom pool returnerar HTTP 503, aldrig en fakturerad reserv                                                |
+| `auto/thrifty`      | prenumeration → keyless → gratis → billig → premium, ett steg i taget; kan fakturera                                                                         |
+| `auto/offline`      | gynnar kvottillgänglighet och leverantörshälsa (`offline-friendly` pack); inte offline slutledning — -förfrågningar går fortfarande till fjärrleverantörer   |
+| `auto/smart`        | Vikter i första hand med 10 % prospekteringsgrad                                                                                                             |
+| `auto/lkgp`         | Explicit LKGP, med samma vikter som standard `auto`                                                                                                          |
+| `auto/chaos`        | Parallell panel med en modell per leverantör, upp till fem som standard, vilket ger ett svar                                                                 |
 
-Viktvarianterna behåller LKGP klibbighet, så `fast` och `cheap` uttrycker preferenser snarare än att garantera lägsta latens eller pris på varje begäran. `auto/chaos` gör flera uppströmssamtal. `auto/thrifty` kan använda betald kapacitet; att återgå till planens kvot beror på förnyad behörighet och nedkylning av anslutningen, inte bara återställningstiden. Se [Prenumeration-först routing](./SUBSCRIPTION_LADDER.md).
+Viktvarianterna behåller LKGP klibbighet, så `fast` och `cheap` uttrycker preferenser snarare än att garantera lägsta latens eller pris på varje begäran. Inom den senast kända bra leverantören är det bara de rutter som väger mest pris som poängsätter modellerna; de andra använder den första i poolen. `auto/chaos` gör flera uppströmssamtal. `auto/thrifty` kan använda betald kapacitet; att återgå till planens kvot beror på förnyad behörighet och nedkylning av anslutningen, inte bara återställningstiden. Se [Prenumeration-först routing](./SUBSCRIPTION_LADDER.md).
+
+Claude Code har sin egen ordning på vanlig `auto`: Claude Sonnet får upp till två försök, det andra på ett annat konto om det finns ett, och sedan fortsätter begäran i vanlig ordning, med början med en annan leverantör om en passar förfrågan. En Sonnet-modell som är för liten för begäran, eller som inte är känd för att läsa dess bilder, går inte först. En konversation behåller samma Sonnet-modell medan den svarar. Att välja en** Standard autovariant** annat än "Last Known Good Provider" (Settings → Routing) stänger av detta, men den standarden gäller för vanlig `auto` från varje klient. Andra klienter och `auto/…` rutterna behåller sin ordning. När Vision Bridge flyttar en bildförfrågan till en visionmodell kommer det fortfarande först.
 
 ### Kategori × Tier Composition (`auto/<category>:<tier>`)
 
@@ -44,9 +48,32 @@ Suffix i OpenRouter-stil separeras** vilken typ av väg** (kategori) från** hur
 | `auto/vision`          | vision-kapabla modeller med kvalitet-först vikter                        |
 | `auto/multimodal:free` | multimodal-kapabla modeller, endast gratis nivå                          |
 
-Alla giltiga `auto/<category>[:<tier>]` löser sig på begäran; en kurerad delmängd annonseras i `/v1/models` och instrumentpanelen (`AUTO_SUFFIX_VARIANTS` in `open-sse/services/autoCombo/builtinCatalog.ts`). Category/tier -filtrering är** fail-closed som standard** : om inga kvalificerade modeller matchar, har den virtuella kombinationen en tom pool och chattupplösaren returnerar HTTP 503 (`src/sse/handlers/chatHelpers.ts`). Filtret är `narrowPoolByCategoryTier` i `open-sse/services/autoCombo/virtualFactory.ts`.
+Alla giltiga `auto/<category>[:<tier>]` löser sig på begäran; en kurerad delmängd annonseras i `/v1/models` och instrumentpanelen (`AUTO_SUFFIX_VARIANTS` in `open-sse/services/autoCombo/builtinCatalog.ts`). Category/tier -filtrering är** fail-closed som standard** : om inga berättigade modeller matchar, [vägras rutten med HTTP 503](#when-an-auto-route-is-refused-http-503). Filtret är `narrowPoolByCategoryTier` i `open-sse/services/autoCombo/virtualFactory.ts`.
 
-`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` återställer den gamla category/tier -backupen till den fulla poolen när filtret inte matchar något; detta kan förkasta den begärda nivån eller kapacitetsbegränsningen. Modellfamiljefilter använder aldrig denna reserv, och routing endast för prenumeration kräver fortfarande verifierad kapacitet som ingår i planen.
+`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` återställer den gamla category/tier -backupen till den fulla poolen när filtret inte matchar något; detta kan förkasta den begärda nivån eller kapacitetsbegränsningen. Modellfamiljefilter använder aldrig denna reserv, routing endast för prenumeration kräver fortfarande verifierad kapacitet som ingår i planen, och en rutt som stängs av en operatörsinställning eller av en kontouteslutning av API nyckeln förblir stängd.
+
+### Modellfamiljer och nivåer
+
+`auto/<family>` behåller bara modellerna i en familj, från alla anslutna leverantörer. Undantaget är `auto/zai`, som behåller modellerna från z.ai-leverantören. Familjerna är `MODEL_FAMILIES` i `open-sse/services/autoCombo/modelFamily.ts`. `/v1/models` och instrumentpanelen listar varje familj som ett anslutet konto kan tjäna.
+
+Vissa familjer är en linje i en bredare familj:
+
+| Bredare familj | Håller              | En rad av det                                                    |
+| -------------- | ------------------- | ---------------------------------------------------------------- |
+| `auto/gpt`     | varje GPT modell    | `auto/gpt-astra`, `auto/gpt-sol`                                 |
+| `auto/gemini`  | varje Gemini modell | `auto/gemini-carbon`, `auto/gemini-neon`, `auto/gemini-hydrogen` |
+
+Claude familjerna (`auto/claude-opus`, `auto/claude-sonnet`, `auto/claude-haiku` och `auto/claude-fable`) delar inte modeller.
+
+En familj tar samma nivåer som en kategori. Rutten behåller sedan modellerna som matchar båda delarna:
+
+| Exempel                     | Beslutar till                                           |
+| --------------------------- | ------------------------------------------------------- |
+| `auto/gpt-sol:subscription` | GPT Sol-modeller, endast på konton vars plan täcker dem |
+| `auto/claude-opus:cheap`    | Claude Opus-modeller, kostnadsbesparande vikter         |
+| `auto/gpt:free`             | GPT modeller, endast gratis nivå                        |
+
+Alla giltiga `auto/<family>:<tier>` löser sig på begäran, men bara de kala familjerna listas. Utan en nivå använder en familj standardvikterna. När ingen ansluten modell passar, [vägras rutten med HTTP 503](#when-an-auto-route-is-refused-http-503).
 
 > **Live modellintelligens:** auto-routing fitness informeras av live** Arena ELO** ranking +** models.dev** nivådata när `ARENA_ELO_SYNC_ENABLED` flaggan är på (faller tillbaka till den statiska fitnesskartan annars).
 
@@ -73,23 +100,56 @@ model: "auto/cheap"           # favor lower catalog cost
 5. Bygger en** virtuell kombo** i minnet (ej lagrad i DB)
 6. Rutter som använder den valda variantens viktprofil + LKGP strategi
 
+Kända verktygssamtal-modeller (ScaleDown Toolcall och Toolcall Fast på OpenRouter, ScaleDown Toolcall på Kilo Code) exkluderas från automatiskt upptäckta kandidater, inklusive reservkatalog: de kan inte ge ett slutgiltigt textsvar. Direkta modellbegäranden och explicit konfigurerade kombinationsmål förblir tillgängliga.
+
 **Nyckelegenskaper:**
 
 - ✅** Alltid på:** Ingen växling, ingen komboskapande, ingen konfiguration behövs
 - ✅** Dynamisk:** Speglar aktuella anslutna leverantörer automatiskt
-- ✅** Session klibbig:** LKGP säkerställer att den senaste framgångsrika leverantören prioriteras
+- ✅** Session klibbighet:** LKGP säkerställer att den senaste framgångsrika leverantören prioriteras
 - ✅** Medveten om flera konton:** Logiska provider/model -kandidater behåller kvalificerade kontotillståndslistor
 - ✅** Ingen sparad kombination krävs:** Den virtuella konfigurationen stannar i minnet; normala routingmått och körtidstillstånd kan fortfarande kvarstå
+
+### När en `auto` -rutt nekas (HTTP 503)
+
+Vissa `auto` -rutter är** stängd** : när ingen kan betjäna dem, svarar OmniRoute HTTP 503 istället för att fylla rutten från resten av den aktiva katalogen. Begäran når ingen leverantör och den globala reservmodellen svarar inte heller för den. En tom rutt är stängd när:
+
+- den filtrerar efter modellfamilj (`auto/glm`), efter förmåga (`auto/vision`) eller efter `free`/`pro` nivån (`auto/coding:free`), eller så är den `auto/subscription`;
+- en operatörsinställning avgör vem som får tjäna: `freeAccessPolicy: "strict"` gör det alltid, och `hidePaidModels`, en modellsynlighetslista och `excludeTosAvoid` gör det när de hoppar över en modell av ett anslutet konto, även en som är pausad eller som `auto` utelämnar;
+- API nyckeln utesluter ett konto på den kanalen (se nästa avsnitt).
+
+Varje annan tom rutt expanderar fortfarande till de aktiva anslutningarna.
+
+När endast en saknad kvotavläsning lämnar en stängd rutt tom, frågar begäran först om kvoten och förnyar kontots utgångna inloggning om det måste. Den väntar upp till 2,5 sekunder och kontrollerar sedan rutten igen innan den avvisas.
+
+En rutt som endast stängs av en inställning eller av nyckeln, utan något eget filter, väntar också på att en låst modell ska komma tillbaka, upp till 90 sekunder som standard, men bara för de lås som en [kombination väntar på](../architecture/RESILIENCE_GUIDE.md#combo-cooldown-aware-retry). Låset som lämnas av en 429 från en leverantör utan begränsningar per modell i OmniRoute ( till exempel OpenAI eller Mistral) är inte en av dem. För ett sådant lås, och för ett pausat konto, är avslaget omedelbart och medför den återstående tiden.
+
+Meddelandet anger orsaken utan att namnge konton. Anledningen ser bara på de konton som nyckeln kan använda:
+
+| Resonera                                                     | Vad hjälper                                                                                                       |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Den återstående kvoten är inte känd ännu                     | Försök snart igen; om det fortsätter, logga in på kontot igen                                                     |
+| De matchande kontona är pausade                              | Försök igen när pausen är slut                                                                                    |
+| De matchande kontona har ingen kvot kvar                     | Försök igen efter återställningen                                                                                 |
+| De anslutna kontona tillhör leverantörer märkta ToS "undvik" | Aktivera "Inkludera leverantörer markerade ToS: undvika i auto" på kombinationssidan, eller begär modellen direkt |
+| De aktuella ruttinställningarna, eller nyckeln, lämnar ingen | Ändra dem eller anslut ett annat konto                                                                            |
+| Ingen ansluten leverantör matchar                            | Anslut en eller använd en annan väg                                                                               |
+
+När väntan är känd bär svaret `Retry-After`. `x-should-retry: false` säger åt klienten att inte upprepa begäran, eftersom väntan är okänd eller längre än 60 sekunder. En strömningsbegäran som väntade kanske redan har sin anslutning öppen: den får samma orsak som en felhändelse, utan dessa rubriker.
+
+Ett modellalias för en `auto` -rutt får samma avslag, samma väntan på kvoten och samma uteslutna konton. Den kan nekas omedelbart där själva rutten skulle vänta på en låst modell.
+
+Ett steg i en lagrad kombination avvisas inte: när dess rutt är tom svarar nästa steg, och om inget steg kan, kan den globala reservmodellen fortfarande göra det. Ett vanligt `auto` steg väntar på kvoten först; ett `auto/…` steg gör det inte. De konton som nyckeln uteslutits från en rutt stannar utanför den också som ett steg och som den globala reservmodellen.
 
 ### Per nyckel kandidatkontroll (#7819, nivå 1 + 2)
 
 `GET /v1/auto-combo/{channel}/candidates` (`{channel}` = suffixet efter `auto/`, eller den bokstavliga `auto` för baskanalen) är en** skrivskyddad** slutpunkt som listar en `auto/*` kanals aktuella kandidatpool dekorerad med live-tillgänglighet, genom att återanvända befintliga resilience-läsningar (aldrig råbrytare `state`):
 
 - leverantör strömbrytare — `getCircuitBreaker(provider).getStatus()` / `.canExecute()`
-- anslutningsnedkylning — `rateLimitedUntil` / `testStatus` på den lösta `provider_connections` raden
+- nedkylning av anslutningen — `rateLimitedUntil` / `testStatus` på den lösta `provider_connections` raden ( `unavailable` statusen kan vara längre än pausen med ungefär en minut, medan rutter redan använder kontot)
 - modell lockout — `isModelLocked(provider, connectionId, model)`
 
-Varje kandidat bär också denna API -nyckels `excluded` flagga. Uteslutningar lagras per API-nyckel (`auto_candidate_overrides` tabell, migration `128`) — OmniRoute är single-tenant utan `users` tabell, så `apiKeyId` är den närmaste verkliga per-uppringarens identitet — och upprätthålls vid kandidatpoolens chokepoint i `open-sse/services/autoCombo/virtualFactory.ts` via den rena, enhetstestade `filterExcludedCandidates()` (`open-sse/services/autoCombo/candidateOverrides.ts`). Filtret är** misslyckas öppna** : ett oinställt apiKeyId/channel eller ett DB uppslagsfel lämnar båda poolen ofiltrerad, så en operatör utan konfigurerade åsidosättningar ser routingbyte identisk med före denna funktion.
+Varje kandidat bär också denna API -nyckels `excluded` flagga. Uteslutningar lagras per API-nyckel (`auto_candidate_overrides` tabell, migration `128`) — OmniRoute är single-tenant utan `users` tabell, så `apiKeyId` är den närmaste verkliga per-uppringarens identitet — och upprätthålls vid kandidatpoolens chokepoint i `open-sse/services/autoCombo/virtualFactory.ts` via den rena, enhetstestade `filterExcludedCandidates()` (`open-sse/services/autoCombo/candidateOverrides.ts`). Filtret är** misslyckas öppna** : ett oinställt apiKeyId/channel eller ett DB uppslagsfel lämnar båda poolen ofiltrerad, så en operatör utan konfigurerade åsidosättningar ser routingbyte identisk med före denna funktion. När en nyckel väl utesluter ett konto på en kanal, förblir en tom pool tom där: begäran [avvisas](#when-an-auto-route-is-refused-http-503) istället för att nå det uteslutna kontot.
 
 **Uppskjuten till ett uppföljningsproblem:** per kandidat väger + explicit ordning (nivå 3 — matas in i de befintliga weighted/priority -strategivägarna) och fäster en specifik `combo.ts` strategi per `auto/*` kanal (nivå 4). Se #7819 planen för den öppna frågan om huruvida åsidosättningar ska förbli per API-nyckel eller bli globala med tanke på modellen med en hyresgäst.
 
@@ -171,6 +231,34 @@ Två vanliga fallgropar:
 - **`openrouter/auto` är en riktig betald OpenRouter produkt** ("Auto Best Available"), inte ett OmniRoute alias. Det är den enda statiska modellposten i OpenRouter -registret (`open-sse/config/providers/registry/openrouter/index.ts`) och faktureras separat. Använd Inställningar → Routing → Dölj betalda modeller för att utesluta den från `auto` -pooler.
 
 Se [#7992](https://github.com/cheaper-inference/OmniRoute/issues/7992) och [#7111](https://github.com/cheaper-inference/OmniRoute/issues/7111) för den ursprungliga förvirringen som detta dokument.
+
+### Bekräftad överbelastning reserv för prioriterade chattkombinationer
+
+Ställ in `config.fallbackOnlyOnConfirmedOverload` till `true` på en prioritetskombination med exakt två explicita `kind: "model"` steg. Inställningen är avstängd som standard och ändrar ingenting på andra kombinationer. Det gäller när du anropar den chattkombinationen på toppnivå direkt, inte för utökade kapslade kombinationsreferenser, andra slutpunktsrutter eller globala kombinationsstandarder.
+
+Det andra steget är endast berättigat efter ett strukturerat `provider_overloaded` avslag från OpenAI-kompatibelt JSON eller ett SSE fel före utmatning. Enbart HTTP status, saknade referenser, policy- och budgetfel och fel efter innehåll, resonemang eller ett verktygsanrop kvalificerar inte. En kort avgränsad sond behandlar okända format som olämpliga. Den här kombinationen har ingen global reserv eller spekulativ utsändning. Båda benen kör fortfarande den normala auktoriseringen, anslutningsvalet och begäran om policykontroller, så ett räntebegränsat konto lämnas över till nästa konto av samma modell. En bekräftad överbelastning avslutar sitt ben på en gång, utan att prova de andra kontona. Den andra modellen får de ursprungliga meddelandena, utan en universell handoff-nota eller sammanfattning.
+
+### Välj en kombination från prompten
+
+Med `PROMPT_TAG_ROUTING_ENABLED` på (det är avstängt som standard), en `[tag]` i början av ett användarmeddelande namnger kombinationen som svarar. Klienten behåller en modell vald och personen växlar kombinationer medan han skriver:
+
+```json
+{
+  "model": "coding-fast",
+  "messages": [{ "role": "user", "content": "[audit-pro] review the patch" }]
+}
+```
+
+Denna begäran går till `audit-pro` kombinationen och leverantören tar emot `review the patch`.
+
+- Taggen är kombinationsnamnet, med eller utan `combo/`. Versaler och gemener räknas endast när två kombinationer har samma namn annars.
+- Den senaste taggen håller tills en annan skrivs. Klienten måste skicka hela konversationen, som agentklienter gör.
+- En tagg som inte namnger någon kombination är vanlig text: `[see the docs]` stannar i prompten. Det gör även namnet på en inaktiv kombination, på en kombination utan chattmodeller, eller på en som API nyckeln kanske inte använder.
+- Förfrågan måste be om en kombination eller en `auto` -rutt. En konkret modell vinner alltid, även när en modell → combo mapping skickar den till en combo.
+- En pinned API nyckel, `X-Route-Model`, en pre-request hook, uppgift eller webbsökningsrutt och en resonemangsregel behåller sitt val.
+- Ett meddelande som bara är en tagg väljer fortfarande kombinationen, men behåller dess text, eftersom vissa leverantörer vägrar ett tomt meddelande.
+
+Alla som kan skriva prompten kan välja vilken kombination som helst som API nyckeln kan använda. Begränsa kombinationerna av nyckeln när andra personer skriver uppmaningarna.
 
 <a id="how-it-works-persisted-auto-combos"></a>
 
@@ -270,34 +358,36 @@ För en mjuk budget används samma uppsättning berättigade modeller för det i
 
 OmniRoute kombomotor stöder** 22 routingstrategier** (deklareras i `src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`). Själva Auto Combo-motorn är exponerad under `auto` strategin; de andra är tillgängliga för beständiga kombinationer.
 
-| Strategi            | Beskrivning                                                                                                                                                                                                                                                                                                                                                                       |
-| :------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `priority`          | Förstamålsordnad lista med explicit prioritet                                                                                                                                                                                                                                                                                                                                     |
-| `weighted`          | Proportionell slumpmässig dragning per begäran efter målvikt; de andra målen blir fallbacks (se nedan)                                                                                                                                                                                                                                                                            |
-| `round-robin`       | Gå igenom målen i ordning, i klibbiga omgångar (3 framgångar per mål som standard; se nedan)                                                                                                                                                                                                                                                                                      |
-| `context-relay`     | Prioriterad ordning plus en överlämningssammanfattning när konversationen flyttas till ett annat konto                                                                                                                                                                                                                                                                            |
-| `fill-first`        | Fyll varje måls kvot innan du går vidare till nästa                                                                                                                                                                                                                                                                                                                               |
-| `p2c`               | Prova två mål och föredrar det hälsosammare, snabbare                                                                                                                                                                                                                                                                                                                             |
-| `random`            | Färsk Fisher-Yates shuffle per begäran; på varandra följande förfrågningar kan börja på samma mål                                                                                                                                                                                                                                                                                 |
-| `least-used`        | Välj målet med minst registrerade förfrågningar i den här kombinationen (per modell + -konto)                                                                                                                                                                                                                                                                                     |
-| `cost-optimized`    | Prova det lägsta katalogpriset för input-token först; okända priser går sist (inte den slutliga kostnaden för begäran)                                                                                                                                                                                                                                                            |
-| `reset-aware` ⭐    | Betyg överbliven session och veckokvot plus brådskande återställning; nästan band roterar                                                                                                                                                                                                                                                                                         |
-| `reset-window`      | Föredrar mål vars kvotfönster återställs snarast                                                                                                                                                                                                                                                                                                                                  |
-| `expiry-first`      | Spendera kontot vars kvot annars skulle upphöra outnyttjat först — den högsta resterande delen med närmaste återställningsdeadline går först                                                                                                                                                                                                                                      |
-| `headroom`          | Välj målet med mest återstående kvotutrymme                                                                                                                                                                                                                                                                                                                                       |
-| `quota-weighted`    | Fördela förfrågningar efter kvottillgänglighet och last under flygning; bevara sessionsaffiniteten                                                                                                                                                                                                                                                                                |
-| `strict-random`     | Blandat kortlek per kombination: varje mål används en gång före omblandning; den sista av en cykel startar aldrig nästa                                                                                                                                                                                                                                                           |
-| `auto`              | Använd Auto Combo scoring (16-faktor) —** rekommenderad**                                                                                                                                                                                                                                                                                                                         |
-| `lkgp`              | Last-Known-Good Path (nålar till den senaste framgångsrika leverantören och faller sedan tillbaka till reglerna)                                                                                                                                                                                                                                                                  |
-| `context-optimized` | Prova det största kända sammanhangsfönstret först (lösta gränser för modellkapacitet)                                                                                                                                                                                                                                                                                             |
-| `cache-optimized`   | Föredrar den kvalificerade anslutningen som sannolikt kommer att ha promptprefixet i cachen (`open-sse/services/combo/promptCacheAffinity.ts`, #8008)                                                                                                                                                                                                                             |
-| `fusion` 🧬         | Fläkta ut till en panel av modeller parallellt och syntetisera sedan ett svar via en domare (se nedan)                                                                                                                                                                                                                                                                            |
-| `pipeline`          | Kör mål sekventiellt, trä in varje stegs utdata till nästa stegs input; endast det slutliga svaret returneras (#6396)                                                                                                                                                                                                                                                             |
-| `jev`               | Användarrankad preferenslista; TypeSafe Jev medger vilka poster som körs för denna begäran. Vinnaren först, andra godkända mål behåller din beställning. Opt-in och betald: anropas endast när `COMBO_JEV_STRATEGY_ENABLED` är på (standard av); varje anrop skickar ett avgränsat utdrag till api.typesafe.ai. Återgår till din beställning när den inte är tillgänglig (#15276) |
+| Strategi            | Beskrivning                                                                                                                                                                                                                                                                                                                                                                         |
+| :------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `priority`          | Förstamålsordnad lista med explicit prioritet                                                                                                                                                                                                                                                                                                                                       |
+| `weighted`          | Proportionell slumpmässig dragning per begäran efter målvikt; de andra målen blir fallbacks (se nedan)                                                                                                                                                                                                                                                                              |
+| `round-robin`       | Gå igenom målen i ordning, i klibbiga omgångar (3 framgångar per mål som standard; se nedan)                                                                                                                                                                                                                                                                                        |
+| `context-relay`     | Prioriterad ordning plus en överlämningssammanfattning när konversationen flyttas till ett annat konto                                                                                                                                                                                                                                                                              |
+| `fill-first`        | Fyll varje måls kvot innan du går vidare till nästa                                                                                                                                                                                                                                                                                                                                 |
+| `p2c`               | Prova två mål och föredrar det hälsosammare, snabbare                                                                                                                                                                                                                                                                                                                               |
+| `random`            | Färsk Fisher-Yates shuffle per begäran; på varandra följande förfrågningar kan börja på samma mål                                                                                                                                                                                                                                                                                   |
+| `least-used`        | Välj målet med minst registrerade förfrågningar i den här kombinationen (per modell + -konto)                                                                                                                                                                                                                                                                                       |
+| `cost-optimized`    | Prova det lägsta katalogpriset för input-token först; okända priser går sist (inte den slutliga kostnaden för begäran)                                                                                                                                                                                                                                                              |
+| `reset-aware` ⭐    | Betyg överbliven session och veckokvot plus brådskande återställning; nästan band roterar                                                                                                                                                                                                                                                                                           |
+| `reset-window`      | Föredrar mål vars kvotfönster återställs snarast                                                                                                                                                                                                                                                                                                                                    |
+| `expiry-first`      | Spendera kontot vars kvot annars skulle löpa ut oanvänd först — den högsta resterande delen med närmaste återställningsdeadline går först                                                                                                                                                                                                                                           |
+| `headroom`          | Välj målet med mest återstående kvotutrymme                                                                                                                                                                                                                                                                                                                                         |
+| `quota-weighted`    | Fördela förfrågningar efter kvottillgänglighet och last under flygning; bevara sessionsaffiniteten                                                                                                                                                                                                                                                                                  |
+| `strict-random`     | Blandat kortlek per kombination: varje mål används en gång före omblandning; den sista av en cykel startar aldrig nästa                                                                                                                                                                                                                                                             |
+| `auto`              | Använd Auto Combo scoring (16-faktor) —** rekommenderad**                                                                                                                                                                                                                                                                                                                           |
+| `lkgp`              | Last-Known-Good Path (nålar till den senaste framgångsrika leverantören och faller sedan tillbaka till reglerna)                                                                                                                                                                                                                                                                    |
+| `context-optimized` | Prova det största kända sammanhangsfönstret först (lösta gränser för modellkapacitet)                                                                                                                                                                                                                                                                                               |
+| `cache-optimized`   | Föredrar den kvalificerade anslutningen som sannolikt kommer att ha promptprefixet i cachen (`open-sse/services/combo/promptCacheAffinity.ts`, #8008)                                                                                                                                                                                                                               |
+| `fusion` 🧬         | Fläkta ut till en panel av modeller parallellt och syntetisera sedan ett svar via en domare (se nedan)                                                                                                                                                                                                                                                                              |
+| `pipeline`          | Kör mål sekventiellt, trä in varje stegs utdata till nästa stegs input; endast det slutliga svaret returneras (#6396)                                                                                                                                                                                                                                                               |
+| `jev`               | Användarrankad preferenslista; Jev medger vilka poster som körs för denna begäran. Vinnaren först, resten behåller din beställning. Betald: anropas endast när `COMBO_JEV_STRATEGY_ENABLED` är på (standard av); varje anrop skickar ett avgränsat utdrag, eller sökfrågan eller sidan URL, till api.typesafe.ai. Återgår till din beställning när den inte är tillgänglig (#15276) |
 
 ⭐ = Nytt i v3.8.0 · 🧬 = Nytt i v3.8.36
 
-`jev` strategin gör betalda TypeSafe -samtal endast när `COMBO_JEV_STRATEGY_ENABLED` är aktiverat. En lagrad TypeSafe nyckel ensam aktiverar det inte. Med flaggan av, behåller kombinationen operatörens ordning utan att ringa det samtalet (`open-sse/services/combo/jevAsk.ts`).
+`jev` strategin gör betalda TypeSafe -samtal endast när `COMBO_JEV_STRATEGY_ENABLED` är aktiverat. En lagrad TypeSafe nyckel ensam aktiverar det inte. Med flaggan av, behåller kombinationen operatörens ordning utan att ringa det samtalet (`open-sse/services/combo/jevAsk.ts`). När OmniRoute inte hittar någon användartext att skicka, behåller kombinationen också den ordningen utan ett samtal. Den läser endast `messages`, `input` och `prompt`, så detta täcker en omrankning, en inbäddningsförfrågan vars `input` är en lista, en bild i en konversation utan text och en sökning eller en sidahämtning i en kombination som valde `jev` endast för chatt.
+
+En combo kan också välja `jev` för sin `search` eller `web-fetch` rutt. Den vägen skickar sökfrågan eller sidan URL till api.typesafe.ai, aldrig resultaten eller sidtexten. URL saknar sin användarinformation, dess fragment och frågeparametrarna som inte finns på godkännandelistan i `open-sse/services/combo/jevWebCapabilities.ts`; dess väg skickas som den är. Leverantören som Jev väljer kör först, och vartannat mål stannar i din beställning som reserv.
 
 ### Prioritetsordning och kompatibilitet för begäran
 
@@ -312,14 +402,15 @@ Alternativet ändrar bara ordningen. Den höjer aldrig klientens `max_tokens`, s
 - En begäran i OpenAI-format går till ett mål i Claude-format med en numerisk tänkande budget. Översättaren lägger till den budgeten till `max_tokens`, upp till målets tak (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` ställs över det begärda värdet. OmniRoute höjer sedan `max_tokens` till det golvet, upp till målets tak.
 
-Fyra saker begränsar förändringen:
+Fem saker begränsar förändringen:
 
 - Ett mål som är inställt på att avancera endast vid uttömning av kvoten behåller sin plats och inget senare mål går före det.
 - I en `weighted` -kombination kommer ett mål vars steg väger `0` aldrig framåt. Det förblir en reserv.
 - Ett mål med ett okänt kontextfönster passerar aldrig ett som är känt för att passa.
+- Inget mål flyttas från en kontextgrupp till en annan. När förfrågan uppskattas överskrida ett måls kända kontextgräns, bildar de passande målen med en lagrad kontextöverstyrning en grupp som ligger före de endast katalogen, även utan något utmatningsrum kvar. `priority` och `auto` delar upp grupperna endast när uppskattningen är över en manuell kontextöverstyrning men inte mer än fem gånger den (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` håller den sparade ordningen.
 
-Alternativet har ingen effekt i `round-robin`, `jev`, `fusion` och `pipeline` combos. Den omordnar inte heller posterna i en kombination som kör en kapslad kombination med `nestedComboMode: "execute"`; den kapslade kombinationen följer sin egen inställning. I strategier som `cost-optimized`, `least-used` och `random` körs prompt-cache-affinitet senare och kan ordna om målen igen.
+Alternativet har ingen effekt i `round-robin`, `jev`, `fusion` och `pipeline` combos. Den omordnar inte heller posterna i en kombination som kör en kapslad kombination med `nestedComboMode: "execute"`; den kapslade kombinationen följer sin egen inställning. I strategier som `cost-optimized`, `least-used` och `random` körs prompt-cache-affinitet senare och kan ordna om målen igen. I `context-relay` händer det bara när klienten skickar en `prompt_cache_key`, på toppnivån eller i `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Separat, om `evalRouting` är aktiverat, kan kvalificerade senaste utvärderingsresultat ordna om mål innan kompatibilitetsfiltret körs.
 
@@ -520,9 +611,11 @@ Kandidatbyggaren återanvänder avkodade synkroniserade och anpassade katalograd
 - **Incidentläge**: >50 % OPEN → inaktivera utforskning, maximera stabiliteten
 - **Återhämtning efter väntetid**: Efter exkludering är den första begäran en ”sondering” med kortare tidsgräns
 
-## Banditutforskning
+## Bandit Exploration
 
-5 % av begärandena (konfigurerbart) dirigeras till slumpmässiga leverantörer för utforskning. Inaktiverat i incidentläge.
+5 % av förfrågningarna (konfigurerbara) dirigeras till slumpmässiga leverantörer för utforskning. Inaktiverad i incidentläge.
+
+En konversation som redan har ett användbart konto deltar inte i slumpmässiga dragningar: varken utforskning eller rotation mellan nära poäng flyttar det, eftersom ett drag kostar uppströms promptcachen. Den stannar kvar på den modell den öppnade på även när en billigare är tillgänglig: prisfördelen med en annan modell räknas inte till att flytta den, och ett högre pris räknas fortfarande mot den modellen. Den byter modell när en annan kandidats poäng är minst 0,1 högre utan den fördelen (till exempel, båda mättes och den andra är mycket snabbare), när dess modell ligger över begärandebudgeten, eller när dess konto är pausat, utanför kvoten eller utanför API -nyckelns lista. En modell utan uppmätt latens poängsätts med en antagen; när endera sidan av den jämförelsen antas, räknas den andra modellen inte som snabbare än den som används. Nya konversationer deltar fortfarande, och det gör varje begäran när `disableSessionStickiness` är på. Detta gäller för routrarna `rules` och `score`.
 
 ## API
 
@@ -554,7 +647,7 @@ curl -X POST http://localhost:20128/api/combos \
 Beständiga `strategy: "auto"` -kombinationer kan ställa in `config.routerStrategy` (eller äldre `config.auto.routerStrategy`) till en av:
 
 - `rules` — standardvägd poängsättning
-- `score` — väljer den högsta konfigurerade viktade poängen. Exakta kopplingar bevarar konfigurerad kandidatordning; de befintliga `explorationRate` proverna från den fullständigt rankade poolen.
+- `score` — väljer den högsta konfigurerade viktade poängen. Exakta kopplingar bevarar konfigurerad kandidatordning; de befintliga `explorationRate` proverna från den fullständigt rankade poolen. En pågående konversation stannar på sin modell om inte en annan får minst 0,1 högre poäng utan att räkna med ett lägre pris.
 - `cost` / `eco` — billigaste hälsosam leverantör
 - `latency` / `fast` — lägsta p95 latens med tillförlitlighetsstraff
 - `sla-aware` / `sla` — föredrar kandidater som uppfyller P95 latens, felfrekvens och valfri kostnad SLOs
@@ -693,6 +786,8 @@ class SLAStrategyImpl implements RouterStrategy {
 
 Försöker** senast kända bra leverantör** (om inställt) först, faller sedan tillbaka till `rules` strategin. Användbart för sessionsklibbighet — samma leverantör hanterar uppföljningsförfrågningar i en konversation.
 
+När priset har den största vikten ( `cost-saver` paketet, eller anpassade vikter som gör detsamma), poängsätter det modellerna från den leverantören och väljer den bästa. Hastigheten räknas bara när var och en av dessa modeller har en uppmätt latens. En konversation stannar på sin nuvarande modell om inte en annan tydligt vinner. Med andra vikter väljer den den första modellen i poolen.
+
 ```ts
 class LKGPStrategyImpl implements RouterStrategy {
   readonly name = "lkgp";
@@ -708,6 +803,17 @@ class LKGPStrategyImpl implements RouterStrategy {
         (c) => c.provider === context.lastKnownGoodProvider && c.circuitBreakerState !== "OPEN"
       );
       if (candidates.length > 0) {
+        if (weighsPriceMost(context.weights)) {
+          const guessed = candidates.some((c) => c.latencyAssumed);
+          const scored = getStrategy("score").select(candidates, {
+            ...context,
+            weights: guessed
+              ? { ...context.weights, latencyInv: 0, stability: 0 }
+              : context.weights,
+            explorationRate: 0,
+          });
+          return { ...scored, strategy: this.name /* ... */ };
+        }
         return { provider: candidates[0].provider /* ... */ };
       }
     }
@@ -794,7 +900,7 @@ Fält (validerade av ett strikt schema vid spara och igen vid begäran):
 - `minConfidence` — 0–1; ett svar med lägre konfidens faller tillbaka till `rules` (en avgörande som rapporterar osäkerhet räknas som 0).
 - `descriptions` — upp till 50 poster (nyckel upp till 300, text upp till 1000 tecken), knappade av modell-id eller `provider/model`; oaktiverade poster får en genererad kostnadsrankningsbeskrivning.
 
-**Flagga.** `COMBO_DECISION_ROUTER_ENABLED` (standard `false`) grindar varje avgörande. Medan den är avstängd, läser en `decision` kombination inga referenser, ringer inga samtal och dirigerar med `rules`; loggen säger `fallback (disabled)`. En lagrad nyckel slår aldrig på den. Kombinationer utan beslutsblock påverkas inte alls.
+**Flagga.** `COMBO_DECISION_ROUTER_ENABLED` (standard `false`) grindar varje avgörande. När den är avstängd läser en `decision` kombination inga referenser, ringer inga samtal och dirigerar med `rules`; loggen säger `fallback (disabled)`. En lagrad nyckel slår aldrig på den. Kombinationer utan beslutsblock påverkas inte alls.
 
 **Det som lämnar lådan.** Endast texten i det senaste användarmeddelandet (upp till 8000 tecken; chat/Claude `messages` eller Responses `input`) och menyn med modell-ID med deras beskrivningar. Aldrig systemuppmaningen, svar `instructions`, verktyg, historik, rubriker eller kontodata. Nätverkssamtal går genom leverantörens utgående bevakning utan omförsök, inga omdirigeringar och ett svarstak på 64 KB. `combo-model` -anropet är icke-strömmande, verktygsfritt, `temperature: 0`, med en budget på 256 token; ett beslut som påbörjats i ett beslutssamtal avslås.
 
@@ -888,7 +994,7 @@ SLA-medvetna fält:
 
 `auto`, `auto/coding`, `auto/fast`, `auto/cheap`, `auto/offline`, `auto/smart`, `auto/lkgp`, `auto/chaos`, `auto/subscription`, `auto/thrifty`
 
-Utöver dessa löser även `auto/<category>[:<tier>]` kompositioner, modellfamiljen IDs (till exempel `auto/claude-opus`) och `auto/best-*` / `auto/pro-*` -aliasen i `builtinCatalog.ts`.
+Utöver dessa löser även kompositionerna `auto/<category>[:<tier>]` och [`auto/<family>[:<tier>]`](#modell-familjer-och-nivåer) och `auto/best-*` / `auto/pro-*` -aliasen i `builtinCatalog.ts`.
 
 ## Hur nivåer passar in i Auto-Combo
 

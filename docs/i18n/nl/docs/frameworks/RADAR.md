@@ -289,7 +289,7 @@ Promoties vereisen `live` in de header en retourneren `wrong_tier` voor elke and
 
 ## Ster ontgrendelen
 
-De `GET /health` van de feed rapporteert `starGate` met `mode` (`off` of `enforce`) en `enforceAfter` (een tijdstempel of `null`). Toegang verandert alleen wanneer de feedserver `mode` instelt op `enforce` en een eventuele `enforceAfter` tijdstempel is bereikt. Als `enforceAfter` is ingesteld op `null`, wordt de handhaving onmiddellijk gestart.
+De `GET /health` van de feed rapporteert `starGate` met `mode` (`off` of `enforce`) en `enforceAfter` (een tijdstempel of `null`). Toegang verandert alleen wanneer de feedserver `mode` instelt op `enforce` en een eventuele `enforceAfter` -tijdstempel is bereikt. Als `enforceAfter` is ingesteld op `null`, wordt de handhaving onmiddellijk gestart.
 
 Zodra de handhaving begint, vereisen live catalogusupdates, promoties, aanbiedingen en Intel een ster in de [OmniRoute GitHub repository](https://github.com/cheaper-inference/OmniRoute). De openbare pagina's, catalogustotalen en -methodologie, verwijzingen en feedgezondheid zijn zonder ster geopend. Ook de releasecatalogus blijft beschikbaar. Routing, `/v1/models` en `auto` gebruiken de releasecatalogus.
 
@@ -298,6 +298,8 @@ Zodra de handhaving begint, vereisen live catalogusupdates, promoties, aanbiedin
 1. Selecteer** Ontgrendel met GitHub** op het Radar- of Free Tiers-dashboard wanneer de ontgrendelingskaart verschijnt. Voer in een terminal `omniroute radar star` uit.
 2. Voer de weergegeven code in bij [github.com/login/device](https://github.com/login/device) en autoriseer het apparaat. De GitHub apparaatstroom vraagt geen OAuth scopes aan.
 3. OmniRoute stuurt het token naar de Radar-feedserver. Radar controleert je ster en stuurt een ondertekende pas terug. Het dashboard probeert opnieuw te synchroniseren wanneer de controle slaagt en synchronisatie is ingeschakeld. Als Radar de ster niet kan vinden, geef dan een ster aan de repository en selecteer** Controleer opnieuw** of gebruik `--recheck` om het opgeslagen token opnieuw te gebruiken.
+
+Toen de laatste `GET /health` `mode` als `off` rapporteerde, is er geen ster nodig. `omniroute radar star` en `--recheck` zeggen het en sluiten af met code 0, zonder een GitHub login of een verzoek aan Radar.
 
 OmniRoute roept `POST https://github.com/login/device/code` aan om de code op te vragen en `POST https://github.com/login/oauth/access_token` om het token op te vragen. Radar verzorgt de repository-star-controle op zijn feedserver. Tijdens de synchronisatie probeert OmniRoute een pas te vernieuwen die bijna verloopt of nadat de feed meldt dat deze is verlopen.
 
@@ -328,6 +330,8 @@ Deze routes vereisen authenticatie en een ingeschakelde `RADAR_ENABLED` vlag.
 | `POST`   | `/api/radar/star/poll`    | Poll voor autorisatie en verifieer de ster.                   |
 | `POST`   | `/api/radar/star/recheck` | Controleer de ster met behulp van het opgeslagen token.       |
 | `DELETE` | `/api/radar/star`         | Wis de opgeslagen autorisatie.                                |
+
+`start` en `recheck` beantwoorden `409` met de code `star_not_required` wanneer de laatst gerapporteerde `mode` `off` is.
 
 ---
 

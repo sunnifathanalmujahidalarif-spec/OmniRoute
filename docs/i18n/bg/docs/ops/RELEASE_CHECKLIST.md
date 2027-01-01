@@ -177,7 +177,7 @@ Husky куките живеят в `.husky/` и се изпълняват авт
 
 - [ ] `npm run i18n:check` излиза от 0 — състояние на превод (`.i18n-state.json`) в синхрон с изходните документи (няма отклонени източници в строг режим; препоръката за режим на предупреждение е приемлива за корекции на документи в последната минута, но трябва да бъде 0 преди маркиране)
 - [ ] `npm run i18n:check-ui-coverage` излиза от 0 — всеки UI локал на или над 80% ниво на покритие
-- [ ] `npm run i18n:sync-ui:dry` съобщава за 0 липсващи ключа във всичките 66 целеви локала (всеки локал с изключение на източника `en` )
+- [ ] `npm run i18n:sync-ui:dry` отчита 0 липсващи ключа във всичките 66 целеви локала (всеки локал с изключение на източника `en` )
 - [ ] Ако изходните английски документи са променени, стартирайте `npm run i18n:run` (изисква `OMNIROUTE_TRANSLATION_API_KEY` в `.env`) преди маркиране
 - [ ] Приносът на превода може да бъде отложен за следващото издание, ако е незначителен (проследяване в CHANGELOG)
 
@@ -241,7 +241,7 @@ npm run build:release
 - [ ] `npm run build:release` успява и `dist/BUILD_SHA` == `git rev-parse --short HEAD`
 - [ ] `npm run check:pack-artifact` чист — без `app.__qa_backup`, `scripts/scratch`, `package-lock.json` или други локални остатъци
 - [ ] `dist/server.js` съществува след изграждането
-- [ ] Незадължителен локален пакетиран дим по време на изпълнение: `npm run dev:candidate -- validate` след `npm run dev:candidate -- build` зарежда пакетирания архив на изолиран `DATA_DIR` и проверява `/api/health` + `/v1/models` (вижте [Принос Златен път](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
+- [ ] Незадължителен локален пакетиран дим за изпълнение: `npm run dev:candidate -- validate` след `npm run dev:candidate -- build` зарежда пакетирания tarball на изолиран `DATA_DIR` и проверява `/api/health` + `/v1/models` (вижте [Принос Златен път](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
 
 ### Маркиране и освобождаване
 
@@ -251,6 +251,7 @@ npm run build:release
   - Отваря GitHub Release с тяло на регистъра на промените
   - Прикачва Electron инсталатори (ако са изградени)
 - [ ] Или ръчно:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -270,14 +271,14 @@ npm run build:release
 - [ ] Екземпляр на внедрен димен тест:
   - Отворете `/dashboard/health` → проверете низа на версията, който съответства на изданието
   - Изпълнете `/v1/chat/completions` заявка срещу известен доставчик
-  - Проверете дали `/api/monitoring/health` връща прекъсвачи `CLOSED`
+  - Проверете дали `/api/monitoring/health` връща `CLOSED` прекъсвачи
   - Потвърдете отговора MCP транспортите (`/mcp` HTTP, `/mcp-sse` SSE)
 
 ### След освобождаване
 
 - [ ] Стартирайте `/capture-release-evidences-cc` (умение за Claude код)
   - Улавя WebP screenshots/recordings нови функции
-  - Прикачва се към бележки за изданието / публикация в блог
+  - Прилага се към бележки за изданието / публикация в блог
 - [ ] Актуализирайте GitHub Discussions / Discord с съобщение за издаване
 - [ ] Отворете крайъгълен камък за следващата версия
 - [ ] Ако е критично: фиксирайте дискусия или публикувайте в `news.json` за банер в приложението
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` връща `403 LOCAL_ONLY`
 - [ ] Отговорите с грешки от `/api/services/*` не съдържат `err.stack` или абсолютни файлови пътища
 
-## Проверки за v3.8.0+
+## v3.8.0 + проверки
 
-Преди публикуване на версия от серията v3.8.x проверете и следното:
+Преди да изпратите която и да е версия v3.8.x, проверете тези допълнителни елементи:
 
-- [ ] `omniroute --tray` се стартира на macOS (systray2 е инсталиран в `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` се стартира на Linux (изисква DISPLAY; разбираема грешка, ако не е зададен)
-- [ ] `omniroute --tray` се стартира на Windows (PowerShell NotifyIcon, без допълнителни двоични файлове)
-- [ ] `omniroute config tray enable` създава запис за автоматично стартиране; деактивирането го премахва
-- [ ] `npm install -g omniroute@<this-version>` изпълнява postinstall без фатално прекратяване
-- [ ] Процесът на актуализиране запазва незадължителните зависимости: `omniroute update --apply` и автоматичната актуализация
-      изпълняват `npm install -g … --include=optional`, така че `optionalDependencies` (better-sqlite3,
-      keytar, tls-client и llmlingua SLM стекът: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) да се запазят след актуализация. Ultra SLM нивото с `modelPath` изисква също
-      модела tinybert, който се изтегля автоматично в `${DATA_DIR}/models/llmlingua` при първото използване. След това postinstall
-      (`scripts/build/colocateOptionals.mjs`) разполага заедно незадължителните зависимости на SLM в
-      `dist/node_modules`, така че worker процесът да използва ЕДИН екземпляр на `@huggingface/transformers` ^4.2.0
-      — самостоятелният trace пакетира само transformers, а не динамично импортираните
-      незадължителни зависимости, така че без това worker процесът би заредил llmlingua-2 с transformers от основната директория
-      и SLM нивото би преминало безшумно към резервен режим.
-- [ ] `omniroute status` работи без `.env` (път чрез CLI токен, само през loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` връща 401 (маршрут, който винаги е защитен)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` връща 401 (loopback защита)
-- [ ] При първото изпълнение SQLite средата се определя като `bundled` (вграденият двоичен файл е валиден за платформата)
-- [ ] SQLite средата преминава към `runtime`, когато `node_modules/better-sqlite3` бъде изтрита
-- [ ] Интелигентният MCP филтър компресира реален изход от `playwright-mcp browser_snapshot` (намаление с ≥50%)
-- [ ] Всичките 10 файла `skills/omniroute*/SKILL.md` са публично достъпни чрез необработен GitHub URL
-- [ ] При нова настройка съветникът за първоначално конфигуриране показва стъпката за представяне на нивата „Как работи“
-- [ ] Уиджетът за обхват на нивата в началното табло показва броя на конфигурираните/активните елементи
+- [ ] `omniroute --tray` стартира на macOS (systray2 е инсталиран в `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` стартира на Linux (изисква DISPLAY; грациозна грешка, ако не е зададена)
+- [ ] `omniroute --tray` Windows (PowerShell NotifyIcon, без допълнителни двоични файлове)
+- [ ] `omniroute config tray enable` създава запис за автоматично стартиране; disable го премахва
+- [ ] `npm install -g omniroute@<this-version>` работи след инсталиране без фатален изход
+- [ ] Пътят на актуализацията запазва незадължителни deps: `omniroute update --apply` и програмата за автоматично актуализиране изпълнява `npm install -g … --include=optional` така че `optionalDependencies` (better-sqlite3, keytar и стекът llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) оцеляват след актуализация. Нивото ultra `modelPath` SLM също се нуждае от модела tinybert, автоматично изтеглен в `${DATA_DIR}/models/llmlingua` при първа употреба. Postinstall (`scripts/build/colocateOptionals.mjs`) след това съвместно локализира SLM незадължителното затваряне в `dist/node_modules`, така че работникът разрешава SINGLE `@huggingface/transformers` ^4.3.2 екземпляр — самостоятелното проследяване обединява само трансформатори, а не динамично импортираните опции, така че без това работникът ще зареди llmlingua-2 срещу трансформаторите на root и SLM нивото ще се отвори безшумно.
+- [ ] `omniroute status` работи без `.env` (път CLI токен, само обратна връзка)
+- [ ] `curl http://localhost:20128/api/shutdown` връща 401 (винаги защитен маршрут)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` връща 401 (защита за обратна връзка)
+- [ ] време за изпълнение SQLite се разрешава на `bundled` при първо изпълнение (включен двоичен файл, валиден за платформа)
+- [ ] SQLite runtime се връща към `runtime`, когато `node_modules/better-sqlite3` бъде изтрит
+- [ ] Интелигентен MCP филтър компресира реалния `playwright-mcp browser_snapshot` изход (≥ 50% намаление)
+- [ ] Всички 10 `skills/omniroute*/SKILL.md` файла са публично достъпни чрез необработен GitHub URL
+- [ ] Съветникът за включване показва стъпка от обиколката на ниво „Как работи“ при нова настройка
+- [ ] Приспособлението за покритие на нивото на началното табло показва броя на configured/active
 
 ---
 

@@ -6,6 +6,8 @@
 
 > **Pro uživatele** : Hledáte jednoduchý návod? Podrobné pokyny k získání bezplatného AI najdete v [příručce Free Tiers Guide](../getting-started/FREE-TIERS-GUIDE.md).
 
+<!-- -->
+
 > **Naposledy auditováno:** 2026-11-23. Každý řádek s kvótou, každá vyřazená nabídka a každá brána karty byly toho dne znovu otevřeny na vlastní stránce poskytovatele (`config/quality/free-catalog-evidence.json`). Dřívější průchody: 2026-06-17 průzkum podle poskytovatele a 2026-09-02 částečný opakovaný audit.** Zdroj pravdy (katalog):** `open-sse/config/freeModelCatalog.ts` (rozpočty na MODEL, zbavené duplicitních zdrojů). Níže uvedená čísla tokenového rozpočtu pocházejí z živého webového výzkumu a jsou to** přiblížení** — viz [Metodika a upozornění](#methodology--caveats).
 
 ## TL;DR — kolik volného závěru OmniRoute skutečně agreguje?
@@ -106,34 +108,34 @@ Pokud přestane být běžný způsob počítání řádek po řádku, nebo se t
 
 Poskytovatelé, jejichž bezplatná nabídka skončila nebo se nepodařilo potvrdit. Zůstávají v registru se `hasFree: false` (nebo jsou vyřazeni z bezplatného katalogu) a nikdy se nezapočítávají do žádné volné hodnoty. Toto není seznam poskytovatelů odstraněných ze OmniRoute na vyžádání (`docs/reference/REMOVED_PROVIDERS.md`).
 
-| Poskytovatel             | Od         | Proč                                                                             | Zdroj                                        |
-| ------------------------ | ---------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
-| `logfare`                | 2026-12-17 | Zavření společnosti (místo a API tmavé); poskytovatel zcela odstraněn            | logfare.ai                                   |
-| `mistral`                | 2026-11-23 | Bezplatný režim již nezahrnuje přístup API                                       | docs.mistral.ai (limity použití)             |
-| `nara`                   | 2026-11-23 | Bezplatný plán neuvádí žádné modely                                              | `router.bynara.id/api/plans`                 |
-| `llm7`                   | 2026-11-23 | Žádná oficiální stránka nezveřejňuje bezplatnou kvótu                            | stránky poskytovatele                        |
-| `navy`                   | 2026-11-23 | Na oficiálních stránkách nebylo možné potvrdit žádnou volnou kvótu               | api.navy                                     |
-| `bluesminds`             | 2026-11-23 | Použití vyžaduje kredit zakoupený od poskytovatele                               | `api.bluesminds.com/api/status`              |
-| `arcee-ai`               | 2026-11-23 | Pouze placená cena                                                               | docs.arcee.ai (ceny)                         |
-| `huggingface`            | 2026-11-23 | Bezplatné účty si musí koupit kredity nebo upgradovat na PRO                     | huggingface.co (ceny poskytovatelů odvození) |
-| `huggingchat`            | 2026-11-23 | Hugging Face inference vyžaduje zakoupené kredity nebo PRO                       | huggingface.co (ceny poskytovatelů odvození) |
-| `ainative`               | 2026-11-23 | Plán Hobbyist je vyplacen po 3denní zkušební verzi                               | stránka s cenami poskytovatele               |
-| `stepfun`                | 2026-11-23 | Pouze cena za použití                                                            | stránka s cenami poskytovatele               |
-| `predibase`              | 2026-11-23 | Produkt byl ukončen                                                              | predibase.com                                |
-| `poolside`               | 2026-10-31 | Přímá dedukce vypnuta                                                            | platforma.poolside.ai                        |
-| `amazon-q`               | 2026-05-15 | Žádné nové bezplatné registrace                                                  | stránka poskytovatele                        |
-| `chat-oripe`             | 2026-11-23 | Hostitel API odpoví HTTP 530                                                     | hostitel API                                 |
-| `naga-ai`                | 2026-11-23 | Duplikát poskytovatele Naga.ac                                                   | api.naga.ac                                  |
-| `dxnt`                   | 2026-11-23 | Bonus za registraci existuje, ale žádný model ho nepřijímá                       | dxnt.com                                     |
-| `ollama-cloud`           | 2026-11-09 | Cloudové modely jsou placené za token nebo jsou pokryty placenými plány          | ollama.com (#19334)                          |
-| `chutes`                 | 2026-03    | Volná úroveň skončila                                                            | stránka poskytovatele                        |
-| `phind`                  | 2026-01    | Společnost byla uzavřena                                                         | stránka poskytovatele                        |
-| `kluster`                | 2026-06-09 | Západ slunce (přesunuto do MITO)                                                 | stránka poskytovatele                        |
-| `gitlawb`, `gitlawb-gmi` | 2026-05-24 | MiMo zdarma odvoláno; Akce Nemotronu skončila 2026-06 (znovu ověřeno 2026-06-18) | stránka poskytovatele                        |
-| `aimlapi`                | 2026-06-18 | Volná úroveň pozastavena                                                         | stránka poskytovatele                        |
-| `yi`                     | 2026-06-18 | Yi-Light odešel do důchodu, průběžně pracujte                                    | stránka poskytovatele                        |
-| `featherless-ai`         | 2026-06    | Žádná aktuální volná úroveň                                                      | stránka poskytovatele                        |
-| `chipotle`               | 2026-09-15 | Widget chatu za ním odpovídá 404 na každé trase (#13131, #4037)                  | amelia.chipotle.com                          |
+| Poskytovatel     | Od         | Proč                                                                    | Zdroj                                        |
+| ---------------- | ---------- | ----------------------------------------------------------------------- | -------------------------------------------- |
+| `logfare`        | 2026-12-17 | Zavření společnosti (místo a API tmavé); poskytovatel zcela odstraněn   | logfare.ai                                   |
+| `mistral`        | 2026-11-23 | Bezplatný režim již nezahrnuje přístup API                              | docs.mistral.ai (limity použití)             |
+| `nara`           | 2026-11-23 | Bezplatný plán neuvádí žádné modely                                     | `router.bynara.id/api/plans`                 |
+| `llm7`           | 2026-11-23 | Žádná oficiální stránka nezveřejňuje bezplatnou kvótu                   | stránky poskytovatele                        |
+| `navy`           | 2026-11-23 | Na oficiálních stránkách nebylo možné potvrdit žádnou volnou kvótu      | api.navy                                     |
+| `bluesminds`     | 2026-11-23 | Použití vyžaduje kredit zakoupený od poskytovatele                      | `api.bluesminds.com/api/status`              |
+| `arcee-ai`       | 2026-11-23 | Pouze placená cena                                                      | docs.arcee.ai (ceny)                         |
+| `huggingface`    | 2026-11-23 | Bezplatné účty si musí koupit kredity nebo upgradovat na PRO            | huggingface.co (ceny poskytovatelů odvození) |
+| `huggingchat`    | 2026-11-23 | Hugging Face inference vyžaduje zakoupené kredity nebo PRO              | huggingface.co (ceny poskytovatelů odvození) |
+| `ainative`       | 2026-11-23 | Plán Hobbyist je vyplacen po 3denní zkušební verzi                      | stránka s cenami poskytovatele               |
+| `stepfun`        | 2026-11-23 | Pouze cena za použití                                                   | stránka s cenami poskytovatele               |
+| `predibase`      | 2026-11-23 | Produkt byl ukončen                                                     | predibase.com                                |
+| `poolside`       | 2026-10-31 | Přímá dedukce vypnuta                                                   | platforma.poolside.ai                        |
+| `amazon-q`       | 2026-05-15 | Žádné nové bezplatné registrace                                         | stránka poskytovatele                        |
+| `chat-oripe`     | 2026-11-23 | Hostitel API odpoví HTTP 530                                            | hostitel API                                 |
+| `naga-ai`        | 2026-11-23 | Duplikát poskytovatele Naga.ac                                          | api.naga.ac                                  |
+| `dxnt`           | 2026-11-23 | Bonus za registraci existuje, ale žádný model ho nepřijímá              | dxnt.com                                     |
+| `ollama-cloud`   | 2026-11-09 | Cloudové modely jsou placené za token nebo jsou pokryty placenými plány | ollama.com (#19334)                          |
+| `chutes`         | 2026-03    | Volná úroveň skončila                                                   | stránka poskytovatele                        |
+| `phind`          | 2026-01    | Společnost byla uzavřena                                                | stránka poskytovatele                        |
+| `kluster`        | 2026-06-09 | Západ slunce (přesunuto do MITO)                                        | stránka poskytovatele                        |
+| `gitlawb-gmi`    | 2026-12-25 | Duplikát `gitlawb`; poskytovatel odstraněn                              | dokumenty poskytovatele                      |
+| `aimlapi`        | 2026-06-18 | Volná úroveň pozastavena                                                | stránka poskytovatele                        |
+| `yi`             | 2026-06-18 | Yi-Light odešel do důchodu, průběžně pracujte                           | stránka poskytovatele                        |
+| `featherless-ai` | 2026-06    | Žádná aktuální volná úroveň                                             | stránka poskytovatele                        |
+| `chipotle`       | 2026-09-15 | Widget chatu za ním odpovídá 404 na každé trase (#13131, #4037)         | amelia.chipotle.com                          |
 
 `iflytek` / `sparkdesk` zůstávají uvedeny s upozorněním ToS: Spark Lite je zdarma, ale ToS omezuje použití proxy a relay.
 
@@ -232,108 +234,109 @@ Většina čísel „bezplatných tokenů za měsíc“ v tomto prostoru jsou so
 
 ---
 
-## Tabulka pozornosti věnované ToS
+## ToS pozorovací stůl
 
-> **Příznak ToS má pouze informativní charakter, nejde o směrovací bránu.** Poskytovatelé označení `tos` jsou ve výchozím nastavení stále zahrnuti do směrování a kombinací/záložních řešení; příznak se pouze zobrazuje na `/dashboard/free-tiers` a `/api/free-tier/summary`. Parametr dotazu `excludeTosAvoid` ovlivňuje pouze zobrazení souhrnu, nikoli globální směrování. Verdikt je uložen v `open-sse/config/freeTierCatalog.ts` (má informativní charakter a směrovací enginy jej nečtou).
+> **`avoid` také udržuje poskytovatele mimo `auto` trasy.** Ve výchozím nastavení (`excludeTosAvoid`) automatické směrování přeskakuje poskytovatele označené `avoid`, a to i s připojeným účtem; přímé vyžádání modelu stále funguje. Chcete-li je zahrnout, zapněte na stránce Kombinace možnost „Zahrnout poskytovatele označené ToS: vyhnout se automaticky“. Ostatní verdikty jsou poradní a objevují se pouze na `/dashboard/free-tiers` a `/api/free-tier/summary`. Parametr dotazu `excludeTosAvoid` tohoto koncového bodu filtruje pouze souhrn, nikoli směrování. Verdikt žije v `open-sse/config/freeTierCatalog.ts`.
 
-> Stručný přehled podmínek jednotlivých poskytovatelů pro osobní proxy provozovanou na vlastním serveru jedním uživatelem. `caution` = ustanovení týkající se osobního použití nebo proxy, která stojí za ověření; `ambiguous` = nejasné; `ok` = výslovně povoleno. Má pouze informativní charakter, nejde o právní poradenství — rozhodnutí je na vás.
+<!-- -->
 
-### ⚠️ Pozor — ustanovení týkající se osobního použití / proxy, která stojí za ověření (16)
+> Rychlé přečtení podmínek jednotlivých poskytovatelů pro osobní server proxy pro jednoho uživatele s vlastním hostitelem. `caution` = klauzule pro osobní použití nebo proxy, kterou stojí za to zkontrolovat; `ambiguous` = nejasné; `ok` = výslovně povoleno. Informační, nikoli právní poradenství — se rozhodnete.
 
-> Jejich bezplatný přístup je skutečný a OmniRoute k nim může směrovat požadavky; níže uvedená ustanovení je pouze dobré znát. U řešení využívajících OAuth/bezklíčový přístup nelze kvantifikovat počet tokenů, proto nejsou zahrnuta v hlavním čísle (nikoli proto, že by byla nepoužitelná).
+### ⚠️ Upozornění — osobní použití / klauzule proxy, které stojí za kontrolu (16)
 
-| Poskytovatel     | Poznámka                                                                                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agy`            | Podmínky Google Antigravity ToS výslovně zakazují používání softwaru, nástrojů nebo služeb třetích stran (včetně proxy) pro přístup ke službě prostřednictvím OAuth; …                      |
-| `ai21`           | ToS §4.2/§8.2 zakazují poskytování sublicencí nebo distribuci přístupu k API třetím stranám; §3.3 omezuje zkušební/hodnoticí produkty na „interní hodnocení…                                |
-| `amazon-q`       | Produkt se již nenabízí novým registracím; stávající uživatelé podléhají AWS Customer Agreement, který upravuje používání spravovaných služeb — proxy provozovaná na vlastním…              |
-| `blackbox`       | ToS výslovně zakazují poskytování sublicencí, další prodej, zpřístupnění služby třetím stranám a vytváření odvozených služeb — osobní proxy provozovaná na vlastním…                        |
-| `coze`           | ToS Coze výslovně omezují použití na „osobní a nekomerční použití“ a zakazují pronájem, distribuci, poskytování sublicencí nebo další prodej služby; …                                      |
-| `duckduckgo-web` | ToS Duck.ai (duckduckgo.com/duckai/privacy-terms) výslovně zakazují „automatizované dotazování a vývoj nebo nabízení služeb AI“ a obcházení …                                               |
-| `featherless-ai` | Individuální tarify jsou výslovně omezeny na „interaktivní použití nebo prototypování a experimentování kupujícím“ — další prodej inference a použití proxy vyžaduje…                       |
-| `fireworks`      | ToS výslovně zakazují použití proxy/zprostředkovatele, převody klíčů API a poskytování sublicencí (oddíly 2.1 a 2.2(i)(j)); osobní proxy provozované na vlastním serveru jsou…              |
-| `friendliai`     | Oddíly 8(e) a 8(f) ToS výslovně zakazují používat FriendliAI jako proxy nebo umožňovat přístup třetích stran jako samostatnou službu a rovněž zakazují další prodej/…                       |
-| `iflytek`        | Oddíl 2.4(3) smlouvy iFlytek Spark LLM Service Agreement výslovně zakazuje „používání automatizovaných nebo programových metod k získávání dat nebo výstupu…                                |
-| `kiro`           | FAQ Kiro výslovně zakazuje použití s „OpenClaw a podobnými nástroji využívajícími harnessy třetích stran“ — proxy AI provozovaná na vlastním serveru (například OmniRoute)…                 |
-| `modal`          | Oddíl 1.3 ToS výslovně zakazuje „pronajímat, dále prodávat nebo jinak umožnit jakékoli třetí straně přímý přístup ke službě nebo její používání“ — vytvoření proxy provozované na vlastním… |
-| `muse-spark-web` | ToS Meta výslovně zakazují automatizovaný přístup bez předchozího povolení, zpětné inženýrství bez písemného povolení a obcházení technologických…                                          |
-| `nlpcloud`       | ToS výslovně zakazují „zřízení proxy nebo jiného zařízení, které umožňuje ostatním přístup ke službě jeho prostřednictvím“ a poskytují pouze nepřevoditelné…                                |
-| `t3-web`         | ToS výslovně omezují účty pouze na osobní použití, zakazují sdílení přihlašovacích údajů s třetími stranami a zakazují automatizovaný přístup/boty/scrapování — …                           |
+> Jejich volný přístup je skutečný a OmniRoute k nim může směrovat; níže uvedené klauzule stojí za to znát. Ty OAuth/keyless nejsou tokenově kvantifikovatelné, takže nejsou v čísle titulku (ne proto, že by byly nepoužitelné).
 
-### ✅ Obecně benevolentní — pozor / nejasné / v pořádku (zbytek)
+| Poskytovatel     | Poznámka                                                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `agy`            | Google Antigravity ToS výslovně zakazuje používání softwaru, nástrojů nebo služeb třetích stran (včetně serverů proxy) pro přístup ke službě prostřednictvím OAuth; dělá…      |
+| `ai21`           | ToS §4.2/§8.2 zakazuje sublicencování nebo distribuci přístupu API třetím stranám; § 3.3 omezuje produkty trial/evaluation na „interní hodnocení na…                           |
+| `amazon-q`       | Produkt je ukončen kvůli novým registracím; stávající uživatelé podléhají zákaznické smlouvě AWS, která upravuje používání spravovaných služeb — self-hosted pro…              |
+| `blackbox`       | ToS výslovně zakazuje sublicencování, přeprodej, zpřístupňování služby třetím stranám a vytváření odvozených služeb — a self-hosted per…                                       |
+| `coze`           | Coze ToS výslovně omezuje použití na „osobní a nekomerční použití“ a zakazuje pronájem, distribuci, sublicencování nebo přeprodej služby; A…                                   |
+| `duckduckgo-web` | Duck.ai ToS (duckduckgo.com/duckai/privacy-terms) výslovně zakazuje „automatické dotazování a vývoj nebo nabízení služeb AI “ a obcházení…                                     |
+| `featherless-ai` | Individuální plány výslovně omezené na „interaktivní použití nebo prototypování a experimentování kupujícím“ — vyvození dalšího prodeje a použití proxy…                       |
+| `fireworks`      | ToS výslovně zakazuje použití proxy/intermediary, přenosy klíčů API a sublicencování (oddíly 2.1 a 2.2(i)(j)); osobní servery proxy s vlastním hostitelem jsou n…              |
+| `friendliai`     | ToS Oddíl 8(e) a 8(f) výslovně zakazuje použití FriendliAI jako proxy nebo povolení přístupu třetích stran na samostatném základě a zakazuje přeprodej/…                       |
+| `iflytek`        | Oddíl 2.4(3) smlouvy o poskytování služeb iFlytek Spark LLM výslovně zakazuje „používání jakýchkoli automatizovaných nebo programových metod k extrakci dat nebo výstupu…      |
+| `kiro`           | Kiro FAQ výslovně zakazuje použití s „OpenClaw a podobnými nástroji, které využívají kabely třetích stran“ — samostatně hostovaný AI proxy (jako OmniRoute) rou…               |
+| `modal`          | ToS oddíl 1.3 výslovně zakazuje „pronajímat, přeprodávat nebo jinak umožnit jakékoli třetí straně přímý přístup ke službě nebo její používání“ — budování vlastního hostitele… |
+| `muse-spark-web` | Meta ToS výslovně zakazuje automatizovaný přístup bez předchozího povolení, reverzní inženýrství bez písemného povolení a obcházení technologií…                               |
+| `nlpcloud`       | ToS výslovně zakazuje „nastavení proxy nebo jiného zařízení, které umožňuje ostatním přístup ke Službě prostřednictvím něj“ a poskytuje pouze nepřenosné,…                     |
+| `t3-web`         | ToS výslovně omezuje účty pouze pro osobní použití, zakazuje sdílení pověření s třetími stranami a zakazuje přístup automated/bot/scraping — jako…                             |
 
-| Provider         | ToS           | Note                                                                                                                                                                                             |
-| ---------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `aimlapi`        | nejednoznačné | ToS udělují nevýhradní licenci k používání, ale výslovně nepovolují ani nezakazují proxy provozovanou vlastním serverem nebo další prodej; žádné „pers…                                          |
-| `baichuan`       | nejednoznačné | Ve veřejně přístupné dokumentaci nebyl nalezen žádný výslovný zákaz proxy provozovaných vlastním serverem pro osobní použití; bezplatný plán M3 Plus však…                                       |
-| `bluesminds`     | nejednoznačné | Nebyla nalezena žádná výslovná ustanovení ToS týkající se proxy provozované vlastním serverem nebo dalšího prodeje; stránka s cenami se zaměřuje na limity funkcí a rychlosti…                   |
-| `bytez`          | nejednoznačné | Nebyla přístupná žádná výslovná stránka ToS (404); v dokumentaci nebyla nalezena žádná veřejná ustanovení o použití pouze pro evaluaci nebo zákazu proxy, platforma však…                        |
-| `doubao`         | nejednoznačné | Ve veřejně indexované dokumentaci nebyl nalezen žádný výslovný zákaz proxy nebo dalšího prodeje; Volcengine je cloudová platforma orientovaná na vývojáře…                                       |
-| `gitlawb-gmi`    | nejednoznačné | Nebylo nalezeno žádné výslovné ustanovení ToS zakazující osobní použití proxy provozované vlastním serverem; bezplatný model Nemotron obsahuje odmítnutí odpovědnosti společnosti NVIDIA…        |
-| `monsterapi`     | nejednoznačné | Stránka ToS společnosti MonsterAPI (monsterapi.ai/terms-of-service) byla během průzkumu nedostupná; nebylo nalezeno žádné konkrétní ustanovení týkající se proxy, dalšího prodeje nebo osobního… |
-| `nous-research`  | nejednoznačné | Samotný Nous Portal je agregační/proxy služba; jeho použití jako backendu pro další proxy provozovanou vlastním serverem vytváří proxy…                                                          |
-| `stepfun`        | nejednoznačné | Nebyl nalezen žádný výslovný zákaz osobní proxy provozované vlastním serverem, ale ToS služby Step Plan cílí na vývojáře používající konkrétní…                                                  |
-| `api-airforce`   | pozor         | ToS výslovně zakazují „vytváření konkurenčních služeb bez povolení“ a „sdílení přihlašovacích údajů“ — osobní proxy provozovaná vlastním serverem…                                               |
-| `arcee-ai`       | pozor         | Bezplatný přístup je poskytován prostřednictvím směrovací vrstvy OpenRouter :free (nikoli na základě přímých podmínek API společnosti Arcee); ToS OpenRouteru povolují osobní vývoj…             |
-| `baidu`          | pozor         | ToS nebyly z hlediska ustanovení o proxy nebo dalším prodeji výslovně přezkoumány, platforma však vyžaduje ověření skutečného jména (obvykle čínský průkaz…                                      |
-| `baseten`        | pozor         | ToS omezují použití na „interní obchodní účely zákazníka“ a výslovně zakazují poskytování sublicencí, další prodej nebo umožnění…                                                                |
-| `bazaarlink`     | pozor         | ToS výslovně zakazují další prodej nebo poskytování sublicencí ke klíčům API třetím stranám; osobní proxy provozovaná vlastním serverem pro osobní…                                              |
-| `brave-search`   | pozor         | ToS zakazují redistribuci, další prodej a poskytování sublicencí k výsledkům vyhledávání; používání API k „replikaci nebo pokusu o re…“                                                          |
-| `byteplus`       | pozor         | Tokeny jsou nepřenosné a určené pouze pro jeden účet; žádný výslovný zákaz proxy neexistuje, ale BytePlus si vyhrazuje právo…                                                                    |
-| `cerebras`       | pozor         | ToS udělují nevýhradní, nepřenosné právo bez možnosti poskytování sublicencí pro osobní nebo obchodní použití; zakazují další prodej, s…                                                         |
-| `cloudflare-ai`  | pozor         | ToS Cloudflare Self-Serve §2.2.1(j) zakazují používání Služeb k „poskytování virtuální privátní sítě nebo jiné podobné pro…                                                                      |
-| `cohere`         | pozor         | Společnost Cohere výslovně zakazuje používání zkušebních klíčů pro „produkční nebo komerční účely“; osobní proxy provozovaná vlastním serverem směrující…                                        |
-| `deepinfra`      | pozor         | ToS obecně umožňují legální komerční použití, ale zakazují použití „přímo či nepřímo konkurenční s jakýmkoli podnikáním…                                                                         |
-| `deepseek`       | pozor         | ToS Open Platform (účinné od 2026-04-29) povolují široké použití včetně „vývoje odvozených produktů“ a osobního/kom…                                                                             |
-| `dify`           | pozor         | Osobní proxy pro jednoho uživatele provozovaná vlastním serverem je povolena na základě upravené licence Apache 2.0; nasazení pro více nájemců…                                                  |
-| `exa-search`     | pozor         | Nebyla nalezena žádná výslovná ustanovení „bez proxy“ nebo „pouze pro evaluaci“; Exa aktivně nabízí partnerský program pro další prodej, který umožňuje API…                                     |
-| `firecrawl`      | pozor         | ToS cloudového API neobsahují žádný nalezený výslovný zákaz osobní proxy, ale verze s otevřeným zdrojovým kódem provozovaná vlastním serverem je pod licencí AGPL-3.0 (re…                       |
-| `gemini`         | pozor         | ToS výslovně uvádějí, že bezplatná úroveň je určena pro „vývojáře vytvářející aplikace s modely Google AI pro profesionální nebo obchodní úč…                                                    |
-| `groq`           | pozor         | Smlouva o poskytování služeb §6.3 zakazuje další prodej, poskytování sublicencí nebo distribuci přístupu k API; §3.2 zakazuje další prodej/pronájem úč…                                          |
-| `huggingchat`    | pozor         | ToS Hugging Face výslovně nezakazují osobní proxy provozované vlastním serverem, ale doplňující podmínky (na které se odkazuje, avšak nejsou zcela…                                              |
-| `huggingface`    | pozor         | ToS udělují omezenou licenci k přístupu ke službě a jejímu používání; dokument výslovně nepovoluje ani nezakazuje proxy pro jednoho uživatele…                                                   |
-| `hyperbolic`     | pozor         | ToS udělují přístup k API „výhradně pro vaše vlastní osobní nebo interní obchodní účely“ a výslovně zakazují poskytování licencí,…                                                               |
-| `inference-net`  | pozor         | ToS výslovně zakazují „poskytovat sublicence, dále prodávat nebo distribuovat“ a převádět klíče API bez písemného souhlasu; proxy pro jednoho uživatele…                                         |
-| `jina-ai`        | pozor         | Bezplatných 10 milionů tokenů je výslovně nekomerčních (licence modelu CC-BY-NC 4.0); osobní proxy pro jednoho uživatele provozovaná vlastním serverem pro osobní…                               |
-| `jina-reader`    | pozor         | ToS zakazují používání výstupů k vytváření konkurenčních služeb a zakazují „automatizované metody získávání informací prostřednictvím scrapingu…                                                 |
-| `llm7`           | pozor         | ToS službu vymezují jako určenou pro „experimentování, vývoj a výzkum“; nebyl nalezen žádný výslovný zákaz osobní proxy provozované vlastním…                                                    |
-| `longcat`        | pozor         | Smlouva o poskytování služeb platformy API (longcat.chat/platform/private/) povoluje komerční integraci a aplikace provozované vlastním serverem…                                                |
-| `mistral`        | pozor         | Spotřebitelské ToS výslovně uvádějí, že API lze používat pouze pro „osobní potřeby“, a zakazují zpřístupnění klíčů API…                                                                          |
-| `morph`          | pozor         | ToS obecně povolují komerční použití; nasazení proxy provozované vlastním serverem vyžaduje výslovnou dohodu s obchodním oddělením. Část 18.…                                                    |
-| `nebius`         | upozornění    | Podmínky služby (část 5f) výslovně zakazují další prodej, redistribuci nebo nabízení služby „samostatně“ — osobní…                                                                               |
-| `nomic`          | upozornění    | Podmínky služby udělují nevýhradní, nepřevoditelnou licenci k API; část 6.b zakazuje vytváření konkurenční služby. Používání…                                                                    |
-| `novita`         | upozornění    | Podmínky služby zakazují další prodej a konkurenční služby, ale výslovně se nezabývají osobními proxy hostovanými vlastníkem; osobní použití…                                                    |
-| `nscale`         | upozornění    | Zásady přijatelného použití zakazují „kopírovat, upravovat, duplikovat… rámovat, zrcadlit, znovu publikovat… distribuovat celou platformu Nscale nebo její část…                                 |
-| `nvidia`         | upozornění    | Bezplatná úroveň je výslovně určena pouze pro prototypování, vývoj, výzkum a hodnocení — produkční použití (obsluhování skutečných koncových uživatelů) vyžaduje…                                |
-| `openrouter`     | upozornění    | Podmínky služby výslovně zakazují další prodej přístupu k API nebo vývoj konkurenční služby; osobní proxy hostovaná vlastníkem pro jednoho uživatele…                                            |
-| `pollinations`   | upozornění    | Licence MIT uvedená v dokumentaci API naznačuje liberální opětovné použití; nebyl nalezen žádný výslovný zákaz hostování proxy vlastníkem. Nicméně…                                              |
-| `predibase`      | upozornění    | Predibase je prezentována jako podniková platforma pro dolaďování a poskytování modelů; bezplatná zkušební verze je výslovně určena k prozkoumání a…                                             |
-| `publicai`       | upozornění    | Podmínky služby (publicai.co/tc) označují služby jako „primárně určené pro výzkumné a vzdělávací účely“; nebyl nalezen žádný výslovný zákaz proxy nebo dalšího prodeje…                          |
-| `qoder`          | upozornění    | Stránka s podmínkami služby nevrátila žádný čitelný obsah; Qoder je klientské vývojové IDE (nikoli veřejné API) a obálky proxy třetích stran…                                                    |
-| `reka`           | upozornění    | Obchodní podmínky zakazují poskytování podlicencí nebo distribuci přístupu třetím stranám; osobní proxy pro jednoho uživatele je pravděpodobně…                                                  |
-| `sambanova`      | upozornění    | Část 1.5(c) podmínek služby výslovně zakazuje další prodej, poskytování podlicencí nebo zpřístupnění služby třetím stranám; osobní…                                                              |
-| `sensenova`      | upozornění    | V posuzovaných podmínkách služby nebyl nalezen žádný výslovný zákaz proxy nebo dalšího prodeje, ale bezplatná úroveň je propagační beta verze bez SLA, Sen…                                      |
-| `serper-search`  | upozornění    | Podmínky služby výslovně zakazují „zrcadlení materiálů na jakémkoli jiném serveru beze změn a bez přidané hodnoty“ — jednoduchá předávací pr…                                                    |
-| `siliconflow`    | upozornění    | Podmínky služby (ustanovení 3.4(e)(f)(p)) výslovně zakazují zpřístupnění služby jakékoli třetí straně, další prodej či poskytování podlicencí…                                                   |
-| `sparkdesk`      | upozornění    | Uživatelská smlouva SparkDesk uděluje pouze práva k osobnímu, nekomerčnímu použití; zásady rozhraní API zakazují automatizovaný sběr dat…                                                        |
-| `tavily-search`  | upozornění    | Podmínky služby výslovně uvádějí, že API „nesmí být převedeno, postoupeno, sdíleno ani jinak zpřístupněno jakékoli třetí straně…                                                                 |
-| `tencent`        | upozornění    | Podmínky služby Tencent Cloud výslovně zakazují poskytování podlicencí nebo další prodej přístupu k API; osobní proxy hostovaná vlastníkem pro osobní…                                           |
-| `together`       | upozornění    | Část 4.3(d) podmínek služby výslovně zakazuje převod, distribuci, další prodej, pronájem nebo nabízení služeb jako s…                                                                            |
-| `uncloseai`      | upozornění    | Použití osobní proxy je možné, ale není výslovně povoleno; podmínky služby zakazují vytváření „konkurenčních služeb strojového učení wi…                                                         |
-| `veoaifree-web`  | upozornění    | Podmínky služby výslovně zakazují automatizované boty nebo skripty běžící „nadlidskou rychlostí“ a zakazují kopírování platformy za účelem vytvoření…                                            |
-| `vertex`         | upozornění    | Podmínky služeb Google Cloud omezují další prodej pouze na autorizované prodejce (část 14 vyžaduje smlouvu s prodejcem); osobní…                                                                 |
-| `voyage-ai`      | upozornění    | Podmínky služby udělují „osobní, nekomerční použití“ obsahu webu a zakazují sdílení přihlašovacích údajů nebo účtu s třetími stranami;…                                                          |
-| `xkiro`          | upozornění    | Podmínky služby (2026-07-30) zakazují další prodej/redistribuci služby a porušování podmínek poskytovatelů upstreamu; osobní pro…                                                                |
-| `360ai`          | neznámé       | Podmínky služby pro vývojářské API nejsou bez registrace veřejně přístupné; přístup vyžaduje schválení žádosti, což naznačuje…                                                                   |
-| `chutes`         | neznámé       | Stránka s podmínkami služby je dostupná na adrese chutes.ai/terms, ale její obsah nebyl přes načtení přístupný; v…                                                                               |
-| `freemodel-dev`  | neznámé       | Stránka s podmínkami služby (freemodel.dev/terms) vrátila přes WebFetch pouze záhlaví bez čitelného obsahu; žádné ustanovení…                                                                    |
-| `gitlawb`        | neznámé       | Nebyly nalezeny žádné podmínky služby ani zásady přijatelného použití; omezení proxy/ dalšího prodeje nejsou známa — pro použití self-hosted proxy předpokládejte opatrnost.                     |
-| `liquid`         | neznámé       | Neexistuje žádné hostované API, které by bylo možné proxyovat; komerční použití open-source modelu je pro organizace s ročním příjmem pod 10 milionů USD bezplatné. Žádné self-hos…              |
-| `yi`             | neznámé       | Podmínky služby nejsou bez přihlášení veřejně přístupné; nebylo možné posoudit žádná ustanovení týkající se proxy/ dalšího prodeje. Použití osobní proxy hostované vlastníkem…                   |
-| `comfyui`        | v pořádku     | Open-source licence GPL-3.0 výslovně povoluje použití osobní proxy hostované vlastníkem; podmínky služby Comfy Org potvrzují komerční použití…                                                   |
-| `scaleway`       | v pořádku     | Všeobecné podmínky služeb Scaleway představují standardní komerční smlouvu na cloudové služby bez výslovného zákazu osobního hostování…                                                          |
-| `sdwebui`        | v pořádku     | Licence AGPL-3.0: bezplatné hostování pro osobní použití bez omezení objemu využití; osobní proxy využívající tento…                                                                             |
-| `searxng-search` | v pořádku     | Open-source licence AGPL-3.0 výslovně povoluje použití osobní proxy hostované vlastníkem bez omezení typu použití, dalšího prodeje…                                                              |
+### ✅ Obecně tolerantní — opatrnost / nejednoznačné / ok (zbytek)
+
+| Poskytovatel     | ToS        | Poznámka                                                                                                                                                               |
+| ---------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aimlapi`        | dvojznačný | ToS uděluje licenci na nevýhradní použití, ale výslovně nepovoluje ani nezakazuje hostované proxy nebo další prodej; žádné „os…                                        |
+| `baichuan`       | dvojznačný | Žádný výslovný zákaz osobních proxy serverů s vlastním hostitelem nalezených ve veřejně přístupných dokumentech; nicméně, M3 Plus zdarma pl…                           |
+| `bluesminds`     | dvojznačný | Nebyly nalezeny žádné explicitní klauzule ToS týkající se vlastního hostování proxy nebo dalšího prodeje; cenová stránka se zaměřuje na limity feature/rate …          |
+| `bytez`          | dvojznačný | Nebyla přístupná žádná explicitní stránka ToS (404); v dokumentech nebyly nalezeny žádné klauzule s veřejným hodnocením nebo bez proxy, ale platforma…                 |
+| `doubao`         | dvojznačný | Ve veřejně indexované dokumentaci nebyl nalezen žádný výslovný zákaz proxy/resale ; Volcengine je vývojářský cloud…                                                    |
+| `monsterapi`     | dvojznačný | MonsterAPI stránka ToS (monsterapi.ai/terms-of-service) byla během výzkumu nedostupná; žádné konkrétní proxy/resale/person…                                            |
+| `nous-research`  | dvojznačný | Samotný portál Nous je službou aggregator/proxy ; jeho použití jako backend pro jiný server proxy s vlastním hostitelem vytvoří proxy-…                                |
+| `stepfun`        | dvojznačný | Nebyl nalezen žádný výslovný zákaz vlastního hostovaného osobního proxy serveru, ale plán kroků ToS se zaměřuje na vývojáře využívající konkrétní spolupráci…          |
+| `api-airforce`   | Pozor      | ToS výslovně zakazuje „budování konkurenčních služeb bez povolení“ a „sdílení pověření“ — a self-hosted pers…                                                          |
+| `arcee-ai`       | Pozor      | Volný přístup je přes vrstvu OpenRouter:free routing (nejedná se o přímé podmínky API společnosti Arcee); OpenRouter ToS umožňuje osobní vývoj…                        |
+| `baidu`          | Pozor      | ToS není explicitně přezkoumána pro klauzule proxy/resale, ale platforma vyžaduje autentizaci skutečným jménem (čínské ID typické…                                     |
+| `baseten`        | Pozor      | ToS omezuje použití na „interní obchodní účely zákazníka“ a výslovně zakazuje sublicencování, přeprodej nebo povolení…                                                 |
+| `bazaarlink`     | Pozor      | ToS výslovně zakazuje přeprodávat nebo sublicencovat klíče API třetím stranám; samostatně hostovaný osobní proxy pro osobní…                                           |
+| `brave-search`   | Pozor      | ToS zakazuje redistribuci, další prodej a sublicencování výsledků vyhledávání; pomocí API k „replikaci nebo pokusu o opakování…                                        |
+| `byteplus`       | Pozor      | Tokeny jsou nepřenosné a pouze pro jeden účet; žádný výslovný zákaz proxy, ale BytePlus si vyhrazuje právo…                                                            |
+| `cerebras`       | Pozor      | ToS uděluje nevýhradní, nepřevoditelné a nesublicencovatelné právo pro osobní nebo obchodní použití; zakazuje další prodej, s…                                         |
+| `cloudflare-ai`  | Pozor      | Cloudflare Self-Serve ToS §2.2.1(j) zakazuje používání Služeb k „poskytování virtuální privátní sítě nebo jiného podobného…                                            |
+| `cohere`         | Pozor      | Cohere výslovně zakazuje zkušební klíče pro „výrobní nebo komerční účely“; osobní směrování proxy serveru s vlastním hostitelem přes…                                  |
+| `deepinfra`      | Pozor      | ToS široce povoluje legální komerční použití, ale zakazuje použití „přímo nebo nepřímo konkurující jakémukoli podnikání…                                               |
+| `deepseek`       | Pozor      | Otevřená platforma ToS (účinná 2026-04-29) umožňuje široké použití včetně „vývoje odvozených produktů“ a personal/comm…                                                |
+| `dify`           | Pozor      | Osobní server proxy pro jednoho uživatele s vlastním hostitelem je povolen podle upravené licence Apache 2.0; nicméně nasazení pro více nájemců…                       |
+| `exa-search`     | Pozor      | Nebyly nalezeny žádné explicitní klauzule „bez proxy“ nebo „pouze hodnocení“; Exa aktivně nabízí partnerský program pro prodejce umožňující API …                      |
+| `firecrawl`      | Pozor      | Cloud API ToS nenalezl žádný výslovný zákaz osobního proxy, ale verze s otevřeným zdrojovým kódem s vlastním hostitelem je AGPL-3.0 (re…                               |
+| `gemini`         | Pozor      | ToS výslovně uvádí, že volná úroveň je pro „vývojáře, kteří staví s modely Google AI pro profesionální nebo obchodní…                                                  |
+| `groq`           | Pozor      | Smlouva o službách § 6.3 zakazuje přeprodej, sublicencování nebo distribuci přístupu API ; §3,2 barů reselling/leasing accco…                                          |
+| `huggingchat`    | Pozor      | Hugging Face ToS výslovně nezakazuje osobní servery proxy s vlastním hostitelem, ale doplňující podmínky (odkazované, ale ne plně…                                     |
+| `huggingface`    | Pozor      | ToS uděluje omezenou licenci na službu access/use ; dokument výslovně nepovoluje ani nezakazuje jediného uživatele…                                                    |
+| `hyperbolic`     | Pozor      | ToS uděluje API přístup „výhradně pro vaše osobní nebo interní obchodní účely“ a výslovně zakazuje udělování licencí, …                                                |
+| `inference-net`  | Pozor      | ToS výslovně zakazuje „sublicencovat, přeprodávat, distribuovat“ a přenášet klíče API bez písemného souhlasu; jedno-u…                                                 |
+| `jina-ai`        | Pozor      | Tokeny 10 milionů zdarma jsou výslovně nekomerční (licence modelu CC-BY-NC 4.0); osobní proxy pro jednoho uživatele pro osobní L…                                      |
+| `jina-reader`    | Pozor      | ToS zakazuje používat výstupy k vytváření konkurenčních služeb a zakazuje „automatizované metody pro extrakci informací prostřednictvím scrapingu…                     |
+| `llm7`           | Pozor      | ToS umístí službu jako pro „experimentaci, vývoj a výzkum“; žádný výslovný zákaz vlastního hostování…                                                                  |
+| `longcat`        | Pozor      | Smlouva o poskytování služeb platformy API (longcat.chat/platform/private/) umožňuje komerční integraci a aplikace s vlastním hostitelem…                              |
+| `mistral`        | Pozor      | Spotřebitelské ToS výslovně uvádí, že APIs lze použít pouze pro „osobní potřeby“ a zakazuje zpřístupnění klíčů API …                                                   |
+| `morph`          | Pozor      | ToS obecně umožňuje komerční použití; implementace serveru proxy s vlastním hostitelem vyžadují výslovnou dohodu s prodejem. Oddíl 18.…                                |
+| `nebius`         | Pozor      | ToS (§ 5f) výslovně zakazuje další prodej, redistribuci nebo nabízení služby „na samostatném základě“ — a self-…                                                       |
+| `nomic`          | Pozor      | ToS uděluje nevýhradní, nepřevoditelnou licenci API ; Oddíl 6.b zakazuje vytváření konkurenční služby. Pomocí t…                                                       |
+| `novita`         | Pozor      | ToS zakazuje další prodej a konkurenční služby, ale výslovně neřeší osobní servery proxy s vlastním hostitelem; osobní použití…                                        |
+| `nscale`         | Pozor      | AUP zakazuje „kopírovat, upravovat, duplikovat... rámovat, zrcadlit, znovu publikovat... distribuovat celou nebo jakoukoli část platformy Nscale…                      |
+| `nvidia`         | Pozor      | Bezplatná úroveň je výslovně určena pro prototyping/dev/research/evaluation pouze produkční použití — (sloužící skutečným koncovým uživatelům) vyžaduje…               |
+| `openrouter`     | Pozor      | ToS výslovně zakazuje další prodej přístupu API nebo vývoj konkurenční služby; osobní server proxy s vlastním hostitelem pro jednoho uživatele…                        |
+| `pollinations`   | Pozor      | Licence MIT citovaná v API docs navrhuje liberální opětovné použití; nebyl nalezen žádný výslovný zákaz vlastního hostování proxy. Nicméně, vy…                        |
+| `predibase`      | Pozor      | Predibase je umístěna jako podniková platforma fine-tuning/serving ; bezplatná zkušební verze je výslovně určena k průzkumu a…                                         |
+| `publicai`       | Pozor      | ToS (publicai.co/tc) označuje služby jako „především pro výzkumné a vzdělávací účely“; žádné explicitní proxy nebo další prodej p…                                     |
+| `qoder`          | Pozor      | stránka ToS nevrátila žádný čitelný obsah; Qoder je kódovací klient IDE (ne veřejný API) a proxy wrappery třetích stran…                                               |
+| `reka`           | Pozor      | Obchodní podmínky zakazují sublicencování nebo distribuci přístupu třetím stranám; osobní server proxy pro jednoho uživatele pravděpodobně funguje…                    |
+| `sambanova`      | Pozor      | ToS Oddíl 1.5(c) výslovně zakazuje přeprodej, sublicencování nebo zpřístupnění služby třetím stranám; takový…                                                          |
+| `sensenova`      | Pozor      | V recenzovaném ToS nebyl nalezen žádný explicitní proxy nebo zákaz dalšího prodeje, ale bezplatná úroveň je propagační beta bez SLA, Sen…                              |
+| `serper-search`  | Pozor      | ToS výslovně zakazuje „zrcadlení materiálů na jakémkoli jiném serveru tak, jak je, bez přidané hodnoty“ — jednoduchý předávací pr…                                     |
+| `siliconflow`    | Pozor      | ToS (článek 3.4(e)(f)(p)) výslovně zakazuje zpřístupnění služby jakékoli třetí straně, reselling/sublicensing,…                                                        |
+| `sparkdesk`      | Pozor      | Uživatelská smlouva SparkDesk uděluje pouze osobní práva na nekomerční použití; Zásady rozhraní API zakazují automatizovaná data…                                      |
+| `tavily-search`  | Pozor      | ToS výslovně uvádí API „nesmí být převedeny, přiděleny, sdíleny nebo jinak zpřístupněny žádné třetí straně…                                                            |
+| `tencent`        | Pozor      | Tencent Cloud ToS výslovně zakazuje sublicencování nebo přeprodej API přístupu; samostatně hostovaný osobní proxy pro osobní…                                          |
+| `together`       | Pozor      | ToS Oddíl 4.3(d) výslovně zakazuje převádět, distribuovat, přeprodávat, pronajímat nebo nabízet Služby na…                                                             |
+| `uncloseai`      | Pozor      | Osobní použití proxy je možné, ale není výslovně povoleno; ToS zakazuje budování „konkurenčních služeb strojového učení s…                                             |
+| `veoaifree-web`  | Pozor      | ToS výslovně zakazuje automatické roboty nebo skripty běžící „nelidskou rychlostí“ a zakazuje kopírování platformy za účelem vytvoření…                                |
+| `vertex`         | Pozor      | Podmínky cloudové služby Google omezují prodej pouze na autorizované prodejce (oddíl 14 vyžaduje smlouvu s prodejcem); jako…                                           |
+| `voyage-ai`      | Pozor      | ToS uděluje „osobní, nekomerční použití“ obsahu stránek a zakazuje sdílení credential/account s třetími stranami;…                                                     |
+| `xkiro`          | Pozor      | ToS (2026-07-30) zakazuje reselling/redistributing službu a porušuje podmínky upstream poskytovatelů; osobní profík…                                                   |
+| `360ai`          | neznámý    | ToS pro vývojáře API není veřejně přístupný bez registrace; přístup vyžaduje schválení aplikace, což znamená…                                                          |
+| `chutes`         | neznámý    | stránka ToS existuje na chutes.ai/terms, ale obsah nebyl přístupný prostřednictvím načtení; žádné explicitní klauzule proxy/resale nebyly nalezeny v…                  |
+| `freemodel-dev`  | neznámý    | Stránka Podmínky služby (freemodel.dev/terms) vrátila pouze záhlaví bez čitelného obsahu prostřednictvím WebFetch; žádná klauzule…                                     |
+| `gitlawb`        | neznámý    | Nebyly nalezeny žádné zásady ToS nebo přijatelného použití; omezení proxy/resale neznámé — předpokládá opatrnost při použití serveru proxy s vlastním hostitelem.      |
+| `liquid`         | neznámý    | Pro proxy neexistuje žádná hostovaná API ; Komerční použití modelu s otevřeným zdrojovým kódem je zdarma pro organizace pod 10 milionů dolarů ročně. Žádné sebevědomí… |
+| `yi`             | neznámý    | ToS není veřejně přístupná bez přihlášení; nebylo možné přezkoumat žádné klauzule proxy/resale. Osobní server proxy s vlastním hostitelem používá st…                  |
+| `comfyui`        | dobře      | open-source licence GPL-3.0 výslovně povoluje použití osobního proxy serveru s vlastním hostitelem; Comfy Org ToS potvrzuje komerční využití…                          |
+| `scaleway`       | dobře      | Všeobecné podmínky služeb Scaleway jsou standardní komerční cloudovou smlouvou bez výslovného zákazu vlastního...                                                      |
+| `sdwebui`        | dobře      | licence AGPL-3.0: zdarma k vlastnímu hostování pro osobní použití bez omezení objemu využití; osobní proxy pomocí tohoto…                                              |
+| `searxng-search` | dobře      | open-source licence AGPL-3.0 výslovně povoluje použití osobního proxy serveru s vlastním hostitelem bez omezení typu použití, dalšího prodeje…                         |
 
 ---
 
@@ -459,14 +462,14 @@ Většina čísel „bezplatných tokenů za měsíc“ v tomto prostoru jsou so
 - **`dify`** — Dodávaný freeNote („Free open-source AI app builder + RAG“) je směrově přesný, ale neúplný. Úroveň bez cloudu je více omezená, než se předpokládá: 200 kreditů zpráv se zdá být jednorázovou…
 - **`doubao`** — Dodávaný freeNote "Free Doubao models (ByteDance)" je směrově správný, ale není specifikován. Současná realita je strukturovanější: existuje kvantifikovaná opakující se denní bezplatná úroveň (2M tokens/day v…
 - **`duckduckgo-web`** — Základní popis „bezplatný anonymní přístup“ stále platí, ale služba výrazně dozrála: nyní má explicitní placené úrovně (Plus/Pro) s vyššími limity, což znamená, že úroveň zdarma je snížená…
-- **`exa-search`** Katalog — dodává freeNote "(none)", ale Exa má zdokumentovanou opakující se bezplatnou úroveň 1 000 requests/month. To je značná mezera — volná úroveň existuje a je trvalá.
-- **`featherless-ai`** — Naše dodané freeNote říká „Dostupná bezplatná úroveň“, ale neexistuje žádná obecná bezplatná úroveň. Jediný bezplatný přístup je prostřednictvím programu invitation/application-based Builder Series, který není standardním bezplatným…
+- **`exa-search`** — Bezplatný Starter plán je 10 $ v kreditech každý měsíc, resetován první den v měsíci, plus jednorázových 10 $ po registraci ( [cena](https://exa.ai/docs/admin/pricing.md), čtěte 2026-12-30). Získá je pouze první tým uživatele.
+- **`featherless-ai`** — Naše dodané freeNote říká „K dispozici zdarma úroveň“, ale neexistuje žádná obecná bezplatná úroveň. Jediný bezplatný přístup je prostřednictvím programu invitation/application-based Builder Series, který není standardním bezplatným…
 - **`firecrawl`** — Náš katalog byl odeslán freeNote "(none)", což znamená, že neexistuje žádná bezplatná úroveň. Ve skutečnosti má Firecrawl zdokumentovaný opakující se bezplatný plán s 1 000 credits/month — záznam v katalogu je nesprávný.
 - **`freemodel-dev`** — Naše dodané freeNote je "(žádné)" — toto byl pravděpodobně zástupný symbol, který znamená, že poskytovatel ještě nebyl katalogizován. Ve skutečnosti má poskytovatel jednorázovou zkušební kreditní nabídku ve výši 300 USD. Jedná se však o…
 - **`friendliai`** — Dodávané freeNote ("Volná úroveň pro odvození bez serveru") je částečně přesné, ale zavádějící. K dispozici je bezplatný přístup přes úroveň 0 a volně označené modely, ale limity sazeb nejsou definovány a…
 - **`gemini`** — Dodávaný freeNote říká „1 500 req/day pro Gemini 2.5 Flash“ — to bylo přesné před prosincem 2025. Google v prosinci 2025 snížil limity volné řady o 50–80 %, čímž se snížil Gemini 2.5 Flash z 1 500 R…
 - **`gitlawb`** — Odeslaná freeNote „K dispozici zdarma úroveň“ je fakticky zastaralá. Původní bezplatný přístup MiMo byl odstraněn v květnu 2026; jedinou zbývající možností „zdarma“ je dočasný propagační model (Nemotron 3 U…
-- **`gitlawb-gmi`** — Částečně stále přesná bezplatná úroveň — existuje, ale nyní je zúžena na jeden model (Nemotron 3 Ultra) poté, co byl koncem května 2026 zrušen bezplatný přístup MiMo Odeslaná poznámka „K dispozici zdarma úroveň“ pod…
+- **`gitlawb-gmi`** — Odstraněno ve verzi 3.8.57. Byl to druhý záznam pro `gitlawb`, který zůstává: operátor nyní dokumentuje jednu adresu API.
 - **`groq`** — Dodávaný freeNote "30 RPM / 14,4K RPD" je přesný pouze pro llama-3.1-8b-instant. Většina ostatních modelů (včetně llama-3.3-70b-versatile) má mnohem nižší limit 1K RPD. Poznámka vynechává konkrétní model…** Vyřešeno 2026-09-02:** `freeNote` nyní zní "Tarif zdarma: omezení na model (200 000 tokens/day na model chatu; viz console.groq.com/docs/rate-limits pro RPM/RPD) — není uložena žádná platební metoda." a katalog obsahuje pět uzávěrů 6M pro každý model (llama-3.3-70b-universatile vyřazeno z volné úrovně dne 2026-08-16) — viz [poznámka k opětovnému auditu 2026-09-02](#tldr--how-much-free-inference-does-omniroute-actually-aggregate).
 - **`huggingchat`** — Odeslané freeNote ("Bezplatný LLM chat — není vyžadováno žádné předplatné. Platí limity sazby.") je částečně přesné, ale výrazně podhodnocuje omezení. Bezplatná úroveň nyní funguje na tvrdých 0,10 $/…
 - **`huggingface`** — Výrazně dotaženo. Odeslaná freeNote („Free Inference API pro tisíce modelů“) implikovala unlimited/generous volný přístup, ale od mid-2025 je bezplatná úroveň omezena na $0.10/month v opakování…
@@ -483,10 +486,10 @@ Většina čísel „bezplatných tokenů za měsíc“ v tomto prostoru jsou so
 - **`morph`** — V dodaném freeNote je uvedeno „250 000 credits/month“, což odpovídá aktuální alokaci kreditu; významnějším omezením je však 200 requests/month, které nebylo zachyceno v původním c…
 - **`muse-spark-web`** — Dodávaný freeNote („Zdarma s přihlášením — Meta AI platforma s modely Llama “) je v zásadě přesný, pokud jde o požadavek na přihlášení a přístup k modelu Llama. Nebylo zjištěno žádné utažení volné úrovně; to r…
 - **`nlpcloud`** — Dodaný freeNote říká „Zkušební kredity pro nové účty“, což znamená jednorázovou zkoušku. Ve skutečnosti je bezplatná úroveň NLP Cloud opakující se měsíční bezplatný plán (10 000 requests/month), nikoli zkušební kredit…
-- **`nomic`** — Naše dodané freeNote říká „Free Nomic Embed API“ bez kvalifikace, což znamená, že má trvalý volný přístup. Realita je jednorázový zkušební kredit 1 milion tokenů pouze — poté, co je spotřebován rozpočet tokenu, zaplaceni odběratelé…
+- **`nomic`** — Naše dodané freeNote říká „Free Nomic Embed API“ bez kvalifikace, což znamená, že má trvalý volný přístup. Realitou je jednorázový 1 milion token zkušebního kreditu pouze — poté, co je tento tokenový rozpočet spotřebován, zaplaceni odběratelé…
 - **`nous-research`** — překontrolováno 2026-10-15: [plán Nous Portal Free](https://portal.nousresearch.com/) nabízí bezplatné modely s měsíčními kredity 0 $, ale nezavádí bezplatný přístup pro Hermes-4-405B nebo Hermes-4-70B. Oba neověřené záznamy jsou vyloučeny z dodávaného bezplatného katalogu. To neznamená, že Nous nemá žádné bezplatné modely. Protože #19562 pouze bezplatný import čte Nousův seznam živých modelů stejným způsobem jako SiliconFlow(#17028): model, jehož živé ID končí na `:free` je importován jako bezplatný a explicitní placený příznak nebo kladná cena ve stejném záznamu jej vetuje. Hermes-4 je zdarma pouze v případě, že to Nousův vlastní seznam modelů tak označuje.
 - **`nvidia`** — Dva aktivní koncové body volného katalogu (Gemma 4 31B a Nemotron 3.5 Super VL) jsou klasifikovány jako `recurring-uncapped`: [NVIDIAFAQ](https://docs.api.nvidia.com/nim/docs/product) poskytuje členům vývojářského programu bezplatný přístup API pro prototypování a jejich modelové stránky inzerují bezplatné koncové body. Vyžaduje se účet a klíč API. [Katalogové oznámení o limitu sazby](https://build.nvidia.com/search) zveřejňuje až 40 RPM a 10 000 requests/day, v závislosti na modelu a omezení provozu; nezveřejňuje žádnou povolenou číselnou hodnotu. Nulové částky token/credit znamenají nevyčíslený přístup, nikoli neomezenou propustnost nebo záruku fakturace. Omezení zkušebního použití zůstávají (`tos: caution`); zkušební podmínky mohou povolit kredity. Vyřazený starší řádek `openai/gpt-oss-120b` se zpracovává samostatně v [#18443](https://github.com/cheaper-inference/OmniRoute/pull/18443) a je vyloučen ze dvou aktivních modelů výše.
-- **`ollama-cloud`** — Re-audited 2026-11-09 (#19334): Ollama ukončil svou bezplatnou úroveň a převedl všechny cloudové modely na průběžné platby za token (https://ollama.com/pricing). Odebráno z katalogu volných vrstev.
+- **`ollama-cloud`** — Re-audited 2026-11-09 (#19334): Ollama ukončil svou bezplatnou úroveň a převedl všechny cloudové modely na průběžné platby za token (<https://ollama.com/pricing>). Odebráno z katalogu volných vrstev.
 - **`openrouter`** — RPD zpřísněn z 200 na 50 pro účty s nulovým kreditem (RPM beze změny na 20). Katalogová poznámka byla přesná na RPM, ale nadhodnocovala RPD 4x pro základní úroveň bez kreditů.** Sledování běhu (#6842)** : toto již není jen statická poznámka — `open-sse/services/openrouterQuotaFetcher.ts` polls `/api/v1/key` + `/api/v1/credits` pro útratu za klíč cap/remaining/reset a daily/weekly/monthly USD a `open-sse/services/openrouterFreeWindow.ts` lokálně sleduje okna `:free` -model 50 nebo 1000 za den + 20 RPM popsaných výše (opraveno na povrchu `X-RateLimit-*` v hlavičce → 9) Kvóta.
 - **`phind`** — Phind byl ukončen 16. ledna 2026. Poskytovatel byl nyní** zcela odstraněny** z katalogu (registr, exekutor a položky katalogu webových souborů cookie i klíčů API) — odpovídající precedentu odstranění mrtvé služby (#5246 Gemini CLI).
 - **`pollinations`** — Částečně odpovídá — tvrzení „nevyžaduje se žádný klíč API “ stále platí pro anonymní přístup, ale katalog freeNote opomíjí, že: (1) platí limity sazeb (intervalový limit ~ 1 req/6-15s pro anonymní …
@@ -501,7 +504,7 @@ Většina čísel „bezplatných tokenů za měsíc“ v tomto prostoru jsou so
 - **`sparkdesk`** — Částečně odpovídá — dodávanému freeNote „Free iFlytek Spark models“ je přesné v tom, že Spark Lite je trvale zdarma, ale podhodnocuje omezení (2 QPS na App ID) a nadhodnocuje rozsah (pouze S…
 - **`stepfun`** — Odeslaný freeNote "Free Step-2 models" je zastaralý. Step-2 LLM volný přístup již není nabízen; platforma přešla na modely Step 3.x na bázi placených za token bez bezplatné úrovně LLM. Pouze…
 - **`t3-web`** — Dodávaný freeNote je v zásadě přesný (omezený přístup k modelu, Pro odemyká 50 modelů + za $8/month), ale chybí mu dvě klíčové aktualizace: (1) bezplatná úroveň se nyní resetuje denně místo měsíčně (změněno kolem…
-- **`tavily-search`** Katalog — dodává freeNote "(none)", což znamená, že neexistuje žádná bezplatná úroveň, ale Tavily ve skutečnosti nabízí zdokumentovanou opakující se bezplatnou úroveň 1 000 credits/month bez nutnosti kreditní karty. Jedná se o významnou diskreci…
+- **`tavily-search`** Katalog — dodává freeNote "(none)", což znamená, že neexistuje žádná bezplatná úroveň, ale Tavily ve skutečnosti nabízí zdokumentovanou opakující se bezplatnou úroveň 1 000 credits/month bez nutnosti kreditní karty. Jedná se o významný diskretr…
 - **`tencent`** — Z velké části odpovídá — dodávané freeNote ("Free Hunyuan Lite modely") je přesné. Hunyuan-lite je trvale zdarma od května 2024 a zůstane tak od roku 2026. Poznámka v katalogu podbízí podrobnosti…
 - **`together`** — Na dodaném lístku je uvedeno „25 $ registračních kreditů + 3 trvale bezplatné modely“, ale Together nyní vyžaduje nákup kreditu minimálně 5 $ a nenabízí žádnou bezplatnou zkušební verzi. Registrační kredit 25 $ byl odstraněn z katalogu (#12526). Poskytovatel stále hostuje trvale bezplatné modely ~ 80, ale ToS (oddíl 4.3(d)) výslovně zakazuje převod, distribuci, přeprodej nebo nabízení služeb.
 - **`uncloseai`** — Z velké části odpovídá — stále zdarma navždy bez registrace. ToS (terms-of-use.html) však objasňuje, že existuje omezení na základě IP pro nadměrné používání a zakazuje vytváření konkurenčních služeb ML bez…

@@ -174,7 +174,7 @@ Pierwszy format to ujednolicony format `git diff` (`engines/rtk/renderers/gitDif
 
 - Działa na oryginalnym wyjściu, przed jakimkolwiek filtrem, deduplikacją lub obcięciem. Zaakceptowane podsumowanie przechodzi bezpośrednio do księgowania symbolicznego i przechowywania surowych wyników.
 - Format pochodzi ze skorelowanego polecenia powłoki (`git diff` / `git show`), jeśli takie istnieje, w przeciwnym razie z podpisu różnicowego w pierwszym wierszu. Narzędzia inne niż powłoki, tekst asystenta i bloki kodu nigdy nie są tutaj kierowane, z jednym wyjątkiem: natywne narzędzie `Grep` (patrz „Wyszukiwanie dopasowań” poniżej), wybrane według nazwy narzędzia; w treści Odpowiedzi znajduje się tylko kwalifikujący się `local_shell_call_output`. Anthropic `tool_result` bloki oznaczone `is_error: true` lub niosące `cache_control` są zwracane w stanie nienaruszonym, jak poprzednio.
-- Zwracana jest rozpoznana różnica, której nie można wiernie podsumować** niezmienione** : połączone (scalające) różnice, znaczniki konfliktów, sekcje binarne (`Binary files … differ`, `GIT binary patch`), porcje, których zadeklarowana liczba linii nie jest zgodna, dane wyjściowe różnicowania słów (`--word-diff`, `--color-words` lub porcja bez zmienionej linii), obcięte sekcje lub tekst końcowy. To samo dotyczy sytuacji, gdy podsumowanie przekracza `maxLinesPerResult` / `maxCharsPerResult` (po skalowaniu intensywności `effectiveMaxLines`, które nigdy nie schodzi poniżej jednej linii, więc `maxLinesPerResult` `0` jest tutaj jednowierszowym budżetem dokładnie tak, jak na dotychczasowej ścieżce) lub nie jest mniejsze w tokenach.
+- Zwracana jest rozpoznana różnica, której nie można wiernie podsumować** niezmienione** : połączone (scalające) różnice, znaczniki konfliktów, sekcje binarne (`Binary files … differ`, `GIT binary patch`), porcje, których zadeklarowana liczba linii nie jest zgodna, dane wyjściowe różnicowania słów (`--word-diff`, `--color-words` lub porcja bez zmienionej linii), obcięte sekcje lub tekst końcowy. To samo dotyczy sytuacji, gdy podsumowanie przekracza `maxLinesPerResult` / `maxCharsPerResult` (po skalowaniu intensywności `effectiveMaxLines`, które nigdy nie schodzi poniżej jednej linii, więc `maxLinesPerResult` `0` jest tutaj budżetem jednowierszowym; na starszej ścieżce odcina dowolne wyjście dłuższe niż jedna linia, ale zachowuje pełną głowę i ogon) lub nie jest mniejsze w tokenach.
 - Pułap analizy: wejście powyżej 512 KiB, 8192 linii lub 16 KiB (bajtów UTF-8 ) w jednej linii powoduje pominięcie parsera i użycie starszego RTK; Zapisuje się regułę `rtk:structural:over-budget`, aby można było zmierzyć częstość występowania.
 - Projekt lub filtr globalny pasujący do polecenia, dowolny jawnie włączony filtr lub dopasowany filtr, który jest jawnie wyłączony, zachowuje starszą ścieżkę. Lista dozwolonych `rtkConfig.renderers` jest dopasowywana do nazwy formatu (`git-diff`, `shell-grep`, `git-status`, `docker-logs`, `json-output`, `aws`, nazwa modułu uruchamiającego dla wyników testu oraz formaty listy poniżej).
 
@@ -449,6 +449,8 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 
 Zarówno** głowa** I** ogon** każdej sekcji są zachowane; środkowa zawartość jest usuwana, gdy rozpoczyna się obcinanie. Linie ważności i linie pasujące `preserve.*Patterns` filtra są trzymane poza tymi plasterkami, a znacznik `[rtk:truncated N lines]` jest przeliczany po przejściu znaku, więc liczba w tekście zawsze odpowiada brakującej liczbie.
 
+Kiedy `maxLinesPerResult` wynosi `1` lub więcej, a skalowany budżet jest zbyt mały dla całej głowy i ogona, ostateczna czapka kurczy się proporcjonalnie, aż dopasuje się do siebie, łącznie z linią znacznika. Linie ważności nadal są najważniejsze, więc wynik w przypadku wielu z nich może być dłuższy niż budżet. Ten krok linii zawsze opuszcza pierwszą i ostatnią linię, więc jego najmniejszym wynikiem są trzy linie; limit znaków może jeszcze zostać obniżony. `0` zachowuje pełną głowę i ogon, a własne `headLines` / `tailLines` filtra nigdy nie są zmniejszane.
+
 ### To, co zostaje, a to, co zostanie wycięte
 
 | Treść                                            | minimalny    | standard     | agresywny    |
@@ -521,7 +523,7 @@ updateEngineConfig("rtk", { intensity: "aggressive" });
 
 ### Weryfikacja efektu
 
-Skorzystaj z** Zweryfikuj bramę** (patrz poniżej), aby potwierdzić, że filtr jest bezpieczny przy wybranej intensywności:
+Skorzystaj z** Sprawdź bramę** (patrz poniżej), aby potwierdzić, że filtr jest bezpieczny przy wybranej intensywności:
 
 ```ts
 import { runRtkFilterTests } from "omniroute/compression/engines/rtk/verify";

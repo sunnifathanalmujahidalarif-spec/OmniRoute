@@ -12,7 +12,7 @@
 | **Installer (Åbn VSX)**  | [Open VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — kræver kompatibel sprogmodeludbyder og chat APIs    |
 | **Kilde/problemer**      | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                        |
 | **Kræver**               | VS kode 1.104 + (1.122 + for at bruge det uden et GitHub -logon eller Copilot plan)                                       |
-| **Nuværende udgivelse**  | OmniCopilot v1.5.5 i begge butikker (frigivet 2026-12-13)                                                                 |
+| **Nuværende udgivelse**  | OmniCopilot v1.5.6 i begge butikker (frigivet 2026-12-29)                                                                 |
 
 Gem snapshot på** 2026-12-02 (13:25 UTC)** , nuværende udgivelse:** 54.469 Marketplace-installationer** og** 23.856 Åbn VSX downloads** . Disse er forskellige butiksmålinger, ikke et kombineret antal brugere. Kilder: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) og [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
@@ -24,7 +24,7 @@ Gem snapshot på** 2026-12-02 (13:25 UTC)** , nuværende udgivelse:** 54.469 Mar
 
 ## Opsætning
 
-1. **Kør OmniRoute** — `npm install -g omniroute && omniroute` (dashboard på `http://localhost:20128`).
+1. **Kør OmniRoute** : installer det med `npm install -g --ignore-scripts --include=optional omniroute`, og kør derefter `omniroute` (dashboard på `http://localhost:20128`).
 2. **Installer udvidelsen** — søg "OmniRoute" i udvidelsesvisningen.
 3. **Forbinde** — behold standard `http://localhost:20128` eller sæt din server URL og API nøgle igennem**OmniRoute: Administrer forbindelse** .
 4. **Vælg en model** — Copilot Chat → modelvælger →** Administrer modeller...** →**OmniRoute** , og sæt derefter kryds ved, hvad du ønsker.
@@ -84,13 +84,13 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Hvordan du installerede    | Kan du aktivere indlejring?                                                                                                              |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Fra kilde                  | Indstil variablen på build-kommandoen som ovenfor                                                                                        |
-| `npm install -g omniroute` | Den udgivne pakke sender i stedet en forudbygget bundle — build fra kilden                                                               |
-| Docker billede             | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — det forudbyggede billede på Docker Hub er ikke integreret |
+| Hvordan du installerede | Kan du aktivere indlejring?                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Fra kilde               | Indstil variablen på build-kommandoen som ovenfor                                                                                        |
+| npm global installation | Den udgivne pakke sender i stedet en forudbygget bundle — build fra kilden                                                               |
+| Docker billede          | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — det forudbyggede billede på Docker Hub er ikke integreret |
 
-Uden en embed-aktiveret build nægter siden at ramme, udvidelsen registrerer, at fra svarheaderne og falder tilbage til den eksterne browser — går intet i stykker, og det siger den en gang. Se [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) og udsted [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
+Uden en embed-aktiveret build nægter siden at ramme, udvidelsen registrerer, at fra svarheaderne og falder tilbage til den eksterne browser — går intet i stykker, og det siger den en gang. Se [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) og udstede [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 
 ---
 

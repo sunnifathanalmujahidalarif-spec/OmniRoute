@@ -251,6 +251,7 @@ npm run build:release
   - Отвара GitHub издање са телом дневника промена
   - Прикључује Electron инсталатере (ако је изграђен)
 - [ ] Или ручно:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` враћа `403 LOCAL_ONLY`
 - [ ] Одговори са грешком из `/api/services/*` не садрже `err.stack` нити апсолутне путање до датотека
 
-## Провере за v3.8.0+
+## в3.8.0 + провере
 
-Пре објављивања било ког издања v3.8.x, проверите и следеће ставке:
+Пре испоруке било ког издања в3.8.к, проверите ове додатне ставке:
 
-- [ ] `omniroute --tray` се покреће на macOS-у (systray2 је инсталиран у `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` се покреће на Linux-у (захтева DISPLAY; разумљива грешка ако није подешен)
-- [ ] `omniroute --tray` се покреће на Windows-у (PowerShell NotifyIcon, без додатних бинарних датотека)
-- [ ] `omniroute config tray enable` прави ставку за аутоматско покретање; онемогућавање је уклања
-- [ ] `npm install -g omniroute@<this-version>` извршава postinstall без критичног прекида
-- [ ] Путања ажурирања задржава опционе зависности: `omniroute update --apply` и аутоматски програм за ажурирање
-      покрећу `npm install -g … --include=optional` како би `optionalDependencies` (better-sqlite3,
-      keytar, tls-client и llmlingua SLM стек: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) опстале након ажурирања. Ултра `modelPath` SLM ниво такође захтева
-      tinybert модел, који се при првој употреби аутоматски преузима у `${DATA_DIR}/models/llmlingua`. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) затим смешта опциони SLM скуп зависности у
-      `dist/node_modules` како би worker разрешио ЈЕДНУ инстанцу `@huggingface/transformers` ^4.2.0
-      — самостални trace пакети садрже само transformers, а не и динамички увезене
-      опционе зависности, па би без овога worker учитао llmlingua-2 са transformers пакетом из корена,
-      а SLM ниво би неприметно наставио рад без те функционалности.
-- [ ] `omniroute status` ради без `.env` (путања CLI токена, само loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` враћа 401 (рута је увек заштићена)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` враћа 401 (loopback заштита)
-- [ ] SQLite runtime се при првом покретању разрешава као `bundled` (уграђена бинарна датотека је важећа за платформу)
-- [ ] SQLite runtime прелази на `runtime` када се `node_modules/better-sqlite3` избрише
-- [ ] Паметни MCP филтер компресује стварни излаз `playwright-mcp browser_snapshot` (смањење ≥50%)
-- [ ] Свих 10 датотека `skills/omniroute*/SKILL.md` јавно су доступне преко директног GitHub URL-а
-- [ ] Чаробњак за почетно подешавање приказује корак обиласка нивоа „Како функционише“ при новом подешавању
-- [ ] Виџет покривености нивоа на почетној контролној табли приказује број конфигурисаних/активних нивоа
+- [ ] `omniroute --tray` покреће macOS (систраи2 инсталиран у `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` покреће Linux (захтева DISPLAY; елегантна грешка ако није подешена)
+- [ ] `omniroute --tray` боотс на Windows (PowerShell NotifyIcon, без додатних бинарних датотека)
+- [ ] `omniroute config tray enable` креира унос за аутоматско покретање; дисабле га уклања
+- [ ] `npm install -g omniroute@<this-version>` покреће постинсталацију без фаталног излаза
+- [ ] Путања ажурирања задржава опционе депс: `omniroute update --apply` и програм за аутоматско ажурирање покрећу `npm install -g … --include=optional` тако да `optionalDependencies` (better-sqlite3, кеитар и ллмлингуа SLM стацк: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) преживе ажурирање. Ултра `modelPath` SLM ниво такође треба тиниберт модел, који се аутоматски преузима на `${DATA_DIR}/models/llmlingua` приликом прве употребе. Постинсталл (`scripts/build/colocateOptionals.mjs`) затим ко-лоцира SLM опционо затварање у `dist/node_modules` тако да радник решава SINGLE `@huggingface/transformers` ^4.3.2 инстанцу — самостални траг повезује само трансформаторе, а не динамички увезене опционе, тако да би без овога радник учитао llmlingua-2 и силент трансформаторе SLM -ти.
+- [ ] `omniroute status` ради без `.env` (пута CLI токена, само повратна петља)
+- [ ] `curl http://localhost:20128/api/shutdown` враћа 401 (увек заштићена рута)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` враћа 401 (чувар петље)
+- [ ] SQLite рунтиме се решава у `bundled` при првом покретању (у пакету бинарни фајл важи за платформу)
+- [ ] SQLite рунтиме се враћа на `runtime` када се `node_modules/better-sqlite3` избрише
+- [ ] Паметни MCP филтер компримира стварни `playwright-mcp browser_snapshot` излаз (≥ смањење од 50%)
+- [ ] Свих 10 `skills/omniroute*/SKILL.md` датотека је јавно доступно преко сировог GitHub URL
+- [ ] Чаробњак за интеграцију показује корак обиласка нивоа „Како то функционише“ на новом подешавању
+- [ ] Виџет покривености нивоа кућне контролне табле показује configured/active цоунтс
 
 ---
 

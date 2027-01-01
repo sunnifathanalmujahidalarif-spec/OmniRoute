@@ -4,7 +4,9 @@
 
 ---
 
-> **Untuk Pengguna** : Mencari panduan sederhana? Lihat [Panduan Tingkatan Gratis](../getting-started/FREE-TIERS-GUIDE.md) untuk petunjuk langkah demi langkah untuk mendapatkan AI gratis.
+> **Untuk Pengguna** : Mencari panduan sederhana? Lihat [Panduan Tingkat Gratis](../getting-started/FREE-TIERS-GUIDE.md) untuk petunjuk langkah demi langkah untuk mendapatkan AI gratis.
+
+<!-- -->
 
 > **Terakhir diaudit:** 23-11-2026. Setiap baris dengan kuota, setiap penawaran yang dihentikan, dan setiap gerbang kartu dibuka kembali di halaman penyedia sendiri pada hari itu (`config/quality/free-catalog-evidence.json`). Lulus sebelumnya: penelitian per penyedia pada 17-06-2026 dan audit ulang parsial pada 09-02-2026.** Sumber kebenaran (katalog):** `open-sse/config/freeModelCatalog.ts` (anggaran per MODEL, dikurangi kumpulan). Angka-angka anggaran token di bawah ini berasal dari penelitian web langsung dan merupakan** perkiraan** — lihat [Metodologi & peringatan](#methodology--caveats).
 
@@ -106,34 +108,34 @@ Jika cara penghitungan baris demi baris tidak lagi menjadi hal yang umum, atau p
 
 Penyedia yang penawaran gratisnya telah berakhir atau tidak dapat dikonfirmasi. Mereka tetap berada di registri dengan `hasFree: false` (atau dihentikan dari katalog gratis) dan tidak pernah dihitung dalam angka gratis apa pun. Ini bukan daftar penyedia yang dihapus dari OmniRoute berdasarkan permintaan (`docs/reference/REMOVED_PROVIDERS.md`).
 
-| Penyedia                 | Sejak      | Mengapa                                                                                | Sumber                                    |
-| ------------------------ | ---------- | -------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `logfare`                | 2026-12-17 | Perusahaan ditutup (situs dan API gelap); penyedia sepenuhnya dihapus                  | logfare.ai                                |
-| `mistral`                | 2026-11-23 | Mode bebas tidak lagi menyertakan akses API                                            | docs.mistral.ai (batas penggunaan)        |
-| `nara`                   | 2026-11-23 | Paket gratis tidak mencantumkan model                                                  | `router.bynara.id/api/plans`              |
-| `llm7`                   | 2026-11-23 | Tidak ada halaman resmi yang menerbitkan kuota gratis                                  | situs penyedia                            |
-| `navy`                   | 2026-11-23 | Tidak ada kuota gratis yang dapat dikonfirmasi di halaman resmi                        | api.navy                                  |
-| `bluesminds`             | 2026-11-23 | Penggunaan memerlukan kredit yang dibeli dari penyedia                                 | `api.bluesminds.com/api/status`           |
-| `arcee-ai`               | 2026-11-23 | Hanya harga berbayar                                                                   | docs.arcee.ai (harga)                     |
-| `huggingface`            | 2026-11-23 | Akun gratis harus membeli kredit atau meningkatkan ke PRO                              | huggingface.co (Harga Penyedia Inferensi) |
-| `huggingchat`            | 2026-11-23 | Inferensi Hugging Face memerlukan kredit atau PRO yang dibeli                          | huggingface.co (Harga Penyedia Inferensi) |
-| `ainative`               | 2026-11-23 | Paket Hobbyist dibayar setelah uji coba 3 hari                                         | halaman harga penyedia                    |
-| `stepfun`                | 2026-11-23 | Hanya harga bayar per penggunaan                                                       | halaman harga penyedia                    |
-| `predibase`              | 2026-11-23 | Produk dihentikan                                                                      | predibase.com                             |
-| `poolside`               | 2026-10-31 | Inferensi langsung ditutup                                                             | platform.poolside.ai                      |
-| `amazon-q`               | 2026-05-15 | Tidak ada pendaftaran Tingkat Gratis baru                                              | halaman penyedia                          |
-| `chat-oripe`             | 2026-11-23 | Tuan rumah API menjawab HTTP 530                                                       | tuan rumah API                            |
-| `naga-ai`                | 2026-11-23 | Duplikat penyedia Naga.ac                                                              | api.naga.ac                               |
-| `dxnt`                   | 2026-11-23 | Bonus pendaftaran ada, tetapi tidak ada model yang menerimanya                         | dxnt.com                                  |
-| `ollama-cloud`           | 2026-11-09 | Model cloud dibayar per token atau dicakup oleh paket berbayar                         | ollama.com (#19334)                       |
-| `chutes`                 | 2026-03    | Tingkat gratis berakhir                                                                | halaman penyedia                          |
-| `phind`                  | 2026-01    | Perusahaan ditutup                                                                     | halaman penyedia                          |
-| `kluster`                | 2026-06-09 | Matahari terbenam (dipindahkan ke MITO)                                                | halaman penyedia                          |
-| `gitlawb`, `gitlawb-gmi` | 2026-05-24 | MiMo gratis dicabut; Promosi Nemotron berakhir 06-2026 (diverifikasi ulang 18-06-2026) | halaman penyedia                          |
-| `aimlapi`                | 2026-06-18 | Paket gratis dijeda                                                                    | halaman penyedia                          |
-| `yi`                     | 2026-06-18 | Yi-Light pensiun, bayar sesuai pemakaian                                               | halaman penyedia                          |
-| `featherless-ai`         | 2026-06    | Tidak ada tingkat gratis saat ini                                                      | halaman penyedia                          |
-| `chipotle`               | 2026-09-15 | Widget obrolan di belakangnya menjawab 404 di setiap rute (#13131, #4037)              | amelia.chipotle.com                       |
+| Penyedia         | Sejak      | Mengapa                                                                   | Sumber                                    |
+| ---------------- | ---------- | ------------------------------------------------------------------------- | ----------------------------------------- |
+| `logfare`        | 2026-12-17 | Perusahaan ditutup (situs dan API gelap); penyedia sepenuhnya dihapus     | logfare.ai                                |
+| `mistral`        | 2026-11-23 | Mode bebas tidak lagi menyertakan akses API                               | docs.mistral.ai (batas penggunaan)        |
+| `nara`           | 2026-11-23 | Paket gratis tidak mencantumkan model                                     | `router.bynara.id/api/plans`              |
+| `llm7`           | 2026-11-23 | Tidak ada halaman resmi yang menerbitkan kuota gratis                     | situs penyedia                            |
+| `navy`           | 2026-11-23 | Tidak ada kuota gratis yang dapat dikonfirmasi di halaman resmi           | api.navy                                  |
+| `bluesminds`     | 2026-11-23 | Penggunaan memerlukan kredit yang dibeli dari penyedia                    | `api.bluesminds.com/api/status`           |
+| `arcee-ai`       | 2026-11-23 | Hanya harga berbayar                                                      | docs.arcee.ai (harga)                     |
+| `huggingface`    | 2026-11-23 | Akun gratis harus membeli kredit atau meningkatkan ke PRO                 | huggingface.co (Harga Penyedia Inferensi) |
+| `huggingchat`    | 2026-11-23 | Inferensi Hugging Face memerlukan kredit atau PRO yang dibeli             | huggingface.co (Harga Penyedia Inferensi) |
+| `ainative`       | 2026-11-23 | Paket Hobbyist dibayar setelah uji coba 3 hari                            | halaman harga penyedia                    |
+| `stepfun`        | 2026-11-23 | Hanya harga bayar per penggunaan                                          | halaman harga penyedia                    |
+| `predibase`      | 2026-11-23 | Produk dihentikan                                                         | predibase.com                             |
+| `poolside`       | 2026-10-31 | Inferensi langsung ditutup                                                | platform.poolside.ai                      |
+| `amazon-q`       | 2026-05-15 | Tidak ada pendaftaran Tingkat Gratis baru                                 | halaman penyedia                          |
+| `chat-oripe`     | 2026-11-23 | Tuan rumah API menjawab HTTP 530                                          | tuan rumah API                            |
+| `naga-ai`        | 2026-11-23 | Duplikat penyedia Naga.ac                                                 | api.naga.ac                               |
+| `dxnt`           | 2026-11-23 | Bonus pendaftaran ada, tetapi tidak ada model yang menerimanya            | dxnt.com                                  |
+| `ollama-cloud`   | 2026-11-09 | Model cloud dibayar per token atau dicakup oleh paket berbayar            | ollama.com (#19334)                       |
+| `chutes`         | 2026-03    | Tingkat gratis berakhir                                                   | halaman penyedia                          |
+| `phind`          | 2026-01    | Perusahaan ditutup                                                        | halaman penyedia                          |
+| `kluster`        | 2026-06-09 | Matahari terbenam (dipindahkan ke MITO)                                   | halaman penyedia                          |
+| `gitlawb-gmi`    | 2026-12-25 | Duplikat dari `gitlawb`; penyedia dihapus                                 | dokumen penyedia                          |
+| `aimlapi`        | 2026-06-18 | Paket gratis dijeda                                                       | halaman penyedia                          |
+| `yi`             | 2026-06-18 | Yi-Light pensiun, bayar sesuai pemakaian                                  | halaman penyedia                          |
+| `featherless-ai` | 2026-06    | Tidak ada tingkat gratis saat ini                                         | halaman penyedia                          |
+| `chipotle`       | 2026-09-15 | Widget obrolan di belakangnya menjawab 404 di setiap rute (#13131, #4037) | amelia.chipotle.com                       |
 
 `iflytek` / `sparkdesk` tetap terdaftar dengan catatan peringatan ToS: Spark Lite gratis, tetapi ToS membatasi penggunaan proxy dan relay.
 
@@ -232,7 +234,9 @@ Sebagian besar angka "token gratis per bulan" di ruang ini adalah jumlah label p
 
 ## ToS tabel perhatian
 
-> **ToS flag adalah penasehat, bukan gerbang routing.** Penyedia yang ditandai `tos` masih disertakan dalam perutean dan combo/fallback secara default; bendera hanya muncul di `/dashboard/free-tiers` dan `/api/free-tier/summary`. Parameter kueri `excludeTosAvoid` hanya memengaruhi tampilan ringkasan, bukan perutean global. Putusannya ada dalam `open-sse/config/freeTierCatalog.ts` (informasional, tidak dibaca oleh mesin perutean).
+> **`avoid` juga menjauhkan penyedia dari rute `auto`.** Secara default (`excludeTosAvoid`), perutean otomatis melewati penyedia bertanda `avoid`, bahkan dengan akun yang terhubung; meminta model secara langsung masih berfungsi. Untuk menyertakannya, aktifkan "Sertakan penyedia bertanda ToS: hindari secara otomatis" di halaman Kombo. Putusan lainnya bersifat nasihat dan hanya muncul di `/dashboard/free-tiers` dan `/api/free-tier/summary`. Parameter kueri `excludeTosAvoid` dari titik akhir tersebut memfilter ringkasan saja, bukan perutean. Putusannya ada di `open-sse/config/freeTierCatalog.ts`.
+
+<!-- -->
 
 > Bacaan singkat tentang persyaratan masing-masing penyedia untuk proxy pribadi pengguna tunggal yang dihosting sendiri. `caution` = klausa penggunaan pribadi atau proksi yang perlu diperiksa; `ambiguous` = tidak jelas; `ok` = secara eksplisit diizinkan. Informasional, bukan nasihat hukum — Anda yang memutuskan.
 
@@ -267,7 +271,6 @@ Sebagian besar angka "token gratis per bulan" di ruang ini adalah jumlah label p
 | `bluesminds`     | ambigu        | Tidak ditemukan klausul ToS eksplisit mengenai proksi atau penjualan kembali yang dihosting sendiri; halaman harga berfokus pada batas feature/rate …                                   |
 | `bytez`          | ambigu        | Tidak ada halaman ToS eksplisit yang dapat diakses (404); tidak ada klausul evaluasi publik saja atau tanpa proksi yang ditemukan di dokumen, tetapi platform…                          |
 | `doubao`         | ambigu        | Tidak ada larangan proxy/resale yang eksplisit ditemukan dalam dokumentasi yang diindeks secara publik; Volcengine adalah cloud yang berorientasi pada pengembang…                      |
-| `gitlawb-gmi`    | ambigu        | Tidak ditemukan klausul ToS eksplisit yang melarang penggunaan proxy pribadi yang dihosting sendiri; model Nemotron gratis membawa disk NVIDIA …                                        |
 | `monsterapi`     | ambigu        | halaman ToS MonsterAPI(monsterapi.ai/terms-of-service) tidak dapat dijangkau selama penelitian; tidak ada proxy/resale/person tertentu…                                                 |
 | `nous-research`  | ambigu        | Nous Portal sendiri adalah layanan aggregator/proxy ; menggunakannya sebagai backend untuk proxy lain yang dihosting sendiri akan membuat proxy-…                                       |
 | `stepfun`        | ambigu        | Tidak ditemukan larangan eksplisit pada proxy pribadi yang dihosting sendiri, tetapi Step Plan ToS menargetkan pengembang yang menggunakan ko…                                          |
@@ -289,7 +292,7 @@ Sebagian besar angka "token gratis per bulan" di ruang ini adalah jumlah label p
 | `gemini`         | peringatan    | ToS secara eksplisit menyatakan bahwa tingkat gratis adalah untuk "pengembang yang membangun dengan model Google AI untuk tujuan profesional atau bisnis…                               |
 | `groq`           | peringatan    | Perjanjian Layanan §6.3 melarang penjualan kembali, mensublisensikan, atau mendistribusikan akses API ; §3.2 bar reselling/leasing acco…                                                |
 | `huggingchat`    | peringatan    | Hugging Face ToS tidak secara eksplisit melarang proxy pribadi yang dihosting sendiri, tetapi istilah tambahan (direferensikan tetapi tidak sepenuhnya…                                 |
-| `huggingface`    | peringatan    | ToS memberikan lisensi terbatas untuk access/use layanan; dokumen tidak secara eksplisit mengizinkan atau melarang pengguna tunggal…                                                    |
+| `huggingface`    | peringatan    | ToS memberikan lisensi terbatas untuk access/use layanan; dokumen tersebut tidak secara eksplisit mengizinkan atau melarang pengguna tunggal…                                           |
 | `hyperbolic`     | peringatan    | ToS memberikan akses API "semata-mata untuk tujuan bisnis pribadi atau internal Anda" dan secara eksplisit melarang perizinan, …                                                        |
 | `inference-net`  | peringatan    | ToS secara eksplisit melarang "mensublisensikan, menjual kembali, mendistribusikan" dan mentransfer kunci API tanpa izin tertulis; satu-u…                                              |
 | `jina-ai`        | peringatan    | Token 10 juta gratis secara eksplisit bersifat non-komersial (lisensi model CC-BY-NC 4.0); proksi pribadi pengguna tunggal untuk L pribadi…                                             |
@@ -331,7 +334,7 @@ Sebagian besar angka "token gratis per bulan" di ruang ini adalah jumlah label p
 | `comfyui`        | Oke           | lisensi sumber terbuka GPL-3.0 secara eksplisit mengizinkan penggunaan proxy pribadi yang dihosting sendiri; Comfy Org ToS mengonfirmasi penggunaan komersial…                          |
 | `scaleway`       | Oke           | Ketentuan Umum Layanan Scaleway adalah perjanjian cloud komersial standar tanpa larangan eksplisit terhadap self-host…                                                                  |
 | `sdwebui`        | Oke           | lisensi AGPL-3.0: bebas untuk dihosting sendiri untuk penggunaan pribadi tanpa batasan volume penggunaan; proxy pribadi menggunakan ini…                                                |
-| `searxng-search` | Oke           | AGPL-3.0 lisensi sumber terbuka secara eksplisit mengizinkan penggunaan proxy pribadi yang dihosting sendiri tanpa batasan pada jenis penggunaan, dijual kembali…                       |
+| `searxng-search` | Oke           | lisensi sumber terbuka AGPL-3.0 secara eksplisit mengizinkan penggunaan proxy pribadi yang dihosting sendiri tanpa batasan pada jenis penggunaan, dijual kembali…                       |
 
 ---
 
@@ -457,15 +460,15 @@ Sebagian besar angka "token gratis per bulan" di ruang ini adalah jumlah label p
 - **`dify`** — freeNote yang dikirimkan ("Pembuat aplikasi AI sumber terbuka gratis + RAG") memiliki arah yang akurat tetapi tidak lengkap. Tingkat bebas cloud lebih dibatasi daripada yang tersirat: 200 kredit pesan tampaknya hanya satu…
 - **`doubao`** — freeNote "Model Doubao Gratis (ByteDance)" yang dikirimkan memiliki arah yang benar tetapi tidak ditentukan. Kenyataan saat ini lebih terstruktur: ada tingkat gratis harian berulang yang terukur (2M tokens/day v…
 - **`duckduckgo-web`** — Deskripsi inti "akses anonim gratis" masih berlaku, tetapi layanan ini telah berkembang secara signifikan: sekarang memiliki tingkatan berbayar yang eksplisit (Plus/Pro) dengan batas yang lebih tinggi yang menyiratkan bahwa tingkat gratis adalah tingkat-konstr…
-- **`exa-search`** Katalog — mengirimkan freeNote "(tidak ada)" tetapi Exa memiliki tingkat gratis berulang yang terdokumentasi sebesar 1.000 requests/month. Ini adalah kesenjangan yang signifikan — tingkat gratis ada dan bersifat permanen.
-- **`featherless-ai`** — freeNote yang kami kirimkan bertuliskan "Tersedia tingkat gratis" tetapi tidak ada tingkat gratis umum. Satu-satunya akses gratis adalah melalui program invitation/application-based Builder Series, yang bukan merupakan program gratis standar…
+- **`exa-search`** — Paket Pemula gratis adalah kredit $10 setiap bulan, disetel ulang pada hari pertama setiap bulan, ditambah $10 satu kali setelah orientasi ( [harga](https://exa.ai/docs/admin/pricing.md), baca 30-12-2026). Hanya tim pertama pengguna yang mendapatkannya.
+- **`featherless-ai`** — freeNote yang kami kirim bertuliskan "Tersedia tingkat gratis" tetapi tidak ada tingkat gratis umum. Satu-satunya akses gratis adalah melalui program invitation/application-based Builder Series, yang bukan merupakan program gratis standar…
 - **`firecrawl`** — Katalog kami mengirimkan freeNote "(tidak ada)", yang berarti tidak ada tingkat gratis. Kenyataannya Firecrawl memiliki paket gratis berulang yang terdokumentasi dengan 1.000 credits/month — entri katalog salah.
 - **`freemodel-dev`** — freeNote yang kami kirim adalah "(tidak ada)" — ini kemungkinan merupakan pengganti yang berarti penyedia belum dikatalogkan. Pada kenyataannya penyedia memang memiliki tawaran kredit percobaan satu kali sebesar $300. Namun, ini adalah…
 - **`friendliai`** — freeNote yang dikirimkan ("Tingkat gratis untuk inferensi tanpa server") sebagian akurat tetapi menyesatkan. Ada akses gratis melalui Tingkat 0 dan model yang ditentukan secara gratis, tetapi batas tarifnya tidak ditentukan dan ada…
 - **`gemini`** — freeNote yang dikirim bertuliskan "1.500 req/day untuk Gemini 2.5 Flash" — ini akurat sebelum Desember 2025. Google memotong batas tingkat gratis sebesar 50-80% pada Desember 2025, mengurangi Gemini 2.5 Flash dari 1.500 R…
 - **`gitlawb`** — freeNote "Tersedia tingkat gratis" yang dikirim sudah basi. Akses MiMo gratis asli telah dihapus pada Mei 2026; satu-satunya pilihan "gratis" yang tersisa adalah model promosi sementara (Nemotron 3 U…
-- **`gitlawb-gmi`** — Sebagian masih akurat — tingkat gratis ada tetapi sekarang dipersempit menjadi satu model (Nemotron 3 Ultra) setelah akses gratis MiMo dicabut pada akhir Mei 2026. Catatan yang dikirimkan "Tersedia tingkat gratis" di bawah…
-- **`groq`** — freeNote "30 RPM / 14.4K RPD" yang dikirimkan hanya akurat untuk llama-3.1-8b-instant. Sebagian besar model lainnya (termasuk llama-3.3-70b-versatile) memiliki batas RPD 1K yang jauh lebih rendah. Catatan tersebut menghilangkan model khusus…** Terselesaikan pada 02-09-2026:** `freeNote` sekarang berbunyi "Paket gratis: batas per model (200K tokens/day per model obrolan; lihat console.groq.com/docs/rate-limits untuk RPM/RPD) — tidak ada metode pembayaran yang tercatat." dan katalog berisi lima batas 6M per model (llama-3.3-70b-versatile dihentikan dari tingkat gratis pada 16-08-2026) — lihat [catatan audit ulang 09-02-2026](#tldr--how-much-free-inference-does-omniroute-actually-aggregate).
+- **`gitlawb-gmi`** — Dihapus di v3.8.57. Itu adalah entri kedua untuk `gitlawb`, yang tetap ada: operator sekarang mendokumentasikan satu alamat API.
+- **`groq`** — freeNote "30 RPM / 14.4K RPD" yang dikirimkan hanya akurat untuk llama-3.1-8b-instant. Sebagian besar model lainnya (termasuk llama-3.3-70b-versatile) memiliki batas RPD 1K yang jauh lebih rendah. Catatan tersebut menghilangkan model khusus…** Terselesaikan pada 02-09-2026:** `freeNote` sekarang berbunyi "Paket gratis: batas per model (200K tokens/day per model obrolan; lihat console.groq.com/docs/rate-limits untuk RPM/RPD) — tidak ada metode pembayaran yang tercatat." dan katalog berisi lima batas 6M per model (llama-3.3-70b-versatile dihentikan dari tingkat gratis pada 16-08-2026) — lihat [catatan audit ulang 02-09-2026](#tldr--how-much-free-inference-does-omniroute-actually-aggregate).
 - **`huggingchat`** — freeNote yang dikirim ("Obrolan LLM gratis — tidak perlu berlangganan. Batasan tarif berlaku.") sebagian akurat tetapi secara signifikan meremehkan batasan tersebut. Tingkat gratis sekarang beroperasi dengan harga $0,10/…
 - **`huggingface`** — Diperketat secara signifikan. freeNote yang dikirimkan ("Inferensi Gratis API untuk ribuan model") menyiratkan akses gratis unlimited/generous, tetapi mulai mid-2025 tingkat gratis dibatasi pada $0.10/month secara berulang…
 - **`hyperbolic`** — freeNote yang kami kirimkan mengatakan "$1-5 kredit percobaan saat mendaftar" — bagian kredit percobaan $1 akurat, tetapi angka "$5" mengacu pada setoran minimum yang diperlukan untuk membuka kunci penyewaan GPU (bukan kredit gratis g…
@@ -474,7 +477,7 @@ Sebagian besar angka "token gratis per bulan" di ruang ini adalah jumlah label p
 - **`jina-reader`** — freeNote yang kami kirim adalah "(tidak ada)", dan ini salah. Jina Reader telah memiliki tingkat gratis yang didokumentasikan secara publik sejak diluncurkan: akses tanpa kunci sebesar 20 RPM ditambah pemberian token satu kali sebesar 10 juta dengan kunci API gratis. …
 - **`kiro`** — Katalog dikirimkan freeNote "(tidak ada)" — tetapi Kiro memiliki tingkat gratis abadi yang terdokumentasi sebesar 50 credits/month. Tingkat gratis ada sejak peluncuran publik Kiro(harga diformalkan ~ Oktober 2025). Ini adalah…
 - **`llm7`** — Batas tarif telah meningkat dari freeNote yang dikirimkan (20 RPM / 100 req/hr → 40 RPM / 200 req/hr). Klaim "tidak perlu mendaftar" sekarang sudah usang — token gratis dari token.llm7.io sekarang diperlukan (meskipun…
-- **`logfare`** — Logfare ditutup pada 17 Desember 2026: berandanya menyatakan "Logfare telah ditutup" dan "pada 17 Desember 2026 situs dan API menjadi gelap", dan `GET /v1/models` sekarang mengembalikan satu model batu nisan `logfare/shut-down`. Penyedia telah** dihapus sepenuhnya** dari katalog (registrasi, entri kunci API, kumpulan penemuan, dan katalog model bebas); awalannya tetap di `RUNTIME_RETIRED_PROVIDER_IDS` sebagai batu nisan sehingga pin basi gagal ditutup alih-alih kembali ke kombo dengan akhiran atau ke simpul khusus pengganti — yang cocok dengan preseden penghapusan layanan mati (`phind`). Ini bukan penghapusan operator, jadi tidak ada entri `REMOVED_PROVIDERS.md`.
+- **`logfare`** — Logfare ditutup pada 17 Desember 2026: berandanya menyatakan "Logfare telah ditutup" dan "pada 17 Desember 2026 situs dan API menjadi gelap", dan `GET /v1/models` sekarang mengembalikan model batu nisan `logfare/shut-down` tunggal. Penyedia telah** dihapus sepenuhnya** dari katalog (registrasi, entri kunci API, kumpulan penemuan, dan katalog model bebas); awalannya tetap di `RUNTIME_RETIRED_PROVIDER_IDS` sebagai batu nisan sehingga pin basi gagal ditutup alih-alih kembali ke kombo dengan akhiran atau ke simpul khusus pengganti — yang cocok dengan preseden penghapusan layanan mati (`phind`). Ini bukan penghapusan operator, jadi tidak ada entri `REMOVED_PROVIDERS.md`.
 - **`longcat`** — preview/beta publik berakhir dan model Flash dihentikan; hanya GA `LongCat-2.0` yang tersisa. Tingkat gratis adalah a** hibah 10 juta token satu kali** dibuka kuncinya setelah pendaftaran akun +** verifikasi KYC** — memang benar** bukan** reset setiap hari atau bulanan. Selain dana hibah, program ini juga bersifat bayar sesuai penggunaan (pay-as-you-go).
 - **`mistral`** — freeNote yang dikirimkan ("Tingkat Eksperimen Gratis: akses dengan tarif terbatas ke semua model") memiliki arah yang benar tetapi tidak terlalu besar. Kenyataan saat ini menambahkan batasan spesifik yang terdokumentasi: 2 RPM, 500 ribu TPM, 1 miliar token/…
 - **`monsterapi`** — freeNote yang dikirim mengatakan "Kredit gratis untuk inferensi GPU terdesentralisasi" yang sebagian akurat — ada kredit percobaan satu kali saat mendaftar. Namun, tingkat gratis berulang memiliki 0 credits/month…
@@ -484,7 +487,7 @@ Sebagian besar angka "token gratis per bulan" di ruang ini adalah jumlah label p
 - **`nomic`** — freeNote yang kami kirimkan bertuliskan "Sematkan Nomic Gratis API" tanpa kualifikasi, menyiratkan akses gratis yang berkelanjutan. Kenyataannya adalah kredit uji coba 1 juta token satu kali — setelah anggaran token tersebut dikonsumsi, langganan berbayar…
 - **`nous-research`** — Diperiksa ulang 15-10-2026: [paket Nous Portal Free](https://portal.nousresearch.com/) menawarkan model gratis dengan kredit bulanan $0, tetapi tidak memberikan akses gratis untuk Hermes-4-405B atau Hermes-4-70B. Kedua entri yang belum diverifikasi dikecualikan dari katalog gratis yang dikirimkan. Ini tidak berarti bahwa Nous tidak memiliki model gratis. Karena #19562 impor hanya gratis membaca daftar model langsung Nous dengan cara yang sama seperti SiliconFlow(#17028): model yang id langsungnya diakhiri dengan `:free` diimpor sebagai gratis, dan bendera berbayar eksplisit atau harga positif dalam entri yang sama memvetonya. Hermes-4 gratis hanya jika daftar model Nous sendiri menandainya demikian.
 - **`nvidia`** — Dua titik akhir katalog gratis yang aktif (Gemma 4 31B dan Nemotron 3.5 Super VL) diklasifikasikan sebagai `recurring-uncapped`: [NVIDIAFAQ](https://docs.api.nvidia.com/nim/docs/product) memberi anggota Program Pengembang akses API gratis untuk pembuatan prototipe, dan laman modelnya mengiklankan titik akhir gratis. Diperlukan akun dan kunci API. [Pemberitahuan batas tarif katalog](https://build.nvidia.com/search) menerbitkan hingga 40 RPM dan 10.000 requests/day, tergantung pada model dan pembatasan lalu lintas; itu tidak menerbitkan tunjangan token numerik. Jumlah nol token/credit berarti akses tidak terukur, bukan throughput tidak terbatas atau jaminan penagihan. Pembatasan penggunaan uji coba tetap ada (`tos: caution`); persyaratan percobaan mungkin mengizinkan kredit. Baris lama `openai/gpt-oss-120b` yang dihentikan ditangani secara terpisah di [#18443](https://github.com/cheaper-inference/OmniRoute/pull/18443) dan dikecualikan dari dua model aktif di atas.
-- **`ollama-cloud`** — Diaudit ulang 09-11-2026 (#19334): Ollama mengakhiri tingkat gratisnya dan mentransisikan semua model cloud ke bayar sesuai pemakaian per token (https://ollama.com/pricing). Dihapus dari katalog tingkat gratis.
+- **`ollama-cloud`** — Diaudit ulang 09-11-2026 (#19334): Ollama mengakhiri tingkat gratisnya dan mentransisikan semua model cloud ke bayar sesuai pemakaian per token (<https://ollama.com/pricing>). Dihapus dari katalog tingkat gratis.
 - **`openrouter`** — RPD diperketat dari 200 menjadi 50 untuk akun tanpa kredit (RPM tidak berubah pada 20). Catatan katalog akurat pada RPM tetapi melebih-lebihkan RPD sebesar 4x untuk tingkat dasar tanpa kredit.** Pelacakan waktu proses (#6842)** : ini bukan lagi sekedar catatan statis — `open-sse/services/openrouterQuotaFetcher.ts` polls `/api/v1/key` + `/api/v1/credits` untuk kredit per kunci cap/remaining/reset dan daily/weekly/monthly USD pembelanjaan, dan `open-sse/services/openrouterFreeWindow.ts` secara lokal melacak jendela `:free` -model 50-atau-1000-per-hari + 20 RPM yang dijelaskan di atas (dikoreksi dari header respons `X-RateLimit-*` pada 429), muncul di Dashboard → Provider Quota.
 - **`phind`** — Phind ditutup pada 16 Januari 2026. Penyedianya sekarang telah** dihapus sepenuhnya** dari katalog (registrasi, pelaksana, dan entri katalog web-cookie dan kunci API) — cocok dengan preseden penghapusan layanan mati (#5246 Gemini CLI).
 - **`pollinations`** — Cocok sebagian dengan — klaim "tidak diperlukan kunci API " masih berlaku untuk akses anonim, tetapi katalog freeNote menghilangkan bahwa: (1) batas kecepatan berlaku (penghentian interval ~ 1 req/6-15s untuk anonim …

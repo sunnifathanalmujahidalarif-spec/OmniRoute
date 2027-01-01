@@ -279,7 +279,7 @@ Pakkumiste puhul on päises nõutav `live` ja mis tahes muu väärtuse puhul tag
 
 ---
 
-## Star avamine
+## Tärni avamine
 
 Voo `GET /health` teatab `starGate` koos `mode` (`off` või `enforce`) ja `enforceAfter` (ajatempel või `null`). Juurdepääs muutub ainult siis, kui kanaliserver määrab `mode` väärtuseks `enforce` ja mis tahes `enforceAfter` ajatempel on saavutatud. Kui `enforceAfter` on seatud väärtusele `null`, algab jõustamine kohe.
 
@@ -289,7 +289,9 @@ Kui jõustamine algab, nõuavad reaalajas kataloogi värskendused, tutvustused, 
 
 1. Valige** Avage GitHub abil** avamiskaardi ilmumisel Radari või Free Tiersi armatuurlaual. Käivitage terminalis `omniroute radar star`.
 2. Sisestage [github.com/login/device](https://github.com/login/device) kuvatav kood ja autoriseerige seade. GitHub seadme voog ei taotle OAuth ulatuse kasutamist.
-3. OmniRoute saadab märgi Radari toiteserverisse. Radar kontrollib teie tähte ja tagastab allkirjastatud passi. Armatuurlaud proovib uuesti sünkroonida, kui kontroll õnnestub ja sünkroonimine on lubatud. Kui radar ei leia tähte, märkige hoidla tärniga ja valige** Kontrollige uuesti** või kasutage salvestatud märgi taaskasutamiseks `--recheck`.
+3. OmniRoute saadab märgi Radari toiteserverisse. Radar kontrollib teie tähte ja tagastab allkirjastatud passi. Armatuurlaud proovib uuesti sünkroonida, kui kontroll õnnestub ja sünkroonimine on lubatud. Kui radar ei leia tähte, tähistage hoidla tärniga ja valige** Kontrollige uuesti** või kasutage salvestatud märgi taaskasutamiseks `--recheck`.
+
+Kui viimane `GET /health` teatas, et `mode` on `off`, pole tähte vaja. `omniroute radar star` ja `--recheck` ütlevad nii ja väljuvad koodiga 0, ilma GitHub sisselogimise või Radari päringuta.
 
 OmniRoute kutsub `POST https://github.com/login/device/code` koodi küsimiseks ja `POST https://github.com/login/oauth/access_token` märgi küsimiseks. Radar tegeleb hoidla-tähekontrolliga oma vooserveris. Sünkroonimise ajal proovib OmniRoute uuendada pääsme aegumise ajal või pärast seda, kui voog teatab, et see aegus.
 
@@ -320,6 +322,8 @@ Need marsruudid nõuavad autentimist ja lubatud `RADAR_ENABLED` lippu.
 | `POST`   | `/api/radar/star/poll`    | Küsitlus volituse saamiseks ja tärni kinnitamine.           |
 | `POST`   | `/api/radar/star/recheck` | Kinnitage tärn salvestatud märgi abil.                      |
 | `DELETE` | `/api/radar/star`         | Tühjendage salvestatud volitus.                             |
+
+`start` ja `recheck` vastavad `409` -le koodiga `star_not_required` kui viimane teatatud `mode` on `off`.
 
 ---
 

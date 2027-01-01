@@ -307,6 +307,8 @@ Når håndhævelsen starter, kræver live katalogopdateringer, kampagner, tilbud
 2. Indtast den viste kode ved [github.com/login/device](https://github.com/login/device) og godkend enheden. GitHub enhedsflowet anmoder om ingen OAuth omfang.
 3. OmniRoute sender tokenet til Radar-feedserveren. Radar tjekker din stjerne og returnerer et signeret pas. Dashboardet forsøger at synkronisere igen, når kontrollen lykkes, og synkronisering er aktiveret. Hvis Radar ikke kan finde stjernen, skal du stjernemarkere depotet og vælge** Tjek igen** eller brug `--recheck` til at genbruge det gemte token.
 
+Når den sidste `GET /health` rapporterede `mode` som `off`, er ingen stjerne nødvendig. `omniroute radar star` og `--recheck` siger det og afslutter med kode 0, uden et GitHub login eller en anmodning til Radar.
+
 OmniRoute kalder `POST https://github.com/login/device/code` for at anmode om koden og `POST https://github.com/login/oauth/access_token` for at polle efter tokenet. Radar håndterer repository-star check på sin feedserver. Under synkronisering forsøger OmniRoute at forny et pas, der næsten udløber, eller efter feedet rapporterer, at det er udløbet.
 
 ### Opbevaring og fjernelse
@@ -326,7 +328,7 @@ For at fjerne godkendelsen skal du køre `omniroute radar star --forget` eller s
 
 Brug en af `--status`, `--forget` eller `--recheck` pr. påkald. `--json` kan kombineres med enhver af dem.
 
-### Lokale dashboard-ruter
+### Lokale dashboard ruter
 
 Disse ruter kræver godkendelse og et aktiveret `RADAR_ENABLED` flag.
 
@@ -336,6 +338,8 @@ Disse ruter kræver godkendelse og et aktiveret `RADAR_ENABLED` flag.
 | `POST`   | `/api/radar/star/poll`    | Afstemning om autorisation og bekræft stjernen.   |
 | `POST`   | `/api/radar/star/recheck` | Bekræft stjernen ved hjælp af det gemte token.    |
 | `DELETE` | `/api/radar/star`         | Ryd den gemte godkendelse.                        |
+
+`start` og `recheck` svarer `409` med koden `star_not_required` når den sidst rapporterede `mode` er `off`.
 
 ---
 

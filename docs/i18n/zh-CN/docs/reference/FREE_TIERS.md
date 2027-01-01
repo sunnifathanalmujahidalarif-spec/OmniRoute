@@ -4,11 +4,11 @@
 
 ---
 
-> **面向用户**：在寻找简单指南？请参阅[免费层级指南](../getting-started/FREE-TIERS-GUIDE.md)，了解获取免费 AI 的分步说明。
+> **对于用户**：正在寻找简单的指南？请参阅[免费套餐指南](../getting-started/FREE-TIERS-GUIDE.md)，了解有关获取免费AI分步说明。
 
-> **上次审核时间：** 2026-11-23。当天，我们根据提供者自己的页面（`config/quality/free-catalog-evidence.json`）重新核查了每一行配额、每项已下线优惠以及每个卡片门槛。
-> 此前的审核包括：2026-06-17 的按提供者研究和 2026-09-02 的部分重新审核。
-> **事实来源（目录）：** `open-sse/config/freeModelCatalog.ts`（按模型预算，并对池进行去重）。以下 token 预算数字来自实时网络研究，仅为**近似值**——请参阅[方法与注意事项](#methodology--caveats)。
+<!-- -->
+
+> **上次审核：** 2026年11月23日。当天，每一行都有配额，每个退休的报价和每个卡门都在提供者自己的页面（`config/quality/free-catalog-evidence.json`）上重新打开。早期通过：2026-06-17 按提供者研究和 2026-09-02 部分重新审核。**事实来源（目录）：** `open-sse/config/freeModelCatalog.ts` （每个模型的预算，池重复数据删除）。下面的代币预算数字来自实时网络研究，是一个**近似**—请参阅[方法和注意事项](#methodology--caveats)。
 
 ## TL;DR — OmniRoute 实际聚合了多少免费推理额度？
 
@@ -104,40 +104,40 @@
 
 如果逐行计算方式不再普遍使用，或者维护者作出决定，较大数字将从所有页面中移除，只保留实际数字。
 
-## 已移除 / 无免费套餐
+## 已删除/无免费套餐
 
-免费优惠已结束或无法确认的提供者。它们仍保留在注册表中，并标记为 `hasFree: false`（或从免费目录中停用），不会计入任何免费统计。这不是应请求从 OmniRoute 中移除的提供者列表（`docs/reference/REMOVED_PROVIDERS.md`）。
+免费优惠已结束或无法确认的提供者。它们保留在`hasFree: false`的注册表中（或者从免费目录中退出），并且永远不会计入任何免费数字。这不是根据请求 (`docs/reference/REMOVED_PROVIDERS.md`) 从OmniRoute中删除的提供者列表。
 
-| Provider                 | Since      | Why                                                                        | Source                                     |
-| ------------------------ | ---------- | -------------------------------------------------------------------------- | ------------------------------------------ |
-| `logfare`                | 2026-12-17 | 公司关闭（网站和API黑暗）；提供者完全删除                                  | logfare.ai                                 |
-| `mistral`                | 2026-11-23 | 免费模式不再包含 API 访问权限                                              | docs.mistral.ai（使用限制）                |
-| `nara`                   | 2026-11-23 | 免费套餐未列出任何模型                                                     | `router.bynara.id/api/plans`               |
-| `llm7`                   | 2026-11-23 | 没有官方页面公布免费额度                                                   | 提供者网站                                 |
-| `navy`                   | 2026-11-23 | 无法在官方页面确认免费额度                                                 | api.navy                                   |
-| `bluesminds`             | 2026-11-23 | 使用服务需要从提供者处购买额度                                             | `api.bluesminds.com/api/status`            |
-| `arcee-ai`               | 2026-11-23 | 仅提供付费定价                                                             | docs.arcee.ai（定价）                      |
-| `huggingface`            | 2026-11-23 | 免费账户必须购买额度或升级到 PRO                                           | huggingface.co（Inference Providers 定价） |
-| `huggingchat`            | 2026-11-23 | Hugging Face 推理需要购买额度或升级到 PRO                                  | huggingface.co（Inference Providers 定价） |
-| `ainative`               | 2026-11-23 | Hobbyist 套餐在 3 天试用期后收费                                           | 提供者定价页面                             |
-| `stepfun`                | 2026-11-23 | 仅提供按使用量付费的定价                                                   | 提供者定价页面                             |
-| `predibase`              | 2026-11-23 | 产品已停止提供                                                             | predibase.com                              |
-| `poolside`               | 2026-10-31 | 直接推理服务已关闭                                                         | platform.poolside.ai                       |
-| `amazon-q`               | 2026-05-15 | 不再接受新的 Free Tier 注册                                                | 提供者页面                                 |
-| `chat-oripe`             | 2026-11-23 | API 主机返回 HTTP 530                                                      | API 主机                                   |
-| `naga-ai`                | 2026-11-23 | 是 Naga.ac 提供者的重复项                                                  | api.naga.ac                                |
-| `dxnt`                   | 2026-11-23 | 存在注册奖励，但没有模型接受该奖励                                         | dxnt.com                                   |
-| `ollama-cloud`           | 2026-11-09 | 云端模型按 token 付费，或包含在付费套餐中                                  | ollama.com（#19334）                       |
-| `chutes`                 | 2026-03    | 免费套餐已结束                                                             | 提供者页面                                 |
-| `phind`                  | 2026-01    | 公司已关闭                                                                 | 提供者页面                                 |
-| `kluster`                | 2026-06-09 | 已停止服务（迁移至 MITO）                                                  | 提供者页面                                 |
-| `gitlawb`, `gitlawb-gmi` | 2026-05-24 | MiMo 免费额度已撤销；Nemotron 促销已于 2026-06 结束（2026-06-18 重新验证） | 提供者页面                                 |
-| `aimlapi`                | 2026-06-18 | 免费套餐已暂停                                                             | 提供者页面                                 |
-| `yi`                     | 2026-06-18 | Yi-Light 已停止提供，改为按使用量付费                                      | 提供者页面                                 |
-| `featherless-ai`         | 2026-06    | 当前没有免费套餐                                                           | 提供者页面                                 |
-| `chipotle`               | 2026-09-15 | 其背后的聊天小组件在每个路由上都返回 404（#13131、#4037）                  | amelia.chipotle.com                        |
+| 提供者           | 自从       | 为什么                                                      | 来源                             |
+| ---------------- | ---------- | ----------------------------------------------------------- | -------------------------------- |
+| `logfare`        | 2026-12-17 | 公司关闭（网站和API黑暗）；提供者完全删除                   | logfare.ai                       |
+| `mistral`        | 2026-11-23 | 免费模式不再包含API访问权限                                 | docs.mistral.ai（使用限制）      |
+| `nara`           | 2026-11-23 | 免费计划未列出型号                                          | `router.bynara.id/api/plans`     |
+| `llm7`           | 2026-11-23 | 没有官方页面公布免费配额                                    | 提供者网站                       |
+| `navy`           | 2026-11-23 | 官方页面无法确认免费配额                                    | api.navy                         |
+| `bluesminds`     | 2026-11-23 | 使用需要从提供者处购买积分                                  | `api.bluesminds.com/api/status`  |
+| `arcee-ai`       | 2026-11-23 | 仅付费定价                                                  | docs.arcee.ai（定价）            |
+| `huggingface`    | 2026-11-23 | 免费帐户必须购买积分或升级到PRO                             | Huggingface.co（推理提供者定价） |
+| `huggingchat`    | 2026-11-23 | 拥抱脸部推理需要购买积分或PRO                               | Huggingface.co（推理提供者定价） |
+| `ainative`       | 2026-11-23 | 业余爱好者计划在 3 天试用后付费                             | 提供者定价页面                   |
+| `stepfun`        | 2026-11-23 | 仅按使用付费定价                                            | 提供者定价页面                   |
+| `predibase`      | 2026-11-23 | 产品停产                                                    | predibase.com                    |
+| `poolside`       | 2026-10-31 | 直接推理关闭                                                | 平台.poolside.ai                 |
+| `amazon-q`       | 2026-05-15 | 没有新的免费套餐注册                                        | 提供者页面                       |
+| `chat-oripe`     | 2026-11-23 | API主机回答HTTP 530                                         | API主机                          |
+| `naga-ai`        | 2026-11-23 | Naga.ac 提供者的重复项                                      | api.naga.ac                      |
+| `dxnt`           | 2026-11-23 | 开卡奖励存在，但没有模特接受                                | dxnt.com                         |
+| `ollama-cloud`   | 2026-11-09 | 云模型按代币付费或包含在付费计划中                          | ollama.com (#19334)              |
+| `chutes`         | 2026-03    | 免费套餐已结束                                              | 提供者页面                       |
+| `phind`          | 2026-01    | 公司倒闭                                                    | 提供者页面                       |
+| `kluster`        | 2026-06-09 | 日落（移至MITO）                                            | 提供者页面                       |
+| `gitlawb-gmi`    | 2026-12-25 | `gitlawb`重复；提供者已删除                                 | 提供者文档                       |
+| `aimlapi`        | 2026-06-18 | 免费套餐已暂停                                              | 提供者页面                       |
+| `yi`             | 2026-06-18 | Yi-Light 退休，现收现付                                     | 提供者页面                       |
+| `featherless-ai` | 2026-06    | 当前没有免费套餐                                            | 提供者页面                       |
+| `chipotle`       | 2026-09-15 | 它背后的聊天小部件在每条路线上都会回答404（#13131， #4037） | amelia.chipotle.com              |
 
-`iflytek` / `sparkdesk` 仍保留，但附有服务条款注意事项：Spark Lite 是免费的，但服务条款限制代理和中继使用。
+`iflytek` / `sparkdesk`保留在 ToS 警告注释列表中：Spark Lite 是免费的，但ToS限制代理和中继的使用。
 
 ---
 
@@ -206,108 +206,109 @@ OmniRoute 通过两种有意读取不同来源的机制来回答“它是否免�
 
 ---
 
-## ToS 注意事项表
+## ToS关注表
 
-> **ToS 标志仅供参考，不是路由门槛。** 标记为 `tos` 的提供者默认仍会参与路由以及组合/回退；该标志只会显示在 `/dashboard/free-tiers` 和 `/api/free-tier/summary` 中。`excludeTosAvoid` 查询参数仅影响摘要视图，不影响全局路由。判定结果位于 `open-sse/config/freeTierCatalog.ts` 中（仅供参考，不会被路由引擎读取）。
+> **`avoid`还使提供者远离`auto`路由。**默认情况下 (`excludeTosAvoid`)，自动路由会跳过标记为`avoid`提供者，即使已连接帐户；直接请求模型仍然有效。要包含它们，请在组合页面上启用“包含标记为ToS提供程序：在自动中避免”。其他判决是建议性的，仅在`/dashboard/free-tiers`和`/api/free-tier/summary`上出现。该端点的`excludeTosAvoid`查询参数仅过滤摘要，而不过滤路由。判决书存在`open-sse/config/freeTierCatalog.ts`中。
 
-> 快速了解各提供者针对自托管、单用户个人代理的条款。`caution` = 有值得核查的个人使用或代理条款；`ambiguous` = 不明确；`ok` = 明确允许。仅供参考，不构成法律建议——由你自行决定。
+<!-- -->
 
-### ⚠️ 注意 — 值得核查的个人使用 / 代理条款（16 项）
+> 快速阅读每个提供者关于自托管、单用户个人代理的条款。 `caution` =值得检查的个人使用或代理条款； `ambiguous` =不清楚； `ok` =明确允许。仅供参考，而非法律建议—您决定。
 
-> 他们的免费访问确实存在，OmniRoute 也可以将请求路由到这些提供者；以下条款只是值得了解。OAuth/无密钥方式无法量化 token，因此未计入标题中的数字（不是因为它们不可用）。
+### ⚠️警告—个人使用/代理条款值得检查 (16)
 
-| 提供者           | 备注                                                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| `agy`            | Google Antigravity ToS 明确禁止使用第三方软件、工具或服务（包括代理）通过 OAuth 访问该服务；doing…             |
-| `ai21`           | ToS §4.2/§8.2 禁止向第三方再许可或分发 API 访问权限；§3.3 将试用/评估产品限制为“仅供内部评估……”                |
-| `amazon-q`       | 该产品已停止接受新用户注册；现有用户须遵守 AWS Customer Agreement，该协议规定了托管服务的使用方式——自托管 pro… |
-| `blackbox`       | ToS 明确禁止再许可、转售、向第三方提供服务以及构建衍生服务——自托管的个人…                                      |
-| `coze`           | Coze ToS 明确将使用限制为“个人和非商业用途”，并禁止出租、分发、再许可或转售服务；a…                            |
-| `duckduckgo-web` | Duck.ai ToS（duckduckgo.com/duckai/privacy-terms）明确禁止“自动查询以及开发或提供 AI 服务”，并禁止规避…        |
-| `featherless-ai` | 个人计划明确限制为“购买者的交互式使用或原型设计和实验”——推理转售和代理使用需要…                                |
-| `fireworks`      | ToS 明确禁止代理/中介使用、API 密钥转让和再许可（第 2.1 和 2.2(i)(j) 节）；自托管个人代理属于…                 |
-| `friendliai`     | ToS 第 8(e) 和 8(f) 节明确禁止将 FriendliAI 用作代理或允许第三方单独访问，并禁止转售/…                         |
-| `iflytek`        | iFlytek Spark LLM 服务协议第 2.4(3) 节明确禁止“使用任何自动化或程序化方法提取数据或输出……”                     |
-| `kiro`           | Kiro FAQ 明确禁止与“OpenClaw 及利用第三方工具链的类似工具”结合使用——自托管 AI 代理（例如 OmniRoute）路…        |
-| `modal`          | ToS 第 1.3 节明确禁止“出租、转售或以其他方式允许任何第三方直接访问或使用服务”——构建自托管…                     |
-| `muse-spark-web` | Meta ToS 明确禁止未经事先许可的自动化访问、未经书面许可的逆向工程以及规避技术…                                 |
-| `nlpcloud`       | ToS 明确禁止“设置代理或其他允许他人通过其访问服务的设备”，并且仅授予不可转让的…                                |
-| `t3-web`         | ToS 明确将账户限制为仅供个人使用，禁止与第三方共享凭据，并禁止自动化/机器人/抓取访问——这是一个…                |
+> 他们的免费访问是真实的， OmniRoute可以路由到他们；下面的条款值得了解。 OAuth/keyless不是可标记量化的，因此它们不在标题数字中（不是因为它们不可用）。
 
-### ✅ 总体上较为宽松 — 注意 / 不明确 / 允许（其余提供者）
+| 提供者           | 笔记                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `agy`            | Google Antigravity ToS明确禁止使用第三方软件、工具或服务（包括代理）通过OAuth访问服务；正在做…         |
+| `ai21`           | ToS §4.2/§8.2 禁止向第三方再许可或分发API访问权限； §3.3 将trial/evaluation产品限制为“对……的内部评估”  |
+| `amazon-q`       | 新注册的产品将不再提供；现有用户须遵守AWS客户协议，该协议管理托管服务—自托管专业版的使用……             |
+| `blackbox`       | ToS明确禁止再许可、转售、向第三方提供服务以及构建衍生服务—一个自托管的服务...                          |
+| `coze`           | Coze ToS明确将使用限制为“个人和非商业用途”，并禁止出租、分发、再许可或转售服务；一个…                  |
+| `duckduckgo-web` | Duck.ai ToS (duckduckgo.com/duckai/privacy-terms) 明确禁止“自动查询和开发或提供AI服务”并规避……         |
+| `featherless-ai` | 个别计划明确限制为“买方的交互式使用或原型设计和实验” —推理转售和代理使用要求……                         |
+| `fireworks`      | ToS明确禁止proxy/intermediary使用、 API密钥转移和再许可（第 2.1 和 2.2(i)(j) 节）；自托管个人代理是... |
+| `friendliai`     | ToS第 8(e) 和 8(f) 条明确禁止使用FriendliAI作为代理或允许第三方独立访问，并禁止转售/……                 |
+| `iflytek`        | iFlytek Spark LLM服务协议第 2.4(3) 条明确禁止“使用任何自动化或编程方法提取数据或输出……                 |
+| `kiro`           | Kiro FAQ明确禁止与“OpenClaw和利用第三方工具的类似工具”一起使用—自托管AI代理（如OmniRoute）rou…         |
+| `modal`          | ToS第 1.3 条明确禁止“出租、转售或以其他方式允许任何第三方直接访问或使用本服务” —构建自托管……           |
+| `muse-spark-web` | Meta ToS明确禁止未经事先许可的自动访问、未经书面许可的逆向工程以及规避技术……                           |
+| `nlpcloud`       | ToS明确禁止“设置代理或其他允许其他人通过其访问服务的设备”，并仅授予不可转让的……                        |
+| `t3-web`         | ToS明确限制帐户仅供个人使用，禁止与第三方共享凭证，并禁止automated/bot/scraping访问—...                |
 
-| Provider         | 服务条款 | 备注                                                                                                          |
-| ---------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `aimlapi`        | 模糊     | 服务条款授予非排他性使用许可，但未明确允许或禁止自托管代理或转售；没有“个人…                                  |
-| `baichuan`       | 模糊     | 在公开可访问的文档中未发现明确禁止自托管个人代理的条款；但是，M3 Plus 免费计…                                 |
-| `bluesminds`     | 模糊     | 未发现有关自托管代理或转售的明确服务条款；定价页面主要关注功能/速率限制…                                      |
-| `bytez`          | 模糊     | 无法访问明确的服务条款页面（404）；文档中未发现公开的仅限评估或禁止代理条款，但该平台…                        |
-| `doubao`         | 模糊     | 在公开索引的文档中未发现明确禁止代理/转售的条款；Volcengine 是面向开发者的云…                                 |
-| `gitlawb-gmi`    | 模糊     | 未发现明确禁止自托管个人代理使用的服务条款；免费 Nemotron 模型带有 NVIDIA 的…                                 |
-| `monsterapi`     | 模糊     | 研究期间无法访问 MonsterAPI 的服务条款页面（monsterapi.ai/terms-of-service）；未发现具体的代理/转售/个人…     |
-| `nous-research`  | 模糊     | Nous Portal 本身就是聚合器/代理服务；将其用作另一个自托管代理的后端会形成代理…                                |
-| `stepfun`        | 模糊     | 未发现明确禁止自托管个人代理的条款，但 Step Plan 服务条款面向使用特定合作…                                    |
-| `api-airforce`   | 谨慎     | 服务条款明确禁止“未经许可构建竞争性服务”和“共享凭据”——自托管的个人…                                           |
-| `arcee-ai`       | 谨慎     | 免费访问通过 OpenRouter 的 `:free` 路由层提供（而非 Arcee 的直接 API 条款）；OpenRouter 服务条款允许个人开发… |
-| `baidu`          | 谨慎     | 未明确审查有关代理/转售的服务条款，但平台要求实名认证（通常需要中国身份证…                                    |
-| `baseten`        | 谨慎     | 服务条款将使用限制为“客户的内部业务目的”，并明确禁止再许可、转售或允许…                                       |
-| `bazaarlink`     | 谨慎     | 服务条款明确禁止向第三方转售或再许可 API 密钥；用于个人用途的自托管个人代理…                                  |
-| `brave-search`   | 谨慎     | 服务条款禁止重新分发、转售和再许可搜索结果；禁止使用 API “复制或试图复制…                                     |
-| `byteplus`       | 谨慎     | 令牌不可转让，且仅限单个账户使用；虽然没有明确禁止代理，但 BytePlus 保留…                                     |
-| `cerebras`       | 谨慎     | 服务条款授予个人或商业使用的非排他性、不可转让、不可再许可的权利；禁止转售、…                                 |
-| `cloudflare-ai`  | 谨慎     | Cloudflare 自助服务条款 §2.2.1(j) 禁止使用服务“提供虚拟专用网络或其他类似的代理…                              |
-| `cohere`         | 谨慎     | Cohere 明确禁止将试用密钥用于“生产或商业目的”；用于路由请求的自托管个人代理…                                  |
-| `deepinfra`      | 谨慎     | 服务条款广泛允许合法商业使用，但禁止“直接或间接地与其任何业务形成竞争…                                        |
-| `deepseek`       | 谨慎     | Open Platform 服务条款（生效日期为 2026-04-29）允许广泛使用，包括“衍生产品开发”和个人/商…                     |
-| `dify`           | 谨慎     | 根据修改后的 Apache 2.0 许可证，允许自托管的单用户个人代理；但是，多租户部署…                                 |
-| `exa-search`     | 谨慎     | 未发现明确的“禁止代理”或“仅限评估”条款；Exa 积极提供允许 API 的转售商合作…                                    |
-| `firecrawl`      | 谨慎     | 云 API 服务条款中未发现明确禁止个人代理的条款，但开源自托管版本采用 AGPL-3.0 许可证（…                        |
-| `gemini`         | 谨慎     | 服务条款明确规定免费层面向“使用 Google AI 模型构建专业或商业用途…                                             |
-| `groq`           | 谨慎     | 服务协议 §6.3 禁止转售、再许可或分发 API 访问权限；§3.2 禁止转售/出租账…                                      |
-| `huggingchat`    | 谨慎     | Hugging Face 服务条款未明确禁止个人自托管代理，但补充条款（已引用但未完整…                                    |
-| `huggingface`    | 谨慎     | 服务条款授予访问/使用服务的有限许可；该文件未明确允许或禁止单用户…                                            |
-| `hyperbolic`     | 谨慎     | 服务条款授予 API 访问权限，“仅用于您个人或内部业务目的”，并明确禁止许可、…                                    |
-| `inference-net`  | 谨慎     | 服务条款明确禁止“再许可、转售、分发”以及未经书面同意转让 API 密钥；单用户…                                    |
-| `jina-ai`        | 谨慎     | 免费的 10M tokens 明确为非商业用途（CC-BY-NC 4.0 模型许可证）；用于个人合法…                                  |
-| `jina-reader`    | 谨慎     | 服务条款禁止使用输出构建竞争性服务，并禁止“通过抓取等自动化方式提取信息…                                      |
-| `llm7`           | 谨慎     | 服务定位为用于“实验、开发和研究”；未明确禁止自托管个人…                                                       |
-| `longcat`        | 谨慎     | API 平台服务协议（longcat.chat/platform/private/）允许商业集成和自托管应用…                                   |
-| `mistral`        | 谨慎     | 消费者服务条款明确规定 API 只能用于“个人需求”，并禁止向他人提供 API 密钥…                                     |
-| `morph`          | 谨慎     | 服务条款通常允许商业使用；自托管代理部署需要与销售部门明确安排。第 18…                                        |
-| `nebius`         | 注意     | ToS（第 5f 节）明确禁止转售、再分发或“以独立方式”提供服务——因此个人…                                          |
-| `nomic`          | 注意     | ToS 授予非排他性、不可转让的 API 许可；第 6.b 节禁止构建竞争性服务。使用…                                     |
-| `novita`         | 注意     | ToS 禁止转售和竞争性服务，但未明确涉及个人自托管代理；个人使用…                                               |
-| `nscale`         | 注意     | AUP 禁止“复制、修改、重复……框架化、镜像、重新发布……分发 Nscale Platform 的全部或任何部分…                     |
-| `nvidia`         | 注意     | 免费层明确仅用于原型开发、开发、研究和评估——生产环境使用（为真实终端用户提供服务）需要…                       |
-| `openrouter`     | 注意     | ToS 明确禁止转售 API 访问权限或开发竞争性服务；单用户自托管个人代理…                                          |
-| `pollinations`   | 注意     | API 文档中引用的 MIT License 表明可进行宽松复用；未发现明确禁止自托管代理的条款。不过，…                      |
-| `predibase`      | 注意     | Predibase 定位为企业级微调/服务平台；免费试用明确用于探索和…                                                  |
-| `publicai`       | 注意     | ToS（publicai.co/tc）将服务指定为“主要用于研究和教育用途”；未发现明确的代理或转售…                            |
-| `qoder`          | 注意     | ToS 页面未返回可读内容；Qoder 是编码 IDE 客户端（不是公共 API），第三方代理封装…                              |
-| `reka`           | 注意     | Business Terms 禁止向第三方再许可或分发访问权限；个人单用户代理可能…                                          |
-| `sambanova`      | 注意     | ToS 第 1.5(c) 节明确禁止转售、再许可或向第三方提供服务；个人…                                                 |
-| `sensenova`      | 注意     | 在审查的 ToS 中未发现明确的代理或转售禁令，但免费层是促销性质的测试版，不提供 SLA，Sen…                       |
-| `serper-search`  | 注意     | ToS 明确禁止“将材料原样镜像到任何其他服务器且不增加价值”——简单的直通式代理…                                   |
-| `siliconflow`    | 注意     | ToS（第 3.4(e)(f)(p) 条）明确禁止向任何第三方提供服务、转售/再许可…                                           |
-| `sparkdesk`      | 注意     | SparkDesk 用户协议仅授予个人、非商业使用权；API Interface Policy 禁止自动化数据…                              |
-| `tavily-search`  | 注意     | ToS 明确规定 API“不得转让、让与、共享，或以其他方式向任何第三方提供…                                          |
-| `tencent`        | 注意     | Tencent Cloud ToS 明确禁止再许可或转售 API 访问权限；用于个人用途的自托管个人代理…                            |
-| `together`       | 注意     | ToS 第 4.3(d) 节明确禁止转让、分发、转售、出租或以独立方式提供服务…                                           |
-| `uncloseai`      | 注意     | 个人代理使用具有可行性，但未获明确许可；ToS 禁止构建“竞争性的机器学习服务…                                    |
-| `veoaifree-web`  | 注意     | ToS 明确禁止以“非人类速度”运行的自动化机器人或脚本，并禁止复制平台以创建…                                     |
-| `vertex`         | 注意     | Google Cloud Service Terms 将转售限制为仅限授权转售商（第 14 节要求签订 Reseller Agreement）；…               |
-| `voyage-ai`      | 注意     | ToS 授予网站内容“个人、非商业使用”权，并禁止与第三方共享凭据/账户；…                                          |
-| `xkiro`          | 注意     | ToS（2026-07-30）禁止转售/再分发服务以及违反上游提供者的条款；个人代理…                                       |
-| `360ai`          | 未知     | 开发者 API 的 ToS 无法在未注册的情况下公开访问；访问需要申请审批，这意味着…                                   |
-| `chutes`         | 未知     | ToS 页面位于 chutes.ai/terms，但通过 fetch 无法访问其内容；在…中未发现明确的代理/转售条款                     |
-| `freemodel-dev`  | 未知     | ToS 页面（freemodel.dev/terms）通过 WebFetch 仅返回没有可读内容的标题；未发现任何条款…                        |
-| `gitlawb`        | 未知     | 未找到 ToS 或可接受使用政策；代理/转售限制未知——对于自托管代理的使用，应假定需要谨慎。                        |
-| `liquid`         | 未知     | 不存在可供代理的托管 API；对于年收入低于 1,000 万美元的组织，开源模型可免费用于商业用途。不支持自托…          |
-| `yi`             | 未知     | ToS 无法在未登录的情况下公开访问；无法审查代理/转售条款。自托管个人代理的使用状况…                            |
-| `comfyui`        | 正常     | GPL-3.0 开源许可证明确允许自托管个人代理使用；Comfy Org ToS 确认可进行商业使用…                               |
-| `scaleway`       | 正常     | Scaleway 的 General Terms of Services 是标准商业云协议，未明确禁止自托…                                       |
-| `sdwebui`        | 正常     | AGPL-3.0 许可证：可免费自托管用于个人用途，不限制使用量；使用此项目的个人代理…                                |
-| `searxng-search` | 正常     | AGPL-3.0 开源许可证明确允许自托管个人代理使用，不限制使用类型、转售…                                          |
+### ✅一般宽容—谨慎/模棱两可/好的（其余）
+
+| 提供者           | ToS    | 笔记                                                                                                      |
+| ---------------- | ------ | --------------------------------------------------------------------------------------------------------- |
+| `aimlapi`        | 模糊的 | ToS授予非独占使用许可，但未明确允许或禁止自托管代理或转售；没有“个人……                                    |
+| `baichuan`       | 模糊的 | 没有明确禁止在可公开访问的文档中发现自托管个人代理；然而，M3 Plus 免费版...                               |
+| `bluesminds`     | 模糊的 | 没有发现有关自托管代理或转售的明确ToS条款；定价页面重点关注feature/rate限制……                             |
+| `bytez`          | 模糊的 | 无法访问明确的ToS页面（404）；文档中没有发现仅公开评估或无代理条款，但平台......                          |
+| `doubao`         | 模糊的 | 在公开索引的文档中没有发现明确的proxy/resale禁令； Volcengine 是一个面向开发者的云……                      |
+| `monsterapi`     | 模糊的 | MonsterAPI的ToS页面 (monsterapi.ai/terms-of-service) 在研究期间无法访问；没有具体的proxy/resale/person... |
+| `nous-research`  | 模糊的 | Nous Portal 本身是一个aggregator/proxy服务；使用它作为另一个自托管代理的后端创建一个代理......            |
+| `stepfun`        | 模糊的 | 没有明确禁止自托管个人代理，但 Step Plan ToS针对使用特定 co 的开发人员...                                 |
+| `api-airforce`   | 警告   | ToS明确禁止“未经许可构建竞争服务”和“凭证共享” —自托管个人…                                                |
+| `arcee-ai`       | 警告   | 免费访问是通过OpenRouter的 :free 路由层（不是 Arcee 的直接API术语）； OpenRouter ToS允许个人开发...       |
+| `baidu`          | 警告   | ToS未明确审核proxy/resale条款，但平台要求实名认证（中文ID典型...                                          |
+| `baseten`        | 警告   | ToS限制使用“客户的内部业务目的”，并明确禁止再许可、转售或允许……                                           |
+| `bazaarlink`     | 警告   | ToS明确禁止向第三方转售或再许可API密钥；一个自托管的个人代理，用于个人……                                  |
+| `brave-search`   | 警告   | ToS禁止重新分发、转售和再许可搜索结果；使用API来“复制或尝试代表......                                     |
+| `byteplus`       | 警告   | 代币不可转让且仅限单一账户；没有明确的代理禁止，但BytePlus保留……的权利                                    |
+| `cerebras`       | 警告   | ToS授予个人或商业用途的非独占、不可转让、不可再许可的权利；禁止转售、出售……                               |
+| `cloudflare-ai`  | 警告   | Cloudflare自助服务ToS §2.2.1(j) 禁止使用服务“提供虚拟专用网络或其他类似的服务……                           |
+| `cohere`         | 警告   | Cohere明确禁止试用密钥用于“生产或商业目的”；自托管个人代理路由...                                         |
+| `deepinfra`      | 警告   | ToS允许广泛的合法商业用途，但禁止使用“与……的任何业务直接或间接竞争”。                                     |
+| `deepseek`       | 警告   | 开放平台ToS （2026年4月29日生效）允许广泛使用，包括“衍生产品开发”和personal/comm……                        |
+| `dify`           | 警告   | 修改后的 Apache 2.0 许可证允许自托管单用户个人代理；然而，多租户部署...                                   |
+| `exa-search`     | 警告   | 未发现明确的“无代理”或“仅评估”条款； Exa 积极提供经销商合作伙伴计划，允许API …                            |
+| `firecrawl`      | 警告   | Cloud API ToS没有发现明确的个人代理禁止，但开源自托管版本是AGPL-3.0（重新...                              |
+| `gemini`         | 警告   | ToS明确指出免费层适用于“使用Google AI模型构建专业或商业用途的开发人员......                               |
+| `groq`           | 警告   | 服务协议第 6.3 条禁止转售、再许可或分发API访问权限； §3.2 条reselling/leasing配件…                        |
+| `huggingchat`    | 警告   | Hugging Face ToS并没有明确禁止个人自托管代理，而是补充条款（引用但不完全...                               |
+| `huggingface`    | 警告   | ToS向access/use授予服务的有限许可；该文件没有明确允许或禁止单用户......                                   |
+| `hyperbolic`     | 警告   | ToS授予API访问权限“仅用于您自己的个人或内部业务目的”，并明确禁止许可，……                                  |
+| `inference-net`  | 警告   | ToS明确禁止未经书面同意“再许可、转售、分发”和转让API密钥；一个单人…                                       |
+| `jina-ai`        | 警告   | 免费的 10M 代币明确是非商业性的（CC-BY-NC 4.0 模型许可证）；个人 L 的单用户个人代理...                    |
+| `jina-reader`    | 警告   | ToS禁止使用输出来构建竞争服务，并禁止“通过抓取来提取信息的自动化方法......                                |
+| `llm7`           | 警告   | ToS将服务定位为“实验、开发和研究”；没有明确禁止自托管个人……                                               |
+| `longcat`        | 警告   | API平台服务协议 (longcat.chat/platform/private/) 允许商业集成和自托管应用程序......                       |
+| `mistral`        | 警告   | 消费者ToS明确指出APIs只能用于“个人需求”，并禁止将API密钥提供给…                                           |
+| `morph`          | 警告   | ToS一般允许商业用途；自托管代理部署需要与销售人员进行明确安排。第 18 节。…                                |
+| `nebius`         | 警告   | ToS （第 5f 条）明确禁止转售、再分发或“独立”提供服务—一个自...                                            |
+| `nomic`          | 警告   | ToS授予非排他性、不可转让的API许可；第 6.b 节禁止建立竞争性服务。使用…                                    |
+| `novita`         | 警告   | ToS禁止转售和竞争服务，但没有明确涉及个人自托管代理；个人使用…                                            |
+| `nscale`         | 警告   | AUP禁止“复制、修改、复制……框架、镜像、重新发布……分发 Nscale 平台的全部或任何部分……                        |
+| `nvidia`         | 警告   | 免费套餐明确仅适用于prototyping/dev/research/evaluation ， —生产用途（服务真正的最终用户）需要……          |
+| `openrouter`     | 警告   | ToS明确禁止转售API访问权限或开发竞争服务；单用户自托管个人代理...                                         |
+| `pollinations`   | 警告   | API文档中引用的MIT许可证表明自由重用；没有发现明确禁止自托管代理。然而，你…                               |
+| `predibase`      | 警告   | Predibase定位为企业fine-tuning/serving平台；免费试用明确是为了探索和……                                    |
+| `publicai`       | 警告   | ToS (publicai.co/tc) 将服务指定为“主要用于研究和教育用途”；没有明确的代理或转售价格...                    |
+| `qoder`          | 警告   | ToS页面返回无可读内容； Qoder是一个编码IDE客户端（不是公共API），以及第三方代理包装器……                   |
+| `reka`           | 警告   | 业务条款禁止向第三方再许可或分发访问权限；个人单用户代理可能是……                                          |
+| `sambanova`      | 警告   | ToS第 1.5(c) 条明确禁止转售、再许可或向第三方提供服务；一个…                                              |
+| `sensenova`      | 警告   | 在审查的ToS中没有发现明确的代理或转售禁令，但免费层是促销测试版，没有SLA、Sen…                            |
+| `serper-search`  | 警告   | ToS明确禁止“在任何其他服务器上按原样镜像材料，不增加任何价值” —一个简单的传递过程……                       |
+| `siliconflow`    | 警告   | ToS （第 3.4(e)(f)(p) 条）明确禁止向任何第三方提供服务， reselling/sublicensing，……                       |
+| `sparkdesk`      | 警告   | SparkDesk用户协议仅授予个人、非商业使用权利； API接口策略禁止自动数据……                                   |
+| `tavily-search`  | 警告   | ToS明确规定API “不得转让、分配、共享或以其他方式提供给任何第三方......                                    |
+| `tencent`        | 警告   | Tencent Cloud ToS明确禁止再许可或转售API访问权限；一个自托管的个人代理，用于个人……                        |
+| `together`       | 警告   | ToS第 4.3(d) 条明确禁止转让、分发、转售、租赁或提供服务...                                                |
+| `uncloseai`      | 警告   | 使用个人代理是合理的，但没有明确允许； ToS禁止构建“与……竞争的机器学习服务”                                |
+| `veoaifree-web`  | 警告   | ToS明确禁止以“不人道的速度”运行的自动化机器人或脚本，并禁止复制平台来创建……                               |
+| `vertex`         | 警告   | Google云服务条款仅限向授权经销商转售（第 14 条要求经销商协议）；作为…                                     |
+| `voyage-ai`      | 警告   | ToS授予网站内容“个人、非商业用途”，并禁止credential/account与第三方共享；...                              |
+| `xkiro`          | 警告   | ToS (2026-07-30) 禁止reselling/redistributing提供服务并违反上游提供者条款；个人专业…                      |
+| `360ai`          | 未知   | ToS用于开发者API未经注册不可公开访问；访问需要申请批准，这意味着……                                        |
+| `chutes`         | 未知   | ToS页面存在于chutes.ai/terms ，但无法通过 fetch 访问内容；在……中没有发现明确的proxy/resale条款            |
+| `freemodel-dev`  | 未知   | 服务条款页面 (freemodel.dev/terms) 仅返回一个标头，没有通过WebFetch可读的内容；没有条款…                  |
+| `gitlawb`        | 未知   | 未找到ToS或可接受的使用政策； proxy/resale限制未知—假设谨慎使用自托管代理。                               |
+| `liquid`         | 未知   | 不存在可代理的托管API ；年收入低于 1000 万美元的组织可以免费使用开源模型的商业用途。没有自住...           |
+| `yi`             | 未知   | ToS未经登录不可公开访问；无法审查任何proxy/resale条款。自托管个人代理使用标准...                          |
+| `comfyui`        | 好的   | GPL-3.0 开源许可证明确允许自托管个人代理使用； Comfy Org ToS确认…的商业用途                               |
+| `scaleway`       | 好的   | Scaleway 的一般服务条款是标准商业云协议，没有明确禁止自托管……                                             |
+| `sdwebui`        | 好的   | AGPL-3.0许可证：免费自托管供个人使用，无使用量限制；使用此的个人代理...                                   |
+| `searxng-search` | 好的   | AGPL-3.0 开源许可证明确允许自托管个人代理使用，对使用类型、转售没有限制……                                 |
 
 ---
 
@@ -427,20 +428,20 @@ OmniRoute 通过两种有意读取不同来源的机制来回答“它是否免�
 - **`byteplus`** —我们的目录发布了“（无）”，但BytePlus ModelArk确实有一个免费套餐：每个LLM模型为新帐户提供 500k 代币的一次性试用积分。目录低估了这一点。
 - **`cerebras`** —无卡1M tokens/day试用没了。 Live cerebras.ai/pricing (2026-09-03) 是一次性 5 美元注册积分，需要付款方式，有效期为 30 天。重新分类为`one-time-initial` （长猫型）；从`LEGACY_FREE_PROVIDERS`和经常性预算中删除。
 - **`chutes`** —发货的freeNote上写着“可用免费套餐”，但截至 2026 年 3 月 15 日，免费套餐已正式停止。目录说明已过时，应更新以反映没有…
-- **`coze`** —附带的说明“免费ByteDance代理平台”方向准确，但忽略了免费层现在严格信用上限（10 credits/day ≈ 5-100 条消息，具体取决于型号），这是一个约束……
+- **`coze`** —附带的注释“免费ByteDance代理平台”方向准确，但忽略了免费层现在严格信用上限（10 credits/day ≈ 5-100 条消息，具体取决于型号），这是一个约束……
 - **`deepinfra`** —我们发货的freeNote说“免费注册积分用于API测试” —这看起来已经过时了。官方定价页面现在需要card/prepayment ，但没有记录的一般免费注册信用。免费提…
 - **`deepseek`** —我们发货的说明上写着“注册时免费获得 500 万代币 - 无需信用卡” —对于一次性授予而言，这仍然是准确的，但重要的是，积分将在 30 天后过期（发货中未提及……
 - **`dify`** —附带的freeNote （“免费开源AI应用程序构建器+ RAG”）方向准确但不完整。云免费层比暗示的更受限制：200 个消息积分似乎是一次性的……
 - **`doubao`** —发货的freeNote “免费豆包模型（ByteDance）”方向正确，但未指定。当前的现实更加结构化：有一个量化的每日重复免费套餐（2M tokens/day v…
 - **`duckduckgo-web`** —核心的“免费匿名访问”描述仍然有效，但该服务已经显着成熟：它现在具有明确的付费等级（Plus/Pro），具有更高的限制，这意味着免费等级是费率构建的......
-- **`exa-search`** — Catalog 附带freeNote “（无）”，但 Exa 有记录的 1,000 个重复免费套餐requests/month.这是一个重大差距—免费套餐存在并且是永久的。
+- **`exa-search`** —免费的 Starter 计划每月有 10 美元的积分，在该月的第一天重置，加上入职后一次性的 10 美元（[定价](https://exa.ai/docs/admin/pricing.md)，阅读 2026-12-30）。只有用户的第一个团队才能获得它们。
 - **`featherless-ai`** —我们发货的freeNote写着“可用免费套餐”，但没有通用的免费套餐。唯一的免费访问是通过invitation/application-based Builder 系列程序，这不是标准的免费......
-- **`firecrawl`** —我们的目录提供freeNote “（无）”，这意味着没有免费套餐。事实上，Firecrawl 有一个记录在案的定期免费计划，其中包含 1,000 credits/month —但目录条目不正确。
+- **`firecrawl`** —我们的目录发货freeNote “（无）”，意味着没有免费套餐。事实上，Firecrawl 有一个记录在案的定期免费计划，其中包含 1,000 credits/month —但目录条目不正确。
 - **`freemodel-dev`** —我们发货的freeNote是“（无）” —这可能是一个占位符，意味着提供者尚未编目。事实上，提供者确实提供 300 美元的一次性试用信用优惠。然而，这就是……
 - **`friendliai`** —附带的freeNote （“无服务器推理的免费层”）部分准确，但具有误导性。通过 Tier 0 和免费指定模型可以免费访问，但速率限制未定义，并且 ada...
 - **`gemini`** —发货的freeNote表示“ Gemini 2.5 Flash 为 1,500 req/day ” —这在 2025 年 12 月之前是准确的Google在 2025 年 12 月将免费套餐限制减少了 50-80%，将Gemini 2.5 Flash 从 1,500 R 减少了……
 - **`gitlawb`** —附带的freeNote “可用免费层”实际上已过时。原来的免费MiMo访问权限已于2026年5月被移除；唯一剩下的“免费”选项是临时促销模型（Nemotron 3 U…
-- **`gitlawb-gmi`** —仍然存在部分准确的—免费套餐，但在 2026 年 5 月下旬撤销MiMo免费访问权限后，现在已缩小到单一型号 (Nemotron 3 Ultra)。随附的注释“可用免费套餐”下方...
+- **`gitlawb-gmi`** —在 v3.8.57 中删除。这是`gitlawb`的第二个条目，它仍然存在：操作员现在记录单个API地址。
 - **`groq`** —附带的freeNote “30 RPM / 14.4K RPD”仅对于llama-3.1-8b-instant 是准确的。大多数其他型号（包括llama-3.3-70b-versatile）的 1K RPD上限要低得多。该注释省略了特定于型号的...** 2026 年 9 月 2 日解决：** `freeNote`现在显示“免费计划：每个模型上限（每个聊天模型 200K tokens/day ；有关RPM/RPD，请参阅console.groq.com/docs/rate-limits ） —文件中没有付款方式。”该目录包含每个型号 5 个 6M 上限（llama-3.3-70b-versatile 已于 2026 年 8 月 16 日从免费套餐中退出） —请参阅[2026 年 9 月 2 日重新审核说明](#tldr--how-much-free-inference-does-omniroute-actually-aggregate)。
 - **`huggingchat`** —附带的freeNote （“免费LLM聊天—无需订阅。速率限制适用。”）部分准确，但明显低估了限制。免费套餐现在的收费为 0.10 美元/...
 - **`huggingface`** —明显收紧。附带的freeNote （“针对数千个模型的免费推理API ”）意味着unlimited/generous免费访问，但从mid-2025开始，免费套餐的重复上限为 $0.10/month …
@@ -460,7 +461,7 @@ OmniRoute 通过两种有意读取不同来源的机制来回答“它是否免�
 - **`nomic`** —我们发货的freeNote写着“Free Nomic Embed API”，没有任何限定，意味着持续免费访问。现实是一次性 1M 代币试用积分只有—代币预算用完后，付费订阅…
 - **`nous-research`** —于 2026 年 10 月 15 日重新检查： [Nous Portal 免费计划](https://portal.nousresearch.com/)提供每月 0 美元积分的免费模型，但不为Hermes-4-405B或Hermes-4-70B建立免费访问。两个未经验证的条目均不包含在免费发货目录中。这并不表明 Nous 没有免费模型。由于#19562仅限免费导入以与SiliconFlow(#17028) 相同的方式读取 Nous 的实时模型列表：实时 id 以`:free`结尾的模型作为免费导入，并且同一条目中的显式付费标志或正价格会否决它。仅当 Nous 自己的型号列表标记为免费时， Hermes-4才是免费的。
 - **`nvidia`** —两个活动的免费目录端点（Gemma 4 31B 和 Nemotron 3.5 Super VL）被归类为`recurring-uncapped`： [NVIDIA的FAQ](https://docs.api.nvidia.com/nim/docs/product)向开发人员计划成员授予用于原型设计的免费API访问权限，并且它们的模型页面宣传免费端点。需要一个帐户和API密钥。[目录限速通知](https://build.nvidia.com/search)发布最多40个RPM和10,000个requests/day，受型号和流量限制；它不发布任何数字代币限额。零token/credit金额意味着不量化的访问，而不是无限的吞吐量或计费保证。试用限制仍然存在（`tos: caution`）；试用条款可能允许积分。退役的`openai/gpt-oss-120b`遗留行在[#18443](https://github.com/cheaper-inference/OmniRoute/pull/18443)中单独处理，并从上面的两个活动模型中排除。
-- **`ollama-cloud`** —于 2026 年 11 月 9 日重新审核 (#19334)： Ollama结束了其免费套餐，并将所有云模型转变为按代币按需付费 (https://ollama.com/pricing)。从免费目录中删除。
+- **`ollama-cloud`** —于 2026 年 11 月 9 日重新审核 (#19334)： Ollama结束了其免费套餐，并将所有云模型转变为按代币按需付费 (<https://ollama.com/pricing>)。从免费目录中删除。
 - **`openrouter`** — RPD对于零信用账户从 200 收紧至 50（RPM不变为 20）。目录注释在RPM上是准确的，但对于无学分基线层，将RPD夸大了 4 倍。**运行时跟踪（#6842）** ：这不再只是一个静态注释— `open-sse/services/openrouterQuotaFetcher.ts`轮询`/api/v1/key` + `/api/v1/credits`获取每键信用cap/remaining/reset和daily/weekly/monthly USD支出，并且`open-sse/services/openrouterFreeWindow.ts`在本地跟踪上述`:free` -model 50 或 1000 每天+ 20 RPM窗口（根据 429 上的`X-RateLimit-*`响应标头进行更正），显示在仪表板→提供者配额中。
 - **`phind`** — Phind 于 2026 年 1 月 16 日关闭。该提供者现已被**完全移除**从目录（注册表、执行程序以及 web-cookie 和 API 密钥目录条目） —匹配死服务删除先例 (#5246 Gemini CLI)。
 - **`pollinations`** —部分匹配— “不需要API密钥”声明对于匿名访问仍然成立，但目录freeNote忽略了：(1) 速率限制确实适用（匿名访问的间隔节流为~ 1 req/6-15s...
@@ -469,11 +470,11 @@ OmniRoute 通过两种有意读取不同来源的机制来回答“它是否免�
 - **`puter`** — **Fully removed** from the catalog (registry, executor, free-model catalog and API-key entry) at the request of Puter's owner (Nariman Jelveh) — see the dead-service-removal precedent above (`phind`).
 - **`qoder`** —我们的目录提供freeNote “（无）”，但Qoder确实有一个免费层：社区版，具有无限的基本模型完成（每日上限，未指定的限制）加上一次性的14-day/300-credit Pr…
 - **`sambanova`** —我们的发货单仅描述了一次性 5 美元积分（30 天有效期）。当前的现实包括永久重复的免费套餐，并记录了速率限制（20 RPM、 20 RPD、 200k TPD），每个…
-- **`sensenova`** —我们发货的freeNote说“免费SenseTime模型”，这很模糊，但方向正确—免费访问确实存在。然而，现实更加微妙：免费访问是一个有时间限制的公开测试版（令牌......
+- **`sensenova`** —我们发货的freeNote说“免费SenseTime模型”，这是模糊但方向正确的—免费访问确实存在。然而，现实更加微妙：免费访问是一个有时间限制的公开测试版（令牌......
 - **`serper-search`** —发货的freeNote说“（无）”，这部分准确—没有定期免费计划—但 Serper 确实在注册时提供 2,500 个一次性试用积分。目录注释可以更准确......
 - **`siliconflow`** —于 2026 年 10 月 18 日更新 (#17028)：注册积分是一次性试用，而不是定期免费计划。十个收费旗舰 ID 已从静态免费目录中删除。某些型号可能仍被SiliconFlow的实时每个型号目录标记为免费；进口和免费徽章需要该证据（任何积极的价格都会否决它）。没有申领静态无上限免费配额。
 - **`sparkdesk`** —部分匹配—附带的freeNote “免费iFlytek Spark 模型”是准确的，因为 Spark Lite 是永久免费的，但低估了约束（每个 App ID 2 个QPS ）并夸大了范围（仅 S…
-- **`stepfun`** —提供的freeNote “免费Step-2模型”已过时。 Step-2 LLM不再提供免费访问；该平台已过渡到按代币付费的 Step 3.x 模型，没有免费的LLM层级。仅有的…
+- **`stepfun`** —提供的freeNote “免费Step-2模型”已过时。 Step-2 LLM不再提供免费访问；该平台已过渡到按代币付费的 Step 3.x 模型，没有免费的LLM层。仅有的…
 - **`t3-web`** —附带的freeNote大致准确（有限的模型访问，Pro 以 $8/month解锁 50 个+模型），但错过了两个关键更新：（1）免费层现在每天重置，而不是每月重置（大约改变......
 - **`tavily-search`** — Catalog 附带的freeNote “（无）”暗示没有免费套餐，但 Tavily 事实上提供了记录在案的 1,000 credits/month的定期免费套餐，无需信用卡。这是一个重大差异……
 - **`tencent`** —很大程度上—匹配，发货的freeNote （“免费混元精简版模型”）是准确的。 Hunyuan-lite 自 2024 年 5 月起永久免费，并于 2026 年保持免费。目录说明低估了详细信息……

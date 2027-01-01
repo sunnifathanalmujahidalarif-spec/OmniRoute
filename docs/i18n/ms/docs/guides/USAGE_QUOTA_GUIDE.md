@@ -382,7 +382,7 @@ Pengekalan sejarah penggunaan dikonfigurasikan melalui Tetapan Pangkalan Data da
 
 Secara lalai, sejarah penggunaan dikekalkan untuk** 90 hari** .
 
-Gambar kuota pembekal disapu secara berasingan, dengan potongan terbina dalam selama 90 hari. Nilai yang disimpan menggantikannya:** Syot Kilat Kuota (hari)** dalam Tetapan Pangkalan Data menerima 1 hingga 365, dan `retention.quotaSnapshots` dalam API menerima 1 hingga 3650. Sebarang simpanan pada halaman papan pemuka itu juga menyimpan nilai yang ditunjukkan dalam medan.
+Gambar kuota pembekal disapu secara berasingan, dengan potongan terbina dalam selama 90 hari. Nilai yang disimpan menggantikannya:** Syot Kilat Kuota (hari)** dalam Tetapan Pangkalan Data menerima 1 hingga 365, dan `retention.quotaSnapshots` dalam API menerima 1 hingga 3650. Menyimpan Tetapan Pangkalan Data dalam papan pemuka juga menyimpan nilai yang ditunjukkan dalam medan itu.
 
 ### Pembersihan
 

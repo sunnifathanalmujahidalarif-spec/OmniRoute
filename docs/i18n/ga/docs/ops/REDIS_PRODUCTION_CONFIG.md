@@ -114,11 +114,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker Socruithe Cum
 
-Úsáideann an cumadóireacht táirgí (`docker-compose.prod.yml`) `redis:8.8.5-alpine`. Cuir leis:
+Úsáideann an cumadóireacht táirgí (`docker-compose.prod.yml`) `redis:8.8.6-alpine`. Cuir leis:
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -141,7 +141,7 @@ redis:
 
 ### 4. Cúinsí Ilchéime / Scálú
 
-**Redis aonair do gach macasamhail** — braitheann an script Lua teorannaithe ráta ar eochairspás amháin údarásach. Chaillfeadh cásanna iolracha Redis taobh thiar de na macasamhla adamhacht agus dhá oiread an buiséad. Úsáid Redis amháin (nó braisle Redis Sentinel le failover) le haghaidh gach macasamhail feidhmchlár.
+**Redis aonair do gach macasamhail** — braitheann an script Lua teorannaithe ráta ar eochairspás amháin údarásach. Chaillfeadh cásanna iolracha Redis taobh thiar de na macasamhla adamhacht agus dhá oiread an buiséad. Bain úsáid as Redis amháin (nó braisle Redis Sentinel le failover) do gach macasamhail feidhmchlár.
 
 **Comhaireamh ceangail:** Osclaíonn gach macasamhail feidhmchlár** 2 nasc TCP** go Redis (teorainn ráta cliant siopa cuóta + ). Ag 10 macasamhail → 20 nasc, go maith laistigh den uasteorainn nasc 10k de réir réamhshocraithe shampla Redis.
 
@@ -197,7 +197,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite fallback                                |
 | `src/lib/quota/redisQuotaStore.ts` | Cliant Redis ar leith le haghaidh stór cuóta roghnach             |
 | `src/lib/quota/storeFactory.ts`    | Malartaigh idir tiománaithe cuóta `sqlite` agus `redis`           |
-| `docker-compose.prod.yml`          | Coimeádán prod Redis (íomhá `redis:8.8.5-alpine`)                 |
+| `docker-compose.prod.yml`          | Coimeádán prod Redis (íomhá `redis:8.8.6-alpine`)                 |
 | `.env.example`                     | Redis env vars doiciméadú                                         |
 | `src/app/api/local/redis/`         | bealaí API le haghaidh orchestration coimeádán dev                |
 | `bin/cli/commands/redis.mjs`       | Orduithe CLI le haghaidh orchestration coimeádán dev              |

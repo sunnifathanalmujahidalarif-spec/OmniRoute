@@ -10,9 +10,9 @@ Njia zote za OmniRoute za usimamizi wa API zimeainishwa katika mojawapo ya viwan
 
 Katika toleo la Microsoft Store, sera ya usimamizi inatumika `LOCAL_ONLY` kwanza, kisha kurejesha `403 STORE_EDITION_DISABLED` kwa njia zilizowekewa vikwazo. Inazuia kila njia kwa vidhibiti vya huduma vilivyopachikwa chini ya `/api/services`, pamoja na hali na usomaji wa modeli, na katika utaftaji wa sasisho CLIProxyAPI chini ya `/api/version-manager/check-update`. Pia huzuia mabadiliko yaliyo chini ya `/api/local` (vizindua huduma za ndani), `/api/vnc-session`, `/api/system/version` (sasisho la dashibodi), na `/api/plugins/marketplace/install`, pamoja na MITM zilizowekewa vikwazo, ukaguzi wa trafiki, mfumo wa jozi na uendeshaji wa msimamizi wa matoleo. Bomba la uidhinishaji hujibu CORS preflights moja kwa moja. Ujuzi uliojengewa ndani `eval_code` na `execute_command` hutekeleza kizuizi cha toleo kabla ya kukaribisha kikimbiaji cha sandbox.
 
-## Viwango
+## Ngazi
 
-### Kiwango LOCAL_ONLY 1 —
+### Ngazi LOCAL_ONLY 1 —
 
 **Imetekelezwa na:** ukaguzi wa mwenyeji wa `isLocalOnlyPath(path)` →** Bypass:** Hakuna kwa chaguomsingi. Uchongaji finyu wa njia katika `LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES` wakati ombi linapobeba kitufe halali API chenye upeo wa `manage` (ona [Dhibiti-upeo carve-out](#manage-scope-carve-out) ).
 
@@ -28,7 +28,7 @@ Njia hizi huzalisha michakato ya mtoto au kutekeleza msimbo wa wakati wa utekele
 | `/api/cli-tools/runtime/`                                                                                | CLI tooltime — hutekeleza msimbo wa programu-jalizi kiholela                                                 |
 | `/api/cli-tools/{omp,letta,grok-build,forge,jcode,qwen}-settings`                                        | Waandishi wa mipangilio ya kila chombo ambao wanaweza kugusa zana binaries/config kwenye seva pangishi       |
 | `/api/cli-tools/{claude,cline,codewhale,codex,crush,deepseek-tui,droid,kilo,openclaw,pi,smelt}-settings` | `getCliRuntimeStatus()` sawa na ndugu sita hapo juu (GHSA-35fw-cv32-2373)                                    |
-| `/api/cli-tools/{all-statuses,status,detect}`                                                            | CLI huchunguza hesabu — huzalisha `command -v` / `--version` kwa kila chombo (GHSA-35fw-cv32-2373)           |
+| `/api/cli-tools/{all-statuses,status,detect}`                                                            | CLI hesabu huchunguza — huzalisha `command -v` / `--version` kwa kila chombo (GHSA-35fw-cv32-2373)           |
 | `/api/cli-tools/antigravity-mitm`                                                                        | Udhibiti wa wakala wa MITM Antigravity ( proksi ya mfumo wa spawns/points )                                  |
 | `/api/modality-bridge/video/`                                                                            | Uchunguzi mkali wa wakati wa utekelezaji wa Daraja la Video linaloaminika na daraja la uchimbaji wa ndani    |
 | `/api/services/`                                                                                         | Huduma zilizopachikwa (9Router / CLIProxy / Bifrost / Mux / Dario) — `npm install` + spawn                   |
@@ -37,14 +37,14 @@ Njia hizi huzalisha michakato ya mtoto au kutekeleza msimbo wa wakati wa utekele
 | `/api/tunnels/tailscale/{install,enable,disable,login,start-daemon}`                                     | Installs/controls amesimama juu ya mwenyeji                                                                  |
 | `/api/copilot/`                                                                                          | Kiendeshaji cha LLM ambacho hakijathibitishwa — CLI-pekee kwa chaguomsingi                                   |
 | `/api/tools/agent-bridge/`                                                                               | AgentBridge — huzaa seva MITM + DNS mabadiliko                                                               |
-| `/api/tools/traffic-inspector/`                                                                          | Kikaguzi wa Trafiki — http-proksi ya msikilizaji + proksi ya mfumo                                           |
+| `/api/tools/traffic-inspector/`                                                                          | Kikaguzi wa Trafiki — seva mbadala ya mfumo wa msikilizaji wa +                                              |
 | `/api/settings/mitm`                                                                                     | Huwasha uingiliaji wa MITM (hali ya proksi ya kiwango cha mfumo)                                             |
 | `/api/issue-agent/`                                                                                      | Wakala wa suala — huanzisha zana za ndani dhidi ya repo                                                      |
 | `/api/plugins/`, `/api/plugins`                                                                          | Programu-jalizi — load/execute kupitia `worker_threads` + `child_process`                                    |
 | `/api/middleware/`                                                                                       | Programu ya kati ya mtumiaji — loads/executes msimbo wa opereta katika mchakato                              |
 | `/api/system/version`                                                                                    | Sasisha kiotomatiki (POST pekee; GET/HEAD/OPTIONS imesamehewa) — inazalisha `git checkout` + `npm install`   |
 | `/api/db-backups/exportAll`                                                                              | Hutoa `tar` kwa hifadhi ya usafirishaji                                                                      |
-| `/api/local/`                                                                                            | 1-bofya vizindua vya ndani (Redis leo) — hutoa podman/docker                                                 |
+| `/api/local/`                                                                                            | 1-bofya vizindua vya ndani (Redis leo) — inazalisha podman/docker                                            |
 | `/api/headroom/start`, `/api/headroom/stop`                                                              | Mzunguko wa maisha wa wakala wa chumba cha kulala — hutoa chatu CLI / ishara PID                             |
 | `/api/jobs`, `/api/jobs/`                                                                                | Kidhibiti cha mkimbiaji kazi — hutekeleza kazi iliyoratibiwa ya upande wa mwenyeji                           |
 | `/api/oauth/cursor/auto-import`                                                                          | `execFile("which", ["cursor"])` kabla ya kuagiza hati                                                        |
@@ -104,14 +104,14 @@ Ukiendesha OmniRoute nyuma ya proksi ya nyuma au handaki (nginx, Caddy, Cloudfla
 
 Baadhi ya njia lazima ziweze kufikiwa kutoka kwa dashibodi ya mbali lakini ziendeshe uchunguzi wa upande wa mwenyeji (`which <binary>`, `<binary> --version`, `tailscale status --json`) kwa wapigaji simu wa ndani. Sio LOCAL_ONLY kwa `GET`; badala yake kidhibiti husoma uamuzi wa rika unaoaminika na `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) na huendesha uchunguzi tu kwa wapiga `loopback` / `lan`. Mpigaji simu `remote` hupata umbo sawa la jibu lililoundwa kutoka kwa vyanzo visivyozalisha (hali inayoendelea, mipangilio, ukaguzi wa fs), iliyoalamishwa `probed: false`.
 
-| Njia                                                              | Uchunguzi umerukwa kwa wanaopiga simu za mbali                                          |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `POST /api/providers/{id}/test`, `/api/providers/test-batch`      | CLI uchunguzi wa wakati wa utekelezaji (`allowLocalRuntimeProbe`) na CLI-fallback spawn |
-| `POST /api/providers/{id}/sync-models`, `GET .../models`          | ugunduzi wa katalogi CLI Rosebud; mpigaji simu wa mbali anapata 403                     |
-| `POST /api/v1/images/generations`                                 | kizazi cha Rosebud CLI ; mpigaji simu wa mbali anapata 403 kabla ya kazi yoyote         |
-| `GET /api/headroom/status`                                        | `which headroom` na chatu `--version` huchunguza                                        |
-| `GET /api/tunnels/tailscale`, `GET /api/tunnels/tailscale/check`  | `which tailscale`, `tailscale status/funnel --json`, `which brew`                       |
-| `GET /api/tunnels/cloudflared` (kupata msamaha kutoka LOCAL_ONLY) | PATH `which cloudflared`                                                                |
+| Njia                                                              | Uchunguzi umerukwa kwa wapigaji simu wa mbali                                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `POST /api/providers/{id}/test`, `/api/providers/test-batch`      | uchunguzi wa wakati wa CLI (`allowLocalRuntimeProbe`) na CLI-fallback spawn     |
+| `POST /api/providers/{id}/sync-models`, `GET .../models`          | ugunduzi wa katalogi CLI Rosebud; mpigaji simu wa mbali anapata 403             |
+| `POST /api/v1/images/generations`                                 | kizazi cha Rosebud CLI ; mpigaji simu wa mbali anapata 403 kabla ya kazi yoyote |
+| `GET /api/headroom/status`                                        | `which headroom` na chatu `--version` huchunguza                                |
+| `GET /api/tunnels/tailscale`, `GET /api/tunnels/tailscale/check`  | `which tailscale`, `tailscale status/funnel --json`, `which brew`               |
+| `GET /api/tunnels/cloudflared` (kupata msamaha kutoka LOCAL_ONLY) | PATH `which cloudflared`                                                        |
 
 Njia mpya ya kusoma ambayo inachunguza seva pangishi inafuata muundo sawa, au imeainishwa LOCAL_ONLY moja kwa moja.
 
@@ -131,6 +131,7 @@ Njia hizi ni za uharibifu au haziwezi kutenduliwa. Kuwaruhusu katika usakinishaj
 | `/api/providers/health-autopilot/actions` | Hutekeleza vitendo vya kurekebisha otomatiki                      |
 | `/api/settings/obsidian`                  | Minti ya WebDAV inayoweza kutumika tena kwa mzizi wowote wa vault |
 | `/api/relay/tokens`                       | Minti, orodha, huhariri na kubatilisha tokeni za relay            |
+| `/api/cli/tokens`                         | Huunda, kuorodhesha na kubatilisha tokeni za ufikiaji CLI         |
 | `/api/agent-skills/generate`              | Huandika na kupogoa folda za ujuzi kwenye mwenyeji                |
 | `/api/skills/marketplace/install`         | Husakinisha ujuzi wa kimataifa kwa kila ufunguo                   |
 | `/api/skills/skillssh/install`            | Husakinisha ujuzi wa kimataifa kwa kila ufunguo                   |

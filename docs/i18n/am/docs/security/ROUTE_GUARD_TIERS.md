@@ -131,6 +131,7 @@ OmniRoute ከተገላቢጦሽ ተኪ ወይም መሿለኪያ ጀርባ (ngin
 | `/api/providers/health-autopilot/actions` | የራስ-ሙከራ ማስተካከያ እርምጃዎችን ያከናውናል                          |
 | `/api/settings/obsidian`                  | Mints እንደገና ጥቅም ላይ ሊውል የሚችል WebDAV creds ለማንኛውም ቮልት ስር |
 | `/api/relay/tokens`                       | ሚንትስ፣ ዝርዝሮች፣ አርትዖቶች እና የማስተላለፊያ ቶከኖችን ይሽራል።            |
+| `/api/cli/tokens`                         | CLI መዳረሻ ቶከኖችን ይፈጥራል፣ ይዘረዝራል እና ይሽራል።                  |
 | `/api/agent-skills/generate`              | በአስተናጋጁ ላይ የክህሎት ማህደሮችን ይጽፋል እና ይቆርጣል                  |
 | `/api/skills/marketplace/install`         | ለእያንዳንዱ ቁልፍ ሁለንተናዊ ችሎታ ይጭናል።                           |
 | `/api/skills/skillssh/install`            | ለእያንዳንዱ ቁልፍ ሁለንተናዊ ችሎታ ይጭናል።                           |

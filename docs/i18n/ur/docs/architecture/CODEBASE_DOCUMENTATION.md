@@ -100,7 +100,7 @@ src/
 | `(dashboard)/`                                                                | ڈیش بورڈ UI (روٹ گروپ، کوئی URL سابقہ نہیں)    |
 | `auth/`, `login/`, `forgot-password/`, `callback/`                            | تصنیف بہتی ہے۔                                 |
 | `landing/`                                                                    | Marketing/landing صفحہ                         |
-| `docs/`                                                                       | ایمبیڈڈ API دستاویزات ناظر                     |
+| `docs/`                                                                       | ایمبیڈڈ API دستاویزات کا ناظر                  |
 | `status/`, `maintenance/`, `offline/`                                         | آپریشنل صفحات                                  |
 | `privacy/`, `terms/`                                                          | قانونی صفحات                                   |
 | `400/`, `401/`, `403/`, `408/`, `429/`, `500/`, `502/`, `503/`                | جامد خرابی والے صفحات                          |
@@ -109,7 +109,7 @@ src/
 
 #### 3.1.1 `src/app/(dashboard)/dashboard/` — UI صفحات
 
-`agents`, `analytics`, `api-manager`, `audit`, `auto-combo`, `batch`, `cache`, `changelog`, `cli-tools`, `cloud-agents`, `combos`, `compression`, `context`, `costs`, `endpoint`, `health`, `limits`, `logs`, `memory`, `onboarding`, `playground`, `providers`, `search-tools`, `settings`, `skills`, `system`, `usage` `webhooks` علاوہ `translator` `page.tsx`, `HomePageClient.tsx`, `BootstrapBanner.tsx`
+`agents`, `analytics`, `api-manager`, `audit`, `auto-combo`, `batch`, `cache`, `changelog`, `cli-tools`, `cloud-agents`, `combos`, `compression`, `context`, `costs`, `endpoint`, `health`, `limits`, `logs`, `memory`, `onboarding`, `playground`, `providers`, `search-tools`, `settings`, `skills`, `system`, `translator` `webhooks` علاوہ `usage` `page.tsx`, `HomePageClient.tsx`, `BootstrapBanner.tsx`
 
 #### 3.1.2 `src/app/api/` — ٹاپ لیول API گروپس
 
@@ -272,7 +272,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | `jobs/`           | پس منظر کی نوکریاں (`autoUpdate.ts`, …)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `memory/`         | مستقل یادداشت: `store.ts`, `cache.ts`, `retrieval.ts`, `summarization.ts`, `extraction.ts`, `injection.ts`, `qdrant.ts`, `settings.ts`, `verify.ts`, `schemas.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `monitoring/`     | `observability.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `oauth/`          | OAuth/import فراہم کرنے والے ماڈیولز (22): `agy`, `antigravity`, `claude`, `cline`, `codebuddy-cn`, `codex` `xai-oauth` `cursor`, `devin-desktop`, `ghe-copilot`, `github`, `gitlab-duo`, `grok-cli-oauth`, `grok-cli`, `kilocode`, `kimi-coding`, `kiro`, `openference`, `qoder`, `trae`, `zed-hosted`, `zed` `services/`, `utils/`, اور `constants/oauth.ts`                                                                                                                                                                                                                                                                                                                                     |
+| `oauth/`          | OAuth/import فراہم `xai-oauth` والے ماڈیولز (22): `agy`, `antigravity`, `claude`, `cline`, `codebuddy-cn`, `codex`, `cursor`, `devin-desktop`, `ghe-copilot`, `github`, `gitlab-duo`, `grok-cli-oauth`, `grok-cli`, `kilocode`, `kimi-coding`, `kiro`, `openference`, `qoder`, `trae`, `zed-hosted`, `zed` `services/`, `utils/`, اور `constants/oauth.ts`                                                                                                                                                                                                                                                                                                                                         |
 | `plugins/`        | پلگ ان لوڈر (`index.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `promptCache/`    | `prefixAnalyzer.ts`, `index.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `providerModels/` | منیجڈ ماڈل لائف سائیکل: `modelDiscovery.ts`، `managedModelImport.ts`، `managedAvailableModels.ts`، `cursorAgent.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -318,9 +318,9 @@ Route → CORS preflight → Zod body validation → optional auth
 
 `migrations/` کے پاس 281 ورژن والی `.sql` فائلیں ہیں (آئیڈیمپوٹینٹ، ٹرانزیکشنل) اور اسے بوٹ پر `migrationRunner.ts` کے ذریعے عمل میں لایا جاتا ہے۔
 
-ہجرت کے دوران بنائی گئی میزیں (کل 123):
+نقل مکانی کرنے والے کچھ میزیں بناتے ہیں:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache` `request_detail_logs` `registered_keys`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `key_value`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history` `webhooks` `version_manager` علاوہ FTS5 ورچوئل میموری کے لیے تلاش کریں) `sync_tokens`
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments` `webhooks` `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager` `model_combo_mappings` علاوہ میموری کی تلاش کے لیے FTS5 ورچوئل ٹیبلز) `skills`
 
 ### 3.3 `src/domain/` — ڈومین پرت
 
@@ -443,21 +443,21 @@ open-sse/
 
 جھلکیاں ( `open-sse/services/` کے تحت مکمل فہرست):
 
-| تشویش            | فائلیں                                                                                                                                                                                                                                                   |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| کومبو روٹنگ      | `combo.ts` (22 حکمت عملی)، `comboConfig.ts`، `comboMetrics.ts`، `comboManifestMetrics.ts`، `comboAgentMiddleware.ts`                                                                                                                                     |
-| آٹو کومبو انجن   | `autoCombo/` — `engine.ts`, `scoring.ts`, `taskFitness.ts`, `virtualFactory.ts`, `modePacks.ts`, `autoPrefix.ts`, `persistence.ts`, `providerDiversity.ts`, `providerRegistryAccessor.ts`, `routerStrategy.ts`, `selfHealing.ts`, `index.ts`             |
-| لچک              | `accountFallback.ts` (کولڈاؤن + لاک آؤٹ)، `errorClassifier.ts`، `requestRejectedStreak.ts`، `emergencyFallback.ts`، `rateLimitManager.ts`، `rateLimitSemaphore.ts`، `accountSemaphore.ts`، `accountSelector.ts`                                          |
-| کوٹے۔            | `quotaMonitor.ts`, `quotaPreflight.ts`, `bailianQuotaFetcher.ts`, `codexQuotaFetcher.ts`, `deepseekQuotaFetcher.ts`, `openrouterQuotaFetcher.ts`, `openrouterFreeWindow.ts`, `llmgatewayQuotaFetcher.ts`, `crofUsageFetcher.ts`, `antigravityCredits.ts` |
-| کیشنگ            | `reasoningCache.ts`, `searchCache.ts`, `signatureCache.ts`, `requestDedup.ts`                                                                                                                                                                            |
-| روٹنگ انٹیلی جنس | `intentClassifier.ts`, `taskAwareRouter.ts`, `backgroundTaskDetector.ts`, `volumeDetector.ts`, `wildcardRouter.ts`, `workflowFSM.ts`, `specificityDetector.ts`, `specificityRules.ts`, `specificityTypes.ts`                                             |
-| ماڈل ہینڈلنگ     | `modelCapabilities.ts`, `modelDeprecation.ts`, `modelFamilyFallback.ts`, `modelStrip.ts`, `model.ts`, `provider.ts`, `providerRequestDefaults.ts`, `providerCostData.ts`, `payloadRules.ts`                                                              |
-| کمپریشن          | `compression/` — مکمل کمپریشن انجن کی وائرنگ                                                                                                                                                                                                             |
-| ٹوکن + سیشن      | `tokenRefresh.ts`, `sessionManager.ts`, `apiKeyRotator.ts`, `contextManager.ts`, `contextHandoff.ts`, `systemPrompt.ts`, `roleNormalizer.ts`, `responsesInputSanitizer.ts`, `toolSchemaSanitizer.ts`, `toolLimitDetector.ts`, `thinkingBudget.ts`        |
-| درجے / ظاہر      | `tierResolver.ts`, `tierConfig.ts`, `tierDefaults.json`, `tierTypes.ts`, `manifestAdapter.ts`                                                                                                                                                            |
-| IP / نیٹ ورک     | `ipFilter.ts`, `webSearchFallback.ts`                                                                                                                                                                                                                    |
-| بیچز             | `batchProcessor.ts`                                                                                                                                                                                                                                      |
-| استعمال          | `usage.ts`                                                                                                                                                                                                                                               |
+| تشویش            | فائلیں                                                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| کومبو روٹنگ      | `combo.ts` (22 حکمت عملی)، `comboConfig.ts`، `comboMetrics.ts`، `comboManifestMetrics.ts`، `comboAgentMiddleware.ts`                                                                                                                              |
+| آٹو کومبو انجن   | `autoCombo/` — `engine.ts`, `scoring.ts`, `taskFitness.ts`, `virtualFactory.ts`, `modePacks.ts`, `autoPrefix.ts`, `persistence.ts`, `providerDiversity.ts`, `providerRegistryAccessor.ts`, `routerStrategy.ts`, `selfHealing.ts`, `index.ts`      |
+| لچک              | `accountFallback.ts` (کولڈاؤن + لاک آؤٹ)، `errorClassifier.ts`، `requestRejectedStreak.ts`، `emergencyFallback.ts`، `rateLimitManager.ts`، `rateLimitSemaphore.ts`، `accountSemaphore.ts`، `accountSelector.ts`                                   |
+| کوٹے۔            | `quotaMonitor.ts`, `quotaPreflight.ts`, `bailianQuotaFetcher.ts`, `codexQuotaFetcher.ts`, `deepseekQuotaFetcher.ts`, `openrouterQuotaFetcher.ts`, `openrouterFreeWindow.ts`, `llmgatewayQuotaFetcher.ts`, `antigravityCredits.ts`                 |
+| کیشنگ            | `reasoningCache.ts`, `searchCache.ts`, `signatureCache.ts`, `requestDedup.ts`                                                                                                                                                                     |
+| روٹنگ انٹیلی جنس | `intentClassifier.ts`, `taskAwareRouter.ts`, `backgroundTaskDetector.ts`, `volumeDetector.ts`, `wildcardRouter.ts`, `workflowFSM.ts`, `specificityDetector.ts`, `specificityRules.ts`, `specificityTypes.ts`                                      |
+| ماڈل ہینڈلنگ     | `modelCapabilities.ts`, `modelDeprecation.ts`, `modelFamilyFallback.ts`, `modelStrip.ts`, `model.ts`, `provider.ts`, `providerRequestDefaults.ts`, `providerCostData.ts`, `payloadRules.ts`                                                       |
+| کمپریشن          | `compression/` — مکمل کمپریشن انجن کی وائرنگ                                                                                                                                                                                                      |
+| ٹوکن + سیشن      | `tokenRefresh.ts`, `sessionManager.ts`, `apiKeyRotator.ts`, `contextManager.ts`, `contextHandoff.ts`, `systemPrompt.ts`, `roleNormalizer.ts`, `responsesInputSanitizer.ts`, `toolSchemaSanitizer.ts`, `toolLimitDetector.ts`, `thinkingBudget.ts` |
+| درجے / ظاہر      | `tierResolver.ts`, `tierConfig.ts`, `tierDefaults.json`, `tierTypes.ts`, `manifestAdapter.ts`                                                                                                                                                     |
+| IP / نیٹ ورک     | `ipFilter.ts`, `webSearchFallback.ts`                                                                                                                                                                                                             |
+| بیچز             | `batchProcessor.ts`                                                                                                                                                                                                                               |
+| استعمال          | `usage.ts`                                                                                                                                                                                                                                        |
 
 ### 4.6 `open-sse/mcp-server/`
 
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| ڈائریکٹری                                            | قسم                                                                                                     |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Node کے مقامی ٹیسٹ رنر کے ذریعے یونٹ ٹیسٹس (1821 فائلیں، نیز `api/`، `auth/`، `authz/` ذیلی ڈائریکٹریز) |
-| `tests/integration/`                                 | متعدد ماڈیولز + DB-اسٹیٹ ٹیسٹس                                                                          |
-| `tests/e2e/`                                         | Playwright UI ٹیسٹس                                                                                     |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A پروٹوکول e2e                                                                                    |
-| `tests/translator/`                                  | مترجم سے مخصوص ٹیسٹس                                                                                    |
-| `tests/security/`                                    | سیکیورٹی ریگریشنز                                                                                       |
-| `tests/load/`                                        | لوڈ / اسٹریس ٹیسٹس                                                                                      |
-| `tests/golden-set/`                                  | مترجم کی ریگریشنز کے لیے حوالہ جاتی آؤٹ پٹس                                                             |
-| `tests/helpers/`، `tests/fixtures/`، `tests/manual/` | معاون مواد                                                                                              |
+| ڈائریکٹری                                            | قسم                                                                                          |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | نوڈ مقامی ٹیسٹ رنر کے ذریعے یونٹ ٹیسٹ (1821 فائلیں، علاوہ `api/`، `auth/`، `authz/` سب ڈائر) |
+| `tests/integration/`                                 | کراس ماڈیول + DB اسٹیٹ ٹیسٹ                                                                  |
+| `tests/e2e/`                                         | Playwright UI ٹیسٹ                                                                           |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A پروٹوکول e2e                                                                         |
+| `tests/translator/`                                  | مترجم کے لیے مخصوص ٹیسٹ                                                                      |
+| `tests/security/`                                    | سیکیورٹی ریگریشنز                                                                            |
+| `tests/load/`                                        | بوجھ / تناؤ کے ٹیسٹ                                                                          |
+| `tests/golden-set/`                                  | مترجم کے رجعت کے لیے حوالہ جات                                                               |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | حمایت                                                                                        |
 
-عام کمانڈز:
+عام احکامات:
 
-| کمانڈ                                                    | یہ کیا چلاتی ہے                                                 |
-| -------------------------------------------------------- | --------------------------------------------------------------- |
-| `npm run test:unit`                                      | Node ٹیسٹ رنر کے ذریعے تمام `tests/unit/*.test.ts` (کنکرنسی 10) |
-| `npm run test:vitest`                                    | Vitest سوٹ (MCP، autoCombo، cache)                              |
-| `npm run test:e2e`                                       | Playwright UI سوٹ                                               |
-| `npm run test:protocols:e2e`                             | MCP + A2A پروٹوکول e2e                                          |
-| `npm run test:coverage`                                  | کوریج گیٹ (≥60% لائنیں/اسٹیٹمنٹس/فنکشنز/برانچز)                 |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | ایک فائل کا رن                                                  |
+| حکم                                                                                                                                           | یہ کیا چلتا ہے                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `npm run test:unit`                                                                                                                           | تمام `tests/unit/*.test.ts` بذریعہ نوڈ ٹیسٹ رنر (کنکرنسی 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest سویٹ (MCP, autoCombo, cache )                         |
+| `npm run test:e2e`                                                                                                                            | Playwright UI سویٹ                                           |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A پروٹوکول e2e                                       |
+| `npm run test:coverage`                                                                                                                       | کوریج گیٹ (≥ 60% lines/statements/functions/branches)        |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | سنگل فائل چلائیں۔                                            |
 
 ---
 

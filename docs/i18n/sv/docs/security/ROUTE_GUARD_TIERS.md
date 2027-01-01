@@ -51,13 +51,13 @@ Dessa rutter skapar underordnade processer eller kör körtidskod. Att exponera 
 | `/api/oauth/kiro/auto-import`                                                                            | Läser Kiro CLI autentiseringsfiler från värden                                                             |
 | `/api/oauth/cliproxy-import`                                                                             | Läser CLIProxyAPI auth-filer från värden och importerar dem som anslutningar                               |
 | `/api/skills/collect/`                                                                                   | Färdighetsinsamling — detects/installs lokala verktyg                                                      |
-| `/api/skills/install`, `/api/skills/executions`                                                          | Skicklighetshanterare registrering + exekvering — nå sandlådans behållare spawn (GHSA-jx89)                |
+| `/api/skills/install`, `/api/skills/executions`                                                          | Registrering av skicklighetshanterare + exekvering — nå sandlådans behållare spawn (GHSA-jx89)             |
 | `/api/discovery/`                                                                                        | Lokala network/provider -upptäcktssonder                                                                   |
 | `/api/vnc-session` (`VNC_ROUTE_PREFIX`)                                                                  | Skapar en huvudfull webbläsare + VNC session för interaktiva inloggningar                                  |
 | `/api/acp/agents`                                                                                        | ACP — upptäcker och skapar lokala binärer CLI agenter                                                      |
 | `/api/resilience/connections`                                                                            | Resiliens per konto JSON (nedkylning, brytare, lockout). Instrumentpanelen HTML är inte endast lokalt.     |
 | `/api/providers/cursor/agent-availability`                                                               | Dashboard installation-nudge check — skapar `cursor-agent status --format json`                            |
-| `/api/providers/{id}/login` (regex)                                                                      | Lanserar en huvudfull Playwright Chromium för webb-cookie-inloggning                                       |
+| `/api/providers/{id}/login` (regex)                                                                      | Lanserar en huvudfull Playwright Chromium för inloggning med webbkakor                                     |
 | `/api/providers/volcengine-plan/connect` (regex)                                                         | Manuellt huvudflöde + sessionsbaserad phone/SMS auto-inloggning (skapar Playwright)                        |
 | `/api/providers/{id}/refresh-cursor` (regex)                                                             | Manuell förnyelse av Cursor sessionen — nudges `cursor-agent`                                              |
 | `/api/providers/{id}/chatgpt-web-codex-doctor` (regex)                                                   | Diagnostiserar den lokala Codex CLI -installationen (skapar binären)                                       |
@@ -104,7 +104,7 @@ Om du kör OmniRoute bakom en omvänd proxy eller tunnel (nginx, Caddy, Cloudfla
 
 Vissa rutter måste kunna nås från en fjärrkontrollpanel men köra en sond på värdsidan (`which <binary>`, `<binary> --version`, `tailscale status --json`) för lokala uppringare. De är inte LOCAL_ONLY för `GET`; istället läser hanteraren den betrodda peer-domen med `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) och kör endast sonden för `loopback` / `lan` -anropare. En `remote` anropare får samma svarsform byggd från icke-spawning-källor (beständigt tillstånd, inställningar, fs-kontroller), flaggad `probed: false`.
 
-| Rutt                                                             | Sond hoppade över för fjärrsamtal                                   |
+| Rutt                                                             | Sonden hoppades över för fjärranropare                              |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `POST /api/providers/{id}/test`, `/api/providers/test-batch`     | CLI runtime probe (`allowLocalRuntimeProbe`) och CLI-fallback spawn |
 | `POST /api/providers/{id}/sync-models`, `GET .../models`         | Rosebud CLI katalog upptäckt; en fjärranropare får 403              |
@@ -113,7 +113,7 @@ Vissa rutter måste kunna nås från en fjärrkontrollpanel men köra en sond p�
 | `GET /api/tunnels/tailscale`, `GET /api/tunnels/tailscale/check` | `which tailscale`, `tailscale status/funnel --json`, `which brew`   |
 | `GET /api/tunnels/cloudflared` (GET-befriad från LOCAL_ONLY)     | `which cloudflared` PATH sökning                                    |
 
-En ny läsrutt som sonderar värden följer samma mönster, eller klassificeras som LOCAL_ONLY direkt.
+En ny läsväg som sonderar värden följer samma mönster, eller klassificeras som LOCAL_ONLY direkt.
 
 ### Nivå 2 — ALWAYS_PROTECTED
 
@@ -129,8 +129,9 @@ Dessa vägar är destruktiva eller irreversibla. Att tillåta dem i en "no-passw
 | `/api/settings/export-json`               | Exporterar hela inställningsblobben (inkl. hemligheter) |
 | `/api/settings/import-json`               | Ersätter hela inställningsblobben                       |
 | `/api/providers/health-autopilot/actions` | Utför autopilotsaneringsåtgärder                        |
-| `/api/settings/obsidian`                  | Mints återanvändbara WebDAV creds för valvroten         |
+| `/api/settings/obsidian`                  | Mints återanvändbara WebDAV creds för valv rot          |
 | `/api/relay/tokens`                       | Mints, listar, redigerar och återkallar reläpolletter   |
+| `/api/cli/tokens`                         | Skapar, listar och återkallar CLI -åtkomsttokens        |
 | `/api/agent-skills/generate`              | Skriver och beskär färdighetsmappar på värden           |
 | `/api/skills/marketplace/install`         | Installerar en global färdighet för varje nyckel        |
 | `/api/skills/skillssh/install`            | Installerar en global färdighet för varje nyckel        |

@@ -8,7 +8,7 @@ OmniRoute integreerub kolme kategooria CLI tööriistadega, mis on jagatud kolme
 
 | Lehekülg        | Marsruut                | Kontseptsioon                                                                         | Count           |
 | --------------- | ----------------------- | ------------------------------------------------------------------------------------- | --------------- |
-| **CLI koodid**  | `/dashboard/cli-code`   | Kodeerimistööriistad, millele osutate OmniRoute (kliendi → CLI → OmniRoute → pakkuja) | 26              |
+| **CLI koodid**  | `/dashboard/cli-code`   | Kodeerimistööriistad, millele osutate OmniRoute (kliendi → CLI → OmniRoute → pakkuja) | 25              |
 | **CLI agendid** | `/dashboard/cli-agents` | Autonoomsed agendid, millele osutate OmniRoute (sama voog, laiem ulatus)              | 11              |
 | **ACP agendid** | `/dashboard/acp-agents` | CLIs et OmniRoute sünnib taustaprogrammina stdio/ACP (vastuvoolu) kaudu               | vaata registrit |
 
@@ -103,7 +103,7 @@ ning lipu `--model` sidumise. Kõrvalekallete kontroll
 kasutajaliidese kataloog ja kõik tarbijaliidesed püsivad sünkroonis — ühele
 liidesele ilma teisteta lisatud siht põhjustab testikomplekti nurjumise, mitte märkamatu kõrvalekalde.
 
-## 1. CLI koodi kataloog (28 tööriista)
+## 1. CLI koodi kataloog (30 tööriista)
 
 Kõik `/dashboard/cli-code` kuvatavad tööriistad. Need, millel on `baseUrlSupport: none` ühendatakse kohandatud baasi URL asemel läbi MITM või käsitsi juhiku:
 
@@ -131,6 +131,8 @@ Kõik `/dashboard/cli-code` kuvatavad tööriistad. Need, millel on `baseUrlSupp
 | purustada         | Purustama                   | OSS (võlu)              | täis           | kohandatud            | vale         |
 | qwen              | Qwen kood                   | Alibaba                 | täis           | juhend                | tõsi         |
 | openclaude        | OpenClaude                  | Gitlawb (OSS)           | täis           | juhend                | vale         |
+| aatomikood        | AtomCode                    | AtomGit (OSS)           | täis           | juhend                | vale         |
+| mistral-vibe      | Mistral Vibe CLI            | Mistral AI              | täis           | kohandatud            | tõsi         |
 | zed               | Zed                         | Zed Industries          | täis           | juhend                | vale         |
 | kursor            | Cursor                      | Suvaline sfäär          | mitte ühtegi   | juhend                | vale         |
 | antigravitatsioon | Antigravity                 | Google                  | mitte ühtegi   | mitm                  | vale         |
@@ -139,6 +141,7 @@ Kõik `/dashboard/cli-code` kuvatavad tööriistad. Need, millel on `baseUrlSupp
 | kohandatud        | Kohandatud CLI              | —                       | täis           | eritellimusel ehitaja | vale         |
 
 `baseUrlSupport: "partial"` -ga tööriistad näitavad armatuurlaua kaardil märki "⚠ Base URL parcial".
+
 ---
 
 ## 2. CLI agentide kataloog (11 tööriista)
@@ -722,7 +725,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` on API-eesmärk ja töötab seetõttu aktiivse kohaliku või kaugkonteksti vastu. Mandaadi sisend peaks kasutama `--credential-stdin` või `--credential-env`; `--dry-run --json` teatab ainult redigeeritud presence/shape. `providers available` loeb OmniRoute kataloogi; `providers list/test/test-all/validate` säilitab oma kohaliku SQLite käitumise ega nõua serveri töötamist.
+`providers add/import/auth/edit/remove` on API-eesmärk ja töötab seetõttu aktiivse kohaliku või kaugkonteksti vastu. Mandaadi sisend peaks kasutama `--credential-stdin` või `--credential-env`; `--dry-run --json` teatab ainult redigeeritud presence/shape. `providers available` loeb OmniRoute kataloogi; `providers list/test/test-all/validate` loeb selle masina andmebaasi ega nõua, et server töötaks. Kaugserveri kohta vaadake [jaotist Käsud, mis jäävad teie arvutisse](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Kohandatud OpenAI-ga või Anthropic-ühilduva sõlme jaoks lisage `omniroute nodes add` tagastatud sõlmele ID mandaadid, kasutades `omniroute keys add "$NODE_ID" --stdin`. See nõuab aktiivse konteksti jaoks töötavat serverit ja halduse autentimist. CLI kasutab `POST /api/providers`, mis kinnitab sõlme ja kopeerib selle lõpp-punkti sätted ühendust. Puuduv sõlm, autoriseerimise tõrge või kättesaamatu server tagastab tõrketeate ilma kohalikku varumandaadi loomata.
 
@@ -746,7 +749,7 @@ omniroute auth export --force --format env               # Emit OMNIROUTE_<PROVI
 omniroute auth export --force --out creds.json           # Write to a file (created with 0600 permissions)
 ```
 
-`auth export` on** ainult kohalik** (otsene SQLite lugemine, HTTP marsruut puudub) ja tahtlikult prints/writes** lihttekst** `apiKey`/`accessToken`/`refreshToken`/`idToken` väärtustab — mis on funktsioon, mitte viga. Andmebaasist ei loeta midagi ja midagi ei dekrüptita ilma `--force`. Stderri hoiatusbänner prinditakse alati enne lihtteksti väljastamist. Nõuab `STORAGE_ENCRYPTION_KEY` määramist. Välja, mida ei õnnestu dekrüpteerida (aegunud võti, rikutud šifritekst), teatatakse kui `<field>DecryptFailed: true` selle asemel et katkestada kogu eksport või lekkida aluseks olev viga.
+`auth export` on** ainult kohalik** (otsene SQLite lugemine, HTTP marsruut puudub) ja tahtlikult prints/writes** lihttekst** `apiKey`/`accessToken`/`refreshToken`/`idToken` väärtustab — mis on funktsioon, mitte viga. Andmebaasist ei loeta midagi ja midagi ei dekrüptita ilma `--force`. Stderri hoiatusbänner prinditakse alati enne lihtteksti väljastamist. Nõuab `STORAGE_ENCRYPTION_KEY` määramist. Välja, mida ei õnnestu dekrüpteerida (vananenud võti, rikutud šifritekst), teatatakse `<field>DecryptFailed: true` selle asemel et katkestada kogu eksport või lekkida aluseks olev viga.
 
 ### Muud alamkäsud
 

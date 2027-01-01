@@ -4,23 +4,22 @@
 
 ---
 
-将 **Claude Code** CLI（`claude`）连接到 OmniRoute（本地或远程 VPS），
-并使用按模型划分的配置文件，与 Codex 设置保持一致。
+点**Claude代码**CLI (`claude`) 位于OmniRoute —本地或远程VPS —以及每个模型的配置文件，镜像Codex设置。请参阅[分叉聊天或启动单独的 Git 工作树](./CLAUDE-WORKTREES.md)以进行本地预览、选定的更改和恢复。
 
 ---
 
-## 快速开始
+## 快速启动
 
 ```bash
-# 启动 Claude Code 并连接到本地 OmniRoute（自动检测活动上下文）
+# Launch Claude Code against a local OmniRoute (auto-detects the active context)
 omniroute launch
 
-# 连接到远程 OmniRoute（执行 `omniroute connect <host>` 后会自动完成）
-omniroute launch --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Against a remote OmniRoute (after `omniroute connect <host>`, this is automatic)
+omniroute launch --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# 生成按模型划分的配置文件，然后使用其中一个启动
-omniroute setup-claude            # 写入 ~/.claude/profiles/<name>/settings.json
-omniroute launch --profile glm52  # Claude Code 通过 OmniRoute 使用 glm/glm-5.2
+# Generate per-model profiles, then launch one
+omniroute setup-claude            # writes ~/.claude/profiles/<name>/settings.json
+omniroute launch --profile glm52  # Claude Code using glm/glm-5.2 via OmniRoute
 ```
 
 ---
@@ -38,6 +37,7 @@ Claude代码讲述**Anthropic留言API**并指向带有环境变量的自定义�
 | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` →原生`/model`选择器列出`/v1/models`中的`claude*`/`anthropic*`模型      |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | 每个响应的输出令牌上限（例如`65536`）                                      |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | 自动压缩的令牌阈值                                                         |
+| `CLAUDE_CODE_MAX_CONTEXT_TOKENS`             | Claude代码无法识别的模型的真实上下文窗口（以标记为单位）                   |
 
 > 读取环境变量**启动时一次**—更改后重新启动Claude代码。
 
@@ -45,7 +45,7 @@ Claude代码讲述**Anthropic留言API**并指向带有环境变量的自定义�
 
 Entra ID SSO工作原理如下： `scripts/cli/omniroute-sso.mjs token`打印OmniRoute验证的短期 Entra 访问令牌，而不是API密钥。参见[`docs/security/ENTRA_SSO.md`](../security/ENTRA_SSO.md) 。
 
-`omniroute launch`为您设置所有这些：它从活动上下文解析基本URL +令牌（因此`omniroute connect <vps>`然后`omniroute launch`正常工作），健康检查服务器，并执行`claude`。
+`omniroute launch`为您设置所有这些：它从活动上下文解析基本URL +令牌（因此`omniroute connect <vps>`然后`omniroute launch`就可以工作），健康检查服务器，并执行`claude`。
 
 ---
 
@@ -59,7 +59,7 @@ OmniRoute将每个API密钥的请求分组为**代理会话**并记录哪些**�
 | ---- | --------------------------------------------------------------------------------------------------------------------- |
 | 会议 | `x-claude-code-session-id`标头（与`metadata.user_id.session_id`相同的值），每个会话稳定                               |
 | 项目 | `Primary working directory:`行Claude代码在其环境消息中发送； `.claude/worktrees/`下的 worktree 文件夹解析为存储库名称 |
-| 分支 | `Current branch:`来自 git status Claude代码随第一条消息一起发送                                                       |
+| 分支 | 来自 git status Claude代码的`Current branch:`与第一条消息一起发送                                                     |
 | 客户 | `user-agent` (`claude-cli/<version>`)                                                                                 |
 
 Codex (`<environment_context><cwd>`) 和OpenCode (`x-opencode-session`) 的识别方式相同。按键与**无日志**启用仅保留会话 ID 和标头提供的项目字段；不会存储从提示符（路径、分支）读取的任何内容。
@@ -98,13 +98,21 @@ x-omniroute-project-repo: ${repo}}" command claude "$@"
 
 `sed`表达式会删除远程URL中嵌入的任何凭据、查询字符串和片段，并保留`ANTHROPIC_CUSTOM_HEADERS`中已有的标头。 IDE扩展无需您的 shell 即可启动Claude代码，因此它们的会话会回退到工作目录。
 
+### 团队报告
+
+**分析→团队报告**(`/dashboard/analytics/team-reports`) 为管理团队API密钥的人员汇总这些会话：每个成员 (API密钥)、项目、客户、提供者、模型、帐户和日期的成本、令牌、请求和错误，以及包含最新请求的会话列表。过滤器涵盖from/to日期时间窗口、成员、项目、客户、提供者和帐户，每个表都可以排序并导出为CSV。
+
+与 Teams 一样，Team Reports 也需要登录。
+
+这些数字来自各个请求，因此从一个提供程序回退到另一个提供程序的会话会分为两个提供程序，并且窗口仅计算其中的请求。成本根据当前定价表的代币数量定价。 `GET /api/reports/summary`、 `GET /api/reports/sessions`、 `GET /api/reports/sessions/{id}`和`GET /api/reports/export?type=…`的管理调用者可以使用相同的数据。
+
 ---
 
-## 发现别名 —— 在 `/model` 选择器中显示非 Claude 模型
+## 在`/model`选择器中发现别名—表面非 Claude 模型
 
-Claude Code 的网关模型发现功能只会列出以 `claude` 或 `anthropic` 开头的 id，因此在启用 `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` 时，原生 `/model` 选择器通常**只**显示 OmniRoute 的 Claude/Anthropic 模型 —— 像 `kimi/kimi-k2.6` 或 `glm/glm-5.2` 这样的模型永远不会出现，即使它们可以正常路由。
+Claude Code 的网关模型发现仅列出以`claude`或`anthropic`开头的 id，因此使用`CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`本机`/model`选择器通常会显示**仅有的**OmniRoute的Claude/Anthropic模型— a `kimi/kimi-k2.6`或`glm/glm-5.2`永远不会出现，即使它路由良好。
 
-OmniRoute 可以将任何已启用的模型（以及 combo）镜像到 `claude/…` id 下，使其通过该过滤器并显示在选择器中：
+OmniRoute可以镜像`claude/…` id 下的任何启用的模型（和组合），以便它通过该过滤器并显示在选择器中：
 
 ```
 kimi/kimi-k2.6            →  claude/kimi/kimi-k2.6      "Kimi K2.6 (OmniRoute)"
@@ -112,21 +120,21 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 <combo "custo-otimizado"> →  claude/combo/custo-otimizado
 ```
 
-当你在 Claude Code 中选择其中某一项时，OmniRoute 会在路由前剥掉 `claude/` 包装，还原为真实 id —— 而真正的 `claude/<real-claude-model>` id（即实际的 Claude OAuth 提供者）始终不会被改动。
+当您在Claude代码中选择其中之一时， OmniRoute在路由—之前将`claude/`包装器剥离回真实 id，真正的`claude/<real-claude-model>` id（实际的Claude OAuth提供者）始终保持不变。
 
-默认情况下仅镜像基础 id。开启可选的 `CATALOG_MIRROR_REFINEMENTS_ENABLED` 功能标志后，目录中已列出的推理强度变体（例如 `codex/gpt-6-sol-high`）也会像其他 id 一样被镜像，这样 Claude Code 就可以选择明确的强度级别；而请求路径无法具体化的内置 `auto/*` id 则不会被镜像。强度变体是否会被列出，仍由 `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` 控制 —— 镜像永远不会添加基础目录中不存在的变体。
+默认情况下，仅镜像基本 ID。打开选择加入`CATALOG_MIRROR_REFINEMENTS_ENABLED`功能标志后，目录已列出的推理工作变体（例如`codex/gpt-6-sol-high`）将像任何其他 id 一样进行镜像，因此Claude代码可以选择明确的工作级别，并且请求路径无法实现的内置`auto/*` id 不会被镜像。是否列出工作变体仍然由`OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS`控制—镜像永远不会添加基本目录没有的变体。
 
-**此功能默认关闭**，由三级门控控制（最具体的级别优先），因此普通的 OmniRoute 不会为不使用 Claude Code 的客户端把目录翻倍：
+**默认情况下此功能处于关闭状态**并由三级门控制（最具体的胜利），因此普通OmniRoute永远不会为不使用Claude客户端加倍其目录代码：
 
-| 级别   | 位置                                                        |
-| ------ | ----------------------------------------------------------- |
-| 模型   | 提供者详情页 → 每个模型的"在 Claude Code 中公开"开关        |
-| 提供者 | 提供者详情页 → 提供者级开关（覆盖其所有模型）               |
-| 全局   | 设置 → 功能标志 → `EXPOSE_CC_DISCOVERY_ALIASES`（默认关闭） |
+| 等级   | 在哪里                                                    |
+| ------ | --------------------------------------------------------- |
+| 模型   | 提供者详细信息页面→每个模型“在Claude代码中公开”切换       |
+| 提供者 | 提供者详细信息页面→提供者级别切换（涵盖其所有型号）       |
+| 全球的 | 设置→功能标志→ `EXPOSE_CC_DISCOVERY_ALIASES` （默认关闭） |
 
-`EXPOSE_CC_DISCOVERY_ALIASES` 环境变量会强制开启全局级别，并优先于仪表盘中的覆盖设置（当其生效时，功能标志界面会显示"通过环境变量激活"的提示）。提供者级和模型级开关在此基础上进一步细化 —— 例如，全局关闭 + Kimi 提供者开启时，只会公开 Kimi 的模型。
+`EXPOSE_CC_DISCOVERY_ALIASES`环境变量强制启用全局级别，并优先于仪表板覆盖（功能标志屏幕会显示“通过环境变量激活”注释）。每个提供程序和每个模型的切换从—开始细化，例如全局关闭+ Kimi提供程序仅公开Kimi的模型。
 
-> ⚠️ **非 Claude 模型的上下文窗口不匹配。** Claude Code 对它无法识别的任何 id 都假定为 200K 上下文窗口（它无法从 `/v1/models` 读取真实的窗口大小）。对于窗口更大的模型（例如 Kimi K2 的 256K），请将 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 设置为低于该模型真实窗口的值，以免自动压缩过早触发。上面生成的配置文件已针对每个模型完成了此设置。
+> ⚠️**非 Claude 模型上的窗口不匹配。**从 v2.1.323 开始， Claude代码为它无法识别的任何 id 假设一个 1M 上下文窗口。旧版本假定为 200K。如果模型的真实窗口较小，则在自动压缩开始之前对话可能会超出它的大小。将`CLAUDE_CODE_MAX_CONTEXT_TOKENS`设置为`settings.json`的`env`块中的实际窗口（例如`128000`）： `omniroute launch`删除在 shell 中导出的值。当OmniRoute知道窗口时， `/v1/models`将其列为`context_length`。对于以`claude-`开头的 ids，需要 v2.1.324 或更高版本。对于包含`[1m]`的 ids，仅此变量是不够的：查看[它适用于哪些 ids](https://code.claude.com/docs/en/model-config#which-ids-claude_code_max_context_tokens-applies-to) 。 `omniroute setup-claude`编写的配置文件从目录中获取窗口，或者如果没有列出，则从几个模型的内置列表中获取窗口。当该窗口低于 200K 时，他们设置此变量。在任何其他情况下，它们都会压缩为 190,000 个令牌并保持未设置状态，因此如果模型的窗口小于该值，请自行设置。使用命令或通过自动同步再次生成配置文件，会重写文件并删除您添加的值。
 
 ---
 
@@ -146,7 +154,7 @@ Claude工具卡（**仪表板→ CLI代码**) 渲染此实例的精确`settings.
 
 基本URL是由卡解析的（包括您输入的自定义覆盖），已经规范化— ，没有`/v1`后缀，没有尾部斜杠。**密钥永远不会被渲染**：该块附带一个占位符，因此屏幕截图或粘贴的片段不会泄漏。将您的密钥粘贴到上面。
 
-对于真实上下文窗口不是 200K — Claude的任何模型，在同一`env`块下添加`CLAUDE_CODE_AUTO_COMPACT_WINDOW`代码假定它无法识别的每个 id 为 200K，因此自动压缩会在错误的点触发（请参阅上一节中的警告）。要让该块为您编写，请填写**自动压缩窗口（令牌，可选）**大于 0 的整数；然后复制的代码片段包含该变量。该字段开始为空，并且只接受数字； 0 被标记并被排除在代码片段之外。
+如果模型的真实上下文窗口小于1M，则将`CLAUDE_CODE_MAX_CONTEXT_TOKENS`与该窗口添加到同一`env`块下。 Claude代码假定它无法识别的每个 id 为 1M（请参阅上一节中的警告）。要选择自动压缩开始的时间，请设置`CLAUDE_CODE_AUTO_COMPACT_WINDOW`。要让该块为您编写该内容，请填写**自动压缩窗口（令牌，可选）**大于 0 的整数；然后复制的代码片段包含该变量。该字段开始为空，并且只接受数字； 0 被标记并被排除在代码片段之外。
 
 来源： `src/shared/services/claudeCliConfig.ts::buildClaudeDiscoverySettingsSnippet` （纯构建器，经过单元测试）由`ClaudeGatewayOnboardingBlock`渲染。
 
@@ -162,15 +170,11 @@ Claude工具卡（**仪表板→ CLI代码**) 渲染此实例的精确`settings.
 
 ---
 
-## 配置文件（`CLAUDE_CONFIG_DIR`）
+## 简介 (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **没有原生配置文件机制**（不同于 Codex 的 `~/.codex/<name>.config.toml`）。
-惯用机制是使用 `CLAUDE_CONFIG_DIR`——每个配置文件对应一个独立的配置目录，
-各自拥有自己的 `settings.json`、凭据、历史记录和缓存。
+Claude代码有**没有本机配置文件**（与Codex的`~/.codex/<name>.config.toml`不同）。惯用的机制是`CLAUDE_CONFIG_DIR` —每个配置文件都有一个单独的配置目录，每个目录都有自己的`settings.json`、凭据、历史记录和缓存。
 
-`omniroute setup-claude` 会获取实时的 `/v1/models` 目录，并为每个模型在
-`~/.claude/profiles/<name>/settings.json` 写入一个配置文件，复用与
-**`setup-codex` 相同的名称**（`glm52`、`kimi-k27`、`deepseek-pro`、……）：
+`omniroute setup-claude`获取实时`/v1/models`目录并在`~/.claude/profiles/<name>/settings.json`中为每个模型写入一个配置文件，重用**与`setup-codex`同名**（`glm52`， `kimi-k27`， `deepseek-pro`，...）：
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -187,39 +191,30 @@ Claude Code **没有原生配置文件机制**（不同于 Codex 的 `~/.codex/<
 }
 ```
 
-> **身份验证令牌绝不会写入配置文件。** 请使用
-> `omniroute launch --profile <name>` 启动（它会从当前上下文注入 `ANTHROPIC_AUTH_TOKEN`），
-> 或自行导出 `ANTHROPIC_AUTH_TOKEN`，然后运行
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`。
+> **身份验证令牌永远不会写入配置文件。**使用`omniroute launch --profile <name>`启动（它从活动上下文注入`ANTHROPIC_AUTH_TOKEN` ），或自行导出`ANTHROPIC_AUTH_TOKEN`并运行`CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`。
 
-**模型发现后自动同步（选择启用）。** 每当提供者模型同步导致实时目录发生变化时，
-OmniRoute 都可以自动重新生成这些相同的
-`~/.claude/profiles/<name>/settings.json` 文件，因此新增或重命名的模型无需重新运行该命令
-即可获得配置文件。此功能**默认关闭**：可在 **CLI Code 仪表板**中切换
-（“CLI 配置文件自动同步”→ Claude Code），或设置 `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true`
-（它也会遵循 `CLI_ALLOW_CONFIG_WRITES`，该选项默认启用）。启用后，它只会写入配置文件；
-绝不会更改当前或默认的 Claude 配置、身份验证信息或 `~/.claude/settings.json`。
+**模型发现后自动同步（选择加入）。**每当提供程序模型同步更改实时目录—时， OmniRoute都可以自动重新生成这些相同的`~/.claude/profiles/<name>/settings.json`文件，因此new/renamed模型无需重新运行命令即可获取配置文件。这是**默认关闭**：从**CLI代码仪表板**（“CLI配置文件自动同步” → Claude代码），或设置`OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` （它也支持`CLI_ALLOW_CONFIG_WRITES`，默认情况下处于启用状态）。启用后，它仅写入配置文件；它永远不会更改您的active/default Claude配置、身份验证或`~/.claude/settings.json`。
 
-### 生成和使用配置文件
+### 使用配置文件生成+
 
 ```bash
-# 本地 OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# 远程 VPS（将 VPS URL 写入每个配置文件）
-omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Remote VPS (bakes the VPS URL into every profile)
+omniroute setup-claude --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# 仅包含部分提供者
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# 还为此主机上未检测到的本地 CLI 提供者（zcode、auggie、devin-cli-agentic、
-# codex-app-server）写入配置文件（对于本地目标，默认会跳过）
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# 预览而不写入
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# 启动配置文件
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 
@@ -260,6 +255,8 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL="glm/glm-4.7-flash"
 **Claude代码忽略网关**—确认`ANTHROPIC_BASE_URL`有**没有`/v1`**并重新启动`claude` （env在启动时读取一次）。 `omniroute launch`为您处理这个问题。
 
 **`/model`选择器为空/缺少网关模型**—需要Claude代码 v2.1.219 +和`CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`。选择器中仅出现`claude*` / `anthropic*`型号IDs ；使用`ANTHROPIC_MODEL=<id>`强制任何其他模型（这就是配置文件所做的）。
+
+**`⚠ Model "…" isn't recognized · context assumed to be 1m tokens`** —来自Claude代码的通知，而不是来自OmniRoute的错误。对于组合和其他 id， Claude Code 不知道，并且请求仍然使用该 id 发送。如果模型的真实窗口小于 1M，则在`settings.json`的`env`块中将`CLAUDE_CODE_MAX_CONTEXT_TOKENS`设置为该窗口，该通知就会消失。以`claude-`开头或包含`[1m]`的 ID 有额外条件：请参阅**窗口不匹配**警告如上。
 
 **`400 Ambiguous model 'claude-…'`** — Claude代码总是发送**无前缀**模型IDs （例如`claude-opus-4-8`），因此当Claude代码（`cc/…`）和Claude （`claude/…`）提供者都连接时，裸 ID 匹配两条路由，并且OmniRoute拒绝猜测。可以通过以下任一方式修复此问题：使用`ANTHROPIC_MODEL=cc/claude-opus-4-8`固定前缀 id，或者打开**Claude代码默认**— Claude代码提供程序页面上的开关，或`OMNIROUTE_PREFER_CLAUDE_CODE_FOR_UNPREFIXED_CLAUDE_MODELS=true` （默认关闭；请参阅[环境](../reference/ENVIRONMENT.md)） —将裸`claude-*` IDs路由到Claude代码。显式提供者前缀总是获胜。如果两者均未连接，则连字符 id（例如`claude-sonnet-4-6` ）也与点形式的其他提供者列表 (`claude-sonnet-4.6`) 匹配：为其提供服务的一个活动提供者收到请求。当有几个这样做时，如果它是其中之一，则Anthropic会获取它，否则您首先连接的提供程序会获取它，而其他提供程序则作为故障转移目标（[裸模型 ID 如何选择其提供程序](../OMNIROUTE_PROVIDER_FAILOVER.md#how-a-bare-model-id-picks-its-provider)）。在同一毫秒内创建的连接保持目录顺序。
 

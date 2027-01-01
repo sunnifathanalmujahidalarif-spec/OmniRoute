@@ -120,7 +120,7 @@ npm run test:e2e           # اختياري، لكنه موصى به
 
 - [ ] أخطاء `npm run lint` — 0 (التحذيرات موجودة مسبقًا)
 - [ ] `npm run typecheck:core` — نظيف
-- [ ] `npm run typecheck:noimplicit:core` — نظيفة (صارمة)
+- [ ] `npm run typecheck:noimplicit:core` — نظيف (صارم)
 - [ ] `npm run check:cycles:ratchet` — داخل سقف `metrics.cycles` المجمد (مخارج `check:cycles` العارية 1 في أي دورة، #15281)
 - [ ] `npm run check:any-budget:t11` — ضمن الميزانية
 - [ ] `npm run check:route-validation:t06` — نظيف
@@ -176,7 +176,7 @@ npm run test:e2e           # اختياري، لكنه موصى به
 ### i18n
 
 - [ ] يخرج `npm run i18n:check` من 0 حالة ترجمة — (`.i18n-state.json`) متزامنة مع المستندات المصدر (لا توجد مصادر منجرفة في الوضع الصارم؛ يُعد تحذير وضع التحذير مقبولًا لعمليات لمس المستند في اللحظة الأخيرة، ولكن يجب أن يكون 0 قبل وضع العلامات)
-- [ ] `npm run i18n:check-ui-coverage` يخرج 0 — من كل منطقة UI عند أو فوق أرضية التغطية 80%
+- [ ] `npm run i18n:check-ui-coverage` يخرج 0 — من كل منطقة UI عند أو فوق أرضية التغطية بنسبة 80%
 - [ ] تقارير `npm run i18n:sync-ui:dry` 0 مفاتيح مفقودة في جميع اللغات المستهدفة البالغ عددها 66 (كل لغة باستثناء مصدر `en` )
 - [ ] إذا تغيرت المستندات الإنجليزية المصدر، فقم بتشغيل `npm run i18n:run` (يتطلب `OMNIROUTE_TRANSLATION_API_KEY` في `.env`) قبل وضع العلامات
 - [ ] يمكن تأجيل مساهمات الترجمة إلى الإصدار التالي إذا كانت ثانوية (المسار في CHANGELOG)
@@ -251,6 +251,7 @@ npm run build:release
   - يفتح إصدار GitHub بنص سجل التغيير
   - إرفاق مثبتات Electron (إذا تم إنشاؤها)
 - [ ] أو يدويًا:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] يُرجع `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` القيمة `403 LOCAL_ONLY`
 - [ ] لا تحتوي استجابات الأخطاء من `/api/services/*` على `err.stack` أو مسارات ملفات مطلقة
 
-## فحوصات v3.8.0+
+## v3.8.0 الشيكات +
 
-قبل إصدار أي نسخة v3.8.x، تحقّق من هذه العناصر الإضافية:
+قبل شحن أي إصدار v3.8.x، تحقق من هذه العناصر الإضافية:
 
-- [ ] يقلع `omniroute --tray` على macOS (مع تثبيت systray2 في `~/.omniroute/runtime/`)
-- [ ] يقلع `omniroute --tray` على Linux (يتطلب DISPLAY؛ وخطأ سلس إذا لم يكن مضبوطًا)
-- [ ] يقلع `omniroute --tray` على Windows (PowerShell NotifyIcon، من دون ملفات ثنائية إضافية)
-- [ ] ينشئ `omniroute config tray enable` إدخالًا للتشغيل التلقائي؛ وتؤدي عملية التعطيل إلى إزالته
-- [ ] يشغّل `npm install -g omniroute@<this-version>` عملية postinstall من دون خروج بسبب خطأ فادح
-- [ ] يحتفظ مسار التحديث بالتبعيات الاختيارية: يشغّل كل من `omniroute update --apply` والمحدّث التلقائي
-      الأمر `npm install -g … --include=optional` لكي تبقى `optionalDependencies` (better-sqlite3،
-      وkeytar، وtls-client، وحزمة SLM الخاصة بـ llmlingua: ‏`@atjsh/llmlingua-2@2.0.5`،
-      و`js-tiktoken`) بعد التحديث. تحتاج أيضًا طبقة SLM ذات `modelPath` الفائقة إلى نموذج
-      tinybert، الذي يُنزّل تلقائيًا إلى `${DATA_DIR}/models/llmlingua` عند أول استخدام. بعد ذلك، تعمل عملية postinstall
-      (`scripts/build/colocateOptionals.mjs`) على وضع الإغلاق الاختياري لـ SLM في الموقع نفسه داخل
-      `dist/node_modules` لكي يحلّ العامل مثيلًا واحدًا فقط من `@huggingface/transformers` ^4.2.0
-      — إذ لا تجمع عملية التتبّع المستقلة سوى transformers، وليس العناصر الاختيارية المستوردة ديناميكيًا،
-      ولذلك من دون هذا سيحمّل العامل llmlingua-2 مقابل transformers الموجود في الجذر
-      وستفشل طبقة SLM بصمت وتسمح بالمرور.
-- [ ] يعمل `omniroute status` من دون `.env` (مسار رمز CLI المميز، وعبر عنوان الاسترجاع فقط)
-- [ ] يُرجع `curl http://localhost:20128/api/shutdown` الحالة 401 (مسار محمي دائمًا)
-- [ ] يُرجع `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` الحالة 401 (حارس عنوان الاسترجاع)
-- [ ] تُحلّ بيئة تشغيل SQLite إلى `bundled` عند التشغيل الأول (الملف الثنائي المضمّن صالح للمنصة)
-- [ ] تعود بيئة تشغيل SQLite إلى `runtime` عند حذف `node_modules/better-sqlite3`
-- [ ] يضغط مرشّح MCP الذكي المخرجات الفعلية لـ `playwright-mcp browser_snapshot` (خفض بنسبة ≥50%)
-- [ ] يمكن جلب جميع ملفات `skills/omniroute*/SKILL.md` العشرة علنًا عبر عنوان URL خام من GitHub
-- [ ] يعرض معالج الإعداد الأولي خطوة جولة مستويات "آلية العمل" عند الإعداد الجديد
-- [ ] تعرض أداة تغطية المستويات في لوحة المعلومات الرئيسية أعداد العناصر المضبوطة/النشطة
+- [ ] أحذية `omniroute --tray` على macOS (تم تثبيت systray2 في `~/.omniroute/runtime/`)
+- [ ] تشغيل `omniroute --tray` على Linux (يتطلب DISPLAY؛ خطأ جميل إذا لم يتم تعيينه)
+- [ ] أحذية `omniroute --tray` على Windows (PowerShell NotifyIcon، لا توجد ثنائيات إضافية)
+- [ ] `omniroute config tray enable` ينشئ إدخال التشغيل التلقائي؛ تعطيل إزالته
+- [ ] يقوم `npm install -g omniroute@<this-version>` بتشغيل مرحلة ما بعد التثبيت دون الخروج المميت
+- [ ] يحتفظ مسار التحديث بـ deps الاختيارية: يقوم `omniroute update --apply` والمُحدِّث التلقائي بتشغيل `npm install -g … --include=optional` لذا فإن `optionalDependencies` (better-sqlite3 و keytar و llmlingua SLM stack: `@atjsh/llmlingua-2@3.0.0` و `@huggingface/transformers` و `js-tiktoken`) ينجو من التحديث. تحتاج طبقة Ultra `modelPath` SLM أيضًا إلى نموذج tinybert، الذي يتم تنزيله تلقائيًا إلى `${DATA_DIR}/models/llmlingua` عند الاستخدام الأول. يقوم Postinstall (`scripts/build/colocateOptionals.mjs`) بعد ذلك بتحديد موقع الإغلاق الاختياري SLM في `dist/node_modules` بحيث يقوم العامل بحل مثيل SINGLE `@huggingface/transformers` ^4.3.2 — وحزم التتبع المستقلة فقط المحولات، وليس الاختيارية المستوردة ديناميكيًا، لذلك بدون هذا سيقوم العامل بتحميل llmlingua-2 مقابل محولات الجذر وسيتم فتح طبقة SLM بصمت.
+- [ ] يعمل `omniroute status` بدون `.env` (مسار الرمز المميز CLI ، الاسترجاع فقط)
+- [ ] `curl http://localhost:20128/api/shutdown` تُرجع 401 (مسار محمي دائمًا)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` ترجع 401 (حارس الاسترجاع)
+- [ ] يتحول وقت تشغيل SQLite إلى `bundled` عند التشغيل لأول مرة (ثنائي مجمع صالح للنظام الأساسي)
+- [ ] يعود وقت تشغيل SQLite إلى `runtime` عند حذف `node_modules/better-sqlite3`
+- [ ] يعمل مرشح MCP الذكي على ضغط مخرجات `playwright-mcp browser_snapshot` الحقيقية (تقليل ≥ بنسبة 50%)
+- [ ] جميع ملفات `skills/omniroute*/SKILL.md` العشرة قابلة للجلب للعامة عبر URLGitHub الخام
+- [ ] يعرض معالج الإعداد خطوة جولة المستوى "كيف تعمل" عند الإعداد الجديد
+- [ ] تعرض أداة تغطية طبقة لوحة المعلومات الرئيسية أعداد configured/active
 
 ---
 

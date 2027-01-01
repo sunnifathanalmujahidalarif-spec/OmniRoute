@@ -68,13 +68,13 @@
 
 当且仅当请求携带其元数据包括`manage`范围（或`admin`）的`Authorization: Bearer <api-key>`时，也可以从非环回访问LOCAL_ONLY路径MAY的子集。剥离是通过`LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES`按路径显式门控的，因此任何新LOCAL_ONLY路径的默认值仍然是严格环回。未经身份验证的请求和具有非管理密钥的请求仍会被`403 LOCAL_ONLY`拒绝。
 
-默认的可绕过前缀是`/api/mcp/`和`/api/resilience/connections`。第二个是只读JSON ，不产生任何内容；它位于列表中，以便 Resilience > Connections 在远程仪表板（托管实例、隧道、反向代理）上加载以获取经过身份验证的仪表板会话或`manage`密钥，而匿名远程调用者在`requireLogin=false`时仍然会获得`403 LOCAL_ONLY` — 。存储了自己的列表的安装会保留该列表。 `/api/cli-tools/runtime/`和`/api/services/`被故意排除，因为它们可以生成任意子进程（`npm install`、 `node`），而这正是LOCAL_ONLY层所要防止的CVE类。
+默认可绕过前缀是`/api/mcp/`和`/api/resilience/connections`。第二个是只读JSON ，不产生任何内容；它位于列表中，以便 Resilience > Connections 在远程仪表板（托管实例、隧道、反向代理）上加载以获取经过身份验证的仪表板会话或`manage`密钥，而匿名远程调用者在`requireLogin=false`时仍然会获得`403 LOCAL_ONLY` — 。存储了自己的列表的安装会保留该列表。 `/api/cli-tools/runtime/`和`/api/services/`被故意排除，因为它们可以生成任意子进程（`npm install`、 `node`），而这正是LOCAL_ONLY层所要防止的CVE类。
 
 #### 读取方法豁免
 
 一些LOCAL_ONLY路径仅对`GET`/`HEAD`/`OPTIONS`豁免，通过精确路径（`LOCAL_ONLY_API_GET_EXEMPTIONS`）：读取不执行生成，写入方法执行。 `GET /api/skills/executions`是其中之一—它列出了存储的执行行（两个SQLite读取），因此技能>执行会加载到远程仪表板上，而运行技能并到达沙箱容器生成的`POST /api/skills/executions`则保持仅环回。豁免读取属于MANAGEMENT层。
 
-**#7895 — `mcp:connect`狭义范围：** `/api/mcp/`剥离ALSO接受持有窄`mcp:connect`范围 (`src/shared/constants/managementScopes.ts::MCP_CONNECT_SCOPE`) 的 Bearer key，通过`src/server/authz/policies/management.ts`中的`hasMcpConnectOrManageScope()`检查。其范围为MCP传输路线ONLY （`/api/mcp/stream`、 `/api/mcp/sse`、 `/api/mcp/status`、 `/api/mcp/tools`；策略中的`MCP_CONNECT_PATHS` ） —每一条`/api/mcp/*`路线（包括`/api/mcp/restart` ）都需要`manage`/`admin`。 `mcp:connect`在任何其他管理路由上不授予任何内容（包括所有其他LOCAL_ONLY旁路前缀，如果添加的话），并且它被故意排除在`MANAGEMENT_API_KEY_SCOPES`之外。持有`manage`/`admin`密钥仍然像以前一样通过剥离；对于不需要广泛管理访问权限的仅使用 MCP 的远程调用者来说， `mcp:connect`是一种权限较低的替代方案。
+**#7895 — `mcp:connect`狭义范围：** `/api/mcp/`剥离ALSO接受持有窄`mcp:connect`范围 (`src/shared/constants/managementScopes.ts::MCP_CONNECT_SCOPE`) 的 Bearer key，通过`src/server/authz/policies/management.ts`中的`hasMcpConnectOrManageScope()`检查。其范围为MCP传输路线ONLY （`/api/mcp/stream`、 `/api/mcp/sse`、 `/api/mcp/status`、 `/api/mcp/tools`；策略中的`MCP_CONNECT_PATHS` ） —每一条`/api/mcp/*`路线（包括`/api/mcp/restart` ）都需要`manage`/`admin`。 `mcp:connect`在任何其他管理路由上不授予任何内容（包括所有其他LOCAL_ONLY旁路前缀，如果添加的话），并且它被故意排除在`MANAGEMENT_API_KEY_SCOPES`之外。持有`manage`/`admin`密钥仍然像以前一样通过剥离；对于不需要广泛管理访问权限的仅 MCP 远程调用者来说， `mcp:connect`是一种较低权限的替代方案。
 
 | 要求                                   | 小路                                 | 结果           |
 | -------------------------------------- | ------------------------------------ | -------------- |
@@ -131,6 +131,7 @@
 | `/api/providers/health-autopilot/actions` | 执行自动驾驶修复操作                     |
 | `/api/settings/obsidian`                  | 为任何保管库根铸造可重复使用的WebDAV信用 |
 | `/api/relay/tokens`                       | 铸造、列出、编辑和撤销中继代币           |
+| `/api/cli/tokens`                         | 创建、列出和撤销CLI访问令牌              |
 | `/api/agent-skills/generate`              | 在主机上写入和修剪技能文件夹             |
 | `/api/skills/marketplace/install`         | 为每个键安装全局技能                     |
 | `/api/skills/skillssh/install`            | 为每个键安装全局技能                     |

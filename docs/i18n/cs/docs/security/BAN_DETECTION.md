@@ -59,7 +59,9 @@ Poznámka: běžné přechodné fráze jako**`rate limit`** / `429` jsou zpracov
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,27 +72,19 @@ upstream error response
 ```
 
 - Zápas je a** podřetězec nerozlišující malá a velká písmena** hledat v odpovědi** tělo** (`isAccountDeactivated`, `accountFallback.ts`).
-- Trvalá terminace `banned` se spustí na těle zakázaného signálu v jakémkoli stavu HTTP** kromě 408, 429 a 5xx** (přechodný stav, který uvádí pouze zákazovou frázi, není zákazem), přes `markAccountUnavailable` → `checkFallbackError`. Tím užším**`deactivated`** návěští (`isActive=false` když připojení nemá žádné náhradní klíče API ) je zapsáno inline cestou `chatCore.ts`**HTTP 401/403** (klasifikováno přes `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Všimněte si, že cesta `markAccountUnavailable()` zapisuje _jiný_ stav terminálu —**`expired`** — pro stejný signál `ACCOUNT_DEACTIVATED` (přes `resolveTerminalConnectionStatus`), takže stejný zákaz se může objevit jako `deactivated` nebo `expired` v závislosti na tom, která cesta zpracovala odpověď. (Starší komentář ke kódu říká „když tělo 401 obsahuje tyto řetězce“ — což podhodnocuje aktuální chování.)
+- A** vestavěný** klíčové slovo se počítá pouze ve vlastních slovech poskytovatele. Stránka HTML pochází z proxy nebo CDN před poskytovatelem, takže to není verdikt. Klíčové slovo, které se chyba opakuje pouze mezi uvozovkami (`Unknown value: '...'`), také není jedno.** Zvyk** klíčová slova nemají žádnou výjimku.
+- Trvalá terminace `banned` se spustí na těle zakázaného signálu v jakémkoli stavu HTTP** kromě 408, 429 a 5xx** (přechodný stav, který uvádí pouze zákazovou frázi, není zákazem), přes `markAccountUnavailable` → `checkFallbackError`. Tím užším**`deactivated`** štítek je zapsán inline `chatCore.ts` cestou**HTTP 401/403** (klasifikováno přes `classifyProviderError` → `ACCOUNT_DEACTIVATED`), když připojení nemá žádné náhradní klávesy API a výše uvedené nastavení jej vypne. S nastavením vypnutým nebo mimo jeho rozsah tato cesta zapíše `banned` a ponechá `isActive` tak, jak je. Všimněte si, že cesta `markAccountUnavailable()` zapisuje _jiný_ stav terminálu —**`expired`** — pro stejný signál `ACCOUNT_DEACTIVATED` (přes `resolveTerminalConnectionStatus`), takže stejný ban se může objevit jako `deactivated` nebo `expired` v závislosti na tom, která cesta zpracovala odpověď. (Starší komentář ke kódu říká „když tělo 401 obsahuje tyto řetězce“ —, což podhodnocuje aktuální chování.)
 - Připojení `banned` je vyloučeno z výběru všude tam, kde jsou filtrovány terminálové stavy (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Rozsah — kteří poskytovatelé jsou kontrolováni
+## Rozsah —, kteří poskytovatelé jsou skenováni
 
-**Všichni poskytovatelé.** Kontrola probíhá v obecném procesu zpracování chyb,
-kterým prochází každý neúspěšný požadavek na upstream — **není** omezena pouze
-na scrapery OAuth/předplatného. Výsledný terminální stav se vztahuje na
-**připojení**, nikoli na poskytovatele.
+**Všichni poskytovatelé.** Kontrola probíhá v obecném kanálu zpracování chyb, že každý neúspěšný požadavek proti proudu prochází přes —.** ne** brána do OAuth/subscription škrabky. Výsledný koncový stav je per** spojení** , nikoli na poskytovatele.
 
-Vestavěné _řetězce_ jsou však zaměřeny na poskytovatele předplatného/OAuth,
-u kterých reálně hrozí zablokování (ChatGPT Web Codex, Claude Web, Codex, Muse
-Spark, Antigravity). Poskytovatel s API klíčem spustí detektor pouze v případě,
-že tělo jeho chyby doslova obsahuje jeden z těchto podřetězců.
+To znamená, že vestavěné _strings_ jsou orientovány na poskytovatele subscription/OAuth se skutečným rizikem zákazu (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). Poskytovatel klíče API spustí detektor pouze tehdy, pokud jeho chybové tělo doslova obsahuje jeden z podřetězců.
 
-`autoDisableBannedScope` (`all` | `subscription`, výchozí `all`) určuje, zda
-shoda také přepne `isActive=false`. `subscription` znamená účty přihlašovaného
-typu (placená předplatná a bezplatné účty včetně relací založených na webových
-cookies). U předplacených API klíčů se stále zaznamená `testStatus=banned`, ale
-zůstanou ve fondu směrování. Trvalým řešením je možnost přepsání nastavení pro
-jednotlivé poskytovatele a účty; globální výčet je první iterací.
+`autoDisableBannedScope` (`all` | `subscription`, výchozí `all`) řídí, zda shoda také otočí `isActive=false`. `subscription` znamená místa ve stylu přihlášení (placená předplatná a bezplatné účty, včetně relací webových souborů cookie). Stále zaznamenává `testStatus=banned` pro předplacené klíče API, ale ponechává je ve směrovacím fondu. Odolný design je přepsán u jednotlivých poskytovatelů a účtů; globální výčet je prvním řezem.
+
+Při vypnutém `autoDisableBannedAccounts` (výchozí nastavení) nebo mimo rozsah si odmítnutý účet ponechává `isActive=true`. Stále nezaznamenává žádný provoz, protože samotný stav `banned` jej vylučuje z výběru a periodický test stavu pověření jej přeskočí: úspěšný test pověření neprokáže, že nadřazený subjekt odmítnutí zrušil. Úlohy na pozadí, které samy o sobě volají upstream (synchronizace modelu, kontrola stavu modelu, pingy a probuzení kvót, resetování kreditů, denní přihlášení) také přeskakují účet `banned`. Obnovení tokenu, neúspěšný test připojení nebo nový cooldown nenahradí stav `banned` účtu, který byl ponechán zapnutý.
 
 ## Vlastní klíčová slova označující zablokování
 
@@ -117,24 +111,13 @@ připojení a poté přidejte přesné znění.
 
 ## Obnovení označeného připojení
 
-Terminální stavy `banned` / `deactivated` se **nikdy automaticky neobnoví**
-(jsou vyloučeny z proaktivního cyklu obnovy — samostatně se obnovují pouze
-prodlevy stavu `unavailable`). Operátor je musí explicitně vymazat:
+Stavy terminálu `banned` / `deactivated`** nikdy automatické obnovení** (jsou vyloučeni z proaktivního obnovení — pouze cooldowny `unavailable` se obnovují samy). Operátor je musí explicitně vymazat:
 
-1. **Znovu otestujte připojení** — akce **Test** na řídicím panelu
-   (`POST /api/providers/{id}/test`); úspěšná sonda nastaví `testStatus` zpět
-   na `active` a vymaže chybová pole.
-2. **Znovu se přihlaste / upravte přihlašovací údaje** — u poskytovatelů OAuth
-   znovu spusťte proces přihlášení / obnovení; trasy pro vytvoření/import
-   poskytovatele nastaví `isActive = true`.
-3. **Znovu povolte připojení** — pokud automatická deaktivace nastavila
-   `isActive = false` (rozsah `all`, případně `subscription` pro připojení
-   OAuth/cookie/session), po opravě účtu jej znovu zapněte.
+1. **Znovu otestujte připojení** — palubní deska** Test** akce (`POST /api/providers/{id}/test`); úspěšná sonda resetuje `testStatus` na `active` a vymaže chybová pole.
+2. **Znovu ověřte / upravte přihlašovací údaje** — pro poskytovatele OAuth, přihlaste se znovu; pro poskytovatele klíčů API uložte nový klíč. Poskytovatel create/import routes set `isActive = true`. Samotné obnovení tokenu nevymaže účet, který zůstal zapnutý.
+3. **Znovu povolte připojení** — pokud automaticky deaktivujete nastavení `isActive = false` (rozsah `all` nebo `subscription` pro připojení OAuth/cookie/session ), po opravě účtu jej znovu zapněte. Pokud byl účet ponechán zapnutý, vypněte jej a znovu zapněte. V každém případě může příští periodický test pověření vymazat stav, s výjimkou účtů Kimi Coding, jejichž odmítnutí žádný test připojení nevymaže.
 
-Samostatné tlačítko „vymazat příznak zablokování“ neexistuje — obnovení probíhá
-opětovným testem, přihlášením nebo povolením, v souladu s obecným pravidlem pro
-terminální stavy v dokumentu
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Neexistuje žádné samostatné tlačítko „vymazat příznak zákazu“ — recovery je re-test, re-auth, nebo re-enable, odpovídající obecnému pravidlu terminálového stavu v [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
 
 ## Izolace sond (test všech modelů)
 

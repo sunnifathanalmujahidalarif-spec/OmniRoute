@@ -51,7 +51,9 @@ Google Cloud Code / Antigravity እንደ `403 VALIDATION_REQUIRED` ይመልሱ
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -61,18 +63,20 @@ upstream error response
       → connection is skipped during account selection (combo QUOTA_BLOCKING statuses)
 ```
 
-- ግጥሚያው ሀ** ጉዳይ የማይሰማ ንዑስ ሕብረቁምፊ** መልሱን ይፈልጉ** አካል** (`isAccountDeactivated`, `accountFallback.ts`).
-- የቋሚ `banned` ማቋረጫ በማንኛውም HTTP ሁኔታ በታገደ ሲግናል አካል ላይ ይቃጠላል።** ከ 408, 429 እና 5xx በስተቀር** (የእገዳ ሐረግን ብቻ የሚጠቅስ ጊዜያዊ ሁኔታ እገዳ አይደለም)፣ በ `markAccountUnavailable` → `checkFallbackError` በኩል። ይበልጥ ጠባብ የሆነው**`deactivated`** መለያ (`isActive=false` ግንኙነቱ ምንም መለዋወጫ API ቁልፎች ከሌለው) የተፃፈው በመስመር ላይ ባለው `chatCore.ts` መንገድ ላይ ነው**HTTP 401/403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` በኩል የተመደበ)። የ `markAccountUnavailable()` መንገድ _የተለየ_ ተርሚናል ሁኔታ — እንደሚጽፍ ልብ ይበሉ**`expired`** — ለተመሳሳይ `ACCOUNT_DEACTIVATED` ምልክት (በ `resolveTerminalConnectionStatus` በኩል)፣ ስለዚህ ምላሹን በየትኛው መንገድ እንደያዘው ላይ በመመስረት ተመሳሳይ እገዳ እንደ `deactivated` ወይም `expired` ሊታይ ይችላል። (የቀድሞው ኮድ አስተያየት "የ 401 አካል እነዚህን ሕብረቁምፊዎች ሲይዝ" — የአሁኑን ባህሪ የሚያቃልል ይላል.)
+- ግጥሚያው ሀ** ጉዳይ የማይሰማ ንዑስ ሕብረቁምፊ** ምላሹን ይፈልጉ** አካል** (`isAccountDeactivated`, `accountFallback.ts`).
+- ሀ** አብሮ የተሰራ** ቁልፍ ቃል የሚቆጠረው በአቅራቢው በራሱ ቃላት ብቻ ነው። HTML ገጽ ከአቅራቢው ፊት ለፊት ካለው ፕሮክሲ ወይም CDN ስለሚመጣ ፍርድ አይደለም። ስህተቱ በጥቅሶች መካከል ብቻ የሚደግመው ቁልፍ ቃል (`Unknown value: '...'`) አንድም አይደለም።** ብጁ** ቁልፍ ቃላት ምንም ልዩነት የላቸውም.
+- ቋሚ `banned` ማቋረጫ በማንኛውም HTTP ሁኔታ ላይ በታገደ ሲግናል አካል ላይ ይቃጠላል።** ከ 408, 429 እና 5xx በስተቀር** (የእገዳ ሐረግን ብቻ የሚጠቅስ ጊዜያዊ ሁኔታ እገዳ አይደለም)፣ በ `markAccountUnavailable` → `checkFallbackError` በኩል። ይበልጥ ጠባብ የሆነው**`deactivated`** መለያው የተፃፈው በመስመር ላይ ባለው `chatCore.ts` መንገድ ነው።**HTTP 401/403** (በ `classifyProviderError` → `ACCOUNT_DEACTIVATED` በኩል ይመደባል) ግንኙነቱ ምንም መለዋወጫ API ከሌለው እና ከላይ ያለው መቼት ያጠፋዋል። መቼቱ ጠፍቶ ወይም ከስፋቱ ውጪ፣ ያ መንገድ `banned` ይጽፋል እና `isActive` እንዳለ ይተወዋል። የ `markAccountUnavailable()` ዱካ የ _different_ ተርሚናል ሁኔታ — እንደሚጽፍ ልብ ይበሉ**`expired`** — ለተመሳሳይ `ACCOUNT_DEACTIVATED` ምልክት (በ `resolveTerminalConnectionStatus` በኩል)፣ ስለዚህ ምላሹን በየትኛው መንገድ እንደያዘው ላይ በመመስረት ተመሳሳይ እገዳ እንደ `deactivated` ወይም `expired` ሊታይ ይችላል። (የቀድሞው ኮድ አስተያየት "የ 401 አካል እነዚህን ገመዶች ሲይዝ" — አሁን ያለውን ባህሪ የሚያቃልል ይላል.)
 - `banned` ግንኙነት የተርሚናል ሁኔታዎች በተጣሩበት ቦታ ሁሉ ከመምረጥ ይገለላሉ (`isTerminalConnectionStatus`፣ combo `QUOTA_BLOCKING_CONNECTION_STATUSES`)።
 
-## ወሰን — የትኞቹ አቅራቢዎች ይቃኛሉ
+## የትኛዎቹ አቅራቢዎች እንደተቃኙ — ወሰን
 
-**ሁሉም አቅራቢዎች።** ምርመራው እያንዳንዱ ያልተሳካ የupstream ጥያቄ በሚያልፍበት አጠቃላይ የስህተት አያያዝ ፍሰት ውስጥ ይሰራል — ለOAuth/የደንበኝነት ምዝገባ scrapers **ብቻ** የተገደበ አይደለም። የሚፈጠረው የመጨረሻ ሁኔታ በእያንዳንዱ **ግንኙነት** ደረጃ እንጂ በአቅራቢ ደረጃ አይደለም።
+**ሁሉም አቅራቢዎች።** ቼኩ የሚሠራው እያንዳንዱ ያልተሳካ የላይ ዥረት ጥያቄ በ — ውስጥ በሚፈሰው አጠቃላይ የስህተት አያያዝ የቧንቧ መስመር ነው።** አይደለም** ወደ OAuth/subscription scrapers የተከለለ. የተገኘው ተርሚናል ሁኔታ በ** ግንኙነት** , በአቅራቢው አይደለም.
 
-ይሁን እንጂ፣ አብረው የሚመጡት _ሕብረቁምፊዎች_ እውነተኛ የእገዳ አደጋ ላላቸው የደንበኝነት ምዝገባ/OAuth አቅራቢዎች (ChatGPT Web Codex, Claude Web, Codex, Muse Spark,
-Antigravity) ያተኮሩ ናቸው። የAPI ቁልፍ አቅራቢ መለያውን የሚቀሰቅሰው የስህተት ይዘቱ ከንዑስ ሕብረቁምፊዎቹ አንዱን ቃል በቃል ከያዘ ብቻ ነው።
+ይህ እንዳለ፣ አብሮ የተሰሩት _strings_ ወደ subscription/OAuth አቅራቢዎች ያተኮሩ ናቸው ከእውነተኛ እገዳ አደጋ (ChatGPT Web Codex፣ Claude Web፣ Codex፣ Muse Spark፣ Antigravity)። የኤፒአይ-ቁልፍ አቅራቢው የስህተት አካሉ ከንዑስ ሕብረቁምፊዎች ውስጥ አንዱን ከያዘ ብቻ ፈላጊውን ያሰናክለዋል።
 
-`autoDisableBannedScope` (`all` | `subscription`፣ ነባሪው `all`) ተዛማጅነት ሲገኝ `isActive=false` እንዲሆንም ይቀየር እንደሆነ ይቆጣጠራል። `subscription` ማለት በመግቢያ መረጃ የሚሰሩ መቀመጫዎችን (የሚከፈልባቸው የደንበኝነት ምዝገባዎችንና ነፃ መለያዎችን፣ የድር-cookie ክፍለ ጊዜዎችንም ጨምሮ) ማለት ነው። ለቅድመ ክፍያ API ቁልፎች አሁንም `testStatus=banned` ይመዘግባል፣ ነገር ግን በማስተላለፊያ ስብስቡ ውስጥ ይተዋቸዋል። ዘላቂው ንድፍ በእያንዳንዱ አቅራቢና መለያ ደረጃ የሚተገበር መሻሪያ ነው፤ ዓለም አቀፉ enum የመጀመሪያው ትግበራ ነው።
+`autoDisableBannedScope` (`all` | `subscription`፣ ነባሪ `all`) ግጥሚያ ደግሞ `isActive=false` ይገለብጣል እንደሆነ ይቆጣጠራል። `subscription` ማለት የመግቢያ ዓይነት መቀመጫዎች (የሚከፈልባቸው የደንበኝነት ምዝገባዎች እና ነፃ መለያዎች፣ የድር ኩኪ ክፍለ ጊዜዎችን ጨምሮ) ማለት ነው። አሁንም `testStatus=banned` ለቅድመ ክፍያ API ቁልፎችን ይመዘግባል ነገር ግን በማዞሪያ ገንዳ ውስጥ ይተዋቸዋል። ዘላቂው ንድፍ በአንድ አቅራቢ እና በሂሳብ መሻር ነው; ዓለም አቀፋዊው ቁጥር የመጀመሪያው ተቆርጧል.
+
+`autoDisableBannedAccounts` ጠፍቶ (ነባሪው) ወይም ከቦታው ውጭ፣ ውድቅ የተደረገ መለያ `isActive=true` ያቆያል። አሁንም ምንም አይነት ትራፊክ አያገኝም ፣ ምክንያቱም `banned` ሁኔታ ብቻውን ከምርጫ አያካትትም ፣ እና ወቅታዊ የምስክርነት-የጤና ሙከራው ይዘላል-የማለፊያ የምስክር ወረቀት ወደ ላይ ያለው እምቢታ ማንሳቱን አያረጋግጥም። ወደ ላይ ያለውን በራሳቸው የሚጠሩት የጀርባ ስራዎች (ሞዴል ማመሳሰል፣ የሞዴል ጤና ፍተሻ፣ ኮታ ፒንግ እና ማንቂያዎች፣ ክሬዲት ዳግም ማስጀመር፣ ዕለታዊ ተመዝግቦ መግባት) የ `banned` መለያንም መዝለል ይችላሉ። የማስመሰያ እድሳት፣ ያልተሳካ የግንኙነት ሙከራ ወይም አዲስ ማቀዝቀዝ የተተወውን መለያ `banned` ሁኔታ አይተካም።
 
 ## ብጁ የእገዳ ቁልፍ ቃላት
 
@@ -86,21 +90,15 @@ Antigravity) ያተኮሩ ናቸው። የAPI ቁልፍ አቅራቢ መለያ�
 
 አቅራቢው በእውነተኛ እገዳ ጊዜ ከሚመልሰው ውስጥ ረጅሙንና ግልጽ የሆነውን ሐረግ ይምረጡ። ጥርጣሬ ሲኖር፣ መጀመሪያ የግንኙነቱን `lastError` ይከታተሉ፣ ከዚያም ትክክለኛውን አገላለጽ ያክሉ።
 
-## ምልክት የተደረገበትን ግንኙነት መመለስ
+## የተጠቆመ ግንኙነትን በማገገም ላይ
 
-የመጨረሻ `banned` / `deactivated` ሁኔታዎች **በራስ-ሰር ፈጽሞ አይመለሱም** (ከቅድመ-እርምጃ መልሶ ማግኛ ዙር ይገለላሉ — በራሳቸው የሚመለሱት የ`unavailable` ማቀዝቀዣዎች ብቻ ናቸው)። አንድ ኦፕሬተር በግልጽ ሁኔታ ማጽዳት አለበት፦
+ተርሚናል `banned` / `deactivated` ግዛቶች** በጭራሽ በራስ-አግኝ** (ከቅድመ-ማገገሚያ ምልክት — የተገለሉ ናቸው `unavailable` cooldowns በራሳቸው ማገገም)። አንድ ኦፕሬተር በግልጽ እነሱን ማጽዳት አለበት፡-
 
-1. **ግንኙነቱን እንደገና ይፈትሹ** — የዳሽቦርዱ **Test** እርምጃ
-   (`POST /api/providers/{id}/test`)፤ የተሳካ ሙከራ `testStatus`ን ወደ
-   `active` ይመልሳል እና የስህት መስኮችን ያጸዳል።
-2. **እንደገና ማረጋገጫ ያድርጉ / የመግቢያ ማስረጃዎችን ያርትዑ** — ለOAuth አቅራቢዎች የመግቢያ
-   / የማደሻ ፍሰቱን እንደገና ያስኪዱ፤ የአቅራቢ መፍጠሪያ/ማስመጫ መንገዶች `isActive = true` ያደርጋሉ።
-3. **ግንኙነቱን እንደገና ያንቁ** — በራስ-ሰር ማሰናከል `isActive = false`
-   ካደረገው (`all` ወሰን፣ ወይም ለOAuth/cookie/session ግንኙነት `subscription`)፣
-   መለያውን ካስተካከሉ በኋላ እንደገና ያብሩት።
+1. **ግንኙነቱን እንደገና ይሞክሩ** — ዳሽቦርዱ** ሙከራ** ድርጊት (`POST /api/providers/{id}/test`); የተሳካ መጠይቅ `testStatus` ወደ `active` ዳግም ያስጀምራል እና የስህተት መስኮቹን ያጸዳል።
+2. **ምስክርነቶችን እንደገና ያረጋግጡ / ያርትዑ** — ለ OAuth አቅራቢዎች፣ እንደገና ይግቡ። ለኤፒአይ-ቁልፍ አቅራቢዎች፣ አዲስ ቁልፍ ያስቀምጡ። አቅራቢ create/import መንገዶችን አዘጋጅ `isActive = true`. የማስመሰያ ማደስ ብቻውን የቀረውን መለያ አያጸዳውም።
+3. **ግንኙነቱን እንደገና አንቃ** — አዘጋጅ `isActive = false` (scope `all` ወይም `subscription` ለ OAuth/cookie/session ግንኙነት) በራስ- ካሰናከለ መለያውን ካስተካከለ በኋላ መልሰው ያብሩት። መለያው በርቶ ከነበረ ያጥፉት እና እንደገና ያብሩት። በየትኛውም መንገድ የሚቀጥለው ጊዜያዊ የምስክርነት ፈተና ሁኔታውን ሊያጸዳው ይችላል፣ ከ Kimi ኮድ መለያዎች በስተቀር፣ እምቢተኝነታቸው ምንም የግንኙነት ሙከራ ካላጸዳ።
 
-የተለየ "clear ban flag" አዝራር የለም — መልሶ ማግኘት ማለት እንደገና መፈተሽ፣ እንደገና ማረጋገጥ ወይም እንደገና ማንቃት ነው፣ ይህም በ
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md) ውስጥ ካለው አጠቃላይ የመጨረሻ ሁኔታ ደንብ ጋር ይጣጣማል።
+የተለየ "ግልጽ እገዳ ባንዲራ" አዝራር የለም — መልሶ ማግኘት እንደገና ይሞከራል፣ እንደገና ይፈትሻል ወይም እንደገና ይነቃቃል፣ በ [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md) ውስጥ ካለው አጠቃላይ ተርሚናል-ግዛት ህግ ጋር የሚዛመድ።
 
 ## የሙከራ ጥያቄ ማግለል (የሞዴል test-all)
 

@@ -6,11 +6,13 @@
 
 > **TL;DR** — ثلاثة أوامر، نقطة نهاية محلية واحدة، بدون رسوم شهرية. لا توجد فواتير SaaS ، ولا عزل متعدد المستأجرين، ولا توجد قفزة معالجة سريعة مستضافة. تذهب مطالباتك مباشرة إلى المزود الذي تختاره.
 
+<!-- -->
+
 > **ملاحظة الإصدار:** ينطبق هذا التدفق من** v3.8.51** على. الملفان اللذان يستخدمهما (`docker-compose.selfhost.yml` و `.env.selfhost.example`) ليسا موجودين في الإصدار 3.8.50 أو أي علامة سابقة. في الإصدار 3.8.50، استخدم [تدفق `docker run` ذو الحاوية الواحدة في دليل Docker](../guides/DOCKER_GUIDE.md#quick-run) بدلاً من ذلك.
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ open http://127.0.0.1:20128
 
 ## الخطوة الأولى: تكوين — (دقيقة واحدة)
 
-قم بتنزيل ملفي المضيف الذاتي في دليل فارغ، مثبتًا على علامة الإصدار، وقم بإنشاء `.env` الخاص بك من القالب:
+قم بتنزيل ملفي المضيف الذاتي في دليل فارغ وقم بإنشاء `.env` الخاص بك من القالب. فرع `main` يحمل الإصدار الأخير:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -68,7 +70,7 @@ REQUIRE_API_KEY=true          # was false — lock the endpoint down
 APP_BIND_HOST=127.0.0.1       # keep loopback; see "Exposing" only if needed
 ```
 
-`REQUIRE_API_KEY=true` يجعل طلبات `/v1` تتطلب مفتاح API (تعمل أيضًا جلسة لوحة المعلومات التي تم تسجيل الدخول فيها)، وتتطلب لوحة المعلومات تسجيل الدخول بمجرد وجود كلمة مرور. في الزيارة الأولى، يمكنك إنشاء كلمة مرور تسجيل الدخول في معالج الإعداد الخاص بلوحة المعلومات؛ يؤدي تخطي هذه الخطوة إلى إيقاف تسجيل الدخول إلى لوحة المعلومات، حتى مع `REQUIRE_API_KEY=true`. تجعل إعادة توجيه منفذ Docker متصفحك يبدو غير محلي بالنسبة للحاوية، لذلك بعد إرسال كلمة المرور، يطلب المعالج رمز تمهيد لمرة واحدة، والذي تطبعه الحاوية في سجلها في تلك اللحظة:
+`REQUIRE_API_KEY=true` يجعل طلبات `/v1` تتطلب مفتاح API (تعمل أيضًا جلسة لوحة المعلومات التي تم تسجيل الدخول فيها)، وتتطلب لوحة المعلومات تسجيل الدخول بمجرد وجود كلمة مرور. في أول زيارة لك، يمكنك إنشاء كلمة مرور تسجيل الدخول في معالج الإعداد الخاص بلوحة المعلومات؛ يؤدي تخطي هذه الخطوة إلى إيقاف تسجيل الدخول إلى لوحة المعلومات، حتى مع `REQUIRE_API_KEY=true`. تجعل إعادة توجيه منفذ Docker متصفحك يبدو غير محلي بالنسبة للحاوية، لذلك بعد إرسال كلمة المرور، يطلب المعالج رمز تمهيد لمرة واحدة، والذي تطبعه الحاوية في سجلها في تلك اللحظة:
 
 ```bash
 docker logs omniroute | grep BOOTSTRAP
@@ -84,7 +86,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-يسحب `cheaperinference/omniroute:latest` (متعدد الأقواس AMD64 + ARM64 و ~ 530 MB مضغوط) و `redis:8.8.5-alpine`، ويبدأ تشغيل كليهما، وينتظر حتى يصبح Redis سليمًا قبل تشغيل التطبيق.
+يسحب `cheaperinference/omniroute:latest` (متعدد الأقواس AMD64 + ARM64 و ~ 530 MB مضغوط) و `redis:8.8.6-alpine`، ويبدأ تشغيل كليهما، وينتظر حتى يصبح Redis سليمًا قبل تشغيل التطبيق.
 
 ### الخطوة 3 — (30 ثانية)
 
@@ -146,16 +148,16 @@ OMNIROUTE_MEMORY_MB=4096
 
 ---
 
-## البناء الثنائي المحلي (اختياري)
+## بناء ثنائي محلي (اختياري)
 
 تفضل ثنائي على Docker؟ حزمة npm هي نفس الكود:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
-يؤدي هذا إلى تشغيل خادم Next.js المستقل مباشرة على مضيفك، على نفس المنافذ. إنه يحتفظ ببياناته و `.env` الخاص به في `~/.omniroute` افتراضيًا (عندما لا يكون `~/.omniroute` موجودًا: `%APPDATA%\omniroute` على Windows أو `$XDG_CONFIG_HOME/omniroute` عند تعيين هذا المتغير؛ يتجاوز `$DATA_DIR` كل ذلك)، وليس في دليل `./data` يتصاعد تدفق Docker. استخدمه عندما لا تتمكن من تشغيل Docker (على سبيل المثال، VM مقفل). يعد مسار الحاوية أعلاه هو المسار الافتراضي الموصى به لأنه يجمع وقت التشغيل الدقيق الذي تم اختبار الصورة به.
+يؤدي هذا إلى تشغيل خادم Next.js المستقل مباشرةً على مضيفك، على نفس المنافذ. إنه يحتفظ ببياناته و `.env` الخاص به في `~/.omniroute` افتراضيًا (عندما لا يكون `~/.omniroute` موجودًا: `%APPDATA%\omniroute` على Windows أو `$XDG_CONFIG_HOME/omniroute` عند تعيين هذا المتغير؛ يتجاوز `$DATA_DIR` كل ذلك)، وليس في دليل `./data` يتصاعد تدفق Docker. استخدمه عندما لا تتمكن من تشغيل Docker (على سبيل المثال، VM مقفل). يعد مسار الحاوية أعلاه هو المسار الافتراضي الموصى به لأنه يجمع وقت التشغيل الدقيق الذي تم اختبار الصورة به.
 
 من المصدر (التطوير فقط — وليس مسار النشر):
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **لا** الوجه `APP_BIND_HOST=0.0.0.0` بينما `REQUIRE_API_KEY=false`. يؤدي ذلك إلى نشر وكيل `/v1` مفتوح على كل واجهة LAN/WAN — يمكن لأي شخص على الشبكة نسخ حصص المزود الخاص بك. تم إصلاح الطلب:
 
-1. تعيين `REQUIRE_API_KEY=true` في `.env`.
+1. قم بتعيين `REQUIRE_API_KEY=true` في `.env`، ثم أعد تشغيل OmniRoute: فهو يقرأ هذا الملف فقط عند بدء تشغيله. باستخدام Docker Compose، قم بتشغيل `docker compose -f docker-compose.selfhost.yml up -d` مرة أخرى، لأن `docker restart` يحتفظ بالقيمة القديمة.
 2. قم بإنشاء كلمة مرور تسجيل الدخول في معالج الإعداد (انظر أعلاه) وقم بتسجيل الدخول.
 3. _عندها فقط_ قم بتعيين `APP_BIND_HOST=0.0.0.0` (أو ضع وكيلًا عكسيًا لفرض المصادقة في المقدمة واستمر في الاسترجاع).
 
@@ -182,17 +184,25 @@ npm run build && npm start
 
 ## البيانات والنسخ الاحتياطية وإعادة التعيين
 
-- **بيانات دير** : `./data` (مثبت على `/app/data`). كل SQLite DBs وعمليات الترحيل ومسار التدقيق ومفاتيح الموفر المشفرة موجودة هنا.
+- **بيانات دير** : `./data` (مثبت على `/app/data`). جميع SQLite DBs وعمليات الترحيل ومسار التدقيق ومفاتيح الموفر المشفرة موجودة هنا.
 - **النسخ الاحتياطية** : يتم تشغيل النسخ الاحتياطي التلقائي SQLite بشكل افتراضي (تم إلغاء تعيين `DISABLE_SQLITE_AUTO_BACKUP` على تمكين → ). للحصول على لقطة يدوية:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   استعادة مع `./bin/restore-data.sh`.
-- **إعادة تعيين كلمة مرور لوحة القيادة** :
+
+- **إعادة تعيين كلمة مرور لوحة القيادة** (الإصدار 3.8.57 أو الأحدث):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  وبعد بضع ثوانٍ، يمكنك تسجيل الدخول باستخدام كلمة المرور الجديدة. بالنسبة للصور القديمة وnpm وتطبيق سطح المكتب، راجع [نسيت كلمة مرور لوحة المعلومات](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **إعادة ضبط السياسات** (routing/failover/quota إلى إعدادات المصنع الافتراضية):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ npm run build && npm start
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-ملفات المضيف الذاتي ليست في الدليل الحالي الخاص بك. قم بتنزيلها أولاً (راجع [الخطوة 1](#step-1--configure-1-min) )؛ يتم شحنها من الإصدار v3.8.51 وما بعده، لذا فإن URLs المثبت بالعلامة غير موجود للإصدار 3.8.50 أو الإصدارات الأقدم. في الإصدار 3.8.50، استخدم [تدفق `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+ملفات المضيف الذاتي ليست في الدليل الحالي الخاص بك. قم بتنزيلها أولاً (راجع [الخطوة 1](#step-1--configure-1-min) ). وهي مخصصة للإصدار v3.8.51 والإصدارات الأحدث. في الإصدار 3.8.50 استخدم [تدفق `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

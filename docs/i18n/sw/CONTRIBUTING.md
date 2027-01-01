@@ -166,7 +166,7 @@ Mawanda (v3.8): `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker`, `ci`,
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -213,7 +213,7 @@ Maelezo ya chanjo:
 - `npm run test:coverage` husafisha `coverage/` kabla ya kukimbia `c8`. Hupima chanjo ya chanzo kwa kitengo kikuu cha jaribio, haijumuishi `tests/**`, na inajumuisha `open-sse/**`.
 - Bendera zake `--check-coverage` hutekeleza 60% statements/lines/functions/branches. Hiyo ni sakafu kabisa ya Kanuni Ngumu 9 katika [`AGENTS.md`](../../../AGENTS.md), sio bar inayoamua ombi la kuvuta.
 - Upau wa kuzuia ni safu ya kufunika: vipimo vya `coverage.*` katika [`config/quality/quality-baseline.json`](../../../config/quality/quality-baseline.json), kuhukumiwa na CI** Chanjo** angalia. Soma maadili ya sasa kutoka kwa faili hiyo, sio kutoka kwa hati: kutolewa hukaza `npm run quality:ratchet -- --update`. Uendeshaji unaopita sakafu ya 60% bado unaweza kushindwa.
-- Kwenye mashine ya maendeleo ya kawaida `npm run test:coverage` ya monolithic haiwezi kumaliza. Kikundi kizima huandika makumi ya gigabaiti za ufunikaji mbichi wa V8, na `c8` huikunja yote mwishoni mwa kipindi. CI haiendeshi hivyo. Kila shard ya kitengo hukunja ufunikaji wake, na kazi ya Kufunika inachanganya matokeo ya shard katika ripoti moja ( [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md), sehemu "Ufunikaji wa kitengo: kuunganishwa kwa kila shard" na "Ratchet ya chanjo inaendesha `test-coverage`").
+- Kwenye mashine ya maendeleo ya kawaida `npm run test:coverage` ya monolithic haiwezi kumaliza. Kikundi kizima huandika makumi ya gigabaiti za chanjo mbichi ya V8, na `c8` huikunja yote mwishoni mwa kipindi. CI haiendeshi hivyo. Kila shard ya kitengo hukunja ufunikaji wake, na kazi ya Kufunika inachanganya matokeo ya shard katika ripoti moja ( [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md), sehemu "Ufunikaji wa kitengo: kuunganishwa kwa kila shard" na "Ratchet ya chanjo inaendesha `test-coverage`").
 - Ili kusoma matokeo ambayo huamua ombi la kuvuta, fungua yake** Chanjo** angalia. Muhtasari wa kazi hubeba ripoti ya chanjo na matokeo ya ratchet, na vizalia vya programu `coverage-report` vinashikilia `coverage-summary.json` na `coverage-report.md`. Kazi inaendeshwa tu wakati kila shard ya kitengo ilikimbia na kupita. Kwa ombi la kuvuta rasimu, kwa ombi la kuvuta CI inaainisha kuwa haina mabadiliko ya nambari, au baada ya shard nyekundu,** Chanjo** inaonyesha kama kurukwa, bila muhtasari au vizalia vya programu. Kwa ombi lisilo la rasimu la kuvuta ambalo hubadilisha msimbo na kufunguliwa kutoka kwa tawi la hazina hii, faili ya**PR Maoni ya Chanjo** kazi huchapisha ripoti kama maoni. Wakati Coverage haikutekelezwa, maoni hayo yanasema vizalia vya programu vya chanjo havikupatikana.
 - PR ikibadilisha msimbo wa uzalishaji katika `src/`, `open-sse/`, `electron/`, au `bin/`, ni lazima iongeze au isasishe majaribio ya kiotomatiki katika PR sawa.
 - `npm run coverage:report` huchapisha ripoti ya kina ya faili-kwa-faili kutoka kwa uwasilishaji wa hivi punde
@@ -224,7 +224,7 @@ Maelezo ya chanjo:
 
 Kabla ya kufungua PR, tumia [Njia ya Dhahabu ya Mchango](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) ili kutekeleza kitanzi kilicholengwa kwa ulichobadilisha. Kitengo kamili cha kitengo (kilichogawanywa katika CI, angalia [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ), Vitest, sakafu ya chanjo na ratchet (ona "Maelezo ya uhifadhi" hapo juu), na muundo wa uzalishaji ni jukumu la CI— kuziendesha ndani hakuongezi ishara kwamba ukaguzi wa PR hautakupa tayari, na kwenye mashine ndogo inaweza kueneza mwenyeji #8084( )
 
-- Endesha faili za majaribio zinazofunika mabadiliko yako: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- Endesha faili za majaribio zinazofunika mabadiliko yako: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - Endesha `npm run lint`
 - Jumuisha au usasishe majaribio ya kiotomatiki katika PR sawa wakati msimbo wa uzalishaji unapobadilika
 - Katika faili `node:test`, weka kila `await` ya kiwango cha juu (kama vile `await import(...)`) kabla ya `test()` / `describe()` ya kwanza : chini ya `--test-force-exit`, majaribio yaliyosajiliwa baada ya hayawezi kamwe kukimbia kimya kimya (#18045; kutekelezwa na `npm run check:test-tla-order`)
@@ -236,7 +236,7 @@ Hali ya mtihani wa sasa:** 122 faili za majaribio ya vitengo** kifuniko:
 - Watafsiri watoa huduma na ubadilishaji wa umbizo
 - Kupunguza viwango, kivunja mzunguko, na uthabiti
 - Akiba ya kisemantiki, kutokuwa na uwezo, ufuatiliaji wa maendeleo
-- Uendeshaji wa hifadhidata na schema (moduli 21 DB )
+- Uendeshaji wa hifadhidata na schema
 - OAuth mtiririko na uthibitishaji
 - uthibitishaji wa mwisho wa API (Zod v4)
 - zana za seva MCP na utekelezaji wa upeo
@@ -293,7 +293,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -311,7 +311,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -403,7 +403,7 @@ Andika majaribio ya vipengele katika `tests/unit/` yanayojumuisha angalau:
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. Fungua PR na uongeze `Closes #<issue>` kwa maelezo yake.

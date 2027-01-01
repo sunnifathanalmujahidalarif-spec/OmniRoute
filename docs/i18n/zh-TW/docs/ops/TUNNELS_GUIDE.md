@@ -165,45 +165,57 @@ curl -X POST http://localhost:20128/api/tunnels/ngrok \
 
 回應包括分配的`publicUrl` （例如`https://abcd-1234.ngrok-free.app`）。自訂網域、區域和策略規則必須在ngrok儀表板中設定— OmniRoute本身僅將本機目標URL轉送到SDK。
 
-## 3. Tailscale Funnel
+## Tailscale漏斗
 
-`src/lib/tailscaleTunnel.ts` 會協調系統的 `tailscale` CLI，透過
-**Funnel**（Tailscale 用於 serve 的公用網際網路輸出）公開本機 API 連接埠。
-它支援完整的生命週期：安裝、登入、啟動常駐程式、啟用與停用。
+`src/lib/tailscaleTunnel.ts`協調系統`tailscale` CLI透過以下方式公開本地API端口**漏斗**（Tailscale的公共網路出口）。它支援完整的生命週期：安裝、登入、守護程序啟動、啟用、停用。
 
-此實作會呼叫 `tailscale funnel --bg <port>`（背景模式）。
-公開 URL 的格式為 `https://<machine>.<tailnet>.ts.net/`。
+此實作呼叫`tailscale funnel --bg <port>` （後台模式）。公共URL形狀為`https://<machine>.<tailnet>.ts.net/`。
 
 ### 先決條件
 
-1. 安裝 Tailscale（或讓 OmniRoute 執行安裝——請參閱下方的 `install` 端點）。
-2. 登入（使用 `tailscale login` 或 OmniRoute 的 `login` 端點）。
-3. 在 Tailscale 管理控制台中為您的 tailnet 啟用 Funnel：
-   <https://login.tailscale.com/admin/settings/features>。
+1. 安裝Tailscale （或讓OmniRoute執行—請參閱下面的`install`端點）。
+2. 登入（`tailscale login`或透過OmniRoute的`login`端點）。
+3. 在Tailscale管理控制台中為您的 tailnet 啟用 Funnel：
+   <https://login.tailscale.com/admin/settings/features>.
 
-在 Linux 與 macOS 上，控制常駐程式（`tailscaled`）需要 `sudo`。
-POST 端點接受選用的 `sudoPassword` 欄位，該欄位會在呼叫期間轉送至
-OmniRoute 的 MITM 密碼快取（`getCachedPassword` / `setCachedPassword`）。
-Windows 會使用位於
-`C:\Program Files\Tailscale\tailscale.exe` 的預設服務安裝。
+在Linux和macOS上，守護程式 (`tailscaled`) 需要`sudo`來控制。 POST端點接受一個可選的`sudoPassword`字段，該字段在呼叫期間轉發到OmniRoute的MITM密碼快取 (`getCachedPassword` / `setCachedPassword`)。 Windows使用`C:\Program Files\Tailscale\tailscale.exe`處的預設服務安裝。
 
-### REST 端點
+### 啟用和停止變更的內容
 
-Tailscale 提供的介面比其他後端更豐富，因為安裝、登入、常駐程式與通道
-是各自獨立的事項。
+OmniRoute在連接埠 443 上管理Tailscale: `/`中的一項，指向它自己的API埠。
 
-| 端點                                  | 方法   | 用途                                                     |
-| ------------------------------------- | ------ | -------------------------------------------------------- |
-| `/api/tunnels/tailscale`              | `GET`  | 彙總的通道狀態（`phase`、`tunnelUrl`、`apiUrl` 等）      |
-| `/api/tunnels/tailscale/check`        | `GET`  | 較低階的檢查：是否已安裝？已登入？常駐程式正在執行？     |
-| `/api/tunnels/tailscale/install`      | `POST` | 安裝 Tailscale（透過 SSE 串流傳送進度事件）— Linux/macOS |
-| `/api/tunnels/tailscale/start-daemon` | `POST` | 在 Linux/macOS 上啟動 `tailscaled`                       |
-| `/api/tunnels/tailscale/login`        | `POST` | 開始登入流程；傳回要在瀏覽器中開啟的 `authUrl`           |
-| `/api/tunnels/tailscale/enable`       | `POST` | 為 API 連接埠啟動 Funnel                                 |
-| `/api/tunnels/tailscale/disable`      | `POST` | 停止 Funnel                                              |
+**使能夠**打開該條目。當連接埠 443 已被另一個Tailscale條目使用時，或當前條目無法讀取時，它會回答`409`並說明原因，並且不進行任何更改。
 
-所有 Tailscale 端點都需要管理驗證（請參閱 `routeUtils.ts ::
-requireTailscaleAuth`）。
+**停止**關閉該條目，然後再次讀取該條目以進行確認。如果無法確認，它會回答`500`，隧道保持標記為已啟用，您可以使用`tailscale funnel status`檢查狀態。答案還有兩個欄位：
+
+| 場地     | 價值             | 意義                                                      |
+| -------- | ---------------- | --------------------------------------------------------- |
+| `funnel` | `closed`         | 漏斗已關閉                                                |
+| `funnel` | `closed_port`    | 漏斗已關閉，整個連接埠 443 的漏斗現已關閉                 |
+| `funnel` | `open_elsewhere` | OmniRoute的條目已關閉，但另一個條目保持連接埠 443 開放    |
+| `daemon` | `stopped`        | OmniRoute開始了`tailscaled`，又結束了                     |
+| `daemon` | `not_ours`       | OmniRoute沒有啟動`tailscaled`，因此它繼續運行             |
+| `daemon` | `needs_password` | OmniRoute啟動了`tailscaled`，但需要`sudoPassword`來停止它 |
+| `daemon` | `unverified`     | 不確定OmniRoute啟動了`tailscaled`，還是結束了             |
+| `daemon` | `kept_in_use`    | OmniRoute啟動了`tailscaled`，但透過它還可以提供其他服務   |
+
+在Windows上， Tailscale是整機的服務， OmniRoute永遠不會停止它。
+
+### REST端點
+
+Tailscale比其他後端具有更豐富的表面，因為安裝、登入、守護程序和隧道是單獨的關注點。
+
+| 端點                                  | 方法   | 目的                                               |
+| ------------------------------------- | ------ | -------------------------------------------------- |
+| `/api/tunnels/tailscale`              | `GET`  | 聚合隧道狀態（`phase`、 `tunnelUrl`、 `apiUrl`等） |
+| `/api/tunnels/tailscale/check`        | `GET`  | 下級檢查：安裝了嗎？已登入？守護程式正在運作？     |
+| `/api/tunnels/tailscale/install`      | `POST` | 安裝Tailscale （SSE 串流進度事件） — Linux/macOS   |
+| `/api/tunnels/tailscale/start-daemon` | `POST` | 在Linux/macOS上啟動`tailscaled`                    |
+| `/api/tunnels/tailscale/login`        | `POST` | 開始登入流程；返回`authUrl`以在瀏覽器中開啟        |
+| `/api/tunnels/tailscale/enable`       | `POST` | 啟動API連接埠的漏斗                                |
+| `/api/tunnels/tailscale/disable`      | `POST` | 停止漏斗                                           |
+
+所有Tailscale端點都需要管理身份驗證（請參閱`routeUtils.ts :: requireTailscaleAuth`）。
 
 啟用範例：
 
@@ -214,14 +226,13 @@ curl -X POST http://localhost:20128/api/tunnels/tailscale/enable \
   -d '{"sudoPassword":"<linux-pwd>","port":20128}'
 ```
 
-如果尚未在管理控制台中啟用 Funnel，回應會包含
-`funnelNotEnabled: true`，以及要在瀏覽器中開啟的 `enableUrl`。
+如果未在管理控制台中啟用漏斗，回應將包含`funnelNotEnabled: true`和要在瀏覽器中開啟的`enableUrl` 。
 
-### 選用環境變數
+### 可選的環境變數
 
-| 變數            | 用途                          |
-| --------------- | ----------------------------- |
-| `TAILSCALE_BIN` | 覆寫 `tailscale` 二進位檔路徑 |
+| 多變的          | 目的                      |
+| --------------- | ------------------------- |
+| `TAILSCALE_BIN` | 覆蓋`tailscale`二進位路徑 |
 
 ## 端點摘要
 
@@ -272,7 +283,7 @@ NEXT_PUBLIC_BASE_URL=https://<your-tunnel-host>
 
 ### “未找到 cloudflared 二進位檔案”
 
-OmniRoute嘗試在首次使用時自動安裝。如果安裝被封鎖（網路受限，無法存取GitHub ），請從以下位置手動下載`cloudflared`
+OmniRoute嘗試在首次使用時自動安裝。如果安装被阻止（网络受限，无法访问GitHub ），请从以下位置手动下载`cloudflared`
 <https://github.com/cloudflare/cloudflared/releases>和設置
 `CLOUDFLARED_BIN=/path/to/cloudflared`.
 
@@ -284,9 +295,13 @@ OmniRoute嘗試在首次使用時自動安裝。如果安裝被封鎖（網路�
 
 當啟用回應包含`funnelNotEnabled: true`時，將為您的 tailnet 停用 Funnel。開啟返回的`enableUrl` （或管理控制台功能頁面）並開啟漏斗。
 
+### “連接埠 443 已被另一個Tailscale條目使用”
+
+執行`tailscale serve status`以查看使用連接埠 443 的內容。将该条目移至另一个端口或将其关闭，然后再次启用漏斗。
+
 ### 隧道URL更改打破OAuth
 
-使用帶有保留域的ngrok或Tailscale漏斗（每個節點都是穩定的）。 Cloudflare快速隧道在設計上是短暫的，不建議用於長期的OAuth回檔。
+使用帶有保留域的ngrok或Tailscale漏斗（每個節點都是穩定的）。 Cloudflare快速隧道的設計是短暫的，不建議用於長期的OAuth回調。
 
 ### Tailscale的Linux/macOS權限被拒絕
 

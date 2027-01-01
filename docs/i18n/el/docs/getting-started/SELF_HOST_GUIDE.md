@@ -6,11 +6,13 @@
 
 > **TL;DR** — τρεις εντολές, ένα τοπικό τελικό σημείο, μηδενικές μηνιαίες χρεώσεις. Χωρίς χρέωση SaaS, χωρίς απομόνωση πολλών ενοικιαστών, χωρίς υποδοχή επεξεργασίας εντολών. Τα μηνύματά σας πηγαίνουν κατευθείαν στον πάροχο που επιλέγετε.
 
+<!-- -->
+
 > **Σημείωση έκδοσης:** αυτή η ροή ισχύει από** v3.8.51** επί. Τα δύο αρχεία που χρησιμοποιεί (`docker-compose.selfhost.yml` και `.env.selfhost.example`) δεν βρίσκονται στην έκδοση 3.8.50 ή σε κάποια προηγούμενη ετικέτα. Στην έκδοση 3.8.50, χρησιμοποιήστε τη [ροή `docker run` ενός κοντέινερ στον Οδηγό Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ OmniRoute αποστέλλει ένα εξελιγμένο `docker-compose.yml` 
 
 ## Βήμα 1 Διαμόρφωση — (1 λεπτό)
 
-Κατεβάστε τα δύο αρχεία self-host σε έναν κενό κατάλογο, καρφιτσωμένο στην ετικέτα κυκλοφορίας και δημιουργήστε `.env` σας από το πρότυπο:
+Κατεβάστε τα δύο αρχεία self-host σε έναν κενό κατάλογο και δημιουργήστε `.env` σας από το πρότυπο. Το υποκατάστημα `main` διαθέτει την πιο πρόσφατη έκδοση:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -68,7 +70,7 @@ REQUIRE_API_KEY=true          # was false — lock the endpoint down
 APP_BIND_HOST=127.0.0.1       # keep loopback; see "Exposing" only if needed
 ```
 
-`REQUIRE_API_KEY=true` κάνει τα αιτήματα `/v1` να απαιτούν ένα κλειδί API (λειτουργεί επίσης μια συνδεδεμένη περίοδος λειτουργίας του πίνακα ελέγχου) και ο πίνακας εργαλείων απαιτεί σύνδεση όταν υπάρχει κωδικός πρόσβασης. Κατά την πρώτη επίσκεψη, δημιουργείτε τον κωδικό πρόσβασης σύνδεσης στον οδηγό ενσωμάτωσης του πίνακα εργαλείων. Η παράλειψη αυτού του βήματος απενεργοποιεί τη σύνδεση στον πίνακα εργαλείων, ακόμη και με `REQUIRE_API_KEY=true`. Η προώθηση θύρας Docker κάνει το πρόγραμμα περιήγησής σας να φαίνεται μη τοπικό στο κοντέινερ, επομένως, αφού υποβάλετε τον κωδικό πρόσβασης, ο οδηγός ζητά ένα διακριτικό bootstrap μίας χρήσης, το οποίο το κοντέινερ εκτυπώνει στο αρχείο καταγραφής του εκείνη τη στιγμή:
+`REQUIRE_API_KEY=true` κάνει τα αιτήματα `/v1` να απαιτούν ένα κλειδί API (λειτουργεί επίσης μια συνδεδεμένη περίοδος λειτουργίας του πίνακα εργαλείων) και ο πίνακας εργαλείων απαιτεί σύνδεση όταν υπάρχει κωδικός πρόσβασης. Κατά την πρώτη επίσκεψη, δημιουργείτε τον κωδικό πρόσβασης σύνδεσης στον οδηγό ενσωμάτωσης του πίνακα εργαλείων. Η παράλειψη αυτού του βήματος απενεργοποιεί τη σύνδεση στον πίνακα εργαλείων, ακόμη και με `REQUIRE_API_KEY=true`. Η προώθηση θύρας Docker κάνει το πρόγραμμα περιήγησής σας να φαίνεται μη τοπικό στο κοντέινερ, επομένως, αφού υποβάλετε τον κωδικό πρόσβασης, ο οδηγός ζητά ένα διακριτικό bootstrap μίας χρήσης, το οποίο το κοντέινερ εκτυπώνει στο αρχείο καταγραφής του εκείνη τη στιγμή:
 
 ```bash
 docker logs omniroute | grep BOOTSTRAP
@@ -84,7 +86,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Τραβάει `cheaperinference/omniroute:latest` (πολλαπλού τόξου AMD64 + ARM64, ~ 530 MB συμπιεσμένο) και `redis:8.8.5-alpine`, ξεκινά και τα δύο και περιμένει Redis να είναι υγιές πριν εκκινήσει η εφαρμογή.
+Τραβάει `cheaperinference/omniroute:latest` (πολλαπλού τόξου AMD64 + ARM64, ~ 530 MB συμπιεσμένο) και `redis:8.8.6-alpine`, ξεκινά και τα δύο και περιμένει Redis να είναι υγιές πριν εκκινήσει η εφαρμογή.
 
 ### Βήμα 3 — Verify (30 δευτ.)
 
@@ -151,7 +153,7 @@ OMNIROUTE_MEMORY_MB=4096
 Προτιμάτε ένα δυαδικό αντί Docker; Το πακέτο npm είναι ο ίδιος κωδικός:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **Μη** flip `APP_BIND_HOST=0.0.0.0` ενώ `REQUIRE_API_KEY=false`. Αυτό δημοσιεύει έναν ανοιχτό διακομιστή μεσολάβησης `/v1` σε κάθε διεπαφή LAN/WAN — οποιοσδήποτε στο δίκτυο μπορεί να κάψει τις ποσοστώσεις του παρόχου σας. Η παραγγελία έχει καθοριστεί:
 
-1. Ρυθμίστε `REQUIRE_API_KEY=true` στο `.env`.
+1. Ρυθμίστε `REQUIRE_API_KEY=true` στο `.env` και μετά επανεκκινήστε OmniRoute: διαβάζει αυτό το αρχείο μόνο όταν ξεκινά. Με Docker Compose, εκτελέστε ξανά `docker compose -f docker-compose.selfhost.yml up -d`, γιατί `docker restart` διατηρεί την παλιά τιμή.
 2. Δημιουργήστε τον κωδικό πρόσβασης σύνδεσης στον οδηγό επιβίβασης (δείτε παραπάνω) και συνδεθείτε.
 3. _Μόνο τότε_ ορίστε `APP_BIND_HOST=0.0.0.0` (ή βάλτε έναν αντίστροφο διακομιστή μεσολάβησης επιβολής ταυτότητας μπροστά και κρατήστε το loopback).
 
@@ -184,15 +186,23 @@ npm run build && npm start
 
 - **Δεδομένα σκην** : `./data` (σύνδεση σε `/app/data`). Όλα SQLite DBs, οι μετεγκαταστάσεις, η διαδρομή ελέγχου και τα κρυπτογραφημένα κλειδιά παρόχου βρίσκονται εδώ.
 - **Αντίγραφα ασφαλείας** : Η αυτόματη δημιουργία αντιγράφων ασφαλείας SQLite είναι ενεργοποιημένη από προεπιλογή (`DISABLE_SQLITE_AUTO_BACKUP` είναι απενεργοποιημένο → ενεργοποιημένο). Για ένα μη αυτόματο στιγμιότυπο:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Επαναφορά με `./bin/restore-data.sh`.
-- **Επαναφέρετε τον κωδικό πρόσβασης του πίνακα ελέγχου** :
+
+- **Επαναφέρετε τον κωδικό πρόσβασης του πίνακα ελέγχου** (έκδοση 3.8.57 ή μεταγενέστερη):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Λίγα δευτερόλεπτα αργότερα μπορείτε να συνδεθείτε με τον νέο κωδικό πρόσβασης. Για παλαιότερες εικόνες, npm και την εφαρμογή επιφάνειας εργασίας, ανατρέξτε [στο θέμα Ξεχάσατε τον κωδικό πρόσβασης του πίνακα ελέγχου](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Επαναφορά πολιτικών** (routing/failover/quota στις εργοστασιακές προεπιλογές):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ npm run build && npm start
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Τα αρχεία self-host δεν βρίσκονται στον τρέχοντα κατάλογο σας. Κατεβάστε τα πρώτα (βλ. [Βήμα 1](#step-1--configure-1-min) ). αποστέλλονται από την έκδοση 3.8.51 και μετά, επομένως το URLs με καρφίτσα δεν υπάρχει για την έκδοση 3.8.50 ή παλαιότερη. Στην έκδοση 3.8.50 χρησιμοποιήστε τη [ροή `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Τα αρχεία self-host δεν βρίσκονται στον τρέχοντα κατάλογο σας. Κατεβάστε τα πρώτα (δείτε [Βήμα 1](#step-1--configure-1-min) ). Είναι για έκδοση 3.8.51 και νεότερη έκδοση. Στην έκδοση 3.8.50 χρησιμοποιήστε τη [ροή `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -250,7 +260,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 - **`chown` ο οικοδεσπότης σκην** στον χρήστη του κοντέινερ, ώστε η βάση σύνδεσης να είναι εγγράψιμη. Η εικόνα εκτελείται ως χρήστης `node` (UID/GID 1000): `sudo chown -R 1000:1000 ./data`.
 - **Επιλέξτε έναν επώνυμο τόμο που διαχειρίζεται το Docker** αντί για το bind mount: στο `docker-compose.selfhost.yml`, σχολιάστε τη γραμμή `- ./data:/app/data` και αφαιρέστε το σχόλιο της εναλλακτικής `- omniroute-data:/app/data` ακριβώς κάτω από αυτήν, συν την καταχώρηση `omniroute-data:` κάτω από το `volumes:` ανώτερου επιπέδου. Λάβετε υπόψη ότι αυτό αλλάζει τη θέση ζωής των δεδομένων σας:
   - ξεκινά ένας νέος τόμος με όνομα** αδειάζω** — σε μια υπάρχουσα εγκατάσταση, αντιγράψτε πρώτα `./data` σε αυτό, διαφορετικά OmniRoute θα εκκινήσει ως νέο στιγμιότυπο.
-  - `bin/snapshot-data.sh` και `bin/restore-data.sh` read/write `./data` απευθείας στον κεντρικό υπολογιστή, επομένως δεν θα βλέπουν τα περιεχόμενα ενός επώνυμου τόμου εκτός εάν δημιουργήσετε αντίγραφα ασφαλείας ξεχωριστά, για παράδειγμα:
+  - `bin/snapshot-data.sh` και `bin/restore-data.sh` read/write `./data` απευθείας στον κεντρικό υπολογιστή, επομένως δεν θα βλέπουν τα περιεχόμενα ενός επώνυμου τόμου εκτός εάν δημιουργήσετε αντίγραφο ασφαλείας ξεχωριστά, για παράδειγμα:
 
     ```bash
     docker run --rm -v omniroute-data:/data -v "$PWD":/backup alpine \

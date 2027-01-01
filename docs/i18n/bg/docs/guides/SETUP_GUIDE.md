@@ -25,13 +25,13 @@
 ### npm (препоръчително)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
-Таблото се отваря при `http://localhost:20128` и API основата URL е `http://localhost:20128/v1`.
+Таблото се отваря при `http://localhost:20128` и API base URL е `http://localhost:20128/v1`.
 
-> **потребители на npm:** Ако npm предупреждава, че инсталационните скриптове са блокирани (напр. `omniroute`, `better-sqlite3`), вижте [Отстраняване на неизправности — npm install-scripts blocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
+> **потребители на npm:** Командата нарочно пропуска скриптове за инсталиране на пакети. Пакетите вече носят предварително изградените собствени файлове. За това как да ги проверите, вижте [npm install-scripts blocked](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### pnpm
 
@@ -60,6 +60,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 
 > **Windows бележка:** По подразбиране OmniRoute използва `%APPDATA%\omniroute`, когато наследената `%USERPROFILE%\.omniroute` директория не присъства. Задайте `DATA_DIR` да избере различно местоположение на директория с данни.
 
+<!-- -->
+
 > **Забележка:** `npm install` автоматично генерира `.env` от `.env.example` при първо изпълнение. Последващите инсталации няма да презапишат съществуващ `.env`, така че персонализациите се запазват. За повторно зареждане, изтрийте `.env` преди повторно изпълнение.
 
 ### Docker
@@ -79,7 +81,7 @@ npm run electron:build:linux  # Linux (AppImage + deb + rpm)
 npm run electron:smoke:packaged  # Smoke-test packaged build
 ```
 
-Изданията на десктоп инсталаторите са прикачени към изданията GitHub. За пълното гмуркане в Electron (подписване, IPC мост, дистрибуции), вижте [`ELECTRON_GUIDE.md`](./ELECTRON_GUIDE.md) _(criado em fase posterior)_.
+Изданията на настолните инсталатори са прикачени към изданията GitHub. За пълното гмуркане в Electron (подписване, IPC мост, дистрибуции), вижте [`ELECTRON_GUIDE.md`](./ELECTRON_GUIDE.md) _(criado em fase posterior)_.
 
 ### Сървър без глава (CI/automation)
 
@@ -96,11 +98,11 @@ omniroute providers test-batch
 
 | командване              | Описание                                                                                       |
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
-| `omniroute`             | Стартирайте сървър (`PORT=20128`, API и таблото за управление на един и същи порт)             |
+| `omniroute`             | Стартиране на сървър (`PORT=20128`, API и таблото за управление на един и същи порт)           |
 | `omniroute setup`       | Насочвано включване в CLI за парола и първи доставчик                                          |
-| `omniroute doctor`      | Изпълнявайте локални проверки на здравето, без да стартирате сървъра                           |
+| `omniroute doctor`      | Изпълнете локални проверки на здравето, без да стартирате сървъра                              |
 | `omniroute providers`   | Открийте, избройте, валидирайте и тествайте доставчици от CLI                                  |
-| `omniroute config`      | конфигурация на инструмента CLI — списък, получаване, настройка, проверка на конфигурации      |
+| `omniroute config`      | конфигурация на инструмента CLI — списък, получаване, настройка, валидиране на конфигурации    |
 | `omniroute status`      | Табло за управление на състоянието офлайн — версия, DB, инструменти, конфиг                    |
 | `omniroute logs`        | Поточно предаване на регистрационни файлове за използване от API (поддържа `--follow`)         |
 | `omniroute update`      | Проверете за или приложете OmniRoute актуализации                                              |
@@ -140,46 +142,48 @@ omniroute providers validate
 
 ---
 
-## Конфигуриране на CLI инструменти
+## Конфигурация на инструмента CLI
 
 ### 1) Свържете доставчици и създайте API ключ
 
-1. Отворете Dashboard → `Providers` и свържете поне един доставчик (чрез OAuth или API ключ).
-2. Отворете Dashboard → `Endpoints` и създайте API ключ.
-3. (По избор) Отворете Dashboard → `Combos` и задайте резервната си верига.
+1. Отворете таблото за управление → `Providers` и свържете поне един доставчик ( ключ OAuth или API ).
+2. Отворете таблото за управление → `Endpoints` и създайте API ключ.
+3. (По избор) Отворете таблото за управление → `Combos` и задайте вашата резервна верига.
 
-### 2) Насочете инструмента си за програмиране
-
-```txt
-Базов URL: http://localhost:20128/v1
-API ключ:  [копирайте от страницата Endpoint]
-Модел:     if/qwen3.8-max-preview (или произволен префикс доставчик/модел)
-```
-
-Ако редакторът ви не може да изпраща `Authorization: Bearer ...`, вместо това използвайте базовия URL за съвместимост с включен токен:
+### 2) Насочете своя инструмент за кодиране
 
 ```txt
-Базов URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-URL за модели: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-URL за чат: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-URL за Ollama Tags: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Работи с Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode и съвместими с OpenAI SDK.
+Ако вашият редактор не може да изпрати `Authorization: Bearer ...`, използвайте вместо това токенизираната база за съвместимост:
 
-#### Автоматично конфигуриране със `setup-*`
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
 
-Вместо да поставяте ръчно базовия URL и ключа, позволете на OmniRoute да запише собствената конфигурация на всеки инструмент от актуалния каталог с модели. По една команда за всеки инструмент:
+Регистърът на заявките и историята на използването съхраняват тези пътища със `[redacted]` вместо ключа. Обратно прокси или регистрационен файл за достъп пред OmniRoute все още вижда пълния URL, така че предпочитайте заглавката `Authorization` винаги, когато редакторът може да го изпрати.
+
+Работи с Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode и OpenAI-съвместим SDKs.
+
+#### Автоматично конфигуриране с `setup-*`
+
+Вместо да поставяте основния URL и ключа на ръка, оставете OmniRoute да напише собствената конфигурация на всеки инструмент от каталога на моделите на живо. Една команда за инструмент:
 
 ```bash
-omniroute setup-codex        # профили в ~/.codex/<name>.config.toml
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (съвместим с OpenAI)
-omniroute setup-cline        # настройки на Cline CLI + разширението за VS Code
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # извежда стъпките в приложението Cursor
-omniroute setup-roo          # импортиране в Roo Code + указател autoImport
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -187,11 +191,11 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Всяка команда приема `--remote <url> --api-key <key>` за конфигуриране на локален инструмент спрямо **отдалечен** OmniRoute, както и `--dry-run` за предварителен преглед. За да стартирате CLI с подадени подходящи променливи на средата, без изобщо да записвате конфигурация, използвайте универсалната команда за стартиране `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); наследените команди за стартиране за отделни инструменти `omniroute launch` (Claude Code) и `omniroute launch-codex` (Codex) остават налични.
+Всеки приема `--remote <url> --api-key <key>` за конфигуриране на локален инструмент срещу a** дистанционно** OmniRoute, плюс `--dry-run` за преглед. За да стартирате CLI с инжектиран правилен env и изобщо без написана конфигурация, използвайте общия стартер `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); наследените стартери за всеки инструмент `omniroute launch` (Claude код) и `omniroute launch-codex` (Codex) остават налични.
 
-За пълната таблица (какво записва всяка команда, всички флагове, локален спрямо отдалечен режим, конвенциите за `/v1` в базовия URL) вижте **[CLI интеграции](./CLI-INTEGRATIONS.md)**.
+За пълната таблица (какво пише всяка команда, всеки флаг, локално срещу отдалечено, основни URL `/v1` конвенции), вижте** [CLI интеграции](./CLI-INTEGRATIONS.md)** .
 
-За подробно конфигуриране на отделните инструменти (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot и други) вижте специалното **[Ръководство за CLI инструменти](../reference/CLI-TOOLS.md)**.
+За подробна конфигурация на инструмент (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot и други), вижте специалния** [CLI Ръководство за инструменти](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -254,7 +258,7 @@ claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream 
 
 Ключът пътува като `Authorization: Bearer <api-key>` (вижте [MCP сървър → отдалечен достъп](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) за отдалечени хостове; отдалеченият ключ се нуждае от `mcp:connect` плюс неговите read/write обхвати).
 
-**Пълна MCP документация:** [MCP сървър README](../../open-sse/mcp-server/README.md) — 110 инструменти, IDE конфигурации, Python/TS/Go клиенти. Справка на оператора за CCR/dedup инструментите за компресиране (маркери, предпоставки, обхвати за всеки инструмент, страници за извличане, диагностика): [Компресиращи машини → Предпоставки / ръководство за оператора](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Пълна MCP документация:** [MCP сървър README](../../open-sse/mcp-server/README.md) — инструменти, IDE конфигурации, Python/TS/Go клиенти. Справка на оператора за CCR/dedup инструментите за компресиране (маркери, предпоставки, обхвати за всеки инструмент, пагинация за извличане, диагностика): [Компресиращи машини → Предпоставки / ръководство за оператора](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### Настройка A2A (протокол от агент към агент)
 
@@ -359,49 +363,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -409,11 +413,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

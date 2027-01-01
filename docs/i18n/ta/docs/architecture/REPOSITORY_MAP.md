@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | கோப்பு       | நோக்கம்                                                                           |
 | ----------- | ------------------------------------------------------------------------------- |
 | `AGENTS.md` | ஒவ்வொரு AI உதவியாளருக்கும் உண்மைக்கான ஒற்றை ஆதாரம்: மரபுகள், தர வாயில்கள், கடினமான விதிகள் |
-| `CLAUDE.md` | கிளாட் குறியீடு-குறிப்பிட்ட டெல்டாக்கள்; `AGENTS.md` இறக்குமதி செய்கிறது                 |
+| `CLAUDE.md` | Claude குறியீடு-குறிப்பிட்ட டெல்டாக்கள்; `AGENTS.md` இறக்குமதி செய்கிறது                |
 | `GEMINI.md` | ஜெமினி-குறிப்பிட்ட டெல்டாக்கள்; `AGENTS.md` க்கு திரும்புகிறது                         |
 
 அவர்கள் விவரிக்கும் குறியீட்டிற்கு அடுத்ததாக உள்ளமைக்கப்பட்ட வழிகாட்டிகளும் உள்ளன: `open-sse/services/AGENTS.md` மற்றும் `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | ஒரே கோர் `complexity` + `max-lines-per-function` உடன் தனித்த கட்டமைப்பு (சோதனைகளால் பயன்படுத்தப்படுகிறது) |
 | `prettier.config.mjs` / `.prettierignore` | Prettier விதிகள் மற்றும் விலக்குகள்                                                                   |
 | `.editorconfig`                           | எடிட்டர் இயல்புநிலைகள் (2-ஸ்பேஸ் உள்தள்ளல்)                                                               |
-| `.markdownlint.json`                      | ஆலோசனை மார்க் டவுன் லிண்ட் (`npm run lint:md`)                                                        |
+| `.markdownlint.json`                      | ஆலோசனை மார்க் டவுன் லிண்ட் (`npm run lint:md`), கோப்புகளை அது `.markdownlint-cli2.jsonc` இல் தவிர்க்கிறது |
 | `.vale.ini`                               | ஆலோசனை உரைநடை லிண்ட் (`npm run lint:prose`), `.vale/` இல் சொல்லகராதி                                 |
 
 ### சோதனைகள், மதிப்பீடு மற்றும் கவரேஜ்
@@ -148,19 +148,19 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### பாதுகாப்பு, விநியோக சங்கிலி மற்றும் களஞ்சிய போட்கள்
 
-| கோப்பு                                        | நோக்கம்                                                                             |
-| -------------------------------------------- | --------------------------------------------------------------------------------- |
-| `.gitleaks.toml`                             | gitleaks ரகசிய ஸ்கேன் விதிகள் மற்றும் அனுமதி பட்டியல்கள்                                  |
-| `.trivyignore`                               | கொள்கலன் பட ஸ்கேனுக்கான ஏற்றுக்கொள்ளப்பட்ட-அபாய அடக்கங்கள்                                    |
-| `.zizmor.yml`                                | zizmor GitHub செயல்கள் பாதுகாப்பு-தணிக்கை கட்டமைப்பு                                    |
-| `socket.yml`                                 | Socket.dev பயன்பாட்டு கட்டமைப்பு (பாதை புறக்கணிக்கிறது; CI கேட் அல்ல)                     |
-| `sonar-project.properties`                   | SonarQube/SonarCloud திட்ட கட்டமைப்பு                                                |
-| `knip.json`                                  | Knip unused files/exports/deps config (ஃபீட்ஸ் `npm run check:dead-code`)            |
-| `.size-limit.json`                           | மூட்டை அளவு பட்ஜெட்கள்                                                                |
-| `.mergify.yml`                               | Mergify merge-queue config                                                        |
-| `.coderabbit.yaml`                           | CodeRabbit மறுஆய்வு கட்டமைப்பு                                                       |
-| `.cbmignore`                                 | codebase-memory-mcp குறியீடு குறியீட்டிற்கான பட்டியலைப் புறக்கணிக்கவும்                    |
-| `.gitignore` / `.gitattributes` / `.mailmap` | விதிகளை புறக்கணிக்கவும், ஸ்கிரிப்ட்களுக்கான LF வரி முடிவுகளும், நியமன ஆசிரியர் அடையாளங்களும் |
+| கோப்பு                                        | நோக்கம்                                                                              |
+| -------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `.gitleaks.toml`                             | gitleaks ரகசிய ஸ்கேன் விதிகள் மற்றும் அனுமதி பட்டியல்கள்                                   |
+| `.trivyignore`                               | கொள்கலன் பட ஸ்கேனுக்கான ஏற்றுக்கொள்ளப்பட்ட-அபாய அடக்கங்கள்                                     |
+| `.zizmor.yml`                                | zizmor GitHub செயல்கள் பாதுகாப்பு-தணிக்கை கட்டமைப்பு                                     |
+| `socket.yml`                                 | Socket.dev பயன்பாட்டு கட்டமைப்பு (பாதை புறக்கணிக்கிறது; CI கேட் அல்ல)                      |
+| `sonar-project.properties`                   | SonarQube/SonarCloud திட்ட கட்டமைப்பு                                                 |
+| `knip.json`                                  | Knip unused files/exports/deps config (ஃபீட்ஸ் `npm run check:dead-code`)             |
+| `.size-limit.json`                           | மூட்டை அளவு பட்ஜெட்கள்                                                                 |
+| `.mergify.yml`                               | Mergify merge-queue config                                                         |
+| `.coderabbit.yaml`                           | CodeRabbit மறுஆய்வு கட்டமைப்பு                                                        |
+| `.cbmignore`                                 | codebase-memory-mcp குறியீடு குறியீட்டிற்கான பட்டியலைப் புறக்கணிக்கவும்                     |
+| `.gitignore` / `.gitattributes` / `.mailmap` | விதிகளைப் புறக்கணிக்கவும், ஸ்கிரிப்ட்களுக்கான LF வரி முடிவுகளும், நியமன ஆசிரியர் அடையாளங்களும் |
 
 ### சுற்றுச்சூழல் வார்ப்புருக்கள், நிலை மற்றும் ஊட்டங்கள்
 
@@ -229,7 +229,7 @@ API வழிகள் `Route → CORS → Zod validation → optional auth → 
 
 ### `src/lib/` — சேவையக நூலகங்கள்
 
-தோராயமாக 90 துணைக் கோப்புறைகள் மற்றும் 90 உயர்மட்ட தொகுதிகள். முக்கிய குழுக்கள்:
+தோராயமாக 90 துணை கோப்புறைகள் மற்றும் சுமார் 90 உயர்மட்ட தொகுதிகள். முக்கிய குழுக்கள்:
 
 | பகுதி                        | கோப்புறைகள் / கோப்புகள்                                                                                                 | ஆழமான டைவ்                                                                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -255,7 +255,7 @@ API வழிகள் `Route → CORS → Zod validation → optional auth → 
 | `cacheLayer.ts`, `idempotencyLayer.ts`, `semanticCache.ts`     | பதிலளிப்பு கேச்சிங் மற்றும் ஐடியம்போடென்சி                               |
 | `webhookDispatcher.ts`                                         | HMAC-கையொப்பமிட்ட வெப்ஹூக் டெலிவரி                                    |
 | `cloudflaredTunnel.ts`, `ngrokTunnel.ts`, `tailscaleTunnel.ts` | சுரங்கப்பாதை மேலாளர்கள்                                               |
-| `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | பின்னணி நற்சான்றிதழ் சுகாதார சோதனைகள் மற்றும் புதுப்பித்தல் சுற்று           |
+| `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | பின்னணி நற்சான்றிதழ் சுகாதார சோதனைகள் மற்றும் புதுப்பிப்பு சுற்று           |
 | `streamingPiiTransform.ts`, `streamingCredentialTransform.ts`  | ஸ்ட்ரீமிங் ரெஸ்பான்ஸ் சானிடைசர்கள்                                         |
 | `gracefulShutdown.ts`, `serverLifecycle.ts`                    | செயல்முறை வாழ்க்கை சுழற்சி                                            |
 | `*.stub.ts`                                                    | `next.config.mjs` இல் மாற்றுப்பெயர்களால் பில்ட்-புரொஃபைல் ஸ்டப்கள் மாற்றப்பட்டன |
@@ -265,8 +265,8 @@ API வழிகள் `Route → CORS → Zod validation → optional auth → 
 | பாதை                  | நோக்கம்                                                                                                                     |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `db/core.ts`          | `getDbInstance()` singleton (WAL ஜர்னலிங்)                                                                                  |
-| `db/migrations/`      | எண்ணிடப்பட்ட, வலிமையற்ற `.sql` இடம்பெயர்வுகள் (எழுதும் நேரத்தில் 281 கோப்புகள்; `check-migration-numbering.mjs` காவலர்களின் எண்ணிக்கை)    |
-| `db/migrationRunner/` | இடம்பெயர்வு ரன்னர்                                                                                                            |
+| `db/migrations/`      | எண்ணிடப்பட்ட, வலிமையற்ற `.sql` இடம்பெயர்வுகள் (எழுதும்போது 281 கோப்புகள்; `check-migration-numbering.mjs` காவலர்களின் எண்ணிக்கை)        |
+| `db/migrationRunner/` | இடம்பெயர்வு ஓடுபவர்                                                                                                          |
 | `db/adapters/`        | SQLite இயக்கி அடாப்டர்கள் (better-sqlite3, முனை:sqlite, bun:sqlite, sql.js)                                                   |
 | `db/repositories/`    | SQLite களஞ்சிய செயலாக்கங்கள் (காம்போஸ், விளையாட்டு மைதான முன்னமைவுகள், ரூட்டிங் கட்டமைப்பு)                                            |
 | `db/<domain>.ts`      | சுமார் 213 டொமைன் தொகுதிகள் (வழங்குபவர்கள், சேர்க்கைகள், apiKeys, அமைப்புகள், பயன்பாடு, ...) — எப்போதும் இவற்றை நேரடியாக இறக்குமதி செய்யும் |
@@ -560,8 +560,9 @@ scripts/
 | பாதை                                               | நோக்கம்                                                                                                                    |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `deploy/helm/omniroute/`                           | ஹெல்ம் விளக்கப்படம் (`Chart.yaml`, `values.yaml`, வரிசைப்படுத்தலுக்கான வார்ப்புருக்கள், சேவை, நுழைவு, PVC, இரகசியம், கட்டமைப்பு வரைபடம்) |
-| `deploy/kubernetes/base/`                          | தனிப்பயனாக்கு தளம் (பெயர்வெளி, வரிசைப்படுத்தல், சேவை, PVC, configmap, `secret.example.yaml`)                                    |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | கிளஸ்டர்-குறிப்பிட்ட மேலடுக்குகள் (உள்ளீடு, சேமிப்பக வகுப்பு, வளங்கள், ஆய்வுகள்)                                                       |
+| `deploy/kubernetes/base/`                          | `secret.example.yaml` PVC                                                                                                |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | கிளஸ்டர்-குறிப்பிட்ட மேலடுக்குகள் (சேமிப்பு வகுப்பு, வளங்கள், ஆய்வுகள்)                                                              |
+| `deploy/kubernetes/components/`                    | ingress-nginx அல்லது Traefik க்கான நுழைவுத் தேர்வு, ஒவ்வொன்றும் அதன் NetworkPolicy அனுமதி விதி                                   |
 
 [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md) ஐப் பார்க்கவும்.
 

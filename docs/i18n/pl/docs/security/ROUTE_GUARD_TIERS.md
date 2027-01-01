@@ -14,13 +14,13 @@ W wersji Microsoft Store polityka zarządzania najpierw stosuje `LOCAL_ONLY`, a 
 
 ### Poziom 1 — LOCAL_ONLY
 
-**Egzekwowane przez:** `isLocalOnlyPath(path)` → sprawdzanie hosta pętli zwrotnej** Objazd:** Domyślnie brak. Wąskie wydzielenie ścieżek w `LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES`, gdy żądanie zawiera ważny klucz API z zakresem `manage` (zobacz [Wydzielenie zakresu zarządzania](#manage-scope-carve-out) ).
+**Egzekwowane przez:** `isLocalOnlyPath(path)` → sprawdzanie hosta pętli zwrotnej** Objazd:** Domyślnie brak. Wąskie wycięcie dla ścieżek w `LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES` gdy żądanie zawiera ważny klucz API z zakresem `manage` (zobacz [Wydzielenie zakresu zarządzania](#manage-scope-carve-out) ).
 
 Trasy te tworzą procesy potomne lub wykonują kod wykonawczy. Wystawienie ich na ruch bez sprzężenia zwrotnego umożliwiłoby atakującemu, który uzyskał prawidłowe JWT (np. przez tunel Cloudflared/Ngrok ), wyzwolenie procesu tworzącego — znaną klasę CVE ( [GHSA-fhh6-4qxv-rpqj](https://github.com/advisories/GHSA-fhh6-4qxv-rpqj) ).
 
 **Czym jest GHSA-fhh6-4qxv-rpqj (klasa ataku):** serwer management/agent udostępnia punkt końcowy, który uruchamia podproces (`npm install`, `node`, przeglądarka, serwer proxy, `git`, `tar`,…). Jeśli ten punkt końcowy jest osiągalny z poziomu — poza hostem, ponieważ operator umieścił OmniRoute za tunelem nginx/Cloudflare/Tailscale i wyciekł JWT, lub uwierzytelnianie zostało błędnie skonfigurowane — osoba atakująca zamienia „wywołanie API” na „uruchom polecenie na hoście” (zdalne wykonanie kodu). OmniRoute zamyka to, wymuszając a** bezwarunkowe sprawdzanie hosta pętli zwrotnej przed jakimkolwiek sprawdzeniem uwierzytelnienia** , na każdej trasie umożliwiającej odrodzenie: żeton, który wyciekł przez tunel, nadal nie może dotrzeć do punktu odrodzenia.
 
-**Pełny zestaw LOCAL_ONLY.** Autorytatywnym źródłem jest `LOCAL_ONLY_API_PREFIXES` / `LOCAL_ONLY_API_PATTERNS` w `src/server/authz/routeGuard.ts`; poniższa tabela odzwierciedla stan bieżący. Brama `check-route-guard-membership` wylicza każde `route.ts` pod prefiksami umożliwiającymi spawnowanie i kończy się niepowodzeniem CI jeśli którekolwiek nie jest sklasyfikowane tylko lokalnie.
+**Pełny zestaw LOCAL_ONLY.** Autorytatywnym źródłem jest `LOCAL_ONLY_API_PREFIXES` / `LOCAL_ONLY_API_PATTERNS` w `src/server/authz/routeGuard.ts`; poniższa tabela odzwierciedla stan bieżący. Brama `check-route-guard-membership` wylicza każde `route.ts` pod przedrostkami umożliwiającymi spawnowanie i kończy się niepowodzeniem CI jeśli którekolwiek nie jest sklasyfikowane tylko lokalnie.
 
 | Przedrostek / wzór                                                                                       | Dlaczego jest dostępny tylko lokalnie                                                                                 |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -102,16 +102,16 @@ Jeśli uruchomisz OmniRoute za odwrotnym proxy lub tunelem (nginx, Caddy, Cloudf
 
 #### Trasy osiągalne zdalnie z bramką sondującą w miejscu wywołania
 
-Niektóre trasy muszą pozostać dostępne ze zdalnego pulpitu nawigacyjnego, ale należy uruchomić sondę po stronie hosta (`which <binary>`, `<binary> --version`, `tailscale status --json`) dla lokalnych rozmówców. Nie są one LOCAL_ONLY zamiast `GET`; zamiast tego procedura obsługi odczytuje werdykt zaufanego równorzędnego za pomocą `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) i uruchamia sondę tylko dla osób wywołujących `loopback` / `lan`. Osoba wywołująca `remote` otrzymuje ten sam kształt odpowiedzi zbudowany ze źródeł niespawnujących (stan utrwalony, ustawienia, kontrole fs), oflagowany `probed: false`.
+Niektóre trasy muszą pozostać dostępne ze zdalnego pulpitu nawigacyjnego, ale należy uruchomić sondę po stronie hosta (`which <binary>`, `<binary> --version`, `tailscale status --json`) dla lokalnych rozmówców. Nie są one LOCAL_ONLY zamiast `GET`; zamiast tego procedura obsługi odczytuje werdykt zaufanego równorzędnego za pomocą `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) i uruchamia sondę tylko dla osób wywołujących `loopback` / `lan`. Osoba wywołująca `remote` otrzymuje ten sam kształt odpowiedzi zbudowany ze źródeł niespawnujących (stan utrwalony, ustawienia, kontrole fs), oznaczony jako `probed: false`.
 
-| Trasa                                                            | Sonda pominięta dla osób dzwoniących zdalnie                                   |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `POST /api/providers/{id}/test`, `/api/providers/test-batch`     | Sonda uruchomieniowa CLI (`allowLocalRuntimeProbe`) i spawn awaryjny CLI       |
-| `POST /api/providers/{id}/sync-models`, `GET .../models`         | Odkrycie katalogu Rosebud CLI ; zdalny rozmówca otrzymuje 403                  |
-| `POST /api/v1/images/generations`                                | Generacja pąków róży CLI ; zdalny rozmówca dostaje 403 przed jakąkolwiek pracą |
-| `GET /api/headroom/status`                                       | `which headroom` i sondy Pythona `--version`                                   |
-| `GET /api/tunnels/tailscale`, `GET /api/tunnels/tailscale/check` | `which tailscale`, `tailscale status/funnel --json`, `which brew`              |
-| `GET /api/tunnels/cloudflared` (wyłączenie GET z LOCAL_ONLY)     | wyszukiwanie `which cloudflared` PATH                                          |
+| Trasa                                                            | Sonda pominięta dla osób dzwoniących zdalnie                                     |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `POST /api/providers/{id}/test`, `/api/providers/test-batch`     | Sonda uruchomieniowa CLI (`allowLocalRuntimeProbe`) i spawn awaryjny CLI         |
+| `POST /api/providers/{id}/sync-models`, `GET .../models`         | Odkrycie katalogu Rosebud CLI ; zdalny rozmówca otrzymuje 403                    |
+| `POST /api/v1/images/generations`                                | Generacja pączków róży CLI ; zdalny rozmówca dostaje 403 przed jakąkolwiek pracą |
+| `GET /api/headroom/status`                                       | `which headroom` i sondy Pythona `--version`                                     |
+| `GET /api/tunnels/tailscale`, `GET /api/tunnels/tailscale/check` | `which tailscale`, `tailscale status/funnel --json`, `which brew`                |
+| `GET /api/tunnels/cloudflared` (wyłączenie GET z LOCAL_ONLY)     | wyszukiwanie `which cloudflared` PATH                                            |
 
 Nowa trasa odczytu, która sonduje hosta, przebiega według tego samego wzorca lub jest od razu klasyfikowana LOCAL_ONLY.
 
@@ -131,6 +131,7 @@ Trasy te są destrukcyjne lub nieodwracalne. Zezwolenie im na instalację „bez
 | `/api/providers/health-autopilot/actions` | Wykonuje działania naprawcze autopilota                                           |
 | `/api/settings/obsidian`                  | Kredyty WebDAV wielokrotnego użytku Mints dla dowolnego katalogu głównego skarbca |
 | `/api/relay/tokens`                       | Mennice, listy, edycje i unieważnia tokeny przekaźników                           |
+| `/api/cli/tokens`                         | Tworzy, listuje i unieważnia tokeny dostępu CLI                                   |
 | `/api/agent-skills/generate`              | Zapisuje i oczyszcza foldery umiejętności na hoście                               |
 | `/api/skills/marketplace/install`         | Instaluje globalną umiejętność dla każdego klawisza                               |
 | `/api/skills/skillssh/install`            | Instaluje globalną umiejętność dla każdego klawisza                               |

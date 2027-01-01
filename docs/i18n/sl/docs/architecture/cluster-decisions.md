@@ -35,7 +35,7 @@ Profila predstavljata **možnosti horizontalnega skaliranja za postavitve, ki do
 
 | Storitev | Slika                   | Pristanišča | Opombe                                                  |
 | -------- | ----------------------- | ----------- | ------------------------------------------------------- |
-| `qdrant` | `qdrant/qdrant:v1.17.1` | `6333` HTTP | indeks HNSW ; obstojna glasnost `omniroute_qdrant_data` |
+| `qdrant` | `qdrant/qdrant:v1.20.4` | `6333` HTTP | indeks HNSW ; obstojna glasnost `omniroute-qdrant-data` |
 
 **Aktivacija:** obrnite `qdrantEnabled = true` v nastavitvah UI** oz** nastavi `QDRANT_HOST=qdrant` env. Oglejte si [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) za pravila prednosti (tabela nastavitev → env var → default).
 
@@ -47,7 +47,7 @@ Profila predstavljata **možnosti horizontalnega skaliranja za postavitve, ki do
 
 - Izvajate replike ≥ 3 `omniroute` in želite, da je menjava ponudnikov centralizirana v enem samem procesu Go.
 - Želite eno samo površino audit/logging za zahteve ponudnika navzgor v vseh replikah.
-- Želite horizontalno skaliranje sloja usmerjanja Tier-1 neodvisno od replik OmniRoute.
+- Želite vodoravno skaliranje sloja usmerjanja Tier-1 neodvisno od replik OmniRoute.
 
 **Kaj dodaja:**
 

@@ -382,7 +382,7 @@ Opbevaring af brugshistorik konfigureres via databaseindstillingerne i UI eller 
 
 Som standard bevares brugshistorik for** 90 dage** .
 
-Udbyderkvote-øjebliksbilleder fejes separat med en indbygget cut-off på 90 dage. En gemt værdi erstatter den:** Kvote-øjebliksbilleder (dage)** i Databaseindstillinger accepterer 1 til 365, og `retention.quotaSnapshots` i API accepterer 1 til 3650. Enhver lagring på denne dashboard-side gemmer også værdien vist i feltet.
+Udbyderkvote-øjebliksbilleder fejes separat med en indbygget cut-off på 90 dage. En gemt værdi erstatter den:** Kvote-øjebliksbilleder (dage)** i databaseindstillingerne accepterer 1 til 365, og `retention.quotaSnapshots` i API accepterer 1 til 3650. Hvis du gemmer databaseindstillingerne i dashboardet, gemmes også værdien vist i det felt.
 
 ### Oprydning
 

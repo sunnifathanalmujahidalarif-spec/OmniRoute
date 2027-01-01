@@ -252,6 +252,7 @@ Lakukan NOT jalankan `npm run build` diikuti dengan `npm run build:cli` yang ber
   - Membuka Keluaran GitHub dengan badan changelog
   - Memasang pemasang Electron (jika dibina)
 - [ ] Atau secara manual:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -336,34 +337,25 @@ Sebelum menerbitkan sebarang keluaran yang merangkumi perubahan pada perkhidmata
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` mengembalikan `403 LOCAL_ONLY`
 - [ ] Respons ralat daripada `/api/services/*` tidak mengandungi `err.stack` atau laluan fail mutlak
 
-## Semakan v3.8.0+
+## v3.8.0 cek +
 
-Sebelum menerbitkan sebarang keluaran v3.8.x, sahkan perkara tambahan berikut:
+Sebelum menghantar sebarang keluaran v3.8.x, sahkan item tambahan ini:
 
-- [ ] `omniroute --tray` berjaya dibut pada macOS (systray2 dipasang ke dalam `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` berjaya dibut pada Linux (memerlukan DISPLAY; ralat terkawal jika tidak ditetapkan)
-- [ ] `omniroute --tray` berjaya dibut pada Windows (PowerShell NotifyIcon, tiada binari tambahan)
-- [ ] `omniroute config tray enable` mencipta entri automula; nyahdayakan akan mengalih keluarnya
-- [ ] `npm install -g omniroute@<this-version>` menjalankan postinstall tanpa keluar secara fatal
-- [ ] Laluan kemas kini mengekalkan kebergantungan pilihan: `omniroute update --apply` dan pengemas kini automatik
-      menjalankan `npm install -g … --include=optional` supaya `optionalDependencies` (better-sqlite3,
-      keytar, tls-client, dan tindanan SLM llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) kekal selepas kemas kini. Tahap SLM ultra `modelPath` juga memerlukan model
-      tinybert, yang dimuat turun secara automatik ke `${DATA_DIR}/models/llmlingua` pada penggunaan pertama. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) kemudian menempatkan bersama penutupan pilihan SLM ke dalam
-      `dist/node_modules` supaya worker menyelesaikan SATU tika `@huggingface/transformers` ^4.2.0
-      — surihan kendiri hanya membungkus transformers, bukan pilihan yang diimport secara dinamik,
-      jadi tanpanya worker akan memuatkan llmlingua-2 menggunakan transformers pada akar
-      dan tahap SLM akan gagal secara senyap dalam keadaan terbuka.
-- [ ] `omniroute status` berfungsi tanpa `.env` (laluan token CLI, gelung balik sahaja)
+- [ ] `omniroute --tray` but pada macOS (systray2 dipasang ke `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` but pada Linux (memerlukan DISPLAY; ralat anggun jika tidak ditetapkan)
+- [ ] `omniroute --tray` but pada Windows (PowerShell NotifyIcon, tiada perduaan tambahan)
+- [ ] `omniroute config tray enable` mencipta entri autostart; disable membuangnya
+- [ ] `npm install -g omniroute@<this-version>` menjalankan pasca pemasangan tanpa keluar maut
+- [ ] Laluan kemas kini mengekalkan deps pilihan: `omniroute update --apply` dan pengemas kini automatik dijalankan `npm install -g … --include=optional` supaya `optionalDependencies` (better-sqlite3, keytar dan timbunan SLM llmlingua: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) bertahan dalam kemas kini. Peringkat ultra `modelPath` SLM juga memerlukan model tinybert, dimuat turun secara automatik ke `${DATA_DIR}/models/llmlingua` pada penggunaan pertama. Pascapasang (`scripts/build/colocateOptionals.mjs`) kemudian menempatkan bersama penutupan pilihan SLM ke dalam `dist/node_modules` supaya pekerja menyelesaikan SINGLE `@huggingface/transformers` ^4.3.2 contoh — surih kendiri hanya menggabungkan pengubah, bukan pilihan yang diimport secara dinamik, jadi tanpa ini pekerja akan memuatkan llmlingua-2 terhadap pengubah akar dan secara SLM gagal.
+- [ ] `omniroute status` berfungsi tanpa `.env` ( laluan token CLI, gelung balik sahaja)
 - [ ] `curl http://localhost:20128/api/shutdown` mengembalikan 401 (laluan yang sentiasa dilindungi)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` mengembalikan 401 (pengawal gelung balik)
-- [ ] Masa jalan SQLite diselesaikan kepada `bundled` pada pelaksanaan pertama (binari terbundel sah untuk platform)
-- [ ] Masa jalan SQLite beralih kepada `runtime` apabila `node_modules/better-sqlite3` dipadamkan
-- [ ] Penapis MCP pintar memampatkan output sebenar `playwright-mcp browser_snapshot` (pengurangan ≥50%)
-- [ ] Kesemua 10 fail `skills/omniroute*/SKILL.md` boleh diambil secara awam melalui URL mentah GitHub
-- [ ] Bestari penyediaan awal menunjukkan langkah jelajah tahap "Cara Ia Berfungsi" pada persediaan baharu
-- [ ] Widget liputan tahap papan pemuka utama menunjukkan bilangan yang dikonfigurasikan/aktif
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` mengembalikan 401 (pengawal gelung belakang)
+- [ ] masa jalanan SQLite memutuskan kepada `bundled` pada larian pertama (perduaan digabungkan sah untuk platform)
+- [ ] masa jalan SQLite kembali ke `runtime` apabila `node_modules/better-sqlite3` dipadamkan
+- [ ] Penapis MCP pintar memampatkan output `playwright-mcp browser_snapshot` sebenar ( pengurangan ≥ 50%)
+- [ ] Kesemua 10 fail `skills/omniroute*/SKILL.md` boleh diambil secara terbuka melalui GitHub URL mentah
+- [ ] Wizard onboarding menunjukkan langkah lawatan peringkat "Cara Ia Berfungsi" pada persediaan baharu
+- [ ] Widget liputan peringkat papan pemuka rumah menunjukkan kiraan configured/active
 
 ---
 

@@ -64,7 +64,7 @@ docker compose --profile base --profile codex-app-server up -d
 
 将`persistent_mode: true` （或`reasoning.effort: "persistent"`）发送到`POST /v1/responses`以使轮次运行长达 24 小时。应用程序服务器必须运行Codex CLI 0.178.0 或更高版本，登录并在模型支持的工作中列出`persistent` 。否则，请求会在回合开始前失败并显示`persistent_*`错误代码。
 
-对于非流式请求，添加`background: true`以在回合继续运行时获取响应 ID。使用该 ID 读取状态、取消转弯或转向。请参阅[背景和持续响应](../reference/API_REFERENCE.md#background-and-persistent-responses)。
+使用`stream: true`发送请求。当轮次继续运行时，使用`background: true`的非流式请求会失败并返回 502，并且尚无法读取、取消或通过 id 引导正在运行的轮次。请参阅[背景和持续响应](../reference/API_REFERENCE.md#background-and-persistent-responses)。
 
 ## 4. 部署场景
 

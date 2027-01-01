@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | Файл        | Цел                                                                                           |
 | ----------- | --------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Един източник на истина за всеки AI асистент: конвенции, прегради за качество, твърди правила |
-| `CLAUDE.md` | Claude Code – специфични делти; импортира `AGENTS.md`                                         |
+| `CLAUDE.md` | Claude специфични за кода делти; импортира `AGENTS.md`                                        |
 | `GEMINI.md` | Специфични за Близнаци делти; сочи обратно към `AGENTS.md`                                    |
 
 Вложени ръководства също съществуват до кода, който описват: `open-sse/services/AGENTS.md` и `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | Самостоятелна конфигурация само с ядро `complexity` + `max-lines-per-function` (използвано от тестове)            |
 | `prettier.config.mjs` / `.prettierignore` | Prettier правила и изключения                                                                                     |
 | `.editorconfig`                           | Стандартни настройки на редактора (отстъп с 2 интервала)                                                          |
-| `.markdownlint.json`                      | Препоръка за намаление (`npm run lint:md`)                                                                        |
+| `.markdownlint.json`                      | Консултативен маркдаун lint (`npm run lint:md`), файлове, които пропуска в `.markdownlint-cli2.jsonc`             |
 | `.vale.ini`                               | Консултативна проза lint (`npm run lint:prose`), лексика в `.vale/`                                               |
 
 ### Тестове, оценка и покритие
@@ -225,7 +225,7 @@ src/
 
 API маршрутите следват `Route → CORS → Zod validation → optional auth → policy → handler`; вижте [ARCHITECTURE.md](ARCHITECTURE.md) и [API_REFERENCE.md](../reference/API_REFERENCE.md).
 
-Радарните екрани са видими по подразбиране. Синхронизирането на емисията започва след съгласие от екрана с радар или безплатни нива. Вижте [Активиране на радар](../frameworks/RADAR.md#flag-radar_enabled-default-off).
+Радарните екрани са видими по подразбиране. Синхронизирането на емисиите започва след съгласие от екрана с радар или безплатни нива. Вижте [Активиране на радар](../frameworks/RADAR.md#flag-radar_enabled-default-off).
 
 ### `src/lib/` — сървърни библиотеки
 
@@ -258,7 +258,7 @@ API маршрутите следват `Route → CORS → Zod validation → o
 | `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | Проверки на изправността на фоновите идентификационни данни и верига за опресняване |
 | `streamingPiiTransform.ts`, `streamingCredentialTransform.ts`  | Дезинфектанти за отговор на поточно предаване                                       |
 | `gracefulShutdown.ts`, `serverLifecycle.ts`                    | Жизнен цикъл на процеса                                                             |
-| `*.stub.ts`                                                    | Пънчетата на профил на компилация, сменени с псевдоними в `next.config.mjs`         |
+| `*.stub.ts`                                                    | Мъничетата на профил на компилация, сменени с псевдоними в `next.config.mjs`        |
 
 ### `src/lib/db/` — база данни
 
@@ -557,11 +557,12 @@ PR добавя един фрагмент вместо да редактира `
 
 ## `deploy/` — Kubernetes
 
-| Пътека                                             | Цел                                                                                                      |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Helm диаграма (`Chart.yaml`, `values.yaml`, шаблони за внедряване, услуга, вход, PVC, секрет, configmap) |
-| `deploy/kubernetes/base/`                          | Персонализирайте база (пространство от имена, внедряване, услуга, PVC, configmap, `secret.example.yaml`) |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Специфични за клъстер наслагвания (вход, клас на съхранение, ресурси, проби)                             |
+| Пътека                                             | Цел                                                                                                                        |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `deploy/helm/omniroute/`                           | Helm диаграма (`Chart.yaml`, `values.yaml`, шаблони за внедряване, услуга, вход, PVC, секрет, configmap)                   |
+| `deploy/kubernetes/base/`                          | Персонализирайте база (пространство от имена, внедряване, услуга, PVC, configmap, мрежова политика, `secret.example.yaml`) |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Специфични за клъстер наслагвания (клас на съхранение, ресурси, сонди)                                                     |
+| `deploy/kubernetes/components/`                    | Включване на Ingress за ingress-nginx или Traefik, всеки със своето правило за разрешаване NetworkPolicy                   |
 
 Вижте [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

@@ -6,11 +6,13 @@
 
 > **TL;DR** — три команде, једна локална крајња тачка, нула месечних накнада. Нема SaaS наплате, нема изолације више закупаца, нема хостованог скока за брзу обраду. Ваши упити иду директно до добављача којег одаберете.
 
+<!-- -->
+
 > **Напомена о верзији:** овај ток се примењује од** в3.8.51** на. Две датотеке које користи (`docker-compose.selfhost.yml` и `.env.selfhost.example`) нису у в3.8.50 или било којој ранијој ознаци. На в3.8.50, уместо тога користите [`docker run` ток једног контејнера у Docker водичу](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ OmniRoute испоручује софистицирани `docker-compose.yml` �
 
 ## Корак 1 — Цонфигуре (1 мин)
 
-Преузмите две датотеке за само-хост у празан директоријум, закачене за ознаку за издавање и креирајте свој `.env` из шаблона:
+Преузмите две датотеке за само-хост у празан директоријум и креирајте свој `.env` из шаблона. `main` грана садржи најновије издање:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Повлачи `cheaperinference/omniroute:latest` (мулти-арцх AMD64 + ARM64, ~ 530 MB компримован) и `redis:8.8.5-alpine`, покреће оба и чека да Redis буде здрав пре него што се апликација покрене.
+Повлачи `cheaperinference/omniroute:latest` (мулти-арцх AMD64 + ARM64, ~ 530 MB компримован) и `redis:8.8.6-alpine`, покреће оба и чека да Redis буде здрав пре него што се апликација покрене.
 
 ### Корак 3 — Верифи (30 с)
 
@@ -151,7 +153,7 @@ OMNIROUTE_MEMORY_MB=4096
 Да ли више волите бинарну верзију у односу на Docker? нпм пакет је исти код:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **немој** флип `APP_BIND_HOST=0.0.0.0` док `REQUIRE_API_KEY=false`. То објављује отворени `/v1` проки на сваком LAN/WAN интерфејсу — свако на мрежи може да сними квоте вашег провајдера. Редослед је фиксан:
 
-1. Поставите `REQUIRE_API_KEY=true` у `.env`.
+1. Поставите `REQUIRE_API_KEY=true` у `.env`, а затим поново покрените OmniRoute: он чита ту датотеку само када се покрене. Са Docker Цомпосе, покрените `docker compose -f docker-compose.selfhost.yml up -d` поново, јер `docker restart` задржава стару вредност.
 2. Креирајте лозинку за пријаву у чаробњаку за укључивање (погледајте горе) и пријавите се.
 3. _Тек тада_ поставите `APP_BIND_HOST=0.0.0.0` (или ставите обрнути проки који спроводи аутентификацију испред и задржите повратну петљу).
 
@@ -184,15 +186,23 @@ npm run build && npm start
 
 - **Дата дир** : `./data` (везивање монтирано на `/app/data`). Овде живе сви SQLite DBs, миграције, траг ревизије и шифровани кључеви добављача.
 - **Резервне копије** : SQLite аутоматско прављење резервних копија је подразумевано укључено (`DISABLE_SQLITE_AUTO_BACKUP` није подешен → омогућен). За ручни снимак:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Вратите помоћу `./bin/restore-data.sh`.
-- **Ресетујте лозинку на контролној табли** :
+
+- **Ресетујте лозинку на контролној табли** (в3.8.57 или новија):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Неколико секунди касније можете се пријавити са новом лозинком. За старије слике, нпм и десктоп апликацију погледајте [Заборављена лозинка за контролну таблу](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Ресетујте смернице** (routing/failover/quota на фабричка подешавања):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ npm run build && npm start
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Датотеке за само-хост се не налазе у вашем тренутном директоријуму. Прво их преузмите (погледајте [1. корак](#step-1--configure-1-min) ); испоручују се од в3.8.51 па надаље, тако да URLs са ознаком не постоји за в3.8.50 или раније. На в3.8.50 користите [`docker run` ток](../guides/DOCKER_GUIDE.md#quick-run).
+Датотеке за само-хост се не налазе у вашем тренутном директоријуму. Прво их преузмите (погледајте [1. корак](#step-1--configure-1-min) ). Они су за в3.8.51 и новије верзије. На в3.8.50 користите [`docker run` флов](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -216,7 +226,7 @@ npm run build && npm start
 <details>
 <summary><code>docker compose up</code> само почиње Redis</summary>
 
-Ви водите** пуна** `docker-compose.yml`, чије услуге апликације имају приступ профилима. За путању са једном командом користите датотеку селф-хост-а:
+Ви водите** пуна** `docker-compose.yml`, чије услуге апликације имају приступ профилима. За путању са једном командом користите датотеку селф-хост:
 
 ```bash
 docker compose -f docker-compose.selfhost.yml up -d
@@ -263,7 +273,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 <summary>Добављачи веб-колачића (Gemini Веб, Claude Турнстиле) не успевају
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-`base` слика се испоручује без Цхромиум-а. Само-хост цомпе користи објављену `base` слику. За добављаче веб-колачића, пређите на потпуно састављање помоћу `web` профила (који обједињује Playwright/Chromium):
+`base` слика се испоручује без Цхромиум-а. Самостални хост компонује користи објављену `base` слику. За добављаче веб-колачића, пређите на потпуно састављање помоћу `web` профила (који обједињује Playwright/Chromium):
 
 ```bash
 docker compose --profile web up -d

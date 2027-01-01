@@ -74,7 +74,7 @@
 
 يتم استثناء عدد قليل من مسارات LOCAL_ONLY لـ `GET`/`HEAD`/`OPTIONS` فقط، حسب المسار الدقيق (`LOCAL_ONLY_API_GET_EXEMPTIONS`): لا تؤدي القراءة إلى النشر، ولكن طرق الكتابة تفعل ذلك. `GET /api/skills/executions` هو واحد منها — فهو يسرد صفوف التنفيذ المخزنة (قراءتان SQLite ) لذا يتم تحميل Skills > Executions على لوحة معلومات بعيدة، بينما `POST /api/skills/executions`، الذي يقوم بتشغيل مهارة ويصل إلى حاوية وضع الحماية، يظل للاسترجاع فقط. تقع القراءة المعفاة على مستوى MANAGEMENT.
 
-**#7895 — `mcp:connect` نطاق ضيق:** يقبل `/api/mcp/` carve-out ALSO مفتاح حامل يحمل نطاق `mcp:connect` الضيق (`src/shared/constants/managementScopes.ts::MCP_CONNECT_SCOPE`) ، ويتم التحقق منه عبر `hasMcpConnectOrManageScope()` في `src/server/authz/policies/management.ts`. ينطبق هذا على مسارات النقل MCP ONLY (`/api/mcp/stream`, `/api/mcp/sse`, `/api/mcp/status`, `/api/mcp/tools`; `MCP_CONNECT_PATHS` في السياسة) — كل مسار `/api/mcp/*` آخر، بما في ذلك `/api/mcp/restart` ، يحتاج `manage`/`admin`. لا يمنح `mcp:connect` أي شيء على أي مسار إدارة آخر (بما في ذلك كل بادئات تجاوز LOCAL_ONLY الأخرى، في حالة إضافة واحدة على الإطلاق)، ويتم استبعاده عمدًا من `MANAGEMENT_API_KEY_SCOPES`. لا يزال المفتاح الذي يحمل `manage`/`admin` يمرر الاقتطاع تمامًا كما كان من قبل؛ `mcp:connect` هو بديل ذو امتيازات أقل للمتصلين عن بعد عبر MCP فقط والذين لا يحتاجون إلى وصول إداري واسع النطاق.
+**#7895 — `mcp:connect` نطاق ضيق:** يقبل `/api/mcp/` carve-out ALSO مفتاح حامل يحمل نطاق `mcp:connect` الضيق (`src/shared/constants/managementScopes.ts::MCP_CONNECT_SCOPE`) ، ويتم التحقق منه عبر `hasMcpConnectOrManageScope()` في `src/server/authz/policies/management.ts`. ينطبق هذا على مسارات النقل MCP ONLY (`/api/mcp/stream`, `/api/mcp/sse`, `/api/mcp/status`, `/api/mcp/tools`; `MCP_CONNECT_PATHS` في السياسة) — كل مسار `/api/mcp/*` آخر، بما في ذلك `/api/mcp/restart` ، يحتاج `manage`/`admin`. لا يمنح `mcp:connect` أي شيء على أي مسار إدارة آخر (بما في ذلك كل بادئات تجاوز LOCAL_ONLY الأخرى، في حالة إضافة واحدة على الإطلاق)، ويتم استبعاده عمدًا من `MANAGEMENT_API_KEY_SCOPES`. لا يزال المفتاح الذي يحمل `manage`/`admin` يمرر الاقتطاع تمامًا كما كان من قبل؛ `mcp:connect` هو بديل ذو امتيازات أقل للمتصلين عن بعد عبر MCP فقط والذين لا يحتاجون إلى وصول إداري واسع.
 
 | طلب                                             | طريق                                          | نتيجة                  |
 | ----------------------------------------------- | --------------------------------------------- | ---------------------- |
@@ -131,6 +131,7 @@
 | `/api/providers/health-autopilot/actions` | ينفذ إجراءات علاج الطيار الآلي                               |
 | `/api/settings/obsidian`                  | النعناع اعتمادات WebDAV القابلة لإعادة الاستخدام لأي جذر قبو |
 | `/api/relay/tokens`                       | النعناع، والقوائم، والتحرير، وإلغاء الرموز المميزة للترحيل   |
+| `/api/cli/tokens`                         | إنشاء وسرد وإلغاء الرموز المميزة للوصول إلى CLI              |
 | `/api/agent-skills/generate`              | يكتب ويقلم مجلدات المهارات على المضيف                        |
 | `/api/skills/marketplace/install`         | تثبيت مهارة عالمية لكل مفتاح                                 |
 | `/api/skills/skillssh/install`            | تثبيت مهارة عالمية لكل مفتاح                                 |
@@ -220,7 +221,7 @@ LOCAL_ONLY؛ ويُرجع وضع فشل الواجهة الخلفية للمصا
 | `LOCAL_ONLY_API_PREFIXES`       | `x-loopback-only: true`    | ينطبق مستوى المنطقة ما لم يتم إعفاؤه                               |
 | `LOCAL_ONLY_API_GET_EXEMPTIONS` | لا شيء على العملية المعفاة | تبقى الطرق الآمنة (GET/HEAD/OPTIONS) قابلة للوصول على تلك المسارات |
 | `ALWAYS_PROTECTED_API_PATHS`    | `x-always-protected: true` | المصادقة مطلوبة حتى مع `requireLogin=false`                        |
-| طريق admin/debug الداخلي        | `x-internal: true`         | مخفي من /dashboard/api-endpoints افتراضيًا                         |
+| طريق admin/debug الداخلي        | `x-internal: true`         | مخفي من /dashboard/api-endpoints افتراضيًا                          |
 | لا شيء (مصادقة عامة / قياسية)   | (لا حاجة إلى تعليق توضيحي) | الوصول القياسي `requireLogin` -controlled                          |
 
 ### تصديق

@@ -65,7 +65,7 @@ Uma reposição confirmada não limpa o tempo de espera da quota local de OmniRo
 
 Envie `persistent_mode: true` (ou `reasoning.effort: "persistent"`) para `POST /v1/responses` para deixar uma curva funcionar até 24 horas. O servidor de aplicações deve executar Codex CLI 0.178.0 ou mais recente, estar ligado e listar `persistent` entre os esforços suportados pelo modelo. Caso contrário, o pedido falhará com um código de erro `persistent_*` antes do início do turno.
 
-Num pedido sem streaming, adicione `background: true` para obter um ID de resposta enquanto o turno continua a ser executado. Utilize este id para ler o estado, cancelar a curva ou conduzi-la. Consulte [Respostas em segundo plano e persistentes](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Envie o pedido com `stream: true`. Um pedido sem streaming com `background: true` falha com 502 enquanto o turno continua a ser executado, e um turno em execução ainda não pode ser lido, cancelado ou direcionado por id. Consulte [Respostas em segundo plano e persistentes](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Cenários de implantação
 

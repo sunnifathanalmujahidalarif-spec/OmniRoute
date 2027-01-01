@@ -27,13 +27,13 @@
 ### npm (preporučeno)
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
 Kontrolna tabla se otvara na `http://localhost:20128` i API baza URL je `http://localhost:20128/v1`.
 
-> **npm korisnici:** Ako npm upozori da su instalacijske skripte blokirane (npr. `omniroute`, `better-sqlite3`), pogledajte [Rješavanje problema — npm instalacijske skripte blokirane](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
+> **npm korisnici:** Naredba namjerno preskače skripte za instalaciju paketa. Paketi već sadrže unaprijed izgrađene izvorne datoteke. Za kako ih provjeriti, pogledajte [blokirane npm install-scripts](./TROUBLESHOOTING.md#npm-install-scripts-blocked-warning-global-install).
 
 ### pnpm
 
@@ -42,7 +42,7 @@ pnpm add -g omniroute@latest --allow-build=better-sqlite3 --allow-build=@swc/cor
 omniroute
 ```
 
-> **pnpm korisnici:** `--allow-build` zastavica je potrebna za omogućavanje izvornih skripti za `better-sqlite3` i `@swc/core`. Naredba `pnpm approve-builds -g` nije podržana za globalne instalacije na pnpm v11.
+> **pnpm korisnici:** `--allow-build` zastavica je potrebna za omogućavanje izvornih skripti izgradnje za `better-sqlite3` i `@swc/core`. Naredba `pnpm approve-builds -g` nije podržana za globalne instalacije na pnpm v11.
 
 ### Arch Linux (AUR)
 
@@ -51,7 +51,7 @@ yay -S omniroute-bin
 systemctl --user enable --now omniroute.service
 ```
 
-[AUR paket](https://aur.archlinux.org/packages/omniroute-bin) instalira OmniRoute i pruža systemd korisničku uslugu.
+[AUR paket](https://aur.archlinux.org/packages/omniroute-bin) instalira OmniRoute i pruža sistemski korisnički servis.
 
 ### From Source
 
@@ -61,6 +61,8 @@ PORT=20128 DASHBOARD_PORT=20129 NEXT_PUBLIC_BASE_URL=http://localhost:20129 npm 
 ```
 
 > **Windows napomena:** Po defaultu, OmniRoute koristi `%APPDATA%\omniroute` kada nije prisutan naslijeđeni `%USERPROFILE%\.omniroute` direktorij. Postavite `DATA_DIR` da odabere drugu lokaciju direktorija podataka.
+
+<!-- -->
 
 > **Napomena:** `npm install` automatski generiše `.env` iz `.env.example` pri prvom pokretanju. Naredne instalacije neće prepisati postojeći `.env`, tako da su prilagođavanja sačuvana. Za ponovno postavljanje, obrišite `.env` prije ponovnog pokretanja.
 
@@ -92,18 +94,18 @@ omniroute setup --non-interactive
 omniroute providers test-batch
 ```
 
-U kombinaciji sa env varsima (`INITIAL_PASSWORD`, `OMNIROUTE_WS_BRIDGE_SECRET`, itd.), ovo vam omogućava da pokrenete OmniRoute instancu koja je u potpunosti skriptovana.
+U kombinaciji sa env vars-ima (`INITIAL_PASSWORD`, `OMNIROUTE_WS_BRIDGE_SECRET`, itd.), ovo vam omogućava da pokrenete OmniRoute instancu koja je potpuno skriptovana.
 
 ### CLI Opcije
 
 | Command                 | Opis                                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------------ |
 | `omniroute`             | Pokrenite server (`PORT=20128`, API i kontrolna tabla na istom portu)                |
-| `omniroute setup`       | Vodeni CLI onboarding za lozinku i prvog provajdera                                  |
+| `omniroute setup`       | Vođeni CLI onboarding za lozinku i prvog provajdera                                  |
 | `omniroute doctor`      | Pokrenite lokalne zdravstvene provjere bez pokretanja servera                        |
 | `omniroute providers`   | Otkrijte, navedite, potvrdite i testirajte dobavljače iz CLI                         |
 | `omniroute config`      | konfiguracija CLI alata — lista, preuzimanje, postavljanje, validacija konfiguracija |
-| `omniroute status`      | Offline nadzorna ploča statusa — verzija, DB, alati, konfig                          |
+| `omniroute status`      | Offline statusna nadzorna ploča — verzija, DB, alati, konfiguracija                  |
 | `omniroute logs`        | Dnevnici korištenja prijenosa iz API (podržava `--follow`)                           |
 | `omniroute update`      | Provjerite ili primijenite ažuriranja OmniRoute                                      |
 | `omniroute provider`    | Upravljajte konekcijama provajdera — add, list, remove, test, default                |
@@ -142,46 +144,48 @@ omniroute providers validate
 
 ---
 
-## Konfiguracija CLI alata
+## Konfiguracija alata CLI
 
-### 1) Povežite pružaoce usluga i kreirajte API ključ
+### 1) Povežite dobavljače i kreirajte API ključ
 
-1. Otvorite kontrolnu ploču → `Providers` i povežite najmanje jednog pružaoca usluga (OAuth ili API ključ).
-2. Otvorite kontrolnu ploču → `Endpoints` i kreirajte API ključ.
-3. (Opcionalno) Otvorite kontrolnu ploču → `Combos` i postavite svoj rezervni lanac.
+1. Otvorite Dashboard → `Providers` i povežite barem jednog provajdera (OAuth ili API ključ).
+2. Otvorite Dashboard → `Endpoints` i kreirajte API ključ.
+3. (Opcionalno) Otvorite Dashboard → `Combos` i postavite rezervni lanac.
 
-### 2) Usmjerite svoj alat za programiranje
-
-```txt
-Osnovni URL: http://localhost:20128/v1
-API ključ:   [kopirajte sa stranice Endpoint]
-Model:       if/qwen3.8-max-preview (ili bilo koji prefiks pružaoca/modela)
-```
-
-Ako vaš uređivač ne može poslati `Authorization: Bearer ...`, umjesto toga koristite tokeniziranu osnovnu adresu za kompatibilnost:
+### 2) Usmjerite svoj alat za kodiranje
 
 ```txt
-Osnovni URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-URL modela: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-URL razgovora: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-URL Ollama oznaka: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Radi s alatima Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode i SDK-ovima kompatibilnim s OpenAI-em.
+Ako vaš uređivač ne može poslati `Authorization: Bearer ...`, umjesto toga koristite tokeniziranu bazu kompatibilnosti:
 
-#### Automatski konfigurirajte pomoću `setup-*`
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
 
-Umjesto ručnog lijepljenja osnovnog URL-a i ključa, dopustite da OmniRoute zapiše vlastitu konfiguraciju svakog alata iz aktivnog kataloga modela. Jedna naredba po alatu:
+Dnevnik zahtjeva i istorija korištenja pohranjuju ove staze sa `[redacted]` umjesto ključa. Obrnuti proxy ili pristupni dnevnik ispred OmniRoute i dalje vidi cijeli URL, tako da preferirajte `Authorization` zaglavlje kad god ga urednik može poslati.
+
+Radi sa Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode i SDKs kompatibilnim sa OpenAI.
+
+#### Automatska konfiguracija sa `setup-*`
+
+Umjesto da ručno zalijepite osnovni URL i ključ, neka OmniRoute napiše vlastitu konfiguraciju svakog alata iz kataloga modela uživo. Jedna naredba po alatu:
 
 ```bash
-omniroute setup-codex        # profili ~/.codex/<name>.config.toml
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (kompatibilno s OpenAI-em)
-omniroute setup-cline        # postavke za Cline CLI + VS Code ekstenziju
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # ispisuje korake unutar aplikacije Cursor
-omniroute setup-roo          # Roo Code uvoz + pokazivač autoImport
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -189,11 +193,11 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Svaka prihvata `--remote <url> --api-key <key>` za konfiguriranje lokalnog alata prema **udaljenom** OmniRouteu, kao i `--dry-run` za pregled. Za pokretanje CLI-ja s umetnutim odgovarajućim okruženjem, bez ikakvog zapisivanja konfiguracije, koristite generički pokretač `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); stariji pokretači za pojedinačne alate `omniroute launch` (Claude Code) i `omniroute launch-codex` (Codex) ostaju dostupni.
+Svaki prihvaća `--remote <url> --api-key <key>` za konfiguriranje lokalnog alata protiv a** daljinski** OmniRoute, plus `--dry-run` za pregled. Da biste pokrenuli CLI sa umetnutim pravim env-om i bez napisane konfiguracije, koristite generički pokretač `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); naslijeđeni pokretači po alatu `omniroute launch` (Claude Code) i `omniroute launch-codex` (Codex) ostaju dostupni.
 
-Za kompletnu tabelu (šta svaka naredba zapisuje, sve zastavice, lokalno naspram udaljenog, konvencije osnovnog URL-a `/v1`) pogledajte **[CLI integracije](./CLI-INTEGRATIONS.md)**.
+Za punu tabelu (šta svaka naredba piše, svaku zastavicu, lokalne ili udaljene, `/v1` konvencije o osnovnom URL-u), pogledajte** [CLI Integrations](./CLI-INTEGRATIONS.md)** .
 
-Za detaljnu konfiguraciju pojedinačnih alata (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot i drugi) pogledajte namjenski **[Vodič za CLI alate](../reference/CLI-TOOLS.md)**.
+Za detaljnu konfiguraciju po alatu (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot, i više), pogledajte namjenski** [CLI Vodič za alate](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -256,7 +260,7 @@ Ili, kada je `mcpTransport` `streamable-http` (postavite ga na `/dashboard/mcp` 
 
 Ključ putuje kao `Authorization: Bearer <api-key>` (pogledajte [MCP Server → Daljinski pristup](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) za udaljene hostove; udaljenom ključu je potreban `mcp:connect` plus njegove read/write opsege).
 
-**Kompletna MCP dokumentacija:** [MCP server README](../../open-sse/mcp-server/README.md) — 110 alati, IDE konfiguracije, Python/TS/Go klijenti. Referenca operatera za alate za kompresiju CCR/dedup (markeri, preduvjeti, opsezi po alatu, paginacija pri preuzimanju, dijagnostika): [Motori kompresije → Preduvjeti / vodič za operatera](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Kompletna MCP dokumentacija:** [MCP server README](../../open-sse/mcp-server/README.md) — alati, IDE konfiguracije, Python/TS/Go klijenti. Referenca operatera za alate za kompresiju CCR/dedup (markeri, preduslovi, opsezi po alatu, paginacija za dohvat, dijagnostika): [Motori kompresije → Preduvjeti / vodič za operatera](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### A2A postavljanje (protokol agent-to-agent)
 
@@ -361,49 +365,49 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	NODE_ENV=development npm ci --ignore-scripts
-	npm run build
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  NODE_ENV=development npm ci --ignore-scripts
+  npm run build
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	rm -rf .next/standalone/node_modules/@img
+  rm -rf .next/standalone/node_modules/@img
 
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -411,11 +415,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 

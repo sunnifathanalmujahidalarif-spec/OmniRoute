@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | Филе        | Сврха                                                                                    |
 | ----------- | ---------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Једини извор истине за сваког AI асистента: конвенције, капије квалитета, строга правила |
-| `CLAUDE.md` | Клод Код – специфичне делте; увози `AGENTS.md`                                           |
+| `CLAUDE.md` | Claude Цоде – специфичне делте; увози `AGENTS.md`                                        |
 | `GEMINI.md` | Делте специфичне за Близанце; указује на `AGENTS.md`                                     |
 
 Угнежђени водичи такође постоје поред кода који описују: `open-sse/services/AGENTS.md` и `src/lib/db/AGENTS.md`.
@@ -99,7 +99,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `tsconfig.json`                           | Основна TypeScript конфигурација и алијаси путање (`@/*`, `@omniroute/open-sse`)    |
 | `tsconfig.typecheck-core.json`            | `npm run typecheck:core` слице                                                      |
 | `tsconfig.typecheck-noimplicit-core.json` | `npm run typecheck:noimplicit:core` (строги `noImplicitAny`) рез                    |
-| `tsconfig.typecheck-api.json`             | Исечак за проверу типа АПИ-руте (`scripts/check/check-api-typecheck.mjs`)           |
+| `tsconfig.typecheck-api.json`             | Срез за проверу типа АПИ-руте (`scripts/check/check-api-typecheck.mjs`)             |
 | `tsconfig.typecheck-dashboard.json`       | Исечак за проверу типа контролне табле (`npm run check:dashboard-typecheck`)        |
 | `tsconfig.build.json`                     | Провера врсте производње (`npm run typecheck:build`, `check:build-typecheck`)       |
 | `tsconfig.mitm.json`                      | MITM буилд конфигурацију коју користи `scripts/build/buildMitm.mjs`                 |
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | Самостална конфигурација са само језгром `complexity` + `max-lines-per-function` (користи се у тестовима) |
 | `prettier.config.mjs` / `.prettierignore` | Prettier правила и искључења                                                                              |
 | `.editorconfig`                           | Подразумеване поставке уређивача (увлачење 2 размака)                                                     |
-| `.markdownlint.json`                      | Саветодавна маркдовн линт (`npm run lint:md`)                                                             |
+| `.markdownlint.json`                      | Саветодавна маркдовн линт (`npm run lint:md`), датотеке које прескаче у `.markdownlint-cli2.jsonc`        |
 | `.vale.ini`                               | Саветодавни прозни линт (`npm run lint:prose`), речник у `.vale/`                                         |
 
 ### Тестови, евалуација и покривеност
@@ -135,16 +135,16 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### Docker и распоређивање
 
-| Филе                              | Сврха                                                                                          |
-| --------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `Dockerfile`                      | Вишестепена слика (`builder` → `runner-base` → `runner-web` / `runner-cli*`)                   |
-| `Dockerfile.bun`                  | Алтернативна слика у Bun рунтиме-у (направио `docker-publish.yml`)                             |
-| `docker-compose.yml`              | Подразумевано састављање са профилима (база, веб, цли, хост, меморија, цлипрокиапи,…)          |
-| `docker-compose.prod.yml`         | Одвојена инстанца производног снимка на порту 20130                                            |
-| `docker-compose.selfhost.yml`     | Самостални хост са повратном петљом са једном командом (упарује се са `.env.selfhost.example`) |
-| `docker-compose.ollama-local.yml` | Docker OmniRoute разговара са Ollama изворним домаћином                                        |
-| `.dockerignore`                   | Docker буилд-цонтект екцлусионс                                                                |
-| `fly.toml`                        | Конфигурација апликације Фли.ио (порт 20128, волумен `/data` )                                 |
+| Филе                              | Сврха                                                                                  |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| `Dockerfile`                      | Вишестепена слика (`builder` → `runner-base` → `runner-web` / `runner-cli*`)           |
+| `Dockerfile.bun`                  | Алтернативна слика у Bun рунтиме-у (направио `docker-publish.yml`)                     |
+| `docker-compose.yml`              | Подразумевано састављање са профилима (база, веб, цли, хост, меморија, цлипрокиапи,…)  |
+| `docker-compose.prod.yml`         | Одвојена инстанца производног снимка на порту 20130                                    |
+| `docker-compose.selfhost.yml`     | Само-хост за повратну петљу са једном командом (упарује се са `.env.selfhost.example`) |
+| `docker-compose.ollama-local.yml` | Docker OmniRoute разговара са Ollama изворним домаћином                                |
+| `.dockerignore`                   | Docker буилд-цонтект екцлусионс                                                        |
+| `fly.toml`                        | Конфигурација апликације Фли.ио (порт 20128, волумен `/data` )                         |
 
 ### Ботови за безбедност, ланац снабдевања и спремишта
 
@@ -255,21 +255,21 @@ API руте прате `Route → CORS → Zod validation → optional auth →
 | `cacheLayer.ts`, `idempotencyLayer.ts`, `semanticCache.ts`     | Кеширање одговора и идемпотенција                                     |
 | `webhookDispatcher.ts`                                         | Испорука веб-хука са потписом ХМАЦ-а                                  |
 | `cloudflaredTunnel.ts`, `ngrokTunnel.ts`, `tailscaleTunnel.ts` | Менаџери тунела                                                       |
-| `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | Провере здравља акредитива у позадини и коло за освежавање            |
-| `streamingPiiTransform.ts`, `streamingCredentialTransform.ts`  | Стреаминг средства за дезинфекцију                                    |
+| `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | Здравствене провере акредитива у позадини и коло за освежавање        |
+| `streamingPiiTransform.ts`, `streamingCredentialTransform.ts`  | Дезинфекциона средства за стримовање одговора                         |
 | `gracefulShutdown.ts`, `serverLifecycle.ts`                    | Животни циклус процеса                                                |
 | `*.stub.ts`                                                    | Стубови профила за изградњу замењени псеудонимима у `next.config.mjs` |
 
 ### `src/lib/db/` — база података
 
-| Пут                   | Сврха                                                                                                                     |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `db/core.ts`          | `getDbInstance()` синглетон (WAL дневник)                                                                                 |
-| `db/migrations/`      | Нумерисане, идемпотентне `.sql` миграције (281 фајлова у време писања; `check-migration-numbering.mjs` чувари нумерисање) |
-| `db/migrationRunner/` | Миграциони тркач                                                                                                          |
-| `db/adapters/`        | SQLite драјвер адаптери (better-sqlite3, ноде:склите, бун:склите, sql.js)                                                 |
-| `db/repositories/`    | имплементације SQLite спремишта (комбо, унапред подешена игралишта, конфигурација рутирања)                               |
-| `db/<domain>.ts`      | Око 213 модула домена (провајдери, комбинације, apiKeys, подешавања, употреба,…) — их увек увози директно                 |
+| Пут                   | Сврха                                                                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `db/core.ts`          | `getDbInstance()` синглетон (WAL дневник)                                                                              |
+| `db/migrations/`      | Нумерисане, идемпотентне `.sql` миграције (281 фајл у време писања; `check-migration-numbering.mjs` чувари нумерисање) |
+| `db/migrationRunner/` | Миграциони тркач                                                                                                       |
+| `db/adapters/`        | SQLite драјвер адаптери (better-sqlite3, ноде:склите, бун:склите, sql.js)                                              |
+| `db/repositories/`    | имплементације SQLite спремишта (комбо, унапред подешена игралишта, конфигурација рутирања)                            |
+| `db/<domain>.ts`      | Око 213 модула домена (провајдери, комбинације, apiKeys, подешавања, употреба,…) — их увек увози директно              |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -557,11 +557,12 @@ PR додаје један фрагмент уместо да уређује `CH
 
 ## `deploy/` — Кубернетес
 
-| Пут                                                | Сврха                                                                                                |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Хелм графикон (`Chart.yaml`, `values.yaml`, шаблони за примену, сервис, улаз, PVC, тајна, цонфигмап) |
-| `deploy/kubernetes/base/`                          | Прилагодите базу (именски простор, примена, услуга, PVC, цонфигмап, `secret.example.yaml`)           |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Прекривачи специфични за кластер (улаз, класа складиштења, ресурси, сонде)                           |
+| Пут                                                | Сврха                                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `deploy/helm/omniroute/`                           | Хелм графикон (`Chart.yaml`, `values.yaml`, шаблони за примену, сервис, улаз, PVC, тајна, цонфигмап)               |
+| `deploy/kubernetes/base/`                          | Прилагодите базу (именски простор, имплементација, услуга, PVC, цонфигмап, мрежна политика, `secret.example.yaml`) |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Прекривачи специфични за кластер (класа складиштења, ресурси, сонде)                                               |
+| `deploy/kubernetes/components/`                    | Омогућите Ингресс за ингресс-нгинк или Траефик, сваки са својим NetworkPolicy дозвољеним правилом                  |
 
 Види [KUBERNETES_DEPLOYMENT_GUIDE.мд](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

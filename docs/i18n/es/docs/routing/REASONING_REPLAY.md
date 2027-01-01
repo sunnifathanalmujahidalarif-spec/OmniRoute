@@ -104,7 +104,8 @@ La reproducción está habilitada cuando `requiresReasoningReplay(provider, mode
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; las variantes `-nothink` permanecen excluidas)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -162,6 +163,7 @@ El caché expone dos puntos finales bajo `src/app/api/cache/reasoning/route.ts`.
 - **Sin razonamiento, sin caché:** `cacheReasoningFromAssistantMessage` devuelve `0` cuando el mensaje del asistente no tiene el campo `reasoning_content` / `reasoning`, por lo que las respuestas irreflexivas no cuestan nada.
 - **La escritura también está cerrada:** ambos sitios de llamadas en `chatCore.ts` (sin transmisión y transmisión) solo llaman a `cacheReasoningFromAssistantMessage()` cuando `requiresReasoningReplay(provider, model)` es `true` — el mismo predicado que verifica el lado de lectura. Las instalaciones que nunca tocan un proveedor de reproducción dejan de pagar por la escritura, la actualización del índice y el try/catch en cada respuesta que contenga razonamiento.
 - **Proveedores no estrictos:** Cuando `requiresReasoningReplay` es `false` y el formato de destino es OpenAI, el traductor** tiras** cualquier campo `reasoning_content` de mensajes salientes — OpenAI Finalizaciones de chat no lo acepta.
+- **Preservación oportunista de Qwen4:** `preserve_thinking` predeterminado de Qwen4 está activado y NVIDIA/Inferway acepta `reasoning_content` que se repite en los turnos de herramientas de seguimiento. Estos modelos mantienen client/translated real o razonamiento capturado en el historial de herramientas de formato OpenAI y reproducen el pensamiento almacenado en caché en el historial de herramientas de destino de Claude, mientras que las variantes `-nothink` permanecen excluidas y los hosts no estrictos no reciben ningún marcador de posición sintético en un error de caché para cualquiera de los formatos de destino.
 
 ## Muse Propiedad de razonamiento opaco
 

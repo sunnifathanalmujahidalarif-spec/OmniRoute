@@ -8,7 +8,7 @@ OmniRoute integreras med tre kategorier av CLI verktyg fördelade på tre dedike
 
 | Sida           | Rutt                    | Begrepp                                                                     | Räkna        |
 | -------------- | ----------------------- | --------------------------------------------------------------------------- | ------------ |
-| **CLI -koden** | `/dashboard/cli-code`   | Kodningsverktyg du pekar på OmniRoute (Client → CLI → OmniRoute → Provider) | 26           |
+| **CLI -koden** | `/dashboard/cli-code`   | Kodningsverktyg du pekar på OmniRoute (Client → CLI → OmniRoute → Provider) | 25           |
 | **CLI ombud**  | `/dashboard/cli-agents` | Autonoma agenter du pekar på OmniRoute (samma flöde, bredare räckvidd)      | 11           |
 | **ACP ombud**  | `/dashboard/acp-agents` | CLIs som OmniRoute genererar som backend via stdio/ACP (omvänt flöde)       | se registret |
 
@@ -105,7 +105,7 @@ en yta utan de andra gör att testsviten misslyckas i stället för att avvikels
 
 ---
 
-## 1. CLI Codes katalog (28 verktyg)
+## 1. CLI Codes katalog (30 verktyg)
 
 Alla verktyg som visas i `/dashboard/cli-code`. De med `baseUrlSupport: none` är anslutna via MITM eller en manuell guide istället för en anpassad bas URL:
 
@@ -133,6 +133,8 @@ Alla verktyg som visas i `/dashboard/cli-code`. De med `baseUrlSupport: none` ä
 | krossa          | Krossa                   | OSS (Charm)         | full           | beställnings-  | falsk        |
 | qwen            | Qwen kod                 | Alibaba             | full           | guide          | sann         |
 | öppen claude    | OpenClaude               | Gitlawb (OSS)       | full           | guide          | falsk        |
+| atomkod         | AtomCode                 | AtomGit (OSS)       | full           | guide          | falsk        |
+| mistral-vibe    | Mistral Vibe CLI         | Mistral AI          | full           | beställnings-  | sann         |
 | zed             | Zed                      | Zed industrier      | full           | guide          | falsk        |
 | markören        | Cursor                   | Anysphere           | ingen          | guide          | falsk        |
 | antigravitation | Antigravity              | Google              | ingen          | mitm           | falsk        |
@@ -141,6 +143,7 @@ Alla verktyg som visas i `/dashboard/cli-code`. De med `baseUrlSupport: none` ä
 | beställnings-   | Anpassad CLI             | —                   | full           | specialbyggare | falsk        |
 
 Verktyg med `baseUrlSupport: "partial"` visar märket "⚠ Base URL parcial" på instrumentbrädans kort.
+
 ---
 
 ## 2. CLI Agents Catalog (11 verktyg)
@@ -682,7 +685,7 @@ omniroute setup --add-provider \
   --test-provider                      # Add and test a provider in one shot
 ```
 
-Igenkända miljövariabler för icke-interaktiva inställningar:
+Kända miljövariabler för icke-interaktiva inställningar:
 
 | Var                 | Ändamål                                                              |
 | ------------------- | -------------------------------------------------------------------- |
@@ -724,7 +727,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` är API-first och fungerar därför mot den aktiva lokala eller fjärrkontexten. Autentiseringsinmatning bör använda `--credential-stdin` eller `--credential-env`; `--dry-run --json` rapporterar endast redigerad presence/shape. `providers available` läser OmniRoute -katalogen; `providers list/test/test-all/validate` behåller sitt lokala SQLite beteende och kräver inte att servern körs.
+`providers add/import/auth/edit/remove` är API-first och fungerar därför mot den aktiva lokala eller fjärrkontexten. Autentiseringsinmatning bör använda `--credential-stdin` eller `--credential-env`; `--dry-run --json` rapporterar endast redigerad presence/shape. `providers available` läser OmniRoute -katalogen; `providers list/test/test-all/validate` läser denna maskins databas och kräver inte att servern körs. För en fjärrserver, se [Kommandon som finns kvar på din maskin](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 För en anpassad OpenAI-kompatibel eller Antropisk-kompatibel nod, bifoga referenser till noden ID som returneras av `omniroute nodes add`, med hjälp av `omniroute keys add "$NODE_ID" --stdin`. Detta kräver en körande server och hanteringsautentisering för det aktiva sammanhanget. CLI använder `POST /api/providers`, som validerar noden och kopierar dess slutpunktsinställningar till anslutningen. En saknad nod, auktoriseringsfel eller otillgänglig server returnerar ett fel utan att skapa en lokal reservreferens.
 

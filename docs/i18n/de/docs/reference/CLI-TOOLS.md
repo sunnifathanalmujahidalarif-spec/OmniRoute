@@ -8,11 +8,11 @@ OmniRoute lässt sich in drei Kategorien von CLI -Tools integrieren, die auf dre
 
 | Seite           | Route                   | Konzept                                                                                | Zählen         |
 | --------------- | ----------------------- | -------------------------------------------------------------------------------------- | -------------- |
-| **CLI -Codes**  | `/dashboard/cli-code`   | Codierungstools, die Sie auf OmniRoute (Client → CLI → OmniRoute → Provider) verweisen | 26             |
+| **CLI -Codes**  | `/dashboard/cli-code`   | Codierungstools, die Sie auf OmniRoute (Client → CLI → OmniRoute → Provider) verweisen | 25             |
 | **CLI Agenten** | `/dashboard/cli-agents` | Autonome Agenten, auf die Sie OmniRoute verweisen (gleicher Ablauf, größerer Umfang)   | 11             |
 | **ACP Agenten** | `/dashboard/acp-agents` | CLIs, dass OmniRoute über stdio/ACP als Backend spawnt (Reverse Flow)                  | siehe Registry |
 
-Ältere Routen leiten über 308 weiter: `/dashboard/cli-tools` → `/dashboard/cli-code`, `/dashboard/agents` → `/dashboard/acp-agents`.
+Ältere Routen leiten über 308 um: `/dashboard/cli-tools` → `/dashboard/cli-code`, `/dashboard/agents` → `/dashboard/acp-agents`.
 
 ---
 
@@ -105,7 +105,7 @@ Oberfläche hinzugefügt wird, führt zum Fehlschlagen der Testsuite, anstatt un
 
 ---
 
-## 1. CLI Code-Katalog (28 Tools)
+## 1. CLI Code-Katalog (30 Tools)
 
 Alle Tools, die in `/dashboard/cli-code` erscheinen. Diejenigen mit `baseUrlSupport: none` werden über MITM oder eine manuelle Anleitung anstelle eines benutzerdefinierten Basis URL verkabelt:
 
@@ -133,6 +133,8 @@ Alle Tools, die in `/dashboard/cli-code` erscheinen. Diejenigen mit `baseUrlSupp
 | zerquetschen    | Zerquetschen                | OSS (Charme)        | voll           | Brauch         | FALSCH       |
 | qwen            | Qwen -Code                  | Alibaba             | voll           | Führung        | WAHR         |
 | openclaude      | OpenClaude                  | Gitlawb (OSS)       | voll           | Führung        | FALSCH       |
+| Atomcode        | AtomCode                    | AtomGit (OSS)       | voll           | Führung        | FALSCH       |
+| Mistral-Vibe    | Mistral Vibe CLI            | Mistral AI          | voll           | Brauch         | WAHR         |
 | zed             | Zed                         | Zed Industries      | voll           | Führung        | FALSCH       |
 | Cursor          | Cursor                      | Anysphere           | keiner         | Führung        | FALSCH       |
 | Antigravitation | Antigravity                 | Google              | keiner         | mitm           | FALSCH       |
@@ -141,6 +143,7 @@ Alle Tools, die in `/dashboard/cli-code` erscheinen. Diejenigen mit `baseUrlSupp
 | Brauch          | Benutzerdefinierte CLI      | —                   | voll           | Custom-Builder | FALSCH       |
 
 Werkzeuge mit `baseUrlSupport: "partial"` zeigen in der Dashboard-Karte die Plakette „⚠ Base URL parcial“ an.
+
 ---
 
 ## 2. CLI -Agentenkatalog (11 Tools)
@@ -724,7 +727,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` sind API-first und arbeiten daher gegen den aktiven lokalen oder Remote-Kontext. Die Anmeldeinformationseingabe sollte `--credential-stdin` oder `--credential-env` verwenden; `--dry-run --json` meldet nur geschwärztes presence/shape. `providers available` liest den OmniRoute Katalog; `providers list/test/test-all/validate` behält sein lokales SQLite Verhalten bei und erfordert nicht, dass der Server ausgeführt wird.
+`providers add/import/auth/edit/remove` sind API-first und arbeiten daher gegen den aktiven lokalen oder Remote-Kontext. Die Anmeldeinformationseingabe sollte `--credential-stdin` oder `--credential-env` verwenden; `--dry-run --json` meldet nur geschwärztes presence/shape. `providers available` liest den OmniRoute Katalog; `providers list/test/test-all/validate` liest die Datenbank dieser Maschine und erfordert nicht, dass der Server läuft. Informationen zu einem Remote-Server finden Sie [unter Befehle, die auf Ihrem Computer verbleiben](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Hängen Sie für einen benutzerdefinierten OpenAI-kompatiblen oder Anthropic-kompatiblen Knoten Anmeldeinformationen mit `omniroute keys add "$NODE_ID" --stdin` an den von `omniroute nodes add` zurückgegebenen Knoten ID an. Dies erfordert einen laufenden Server und eine Verwaltungsauthentifizierung für den aktiven Kontext. Der CLI verwendet `POST /api/providers`, der den Knoten validiert und seine Endpunkteinstellungen in die Verbindung kopiert. Ein fehlender Knoten, ein Autorisierungsfehler oder ein nicht verfügbarer Server gibt einen Fehler zurück, ohne dass lokale Fallback-Anmeldeinformationen erstellt werden.
 

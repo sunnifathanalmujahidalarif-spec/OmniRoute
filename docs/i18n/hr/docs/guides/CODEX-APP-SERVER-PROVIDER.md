@@ -57,15 +57,15 @@ Nadzorna ploča nikada ne briše zdravi postojeći `~/.codex/auth.json` — ona 
 
 ### Upotreba računa i krediti
 
-Otvoriti** Ograničenja pružatelja → upotrebe** da biste vidjeli prozore korištenja računa prijavljenog Codex App Servera, stanje plaćenog kredita i bankovne resetirane kredite kada ih pruži Codex. Ovo također radi za Codex veze koje su eksplicitno konfigurirane za korištenje prijenosa poslužitelja aplikacija. Prijavite se na nadzornu ploču, zatim odaberite i potvrdite bankovni kredit u alatu za odabir kredita kako biste poništili ograničenja korištenja računa poslužitelja aplikacija. API klijenti trebaju vjerodajnicu za upravljanje za popis ili otkup bankarskih kredita. Verzije poslužitelja aplikacija ili računi koji izostavljaju pojedinosti o poništavanju kredita mogu prikazati broj bez ponude poništavanja.
+Otvoriti** Ograničenja pružatelja → upotrebe** da biste vidjeli prozore korištenja računa prijavljenog Codex App Servera, stanje plaćenog kredita i bankovne kredite za poništavanje ako ih pruža Codex. Ovo također radi za Codex veze koje su eksplicitno konfigurirane za korištenje prijenosa poslužitelja aplikacija. Prijavite se na nadzornu ploču, zatim odaberite i potvrdite bankovni kredit u alatu za odabir kredita kako biste poništili ograničenja upotrebe računa poslužitelja aplikacija. API klijenti trebaju vjerodajnicu za upravljanje za popis ili iskorištavanje bankovnih kredita. Verzije poslužitelja aplikacija ili računi koji izostavljaju pojedinosti o reset-kreditu mogu prikazati broj bez ponude resetiranja.
 
-Potvrđeno resetiranje ne briše lokalno hlađenje OmniRoute-ove kvote za vezu prema zadanim postavkama: hlađenje traje do kraja. Uključite oznaku značajke `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` da biste je izbrisali i zaključali Codex model obitelji kvota čim novo očitanje iz istog demona i računa javi da je redovna upotreba ponovno dopuštena.
+Potvrđeno resetiranje ne briše lokalno hlađenje OmniRoute-ove kvote za vezu prema zadanim postavkama: hlađenje traje do kraja. Uključite oznaku značajke `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` da biste je izbrisali i zaključavanje modela Codex kvote obitelji veze, čim novo očitanje iz istog demona i računa javi da je redovna upotreba ponovo dopuštena.
 
 ### Trajni način rada
 
-Pošaljite `persistent_mode: true` (ili `reasoning.effort: "persistent"`) na `POST /v1/responses` da ostavite red da traje do 24 sata. Poslužitelj aplikacija mora pokretati Codex CLI 0.178.0 ili noviji, biti prijavljen i navesti `persistent` među podržanim naporima modela. U suprotnom zahtjev ne uspijeva s kodom greške `persistent_*` prije nego što red počne.
+Pošaljite `persistent_mode: true` (ili `reasoning.effort: "persistent"`) na `POST /v1/responses` da ostavite red da traje do 24 sata. Poslužitelj aplikacija mora pokretati Codex CLI 0.178.0 ili noviji, biti prijavljen i navesti `persistent` među podržanim naporima modela. U suprotnom zahtjev ne uspijeva sa `persistent_*` kodom pogreške prije nego što red počne.
 
-Na zahtjev koji nije strujan, dodajte `background: true` da dobijete ID odgovora natrag dok red traje. Koristite taj ID za čitanje statusa, otkazivanje skretanja ili upravljanje. Pogledajte [Pozadinski i Trajni odgovori](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Pošaljite zahtjev sa `stream: true`. Zahtjev bez strujanja sa `background: true` ne uspijeva s 502 dok se red nastavlja izvoditi, a tekući red još se ne može pročitati, otkazati ili njime upravljati ID. Pogledajte [Pozadinski i Trajni odgovori](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Scenariji implementacije
 

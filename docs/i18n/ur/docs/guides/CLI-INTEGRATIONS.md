@@ -10,13 +10,12 @@ OmniRoute `setup-*` کمانڈز کے ایک خاندان کو بھیجتا ہے
 
 کیٹلاگ اور آٹومیشن کمانڈز ٹولز کے مختلف سیٹوں کا احاطہ کرتے ہیں:
 
-| سطح                            | شمار                 | اس کا کیا مطلب ہے۔                                                                                                                   |
-| ------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| ٹول کیٹلاگ                     | 39                   | دستاویزی کوڈنگ ٹولز اور ایجنٹس، بشمول دستی اور IDE انضمام                                                                            |
-| `omniroute setup-omp`          | اوہ مائی پِی (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`, key via env-var NAME) + اختیاری `modelRoles` `~/.omp/agent/config.yml` میں ضم کریں | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | دونوں |
-| `omniroute run <target>`       | 8                    | اڈاپٹر لانچ کریں جو ہدف کے اختتامی نقطہ، اسناد اور ماڈل فراہم کرتے ہیں۔                                                              |
-| `omniroute configure <target>` | 12                   | انٹرایکٹو کنفیگریشن کی ترکیبیں جو `setup-*` کمانڈز کی حمایت یافتہ ہیں۔                                                               |
-| `setup-*` حکم دیتا ہے          | 16                   | رجسٹرڈ سیٹ اپ کمانڈز، بشمول guided/manual ایڈیٹر سیٹ اپ                                                                              |
+| سطح                            | شمار | اس کا کیا مطلب ہے۔                                                      |
+| ------------------------------ | ---- | ----------------------------------------------------------------------- |
+| ٹول کیٹلاگ                     | 39   | دستاویزی کوڈنگ ٹولز اور ایجنٹس، بشمول دستی اور IDE انضمام               |
+| `omniroute run <target>`       | 8    | اڈاپٹر لانچ کریں جو ہدف کے اختتامی نقطہ، اسناد اور ماڈل فراہم کرتے ہیں۔ |
+| `omniroute configure <target>` | 12   | انٹرایکٹو کنفیگریشن کی ترکیبیں `setup-*` کمانڈز کی حمایت یافتہ ہیں۔     |
+| `setup-*` حکم دیتا ہے          | 16   | رجسٹرڈ سیٹ اپ کمانڈز، بشمول guided/manual ایڈیٹر سیٹ اپ                 |
 
 شمار 2026-11-17 کو [ٹول مینی فیسٹ](../../config/cli-tools-manifest.json) اور [کمانڈ رجسٹری کی](../../bin/cli/commands/registry.mjs) عکاسی کرتے ہیں۔ کیٹلاگ اندراج کا مطلب لانچ اڈاپٹر نہیں ہوتا ہے۔ مکمل انوینٹری کے لیے [CLI ٹول کیٹلاگ](../reference/CLI-TOOLS.md) دیکھیں۔
 
@@ -34,7 +33,7 @@ omniroute providers remove <connection-id> --yes
 
 سکرپٹ کے لیے، `--credential-stdin` یا `--credential-env` کو ترجیح دیں؛ `--credential` کنٹرول شدہ مقامی استعمال کے لیے برقرار رکھا گیا ہے۔ `providers remove` کو ایک غیر انٹرایکٹو ٹرمینل پر `--yes` کی ضرورت ہوتی ہے، اور تمام پانچ کمانڈز فعال سیاق و سباق یا عالمی `--base-url`/`--api-key` اختیارات کا احترام کرتے ہیں۔
 
-فراہم کنندگان کے انتخاب کنندگان مبہم ID سابقے، نام یا فراہم کنندہ کے ناموں کو مسترد کرتے ہیں۔ جب کئی کنکشن آپس میں ملتے ہیں تو مکمل کنکشن ID استعمال کریں۔ کمانڈز بنائیں اور ان میں ترمیم کریں محفوظ کردہ کنکشن کو واپس پڑھیں، اور ہٹانے سے تصدیق ہوتی ہے کہ یہ مزید پڑھنے کے قابل نہیں ہے۔ ایک درآمد موجودہ provider/name جوڑے کو چھوڑ دیتی ہے۔ درآمد شدہ اندراجات CLI کو فراہم کردہ مینجمنٹ اینڈ پوائنٹ، سیاق و سباق یا انتظامی اسناد کو اوور رائیڈ نہیں کر سکتیں۔
+فراہم کنندگان کے انتخاب کنندگان مبہم ID سابقے، نام یا فراہم کنندہ کے ناموں کو مسترد کرتے ہیں۔ جب متعدد کنکشن آپس میں مماثل ہوں تو مکمل کنکشن ID استعمال کریں۔ کمانڈز بنائیں اور ان میں ترمیم کریں محفوظ کردہ کنکشن کو واپس پڑھیں، اور ہٹانے سے تصدیق ہوتی ہے کہ یہ مزید پڑھنے کے قابل نہیں ہے۔ ایک درآمد موجودہ provider/name جوڑے کو چھوڑ دیتی ہے۔ درآمد شدہ اندراجات CLI کو فراہم کردہ مینجمنٹ اینڈ پوائنٹ، سیاق و سباق یا انتظامی اسناد کو اوور رائیڈ نہیں کر سکتیں۔
 
 دو امیر ترین انضمام کے ایک بار، ہاتھ سے لکھے ہوئے بیس سیٹ اپ کے لیے، فی ٹول ڈیپ ڈائیو دیکھیں:
 
@@ -67,10 +66,11 @@ omniroute providers remove <connection-id> --yes
 | `omniroute setup-gemini`   | Gemini CLI (آبائی Gemini API) | `~/.gemini/settings.json` — مصنف کا انتخاب اور ماڈل؛ `~/.gemini/.env` — کلید، سرور روٹ اور Gemini ماحول                                                                       | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | دونوں               |
 | `omniroute setup-5dive`    | 5dive (ایجنٹ کا بیڑا)         | `$HOME` — کے تحت کوئی بھی چیز 5dive نہیں لکھتی ہے۔** auth پروفائل** (`/var/lib/5dive/auth-profiles/<name>/`) `5dive agent auth set` کے ذریعے ; روٹ صرف، فلیٹ ہوسٹ پر چلتا ہے۔ | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | دونوں               |
 | `omniroute setup-whycodes` | WhyCodes                      | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); راستہ `$WHYCODES_HOME/config.toml` یا `~/.whycodes/config.toml` ہے۔                                     | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | دونوں               |
+| `omniroute setup-omp`      | اوہ مائی پِی (`omp`)           | `~/.omp/agent/models.yml` (`providers.omniroute`, key via env-var NAME) + اختیاری `modelRoles` `~/.omp/agent/config.yml` میں ضم کریں                                          | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | دونوں               |
 | `omniroute run <target>`   | رن ٹائم لانچ (عام)            | کچھ نہیں — spawn `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` صحیح env اور args کے ساتھ؛ Qwen اور Gemini ایک عارضی الگ تھلگ گھر استعمال کرتے ہیں۔   | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | دونوں               |
 | `omniroute launch`         | Claude کوڈ                    | کچھ بھی — `claude` `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` انجیکشن کے ساتھ پیدا نہیں کرتا ہے۔                                                                             | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | دونوں               |
-| `omniroute launch <tool>`  | لانچ کے قابل کوئی بھی ٹول     | آپ کی اپنی تشکیل میں کچھ بھی نہیں: ایک نجی temp dir میں فی لانچ کنفیگریشن، ایک سیشن ٹوکن                                                                                      | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | دونوں               |
-| `omniroute launch-codex`   | OpenAI Codex CLI              | کچھ بھی — `-c` جھنڈوں کے ذریعے انجیکشن لگائے گئے `omniroute` فراہم کنندہ کے ساتھ `codex` پیدا نہیں کرتا                                                                       | `--remote` `--api-key` `--profile` (`-p`) `--port`                                                                                         | دونوں               |
+| `omniroute launch <tool>`  | لانچ کے قابل کوئی بھی ٹول     | آپ کی اپنی ترتیب میں کچھ بھی نہیں: ایک نجی temp dir میں فی لانچ کنفیگریشن، ایک سیشن ٹوکن                                                                                      | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | دونوں               |
+| `omniroute launch-codex`   | OpenAI Codex CLI              | کچھ بھی — `codex` کو `-c` جھنڈوں کے ذریعے انجیکشن لگانے والے `omniroute` فراہم کنندہ کے ساتھ نہیں پیدا کرتا                                                                   | `--remote` `--api-key` `--profile` (`-p`) `--port`                                                                                         | دونوں               |
 
 جھنڈوں پر نوٹس (کمانڈ سورس میں تصدیق شدہ):
 
@@ -78,9 +78,9 @@ omniroute providers remove <connection-id> --yes
 - `--only <patterns>` — کوما سے الگ کردہ ذیلی سٹرنگز؛ صرف ماڈل IDs رکھیں جو مماثل ہے (جیسے `--only glm,kimi`)۔ `setup-codex`, `setup-claude`, `setup-opencode`, `setup-continue`, `setup-cursor`, `setup-crush`, `setup-zed` پر دستیاب ہے۔
 - `--dry-run` — پرنٹ کریں بالکل وہی جو فائل سسٹم کو چھوئے بغیر لکھا جائے گا۔ ہر `setup-*` کمانڈ پر دستیاب ہے۔** سوائے** `setup-cursor` (جو کبھی فائل نہیں لکھتا)۔
 - `--model <id>` — ان ٹولز کے لیے درکار ہے (یا انٹرایکٹو طریقے سے منتخب کیا گیا) جن کا کوئی ماڈل آٹو ڈسکوری نہیں ہے: Cline، Kilo، Roo، Goose، Qwen، Gemini، Aider، 5dive، WhyCodes۔ وہ ٹولز `--yes` غیر انٹرایکٹو رنز کے لیے بھی قبول کرتے ہیں (جس کے بعد `--model` کی ضرورت ہوتی ہے)۔ `setup-opencode` ڈیفالٹ ٹاپ لیول ماڈل سیٹ کرنے کے لیے `--model` لیتا ہے۔ `setup-omp` میں ماڈل آٹو ڈسکوری ہے، اس لیے کسی جھنڈے کی ضرورت نہیں ہے: `--model` `default` رول کو پن کرتا ہے اور `--role <name>=<id[:thinking]>` (دوبارہ قابل، یا `--roles-all`) فی رول پن کو `modelRoles` میں ضم کر دیتا ہے۔ `@alias` قدریں تحریری YAML میں درج ہیں۔
-- `--model <id>` پر `omniroute run` مینی فیسٹ کی فی ٹارگٹ وائرنگ کی پیروی کرتا ہے (`bin/cli/cli-manifest.mjs`):** مدد کرنے والا** `--model openai/<id>` وصول کرتا ہے، اور** اوپن کوڈ** اور** omp** `--model omniroute/<id>` وصول کریں (سابقہ صرف اس وقت شامل کیا جاتا ہے جب آئی ڈی پہلے سے نہیں رکھتا ہے)؛** کیوین** اور** جیمنی** آئی ڈی زبانی وصول کریں؛** کلاڈ** اسے `ANTHROPIC_MODEL` کے ذریعے حاصل کرتا ہے،** ہنس** `GOOSE_MODEL` کے ذریعے،** کیوں کوڈز** `-P omniroute -m <id>` کے ذریعے، اور** کوڈیکس** `-c model_providers.omniroute.*` args کے ذریعے۔**Qwen واحد رن ٹارگٹ ہے جس کے لیے `--model` سخت ضرورت ہے۔** اس کے بغیر — `omniroute run qwen` ایک واضح غلطی کے ساتھ `2` سے باہر نکلتا ہے۔
+- `--model <id>` پر `omniroute run` مینی فیسٹ کی فی ٹارگٹ وائرنگ (`bin/cli/cli-manifest.mjs`):** مدد کرنے والا** `--model openai/<id>` وصول کرتا ہے، اور** اوپن کوڈ** اور** omp** حاصل کریں `--model omniroute/<id>` (سابقہ صرف اس وقت شامل کیا جاتا ہے جب آئی ڈی پہلے سے اسے لے کر نہ ہو)؛** کیوین** اور** جیمنی** آئی ڈی زبانی وصول کریں؛** کلاڈ** اسے `ANTHROPIC_MODEL` کے ذریعے حاصل کرتا ہے،** ہنس** `GOOSE_MODEL` کے ذریعے،** کیوں کوڈز** `-P omniroute -m <id>` کے ذریعے، اور** کوڈیکس** `-c model_providers.omniroute.*` args کے ذریعے۔**Qwen واحد رن ٹارگٹ ہے جس کے لیے `--model` سخت ضرورت ہے۔** اس کے بغیر — `omniroute run qwen` ایک واضح غلطی کے ساتھ `2` سے باہر نکلتا ہے۔
 - `--port <port>` — لوکل OmniRoute پورٹ (پہلے سے طے شدہ `20128`، `--remote` سیٹ ہونے پر نظر انداز کیا جاتا ہے)۔ تمام `setup-*` اور دونوں لانچرز پر پیش کریں۔
-- `omniroute run` ایگزٹ کوڈز: بچے CLI کا اپنا ایگزٹ کوڈ لفظی طور پر پھیلایا جاتا ہے۔ `2` = غلط دلائل (غیر تعاون یافتہ ہدف، مطلوبہ `--model` غائب، کنٹینر گارڈ)؛ `127` = ہدف بائنری `PATH` میں نہیں ہے؛ `130`/`143`/`129` جب لانچ کا اختتام `SIGINT`/`SIGTERM`/`SIGHUP` سے ہوتا ہے ; `1` = دوسرے رن ٹائم لانچ کی ناکامی۔
+- `omniroute run` ایگزٹ کوڈز: بچے CLI کا اپنا ایگزٹ کوڈ لفظی طور پر پھیلایا جاتا ہے۔ `2` = غلط دلائل (غیر تعاون یافتہ ہدف، مطلوبہ `--model` غائب، کنٹینر گارڈ)؛ `127` = ہدف بائنری `PATH` میں نہیں ہے؛ `130`/`143`/`129` جب لانچ کا اختتام `SIGINT`/`SIGTERM`/`SIGHUP` کے ذریعہ ہوتا ہے ; `1` = دوسرے رن ٹائم لانچ کی ناکامی۔
 - دو لانچرز (`launch`, `launch-codex`) `setup-claude` / `setup-codex` کی طرف سے لکھے گئے پروفائل کو منتخب کرنے کے لیے `--profile <name>` قبول کرتے ہیں، نیز بنیادی `claude` / `codex` بائنری کے لیے پاس تھرو آرگس۔
 
 متعامل چننے والے کو سیٹ اپ کی ترکیبوں کے ذریعے بھی شیئر کیا جاتا ہے:
@@ -95,7 +95,7 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` فی الحال `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes`, اور `omp` کی آزمائشی ترکیبوں کا نمائندہ ہے۔ صرف IDE، MITM، اور گائیڈ صرف کیٹلاگ اندراجات واضح `setup-*`/دستی بہاؤ رہیں اور انہیں قابل لانچ اہداف کے طور پر پیش نہیں کیا گیا ہے۔
+`configure` فی الحال `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes`, اور `omp` کی آزمائشی ترکیبوں کا نمائندہ ہے۔ صرف IDE، MITM، اور صرف گائیڈ کے کیٹلاگ اندراجات واضح `setup-*` /manual بہاؤ رہتے ہیں اور انہیں قابل لانچ اہداف کے طور پر پیش نہیں کیا جاتا ہے۔
 
 > `setup-opencode` ہے** ہلکا پھلکا اوپنائی سے ہم آہنگ** OpenCode انضمام۔ — `omniroute setup opencode` — ایک امیر پلگ ان انٹیگریشن بھی ہے جو `@omniroute/opencode-plugin` انسٹال کرتا ہے۔ وہ مختلف احکام ہیں؛ دستاویزات اوپر دی گئی جدول `setup-opencode`.
 >
@@ -109,10 +109,10 @@ OpenCode 2.x (2.4.5 پر چیک کیا گیا) ہر ماڈل پر ایک اخت�
 
 | ترتیب                                 | اس کے لیے سیٹ کریں۔                                                                 | OmniRoute اس کے ساتھ کیا کرتا ہے                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `reasoningField: "reasoning_content"` | سوچنے والے ماڈل جن کو ان کے استدلال کی ضرورت ہے واپس بھیجے گئے، جیسے DeepSeek، Kimi | OpenCode ہر پہلے معاون پیغام پر استدلال کا میدان بھیجتا ہے۔ یہ `requireReasoning` بھی آن کرتا ہے، جو OpenCode پہلے ہی DeepSeek ماڈل آئی ڈیز کے لیے آن کر دیتا ہے۔ OmniRoute `reasoning_content` ان فراہم کنندگان کے لیے پہلے ٹول کال موڑ پر رکھتا ہے جنہیں اس کی ضرورت ہوتی ہے۔                                                                                                                |
+| `reasoningField: "reasoning_content"` | سوچنے والے ماڈل جن کو ان کے استدلال کی ضرورت ہے واپس بھیجے گئے، جیسے DeepSeek، Kimi | OpenCode ہر پہلے معاون پیغام پر استدلال کا میدان بھیجتا ہے۔ یہ `requireReasoning` بھی آن کر دیتا ہے، جو OpenCode پہلے ہی DeepSeek ماڈل ids کے لیے آن کر دیتا ہے۔ OmniRoute `reasoning_content` ان فراہم کنندگان کے لیے پہلے ٹول کال موڑ پر رکھتا ہے جنہیں اس کی ضرورت ہوتی ہے۔                                                                                                                 |
 | `supportsPromptCacheKey: true`        | وہ ماڈل جن کا اپ اسٹریم `prompt_cache_key` قبول کرتا ہے۔                            | OpenCode پھر ایک مستحکم `prompt_cache_key` بھیجتا ہے۔ OmniRoute کلائنٹ کی بھیجی گئی کلید کو اپنا بنانے کے بجائے اپنے پاس رکھتا ہے، اسے affinity کلید کے طور پر استعمال کرتا ہے جب کوئی کامبو کیش ہٹس کے اہداف کو آرڈر کرتا ہے، اور اسے OpenAI-فارمیٹ باڈی میں رکھتا ہے۔ یہ NVIDIA NIM کے لیے کلید چھوڑ دیتا ہے۔ جب اپ اسٹریم نامعلوم باڈی فیلڈز کو مسترد کرتا ہے تو اسے سیٹ کیے بغیر چھوڑ دیں۔ |
 
-`cacheFormat` ڈیفالٹ موڈ میں OmniRoute کے ذریعہ پیش کردہ Claude ماڈلز پر کوئی اثر نہیں ہے۔ OmniRoute Claude درخواستوں پر اپنے کیش بریک پوائنٹس رکھتا ہے اور `cache_control` مارکر کو گراتا ہے جو OpenCode شامل کرتا ہے، کیونکہ یہ کلائنٹ مارکر کو صرف Claude کوڈ (اور DigitalOcean اہداف پر واضح مارکر کے لیے) رکھتا ہے۔ `Always Preserve Client Cache` کی ترتیب بدلتی ہے کہ وہ فراہم کنندگان کے لیے جو OpenAI-فارمیٹ مارکر کو قبول کرتے ہیں۔
+`cacheFormat` ڈیفالٹ موڈ میں OmniRoute کے ذریعہ پیش کردہ Claude ماڈلز پر کوئی اثر نہیں ہے۔ OmniRoute Claude درخواستوں پر اپنے کیش بریک پوائنٹس رکھتا ہے اور `cache_control` مارکر کو گراتا ہے جو OpenCode شامل کرتا ہے، کیونکہ کلاڈ فارمیٹ کے اہداف پر یہ کلائنٹ مارکر کو صرف Claude کوڈ (اور DigitalOcean اہداف پر واضح مارکر کے لیے) رکھتا ہے۔ وہ اہداف جو OpenAI-فارمیٹ مارکر کو قبول کرتے ہیں، جیسے کہ Bedrock اور OpenRouter `anthropic/*` ماڈلز، ہر کلائنٹ کے مارکر کو برقرار رکھتے ہیں۔
 
 ```json
 {
@@ -196,32 +196,32 @@ omniroute run claude -- --print-system-prompt "review this diff"
 
 ## ریموٹ استعمال
 
-کسی بھی سیٹ اپ کمانڈ کو `--remote` + `--api-key` کے ساتھ ریموٹ OmniRoute کی جانب متوجہ کریں۔ کیٹلاگ ریموٹ سے حاصل کیا جاتا ہے؛ کنفیگ آپ کی مقامی مشین پر لکھی جاتی ہے۔
+کسی بھی سیٹ اپ کمانڈ کو `--remote` + `--api-key` کے ساتھ ریموٹ OmniRoute پر پوائنٹ کریں۔ کیٹلاگ ریموٹ سے حاصل کیا گیا ہے۔ config آپ کی مقامی مشین پر لکھا ہوا ہے۔
 
 ```bash
-# ریموٹ VPS کے ساتھ OpenCode، صرف glm/kimi ماڈلز رکھیں
-omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key oma_live_xxx \
+# OpenCode against a remote VPS, keep only glm/kimi models
+omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key sk-xxx \
   --only glm,kimi
-opencode -m omniroute/glm/glm-5.2 "..."   # پہلے OMNIROUTE_API_KEY کو export کریں
+opencode -m omniroute/glm/glm-5.2 "..."   # export OMNIROUTE_API_KEY first
 
-# ریموٹ کیٹلاگ سے Codex پروفائلز
-omniroute setup-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Codex profiles from a remote catalog
+omniroute setup-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# کسی CLI کو براہِ راست ریموٹ کے ساتھ لانچ کریں
-omniroute launch       --remote http://192.168.0.15:20128 --api-key oma_live_xxx
-omniroute launch-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Launch a CLI straight against the remote
+omniroute launch       --remote http://192.168.0.15:20128 --api-key sk-xxx
+omniroute launch-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 ```
 
-ہر بار `--remote`/`--api-key` دینے کے بجائے، ایک بار لاگ اِن کریں اور **فعال سیاق** کو انہیں خودکار طور پر فراہم کرنے دیں:
+ہر بار `--remote`/`--api-key` پاس کرنے کے بجائے، ایک بار لاگ ان کریں اور کرنے دیں۔** فعال سیاق و سباق** انہیں خود بخود فراہم کریں:
 
 ```bash
-omniroute connect 192.168.0.15        # محدود دائرۂ کار والا ٹوکن بناتا اور سیاق محفوظ کرتا ہے
-omniroute setup-codex                 # ← اب ریموٹ کیٹلاگ استعمال کرتا ہے
-omniroute setup-opencode              # ← یہی عمل
-omniroute launch                      # ← ریموٹ کے ساتھ Claude Code
+omniroute connect 192.168.0.15        # mints a scoped token, stores the context
+omniroute setup-codex                 # ← now uses the remote catalog
+omniroute setup-opencode              # ← same
+omniroute launch                      # ← Claude Code against the remote
 ```
 
-سیاق، دائرۂ کار، اور ٹوکن کے انتظام کے لیے [ریموٹ موڈ](./REMOTE-MODE.md) دیکھیں۔
+سیاق و سباق، دائرہ کار اور ٹوکن مینجمنٹ کے لیے [ریموٹ موڈ](./REMOTE-MODE.md) دیکھیں۔
 
 ---
 

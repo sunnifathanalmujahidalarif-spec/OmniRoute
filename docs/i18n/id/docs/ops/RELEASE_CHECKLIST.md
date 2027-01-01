@@ -132,7 +132,7 @@ E2E secara otomatis, tanpa label apa pun.
 - [ ] `npm run test:vitest` — pass (server MCP, autoCombo, cache)
 - [ ] `npm run test:coverage` — gerbang 60/60/60/60 puas (statements/lines/functions/branches)
 - [ ] `npm run test:integration` — pass (jika perubahan sentuh DB / handler)
-- [ ] `npm run test:combo:matrix` — pass (matriks strategi kombo: membuktikan semua 22 keputusan pemilihan strategi perutean publik secara deterministik; dijalankan ketika menyentuh perutean kombo, resolusi strategi, atau logika fallback)
+- [ ] `npm run test:combo:matrix` — pass (matriks strategi kombo: membuktikan ke-22 keputusan pemilihan strategi perutean publik secara deterministik; dijalankan ketika menyentuh perutean kombo, resolusi strategi, atau logika fallback)
 - [ ] `RUN_COMBO_LIVE=1 npm run test:combo:live` —**optional/manual** (asap hulu nyata yang terjaga keamanannya; mengambil snapshot DB yang hanya dapat dibaca dari VPS `root@192.168.0.15`; mengenai penyedia nyata, memerlukan kredit; tidak pernah berjalan di CI; melewati dengan rapi tanpa gerbang)
 - [ ] `npm run test:combo:live:vps` —**optional/manual** (Phase-3 VPS live smoke: 7 skenario HTTP melawan server `.15` langsung melalui Node biasa ESM; membutuhkan `ssh root@192.168.0.15`; creates/deletes hanya kombo `__live_test__*` ; mengenai penyedia nyata; tidak pernah berjalan di CI)
 - [ ] `npm run test:e2e` — lulus ( perubahan UI )
@@ -251,6 +251,7 @@ Lakukan NOT run `npm run build` diikuti dengan `npm run build:cli` terpisah untu
   - Membuka Rilis GitHub dengan badan changelog
   - Melampirkan pemasang Electron (jika dibuat)
 - [ ] Atau secara manual:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ Sebelum merilis versi apa pun yang mencakup perubahan pada embedded services, ve
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` mengembalikan `403 LOCAL_ONLY`
 - [ ] Respons kesalahan dari `/api/services/*` tidak memuat `err.stack` atau path file absolut
 
-## Pemeriksaan v3.8.0+
+## v3.8.0 pemeriksaan +
 
-Sebelum merilis versi v3.8.x apa pun, verifikasi item-item tambahan berikut:
+Sebelum mengirimkan rilis v3.8.x apa pun, verifikasi item tambahan berikut:
 
-- [ ] `omniroute --tray` berhasil boot di macOS (systray2 diinstal ke `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` berhasil boot di Linux (memerlukan DISPLAY; menampilkan kesalahan yang baik jika tidak disetel)
-- [ ] `omniroute --tray` berhasil boot di Windows (PowerShell NotifyIcon, tanpa biner tambahan)
-- [ ] `omniroute config tray enable` membuat entri autostart; penonaktifan menghapusnya
-- [ ] `npm install -g omniroute@<this-version>` menjalankan postinstall tanpa keluar secara fatal
-- [ ] Jalur pembaruan mempertahankan dependensi opsional: `omniroute update --apply` dan auto-updater
-      menjalankan `npm install -g … --include=optional` agar `optionalDependencies` (better-sqlite3,
-      keytar, tls-client, dan stack SLM llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) tetap tersedia setelah pembaruan. Tingkat SLM ultra `modelPath` juga memerlukan
-      model tinybert, yang diunduh otomatis ke `${DATA_DIR}/models/llmlingua` saat pertama kali digunakan. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) kemudian menempatkan closure opsional SLM bersama-sama di
-      `dist/node_modules` sehingga worker me-resolve SATU instans `@huggingface/transformers` ^4.2.0
-      — trace mandiri hanya membundel transformers, bukan dependensi opsional yang diimpor secara dinamis,
-      sehingga tanpa ini worker akan memuat llmlingua-2 menggunakan transformers milik root
-      dan tingkat SLM akan diam-diam beralih ke mode fail-open.
+- [ ] `omniroute --tray` boot di macOS (systray2 diinstal ke `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` melakukan booting di Linux (membutuhkan DISPLAY; kesalahan anggun jika tidak disetel)
+- [ ] `omniroute --tray` boot di Windows (PowerShell NotifyIcon, tanpa binari tambahan)
+- [ ] `omniroute config tray enable` membuat entri autostart; nonaktifkan menghapusnya
+- [ ] `npm install -g omniroute@<this-version>` menjalankan postinstall tanpa keluar yang fatal
+- [ ] Jalur pembaruan mempertahankan deps opsional: `omniroute update --apply` dan pembaru otomatis menjalankan `npm install -g … --include=optional` sehingga `optionalDependencies` (better-sqlite3, keytar, dan tumpukan llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) bertahan dalam pembaruan. Tingkat ultra `modelPath` SLM juga memerlukan model tinybert, diunduh otomatis ke `${DATA_DIR}/models/llmlingua` pada penggunaan pertama. Postinstall (`scripts/build/colocateOptionals.mjs`) kemudian menempatkan penutupan opsional SLM ke dalam `dist/node_modules` sehingga pekerja menyelesaikan instance SINGLE `@huggingface/transformers` ^4.3.2 — jejak mandiri hanya menggabungkan trafo, bukan opsional yang diimpor secara dinamis, jadi tanpa ini pekerja akan memuat llmlingua-2 ke trafo root dan tingkat SLM akan gagal terbuka secara diam-diam.
 - [ ] `omniroute status` berfungsi tanpa `.env` (jalur token CLI, hanya loopback)
 - [ ] `curl http://localhost:20128/api/shutdown` mengembalikan 401 (rute yang selalu dilindungi)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` mengembalikan 401 (perlindungan loopback)
-- [ ] Runtime SQLite me-resolve ke `bundled` saat pertama kali dijalankan (biner yang dibundel valid untuk platform)
-- [ ] Runtime SQLite beralih ke `runtime` saat `node_modules/better-sqlite3` dihapus
-- [ ] Filter Smart MCP mengompresi output nyata `playwright-mcp browser_snapshot` (pengurangan ≥50%)
-- [ ] Semua 10 file `skills/omniroute*/SKILL.md` dapat diakses publik melalui URL raw GitHub
-- [ ] Wizard onboarding menampilkan langkah tur tingkat "How It Works" pada penyiapan baru
-- [ ] Widget cakupan tingkat di dasbor beranda menampilkan jumlah yang dikonfigurasi/aktif
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` mengembalikan 401 (penjaga loopback)
+- [ ] SQLite runtime memutuskan menjadi `bundled` saat pertama kali dijalankan (bundel biner valid untuk platform)
+- [ ] SQLite runtime kembali ke `runtime` ketika `node_modules/better-sqlite3` dihapus
+- [ ] Filter MCP pintar memampatkan keluaran `playwright-mcp browser_snapshot` nyata (pengurangan ≥ 50%)
+- [ ] Semua 10 file `skills/omniroute*/SKILL.md` dapat diambil secara publik melalui GitHub URL mentah
+- [ ] Panduan orientasi menunjukkan langkah tur tingkat "Cara Kerja" pada penyiapan baru
+- [ ] Widget cakupan tingkat dasbor beranda menunjukkan jumlah configured/active
 
 ---
 

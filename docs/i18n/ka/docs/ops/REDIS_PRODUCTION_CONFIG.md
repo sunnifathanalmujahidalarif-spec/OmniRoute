@@ -114,11 +114,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker შეწერის პარამეტრები
 
-prod compose (`docker-compose.prod.yml`) იყენებს `redis:8.8.5-alpine`. დამატება:
+prod compose (`docker-compose.prod.yml`) იყენებს `redis:8.8.6-alpine`. დამატება:
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -141,7 +141,7 @@ redis:
 
 ### 4. მრავალ ინსტანციის / სკალირების მოსაზრებები
 
-**ერთი Redis ყველა რეპლიკისთვის** — სიჩქარის შემზღუდველი Lua სკრიპტი დამოკიდებულია ერთი ავტორიტეტული გასაღების სივრცეზე. მრავალი Redis შემთხვევა რეპლიკების უკან დაკარგავს ატომურობას და გააორმაგებს ბიუჯეტს. გამოიყენეთ ერთი Redis (ან Redis Sentinel კლასტერი failover-ით) ყველა აპლიკაციის ასლისთვის.
+**ერთი Redis ყველა რეპლიკისთვის** — სიჩქარის შემზღუდველი Lua სკრიპტი დამოკიდებულია ერთ ავტორიტეტულ საკვანძო სივრცეზე. მრავალი Redis შემთხვევა რეპლიკების უკან დაკარგავს ატომურობას და გააორმაგებს ბიუჯეტს. გამოიყენეთ ერთი Redis (ან Redis Sentinel კლასტერი failover-ით) ყველა აპლიკაციის ასლისთვის.
 
 **კავშირის რაოდენობა:** თითოეული განაცხადის რეპლიკა იხსნება** 2 TCP კავშირი** Redis მდე (განაკვეთის შემზღუდველი კლიენტი + კვოტის მაღაზიის კლიენტი). 10 რეპლიკაზე → 20 კავშირზე, ნაგულისხმევი Redis მაგალითის 10k კავშირის ჭერის ფარგლებში.
 
@@ -197,7 +197,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite სარეზერვო                                            |
 | `src/lib/quota/redisQuotaStore.ts` | ცალკე Redis კლიენტი არასავალდებულო კვოტის მაღაზიისთვის                         |
 | `src/lib/quota/storeFactory.ts`    | გადართვა `sqlite` და `redis` კვოტის დრაივერებს შორის                           |
-| `docker-compose.prod.yml`          | Prod Redis კონტეინერი (სურათი `redis:8.8.5-alpine`)                            |
+| `docker-compose.prod.yml`          | Prod Redis კონტეინერი (სურათი `redis:8.8.6-alpine`)                            |
 | `.env.example`                     | Redis env vars დოკუმენტაცია                                                    |
 | `src/app/api/local/redis/`         | API მარშრუტები დეველოპერის კონტეინერის ორკესტრირებისთვის                       |
 | `bin/cli/commands/redis.mjs`       | CLI ბრძანებებს დეველ კონტეინერების ორკესტრირებისთვის                           |

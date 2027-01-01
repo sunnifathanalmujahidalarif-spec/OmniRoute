@@ -131,6 +131,7 @@ Diese Routen sind destruktiv oder irreversibel. Würde man sie bei einer Install
 | `/api/providers/health-autopilot/actions` | Führt Autopilot-Behebungsmaßnahmen aus                             |
 | `/api/settings/obsidian`                  | Prägt wiederverwendbare WebDAV -Credits für jeden Tresorstamm      |
 | `/api/relay/tokens`                       | Prägt, listet, bearbeitet und widerruft Relay-Token                |
+| `/api/cli/tokens`                         | Erstellt, listet und widerruft CLI Zugriffstoken                   |
 | `/api/agent-skills/generate`              | Schreibt und bereinigt Skill-Ordner auf dem Host                   |
 | `/api/skills/marketplace/install`         | Installiert einen globalen Skill für jeden Schlüssel               |
 | `/api/skills/skillssh/install`            | Installiert einen globalen Skill für jeden Schlüssel               |

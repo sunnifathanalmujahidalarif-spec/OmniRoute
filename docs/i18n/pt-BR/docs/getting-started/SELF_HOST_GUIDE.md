@@ -6,11 +6,13 @@
 
 > **TL;DR** — três comandos, um endpoint local, zero taxas mensais. Sem cobrança SaaS, sem isolamento multilocatário, sem salto de processamento de prompt hospedado. Suas solicitações vão direto para o provedor que você escolher.
 
+<!-- -->
+
 > **Nota da versão:** este fluxo se aplica a partir de** v3.8.51** sobre. Os dois arquivos que ele usa (`docker-compose.selfhost.yml` e `.env.selfhost.example`) não estão na v3.8.50 ou em qualquer tag anterior. Na v3.8.50, use o [fluxo `docker run` de contêiner único no Guia Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Não é necessário nenhum conjunto de ferramentas de construção, nenhum Node,
 
 ## Etapa 1 Configuração — (1 min)
 
-Baixe os dois arquivos de auto-host em um diretório vazio, fixado na tag de lançamento, e crie seu `.env` a partir do modelo:
+Baixe os dois arquivos de auto-host em um diretório vazio e crie seu `.env` a partir do modelo. A ramificação `main` contém a versão mais recente:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ As outras variáveis (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_M
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Puxa `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB compactado) e `redis:8.8.5-alpine`, inicia ambos e espera que Redis esteja íntegro antes de o aplicativo inicializar.
+Puxa `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB compactado) e `redis:8.8.6-alpine`, inicia ambos e espera que Redis esteja íntegro antes de o aplicativo inicializar.
 
 ### Etapa 3: verificação — (30 s)
 
@@ -151,7 +153,7 @@ A memória é um teto de heap V8; buffers nativos (SQLite, ONNX, better-sqlite3)
 Prefere um binário em vez de Docker? O pacote npm tem o mesmo código:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **Não** vire `APP_BIND_HOST=0.0.0.0` enquanto `REQUIRE_API_KEY=false`. Isso publica um proxy `/v1` aberto em cada interface LAN/WAN — qualquer pessoa na rede pode queimar suas cotas de provedor. A ordem é fixa:
 
-1. Defina `REQUIRE_API_KEY=true` em `.env`.
+1. Defina `REQUIRE_API_KEY=true` em `.env` e reinicie OmniRoute: ele lê esse arquivo somente quando é iniciado. Com Docker Compose, execute `docker compose -f docker-compose.selfhost.yml up -d` novamente, porque `docker restart` mantém o valor antigo.
 2. Crie a senha de login no assistente de integração (veja acima) e faça login.
 3. _Só então_ defina `APP_BIND_HOST=0.0.0.0` (ou coloque um proxy reverso com aplicação de autenticação na frente e mantenha o loopback).
 
@@ -184,15 +186,23 @@ Para domínio TLS /a, execute Caddy ou Traefik na frente e deixe `APP_BIND_HOST`
 
 - **Diretório de dados** : `./data` (montado em ligação a `/app/data`). Todos SQLite DBs, migrações, trilha de auditoria e chaves de provedor criptografadas residem aqui.
 - **Cópias de segurança** : o backup automático SQLite está ativado por padrão (`DISABLE_SQLITE_AUTO_BACKUP` não está definido como → ativado). Para um instantâneo manual:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Restaure com `./bin/restore-data.sh`.
-- **Redefinir a senha do painel** :
+
+- **Redefinir a senha do painel** (v3.8.57 ou posterior):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Alguns segundos depois você pode fazer login com a nova senha. Para imagens mais antigas, npm e aplicativo de desktop, consulte [Esqueci a senha do painel](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Redefinir políticas** (routing/failover/quota para os padrões de fábrica):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Para domínio TLS /a, execute Caddy ou Traefik na frente e deixe `APP_BIND_HOST`
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Os arquivos de auto-host não estão em seu diretório atual. Baixe-os primeiro (veja [a Etapa 1](#step-1--configure-1-min) ); eles são fornecidos a partir da v3.8.51, portanto, o URLs fixado por tag não existe para a v3.8.50 ou anterior. Na v3.8.50 use o [`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run).
+Os arquivos de auto-host não estão em seu diretório atual. Baixe-os primeiro (veja [a Etapa 1](#step-1--configure-1-min) ). Eles são para v3.8.51 e posteriores. Na v3.8.50 use o [`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

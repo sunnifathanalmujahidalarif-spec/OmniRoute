@@ -68,7 +68,11 @@ Domyślnie eksport zawiera tylko pola podsumowania, czyli Logi** lista** widać.
 | `pipeline_error`                 | Szczegóły błędu na poziomie potoku w przypadku nieudanego wywołania |
 | `bodies_truncated`               | Prawda, gdy dowolne pole powyżej trafi `maxBodyBytes`               |
 
-To jest treść natychmiastowa i taka jest** domyślnie wyłączone** i celowo wybór miejsca docelowego. Panel kontrolny pokazuje, które statki są wyświetlane, ponieważ eksport i `getCallLogById` mają wspólną rozdzielczość szczegółów: ładunki są już oczyszczane pod kątem danych osobowych i edytowane w tajemnicy podczas ich zapisywania, a wywołanie wykonane za pomocą klucza `noLog` API nie przechowuje żadnego ładunku, więc nie ma nic do eksportowania.
+To jest treść natychmiastowa i taka jest** domyślnie wyłączone** i celowy wybór miejsca docelowego. To, co jest wysyłane, jest tym, co pokazuje pulpit nawigacyjny, ponieważ eksport i `getCallLogById` mają wspólną rozdzielczość szczegółów. Redakcja ma miejsce po zarejestrowaniu połączenia, a nie po jego wyeksportowaniu:
+
+- **Referencje:** pola takie jak `api_key`, `authorization` i `password` są przechowywane jako `[REDACTED]`. Klawisz wklejony do podpowiedzi jest tekstem, a nie polem, więc jest przechowywany w postaci wpisanej.
+- **Dane osobowe:** domyślnie zapisywane jako otrzymane. Gdy `PII_RESPONSE_SANITIZATION` jest włączone, w `redact` (tryb domyślny) lub w trybie `block`, wybrane rodzaje** Pulpit nawigacyjny → Ustawienia → Bezpieczeństwo → PII maskowanie** są maskowane w żądaniach i odpowiedziach. Sam `PII_REDACTION_ENABLED` nie wystarczy: maskuje żądanie wysłane do dostawcy, podczas gdy żądanie wysłane przez klienta i odpowiedzi są przechowywane jako otrzymane. Włączenie flagi nie powoduje zmiany już zarejestrowanych połączeń.
+- **Klucze bez logów:** wywołanie wykonane za pomocą klucza `noLog` API nie przechowuje żadnego ładunku, więc nie ma nic do wyeksportowania.
 
 Ładunki są odczytywane w każdym wierszu z artefaktu systemu plików, więc nawadnianie odbywa się tylko w przypadku miejsc docelowych, które o to poprosiły. Brakujący lub uszkodzony artefakt eksportuje swoje podsumowanie z ładunkiem o wartości zerowej, zamiast zakończyć się niepowodzeniem partii i zablokowaniem kursora.
 

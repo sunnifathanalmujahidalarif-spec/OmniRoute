@@ -45,8 +45,8 @@ Diese Anbieter bieten vorbehaltlich ihrer Teilnahmebedingungen Anmeldezuschüsse
 
 Diese Anbieter haben** kostenlose Stufen** mit bestimmten Grenzen:
 
-| Anbieter                          | Kostenloses Limit                                                                                                 | Modelle                             | Am besten für |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------- |
+| Anbieter                          | Kostenloses Limit                                                                                                 | Am besten für                       |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | **GitHub Modelle**                | Geprüfter gemeinsamer Pool schätzt ~ 18 Mio. tokens/month                                                         | Breite Modellbewertung              |
 | **Umarmendes Gesicht**            | Kleiner wiederkehrender monatlicher Pool                                                                          | Experimente und Modellvielfalt      |
 | **OpenRouter kostenlose Modelle** | Gemeinsamer, auf Anfragen begrenzter Pool; Eine optionale einmalige Aufstockung erhöht den wiederkehrenden Betrag | Umfangreicher Fallback-Katalog      |

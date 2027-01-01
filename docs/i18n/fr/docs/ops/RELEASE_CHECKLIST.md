@@ -164,7 +164,7 @@ Modifications majeures : ajoutez un pied de page `BREAKING CHANGE:` ou `!` apr�
 - [ ] `npm run check:docs-sync` passe (auto-exécuté par pré-commit)
 - [ ] `npm run check:docs-all` passe. Son avis `check:deprecated-versions` signale les versions explicitement attribuées à OmniRoute (3.6.x et versions antérieures) et ignore les dates.
 - [ ] `npm run check:env-doc-sync` quitte 0 code — ↔ `.env.example` ↔ `docs/reference/ENVIRONMENT.md` env le contrat est intact
-- [ ] `npm run check:doc-links` quitte 0 — aucune référence de démarque interne cassée après la restructuration
+- [ ] `npm run check:doc-links` quitte 0 — aucune référence de démarque interne cassée après restructuration
 - [ ] `docs/architecture/ARCHITECTURE.md` examiné pour storage/runtime drift
 - [ ] `docs/guides/TROUBLESHOOTING.md` examiné pour la variable env et la dérive opérationnelle
 - [ ] Si `.env.example` a changé : `docs/reference/ENVIRONMENT.md` mis à jour
@@ -251,6 +251,7 @@ Est-ce que NOT exécute `npm run build` suivi d'un `npm run build:cli` séparé 
   - Ouvre la version GitHub avec le corps du journal des modifications
   - Attache les installateurs Electron (si construits)
 - [ ] Ou manuellement :
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,33 +336,25 @@ Avant de publier toute version comprenant des modifications des services intégr
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` renvoie `403 LOCAL_ONLY`
 - [ ] Les réponses d’erreur de `/api/services/*` ne contiennent ni `err.stack` ni chemins de fichiers absolus
 
-## Vérifications pour v3.8.0+
+## v3.8.0 vérifications +
 
-Avant de publier toute version v3.8.x, vérifiez également les éléments suivants :
+Avant d'expédier une version v3.8.x, vérifiez ces éléments supplémentaires :
 
-- [ ] `omniroute --tray` démarre sous macOS (systray2 installé dans `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` démarre sous Linux (nécessite DISPLAY ; erreur gérée proprement s’il n’est pas défini)
-- [ ] `omniroute --tray` démarre sous Windows (PowerShell NotifyIcon, aucun binaire supplémentaire)
-- [ ] `omniroute config tray enable` crée une entrée de démarrage automatique ; la désactivation la supprime
-- [ ] `npm install -g omniroute@<this-version>` exécute le script postinstall sans arrêt fatal
-- [ ] Le processus de mise à jour conserve les dépendances facultatives : `omniroute update --apply` et le programme de mise à jour automatique
-      exécutent `npm install -g … --include=optional` afin que les `optionalDependencies` (better-sqlite3,
-      keytar, tls-client et la pile SLM llmlingua : `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) survivent à une mise à jour. Le niveau SLM ultra `modelPath` nécessite également le
-      modèle tinybert, téléchargé automatiquement dans `${DATA_DIR}/models/llmlingua` lors de la première utilisation. Le script postinstall
-      (`scripts/build/colocateOptionals.mjs`) regroupe ensuite la fermeture facultative SLM dans
-      `dist/node_modules` afin que le worker résolve une SEULE instance de `@huggingface/transformers` ^4.2.0
-      — la trace autonome n’intègre que transformers, et non les dépendances facultatives importées dynamiquement ;
-      sans cela, le worker chargerait llmlingua-2 avec transformers à la racine et le niveau SLM échouerait silencieusement en mode ouvert.
-- [ ] `omniroute status` fonctionne sans `.env` (chemin du jeton CLI, boucle locale uniquement)
-- [ ] `curl http://localhost:20128/api/shutdown` renvoie 401 (route toujours protégée)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` renvoie 401 (protection de la boucle locale)
-- [ ] Le runtime SQLite est résolu vers `bundled` lors de la première exécution (binaire intégré valide pour la plateforme)
-- [ ] Le runtime SQLite bascule vers `runtime` lorsque `node_modules/better-sqlite3` est supprimé
-- [ ] Le filtre MCP intelligent compresse la sortie réelle de `playwright-mcp browser_snapshot` (réduction ≥50 %)
-- [ ] Les 10 fichiers `skills/omniroute*/SKILL.md` sont accessibles publiquement via une URL GitHub brute
-- [ ] L’assistant de prise en main affiche l’étape de présentation des niveaux « How It Works » lors d’une nouvelle configuration
-- [ ] Le widget de couverture des niveaux du tableau de bord d’accueil affiche les nombres configurés/actifs
+- [ ] `omniroute --tray` démarre sur macOS (systray2 installé dans `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` démarre sur Linux (nécessite DISPLAY; erreur gracieuse s'il n'est pas défini)
+- [ ] `omniroute --tray` démarre sur Windows (PowerShell NotifyIcon, pas de binaires supplémentaires)
+- [ ] `omniroute config tray enable` crée une entrée de démarrage automatique ; désactiver le supprime
+- [ ] `npm install -g omniroute@<this-version>` exécute la post-installation sans sortie fatale
+- [ ] Le chemin de mise à jour conserve les dépôts facultatifs : `omniroute update --apply` et le programme de mise à jour automatique exécutent `npm install -g … --include=optional` afin que `optionalDependencies` (better-sqlite3, keytar et la pile llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) survivent à une mise à jour. Le niveau ultra `modelPath` SLM nécessite également le modèle tinybert, téléchargé automatiquement sur `${DATA_DIR}/models/llmlingua` lors de la première utilisation. Postinstall (`scripts/build/colocateOptionals.mjs`) colocalise ensuite la fermeture facultative SLM dans `dist/node_modules` afin que le travailleur résolve une instance SINGLE `@huggingface/transformers` ^4.3.2 — la trace autonome regroupe uniquement les transformateurs, pas les options importées dynamiquement, donc sans cela, le travailleur chargerait llmlingua-2 contre les transformateurs de la racine et le niveau SLM s'ouvrirait silencieusement.
+- [ ] `omniroute status` fonctionne sans `.env` (chemin du jeton CLI, bouclage uniquement)
+- [ ] `curl http://localhost:20128/api/shutdown` renvoie 401 (itinéraire toujours protégé)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` renvoie 401 (garde de bouclage)
+- [ ] Le runtime SQLite se résout en `bundled` lors de la première exécution (binaire fourni valide pour la plate-forme)
+- [ ] Le runtime SQLite revient à `runtime` lorsque `node_modules/better-sqlite3` est supprimé
+- [ ] Le filtre intelligent MCP compresse la sortie `playwright-mcp browser_snapshot` réelle (réduction ≥ de 50 %)
+- [ ] Les 10 fichiers `skills/omniroute*/SKILL.md` peuvent être récupérés publiquement via GitHub URL
+- [ ] L'assistant d'intégration affiche l'étape de la visite guidée du niveau "Comment ça marche" sur une nouvelle configuration
+- [ ] Le widget de couverture de niveau du tableau de bord d'accueil affiche le nombre de configured/active
 
 ---
 

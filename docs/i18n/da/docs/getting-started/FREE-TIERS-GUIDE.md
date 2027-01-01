@@ -48,8 +48,8 @@ Disse udbydere tilbyder tilmeldingstilskud eller salgsfremmende kreditter, under
 
 Disse udbydere har** gratis etager** med specifikke grænser:
 
-| Udbyder                        | Gratis grænse                                                                            | Modeller                             | Bedst til |
-| ------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------ | --------- |
+| Udbyder                        | Gratis grænse                                                                            | Bedst til                            |
+| ------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------ |
 | **GitHub modeller**            | Revideret delt pulje anslår ~ 18M tokens/month                                           | Bred modelvurdering                  |
 | **Krammer ansigt**             | Lille tilbagevendende månedlig pulje                                                     | Eksperimenter og modelvariation      |
 | **OpenRouter gratis modeller** | Delt anmodningsbegrænset pool; valgfri engangsopfyldning øger det tilbagevendende tillæg | Bredt reservekatalog                 |

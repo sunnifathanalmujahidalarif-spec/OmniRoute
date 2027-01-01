@@ -35,7 +35,7 @@ Los dos perfiles aquí descritos son **opciones de escalado horizontal para desp
 
 | Servicio | Imagen                  | Puertos     | Notas                                                     |
 | -------- | ----------------------- | ----------- | --------------------------------------------------------- |
-| `qdrant` | `qdrant/qdrant:v1.17.1` | `6333` HTTP | índice HNSW ; volumen persistente `omniroute_qdrant_data` |
+| `qdrant` | `qdrant/qdrant:v1.20.4` | `6333` HTTP | índice HNSW ; volumen persistente `omniroute-qdrant-data` |
 
 **Activación:** voltear `qdrantEnabled = true` en Configuración UI** o** establecer entorno `QDRANT_HOST=qdrant`. Consulte [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) para conocer las reglas de precedencia (tabla de configuración → env var → default).
 

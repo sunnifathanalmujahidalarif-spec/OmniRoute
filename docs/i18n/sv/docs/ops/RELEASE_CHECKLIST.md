@@ -251,6 +251,7 @@ Kör NOT `npm run build` följt av en separat `npm run build:cli` för att distr
   - Öppnar GitHub Release med ändringsloggkropp
   - Bifogar Electron installatörer (om byggda)
 - [ ] Eller manuellt:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -273,7 +274,7 @@ Distribuera färdigheter använd det lätta rsync-flödet — no `npm pack`, no 
   - Verifiera att `/api/monitoring/health` returnerar `CLOSED` -kretsbrytare
   - Bekräfta att MCP transports svarar (`/mcp` HTTP, `/mcp-sse` SSE)
 
-### Post-release
+### Efter release
 
 - [ ] Kör `/capture-release-evidences-cc` (Claude -kodfärdighet)
   - Fångar WebP screenshots/recordings av nya funktioner
@@ -282,7 +283,7 @@ Distribuera färdigheter använd det lätta rsync-flödet — no `npm pack`, no 
 - [ ] Öppna milstolpe för nästa version
 - [ ] Om det är kritiskt: fäst diskussion eller inlägg i `news.json` för banner i appen
 
-### Radar offentlig uppskjutning grind
+### Radar offentlig lanseringsport
 
 Radarmeddelandet är avsiktligt begått med `active: false`. Aktivering är en separat ändring efter att varje objekt nedan har bevisats:
 
@@ -335,34 +336,25 @@ Innan en version som innehåller ändringar i inbäddade tjänster släpps, veri
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` returnerar `403 LOCAL_ONLY`
 - [ ] Felsvar från `/api/services/*` innehåller inte `err.stack` eller absoluta filsökvägar
 
-## Kontroller för v3.8.0+
+## v3.8.0 + -kontroller
 
-Innan en v3.8.x-version släpps, verifiera även följande:
+Innan du skickar någon version av v3.8.x, verifiera dessa ytterligare objekt:
 
-- [ ] `omniroute --tray` startar på macOS (systray2 installerat i `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` startar på Linux (kräver DISPLAY; tydligt fel om det inte är inställt)
-- [ ] `omniroute --tray` startar på Windows (PowerShell NotifyIcon, inga extra binärfiler)
-- [ ] `omniroute config tray enable` skapar en autostartpost; inaktivering tar bort den
-- [ ] `npm install -g omniroute@<this-version>` kör postinstall utan att avslutas med ett allvarligt fel
-- [ ] Uppdateringssökvägen behåller valfria beroenden: `omniroute update --apply` och den automatiska uppdateraren
-      kör `npm install -g … --include=optional` så att `optionalDependencies` (better-sqlite3,
-      keytar, tls-client och llmlinguas SLM-stack: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) finns kvar efter en uppdatering. SLM-nivån ultra med `modelPath` behöver även
-      tinybert-modellen, som automatiskt hämtas till `${DATA_DIR}/models/llmlingua` vid första användningen. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) placerar sedan den valfria SLM-beroendekedjan tillsammans i
-      `dist/node_modules` så att workern använder EN ENDA instans av `@huggingface/transformers` ^4.2.0
-      — den fristående spårningen paketerar endast transformers, inte de dynamiskt importerade
-      valfria beroendena, så utan detta skulle workern läsa in llmlingua-2 mot rotens transformers
-      och SLM-nivån skulle omärkligt återgå till standardbeteendet.
-- [ ] `omniroute status` fungerar utan `.env` (CLI-tokensökväg, endast loopback)
-- [ ] `curl http://localhost:20128/api/shutdown` returnerar 401 (alltid skyddad route)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` returnerar 401 (loopback-skydd)
-- [ ] SQLite-körmiljön matchar `bundled` vid första körningen (den paketerade binärfilen är giltig för plattformen)
-- [ ] SQLite-körmiljön återgår till `runtime` när `node_modules/better-sqlite3` tas bort
-- [ ] Det smarta MCP-filtret komprimerar verkliga utdata från `playwright-mcp browser_snapshot` (≥50 % minskning)
-- [ ] Alla 10 `skills/omniroute*/SKILL.md`-filer är offentligt tillgängliga via råa GitHub-URL:er
-- [ ] Introduktionsguiden visar genomgångssteget "Så fungerar det" för nivåerna vid en ny installation
-- [ ] Widgeten för nivåtäckning på startpanelen visar antal konfigurerade/aktiva
+- [ ] `omniroute --tray` boots på macOS (systray2 installerad i `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` stövlar på Linux (kräver DISPLAY; graciöst fel om inte inställt)
+- [ ] `omniroute --tray` boots på Windows (PowerShell NotifyIcon, inga extra binärer)
+- [ ] `omniroute config tray enable` skapar autostartpost; inaktivera tar bort det
+- [ ] `npm install -g omniroute@<this-version>` körs efter installationen utan dödlig utgång
+- [ ] Uppdateringssökvägen behåller valfria deps: `omniroute update --apply` och auto-updater kör `npm install -g … --include=optional` så `optionalDependencies` (better-sqlite3, keytar och llmlingua SLM stacken: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) överlever en uppdatering. Ultra `modelPath` SLM nivån behöver också tinybert-modellen, automatisk nedladdad till `${DATA_DIR}/models/llmlingua` vid första användningen. Postinstall (`scripts/build/colocateOptionals.mjs`) samlokaliserar sedan den valfria SLM -stängningen i `dist/node_modules` så att arbetaren löser en SINGLE `@huggingface/transformers` ^4.3.2-instans — den fristående spårningen buntar bara transformatorer, inte de dynamiskt importerade tillvalen, så utan detta skulle arbetaren ladda llmlingua-2 mot rotens fail-tier och skulle-öppna SLM.
+- [ ] `omniroute status` fungerar utan `.env` (CLI tokensökväg, endast loopback)
+- [ ] `curl http://localhost:20128/api/shutdown` returnerar 401 (alltid skyddad rutt)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` returnerar 401 (loopback guard)
+- [ ] SQLite runtime löser sig till `bundled` vid första körning (buntad binär giltig för plattform)
+- [ ] SQLite runtime faller tillbaka till `runtime` när `node_modules/better-sqlite3` raderas
+- [ ] Smart MCP filter komprimerar verklig `playwright-mcp browser_snapshot` -utgång (≥ 50 % minskning)
+- [ ] Alla 10 `skills/omniroute*/SKILL.md` -filer kan hämtas offentligt via rå GitHub URL
+- [ ] Introduktionsguiden visar "How It Works" turnésteget på en ny installation
+- [ ] Widget för täckning av nivåer för hempanel visar configured/active -antal
 
 ---
 

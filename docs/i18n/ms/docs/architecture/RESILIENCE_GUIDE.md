@@ -10,6 +10,8 @@ OmniRoute mempunyai tiga mekanisme ketahanan yang berbeza tetapi berkaitan. Masi
 
 > Sumber: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
+<!-- -->
+
 > **Keutamaan Env-vs-papan pemuka untuk togol daya tahan.** Ketahanan ikut serta menogol daripada persekitaran — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — hanya membekalkan _default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`). Boolean berterusan dalam `resilienceSettings` (Papan pemuka →** Tetapan → Ketahanan** / `PATCH /api/resilience`, disimpan dalam `key_value`) memenangi nilai env: normalisasi (`toBoolean`, `src/lib/resilience/settings/normalize.ts`) mengekalkan boolean yang disimpan apabila wujud. Menetapkan env var kepada `true` pada penempatan di mana papan pemuka sudah menyimpan `false` oleh itu tidak mengubah apa-apa — flip togol masuk** Tetapan → Ketahanan** (atau kosongkan medan yang disimpan) sebaliknya.
 
 ## 1. Pemutus Litar Pembekal
@@ -84,7 +86,7 @@ Di bawah ambang pembekal adalah** bukan** dianggap penyejukan; kejayaan mengoson
 
 - asas OAuth : 5s
 - Pangkalan kunci API: 3s
-- Kunci API 429: lebih suka `Retry-After` huluan /set semula teks tetapan semula headers/parseable
+- Kunci API 429: lebih suka teks tetapan semula `Retry-After` /reset headers/parseable huluan
 - Berundur: `baseCooldownMs * 2 ** failureIndex`
 
 **Kelewatan percubaan semula setiap pembekal.** Halaman butiran pembekal mempunyai a** Cuba semula kelewatan** pilih (Auto, 15s sehingga 1j). Ia menjimatkan `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, melalui `PATCH /api/resilience`). Apabila ralat had kadar tidak membawa petunjuk percubaan semula huluan, nilai itu menggantikan backoff berskala untuk pembekal dan menetapkan semula `backoffLevel` kepada 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Keutamaan untuk ralat terhad kadar, tertinggi dahulu: pembayang cuba semula huluan, kemudian `providerSpecificData.rotationOverrides.rateLimitResetSeconds` per sambungan , kemudian kelewatan percubaan semula setiap pembekal, kemudian env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, kemudian mundur berskala. Auto mengalih keluar medan. Ia hanya mempengaruhi sebab had kadar, tidak pernah pada keadaan terminal.
@@ -111,11 +113,11 @@ Bingkai `reasoningContentEvent` binari Kiro dengan tandatangan tidak kosong meng
 
 **Keadaan terminal ( cooldown NOT ):**
 
-- `banned` — ditetapkan oleh kata kunci terlarang / pengesanan larangan akaun (lihat [BAN_DETECTION](../security/BAN_DETECTION.md) ). Penolakan setiap permintaan huluan (`request_rejected`, cth Anthropic OAuth 403 "Permintaan tidak dibenarkan") tidak sekali-kali menetapkannya: ia dikira setiap sambungan dan model dan mengeluarkan model itu daripada putaran dengan tempoh bertenang yang semakin meningkat dihadkan pada `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 jam) atau menyejukkan sambungan apabila tiada model diketahui — `open-sse/services/requestRejectedStreak.ts`
+- `banned` — ditetapkan oleh pengesanan kata kunci terlarang / larangan akaun (lihat [BAN_DETECTION](../security/BAN_DETECTION.md) ). Penolakan setiap permintaan huluan (`request_rejected`, cth Anthropic OAuth 403 "Permintaan tidak dibenarkan") tidak sekali-kali menetapkannya: ia dikira setiap sambungan dan model dan mengeluarkan model itu daripada putaran dengan tempoh bertenang yang semakin meningkat dihadkan pada `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 jam) atau menyejukkan sambungan apabila tiada model diketahui — `open-sse/services/requestRejectedStreak.ts`
 - `expired` (peralihan ke terminal selepas percubaan semula terhad — `EXPIRED_RETRY_MAX = 3` dengan — mundur eksponen supaya ralat OAuth sementara boleh sembuh sendiri sebelum akaun dinyahaktifkan secara kekal)
 - `credits_exhausted`
 
-Ini berterusan sehingga kelayakan berubah atau pengendali menetapkan semulanya. Jangan tulis ganti keadaan terminal dengan keadaan bertenang sementara.
+Ini berterusan sehingga kelayakan berubah atau operator menetapkan semulanya. Jangan tulis ganti keadaan terminal dengan keadaan bertenang sementara.
 
 **Pemulihan malas:** apabila `rateLimitedUntil` lepas, sambungan menjadi layak semula. Apabila berjaya digunakan, `clearAccountError()` mengosongkan semua medan ralat.
 
@@ -127,7 +129,7 @@ Ini berterusan sehingga kelayakan berubah atau pengendali menetapkan semulanya. 
 - membolehkan bendera mengosongkan apa yang telah berterusan, dan `clearCoolingForOptedOutConnections()` menyapu baris sedemikian pada permulaan;
 - penguncian model (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`, `isModelLocked`), Codex child (codex/spark) cooldown, pemutus litar skop sambungan, penjejak cooldown kombo setiap sambungan, blok semafor akaun dan huluan pengurus had kadar menjeda semua membaca `isConnectionCoolingDisabled()` (`src/lib/db/providers/rateLimit.ts`, cache 2s).
 
-Keadaan terminal (`banned`, `expired`, `credits_exhausted`, `deactivated`) masih mengeluarkan sambungan, begitu juga dengan Claude "sekat penggunaan tambahan" spend guard (`lastErrorSource: "extra_usage"`), iaitu dasar pengendali dan bukannya penyejukan. Mekanisme seluruh pembekal (pemutus litar pembekal, tetingkap cooldown penyedia) tidak terjejas.
+Keadaan terminal (`banned`, `expired`, `credits_exhausted`, `deactivated`) masih mengeluarkan sambungan, begitu juga dengan Claude "sekat penggunaan tambahan" spend guard (`lastErrorSource: "extra_usage"`), iaitu dasar pengendali dan bukannya penyejukan. Mekanisme seluruh pembekal (pemutus litar pembekal, tetingkap penyejukan pembekal) tidak terjejas.
 
 ### dinding penggunaan Claude OAuth : tetapan semula had sesi + lorong keutamaan rendah
 
@@ -144,7 +146,7 @@ Keadaan terminal (`banned`, `expired`, `credits_exhausted`, `deactivated`) masih
 
 **Lorong keutamaan rendah** (`lowPriorityMode`):
 
-- Di dinding 429 pelaksana menerima tawaran itu dan segera mencuba semula** sama** akaun dengan `anthropic-usage-limit: slow`; lorong kekal aktif sehingga `anthropic-ratelimit-unified-reset` diumumkan (+ 60s grace) dan setiap permintaan dalam tetingkap itu membawa pengepala. 429 yang dipintas tidak pernah mencapai `handleChatCore`, jadi sambungannya adalah** bukan** dimasukkan ke dalam cooldown dan tidak dipusingkan.
+- Di dinding 429 pelaksana menerima tawaran dan segera mencuba semula** sama** akaun dengan `anthropic-usage-limit: slow`; lorong kekal aktif sehingga `anthropic-ratelimit-unified-reset` diumumkan (+ 60s grace) dan setiap permintaan dalam tetingkap itu membawa pengepala. 429 yang dipintas tidak pernah mencapai `handleChatCore`, jadi sambungannya adalah** bukan** dimasukkan ke dalam cooldown dan tidak dipusingkan.
 - `anthropic-ratelimit-unified-slow-status` pada jawapan kemudian: `active` / `not_needed` kekalkan lorong; `slot_busy` (429) atau `529` tunggu `anthropic-ratelimit-unified-slow-retry-after` pelayan (lalai 20s, apit 5–600s, ± 30% jitter) dan cuba semula, dihadkan dengan `anthropic-ratelimit-unified-slow-max-wait` (lalai 20 min, apit 1 min–6 j) — melepasi lorong itu berakhir dan 10 minit sekatan penerimaan semula. Penantian juga dihadkan oleh apa yang tinggal daripada tamat masa permulaan huluan permintaan itu sendiri (`resolveFetchStartTimeout`, 10 min secara lalai) tolak margin 5 s: tanpa had itu, tunggu maks lalai 20 minit akan melebihi permintaan dan tidur akan dibatalkan pada pertengahan menunggu, muncul `TimeoutError` dan bukannya + `max_wait` yang anggun.
 - `weekly_limit` / `budget_exhausted` / `off` / `ineligible`, peralihan tetingkap 5j, atau `ineligible` + `anthropic-ratelimit-unified-overage-in-use: true` (yang menamatkannya sebagai `extra_usage` pada sebarang status, memandangkan lebihan berbayar kini meliputi dinding) tamatkan lorong; tindak balas kemudian mengalir ke laluan penyejukan biasa. `budget_exhausted` diingati sehingga ditetapkan semula bajet yang diumumkan (≤ 8 hari).
 - Pemeriksaan dinding dijalankan selepas percubaan semula intra-terdorong 400 pelaksana sendiri (pengeditan konteks, pengapit thinking/effort, auto-pembelajaran param), jadi dinding 429 yang hanya muncul pada salah satu percubaan semula tersebut masih dipintas dan bukannya mencapai laluan bertenang.
@@ -152,8 +154,8 @@ Keadaan terminal (`banned`, `expired`, `credits_exhausted`, `deactivated`) masih
 
 **Tetapan semula had sesi** (`autoLimitReset`, cuba sebelum lorong apabila kedua-duanya berada di):
 
-- blok `GET https://api.anthropic.com/api/oauth/usage?at_wall=1&skip_spend=1` → `juniper_tide` ; apabila `arm: "reset"` dan `available: true`, `POST https://api.anthropic.com/api/organizations/{orgUUID}/reset_rate_limits` dengan `{ "program": "juniper_tide" }` (organisasi UUID daripada `providerSpecificData.organizationUUID`, bootstrap fallback).
-- `result: reset|not_limited` → permintaan dicuba semula pada kelajuan penuh (tiada pengepala perlahan). `already_used` / `not_offered` memoise `next_available_at` (lalai satu minggu); sebarang kegagalan berundur 15 minit. Tetapan semula adalah sekali seminggu dan masih dikira dalam had mingguan.
+- `GET https://api.anthropic.com/api/oauth/usage?at_wall=1&skip_spend=1` → `juniper_tide` blok; apabila `arm: "reset"` dan `available: true`, `POST https://api.anthropic.com/api/organizations/{orgUUID}/reset_rate_limits` dengan `{ "program": "juniper_tide" }` (organisasi UUID daripada `providerSpecificData.organizationUUID`, bootstrap fallback).
+- `result: reset|not_limited` → permintaan itu dicuba semula pada kelajuan penuh (tiada pengepala perlahan). `already_used` / `not_offered` memoise `next_available_at` (lalai satu minggu); sebarang kegagalan berundur 15 minit. Tetapan semula adalah sekali seminggu dan masih dikira dalam had mingguan.
 
 Pengawal regresi: `tests/unit/claude-low-priority-mode.test.ts`, `tests/unit/claude-limit-reset.test.ts`, `tests/unit/claude-low-priority-executor.test.ts`.
 
@@ -206,10 +208,10 @@ Pengawal regresi: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banked-r
 
 - resolusi TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Pin baharu: `fill-first`, `priority` dan `cost-optimized` menyematkan sesi baharu ke akaun pertama yang layak dalam susunan keutamaan (melangkau akaun pada had serentak mereka), jadi keutamaan yang lebih rendah kekal failover sahaja. Strategi akaun lain menyematkannya ke akaun yang paling kurang digunakan baru-baru ini (`startsNewSessionsOnLru()`).
+- Pin baharu: `fill-first`, `priority` dan `cost-optimized` menyematkan sesi baharu ke akaun pertama yang layak dalam susunan keutamaan (melangkau akaun pada had serentak mereka), jadi keutamaan yang lebih rendah kekal failover sahaja. `expiry-first` dengan `expiryFirstOrder: "deadline"` menyematkannya ke akaun yang kuotanya ditetapkan semula terlebih dahulu. Strategi akaun yang lain, dan `expiry-first` dalam susunan `rate` lalainya, sematkannya pada akaun yang paling kurang digunakan baru-baru ini (`startsNewSessionsOnLru()`).
 - Pengekstrakan pengepala (generik, mana-mana pembekal): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Jadual pin berterusan: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
-- Tetapan: `sessionAffinityTtlMs` ( TTL global dalam ms, `0` dilumpuhkan) — `src/lib/db/settings.ts`. Dinamakan semula daripada `codexSessionAffinityTtlMs` Codex sahaja melalui migrasi `124_generic_session_affinity_ttl.sql`, yang membawa mana-mana Codex TTL yang telah dikonfigurasikan sebelumnya sebagai lalai baharu.
+- Tetapan: `sessionAffinityTtlMs` ( TTL global dalam ms, `0` dilumpuhkan) — `src/lib/db/settings.ts`. Dinamakan semula daripada `codexSessionAffinityTtlMs` Codex sahaja dengan `124_generic_session_affinity_ttl.sql` migrasi , yang membawa mana-mana Codex TTL yang telah dikonfigurasikan sebelumnya sebagai lalai baharu.
 
 Sebelum #7274, `resolveSessionAffinityTtlMs()` berlindung keras kepada `0` untuk setiap penyedia kecuali `codex`, jadi tetapan TTL (dan pengepala sesi) tidak mempunyai kesan di tempat lain walaupun mekanisme penyematan dan pengekstrakan pengepala sudah menjadi penyedia-agnostik. Pembaikan itu mengalih keluar pulangan awal itu; TTL kini digunakan secara seragam kepada setiap pembekal setelah ditetapkan secara global di atas `0`.
 
@@ -387,9 +389,11 @@ Akaun langganan (GLM, MiniMax, dsb.) selalunya menerima hanya ~ 1–3 permintaan
 
 Setiap sambungan pembekal boleh mengisytiharkan siling `max_concurrent` (`provider_connections.max_concurrent`, ditetapkan dalam mod sambungan / API / DB). Biarkan kosong tanpa had. Ini ialah tombol tunggal yang memacu lapisan bersiri di bawah — tetapkannya kepada konkurensi sebenar akaun (cth GLM ~ 1, MiniMax ~ 2).
 
+Dalam kombo dengan strategi tersusun, sasaran yang sambungannya berada pada hadnya akan dilepaskan manakala sasaran lain boleh menyampaikan permintaan tersebut. Apabila langkah menamakan tiada sambungan, strategi akaun pembekal memilih antara sambungan yang masih mempunyai slot. Apabila tiada yang boleh, atau apabila kombo mempunyai satu sasaran, langkah yang menamakan tiada sambungan menunggu slot. Langkah yang menamakan sambungannya atau strategi berkembang menjadi satu sasaran setiap sambungan, tidak menunggu melainkan penyedianya mempunyai baris gilir akaun sendiri: apabila setiap langkah dilangkau dengan cara ini, jawapannya ialah `429 concurrency_limited`. Dengan `queueDepth` di atas `0` pada kombo, kedua-dua jenis langkah menunggu sehingga `queueTimeoutMs` untuk satu slot sebelum kombo diteruskan.
+
 ### Had konkurensi setiap model (`modelConcurrency`)
 
-Sambungan juga boleh mengisytiharkan siling konkurensi setiap model tepat di dalam peta `rateLimitOverrides` :
+Sambungan juga boleh mengisytiharkan siling konkurensi setiap model yang tepat di dalam peta `rateLimitOverrides` :
 
 ```json
 {
@@ -402,16 +406,31 @@ Sambungan juga boleh mengisytiharkan siling konkurensi setiap model tepat di dal
 
 Tetapkannya dalam modal sambungan (** Had kadar mengatasi → Had konkurensi setiap model** , satu `model=cap` setiap baris) atau melalui `PATCH /api/providers/[id]` dengan bentuk JSON yang sama. Semantik utama:
 
-- **Seluruh sambungan vs khusus model:** `maxConcurrent` kekal sebagai siling seluruh sambungan dikongsi. Apabila kedua-duanya digunakan, kedua-dua get diperoleh secara atom dalam get komposit yang sama (`global → provider → account → model`); tingkah laku yang berkesan ialah had terpakai yang lebih ketat.
+- **Seluruh sambungan vs khusus model:** `maxConcurrent` kekal sebagai siling seluruh sambungan dikongsi. Apabila kedua-duanya digunakan, kedua-dua get diperolehi secara atom dalam get komposit yang sama (`global → provider → account → model`); tingkah laku yang berkesan ialah had yang lebih ketat.
 - **Padanan model-kunci yang tepat:** kuncinya ialah rentetan model yang dihantar kepada pelaksana selepas penghalaan resolusi — biasanya id model huluan kosong (`glm-5`), bukan alias `provider/model` sebelah klien (`zai/glm-5` tidak sepadan dengan `glm-5`). Nilai ialah siling permintaan serentak integer positif.
 - **Beratur tempatan, tiada penemuan:** lebihan permintaan beratur secara setempat dengan semantik queue/timeout sedia ada (taip `SEMAPHORE_TIMEOUT` / `SEMAPHORE_QUEUE_FULL` ralat kemasukan). OmniRoute tidak menemui atau membuat kesimpulan dasar huluan — ia menguatkuasakan siling tepat yang dikonfigurasikan oleh operator. Pintu model tepu tidak sekali-kali melumpuhkan pembekal dan tidak sekali-kali mencipta kunci keluar model kekal; Tingkah laku 429/cooldown/fallback hulu kekal sebagai hentian belakang ralat.
-- **Skop per sambungan, setiap proses:** caps adalah setiap sambungan pangkalan data dan disimpan dalam memori, jadi dua sambungan yang menggunakan semula kunci API huluan yang sama tidak menyelaras antara satu sama lain.
+- **Skop per sambungan, setiap proses:** topi adalah setiap sambungan pangkalan data dan disimpan dalam memori, jadi dua sambungan yang menggunakan semula kunci API huluan yang sama tidak menyelaras antara satu sama lain.
 - **Tidak dikonfigurasikan bermaksud tidak berubah:** meninggalkan peta (atau membiarkan medan papan pemuka kosong) tidak menambah gerbang model. Contoh konfigurasi tanpa menegaskan sebarang had pembekal sejagat:
 
 ```text
 glm-5=1
 glm-4.7=3
 ```
+
+### Had permintaan harian setiap sambungan (`rpd`)
+
+`rateLimitOverrides.rpd` mengehadkan bilangan permintaan sembang yang dihantar sambungan setiap hari. Tetapkannya dalam modal sambungan (** Had kadar mengatasi → RPD** ) atau melalui API; `0` atau medan kosong bermaksud tiada had:
+
+```json
+{ "rateLimitOverrides": { "rpd": 200, "rpdResetMode": "fixed", "rpdResetTime": "08:30" } }
+```
+
+- **Tetapkan semula:** `rolling` (lalai) mengira 24 jam terakhir; `fixed` memulakan hari baharu pada `rpdResetTime` (UTC, `00:00` lalai ).
+- **tetingkap:** `rpdWindowHours` (1–24, lalai 24) memendekkan tempoh penutup itu. Berguling mengira bahawa banyak jam kembali. Tetingkap kiraan tetap daripada `rpdResetTime` dan bermula di sana setiap hari: `5` daripada `00:00` ditetapkan semula pada 05, 10, 15, 20 dan 00 h.
+- **Apa yang penting:** setiap percubaan sembang diserahkan kepada pembekal, yang gagal dan ujian model papan pemuka disertakan. Permintaan yang ditolak barisan tempatan memberikan slotnya kembali.
+- **Pada topi:** sambungan mendapat `rate_limited_until` = tetapan semula seterusnya, dan permintaan pergi ke akaun lain atau sasaran kombo. Dengan tiada lagi yang tinggal, pelanggan mendapat ralat had kadar. Ia adalah penolakan tempatan: tiada kegagalan pemutus, tiada model lockout.
+- **Menukar topi** mengangkat jeda yang lama ditulis dan menyimpan kiraan. Cooldown yang lebih lama yang ditetapkan oleh pembekal tidak pernah dipendekkan atau ditarik balik.
+- **Mulakan semula:** kiraan disimpan dalam `key_value` (ruang nama `rpdCounters`), ditulis dalam masa 15 saat dan semasa ditutup.
 
 ### Siri permintaan perkongsian kuota
 
@@ -421,7 +440,11 @@ Apabila penghantaran perkongsian kuota menyasarkan sambungan yang mengisytiharka
 
 ### Combo cooldown-aware cuba semula
 
-Untuk setiap strategi kombo (apabila didayakan), permintaan yang akan mengkristalkan 429 untuk cooldown sementara SHORT menunggunya dan menghantar semula dan bukannya mengembalikan 429 — ini meliputi tingkap TPM/RPM kelas Gemini (~ 60s cuba semula selepas) pada kombo berbilang model, cth kedua-dua sasaran pada kadar kombo 2 model yang menghadkan. Dibatasi oleh `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) dalam** Tetapan → Ketahanan** . Ia tidak pernah menunggu pada `quota_exhausted` (dikunci sehingga tengah malam) atau sebab auth/not-found. Dengan set `comboTimeoutMs`, penantian yang tidak dapat diselesaikan sebelum tarikh akhir itu tidak bermula (#18998): kombo menjawab sekali gus dengan respons terminalnya dan bukannya `COMBO_TIMEOUT` 504.
+Untuk setiap strategi kombo kecuali round-robin, fusion dan pipeline (apabila didayakan), permintaan yang akan mengkristalkan 429 untuk cooldown sementara SHORT menunggunya dan dihantar semula dan bukannya mengembalikan 429 — ini meliputi tingkap TPM/RPM kelas Gemini (~ 60s cuba semula selepas) pada gabungan model berbilang model bagi setiap kombo model bertaraf tinggi, cth. Dibatasi oleh `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) dalam** Tetapan → Ketahanan** ; `COMBO_COOLDOWN_WAIT_*` env vars menetapkan lalai sehingga nilai disimpan di sana. Ia tidak pernah menunggu pada `quota_exhausted` (dikunci sehingga tengah malam) atau sebab auth/not-found. Dengan set `comboTimeoutMs`, penantian yang tidak dapat diselesaikan sebelum tarikh akhir itu tidak bermula (#18998): kombo menjawab serentak dengan respons terminalnya dan bukannya `COMBO_TIMEOUT` 504.
+
+Sasaran yang kuncinya habis manakala sasaran yang lebih perlahan masih menolak sudah pun bebas, jadi kombo memulakan pusingan tambahan sekaligus dan bukannya menunggu yang lebih perlahan. Pusingan tambahan tidak dikira ke arah `maxAttempts`, tetapi panggilannya dikira ke arah `maxGlobalAttempts`. Jika gagal, penantian seterusnya adalah untuk sasaran yang masih dikunci semasa ia bermula, dan penantian itu dikira. Tiada pusingan tambahan apabila tiada menunggu dibenarkan, atau apabila `comboTimeoutMs` meninggalkan masa kurang daripada pusingan terakhir yang diambil.
+
+Round-robin masih menggunakan penantian ini untuk giliran Codedex asli yang disematkan pada satu sambungan.
 
 Kombo boleh memilih keluar dengan `config.comboCooldownWaitEnabled: false`. Hanya `false` literal yang melumpuhkan tunggu kombo kongsi ini (bertenang selepas penghantaran dan menunggu circuit-open/model-lock prapenghantaran) dan lanjutan tingkat masa tunggu belanjawan mereka. Hilang atau `true` mengekalkan dasar global; `true` tidak boleh mendayakan menunggu yang dilumpuhkan secara global. `targetTimeoutMs` eksplisit masih menang. Tarik diri ini tidak mengubah penantian pra-penghantaran pin giliran asli-Codex yang berasingan.
 
@@ -710,9 +733,9 @@ Pembekal dalam `EGRESS_BUCKETED_LOCK_PROVIDERS` (keluarga kod terbuka) dianggap 
 
 ## Ciri Ketahanan Lain
 
-- **22 strategi penghalaan** (keutamaan, berwajaran, round-robin, konteks-relay, isi-dahulu, p2c, rawak, paling kurang digunakan, dioptimumkan kos, sedar semula, tetingkap set semula, tamat tempoh dahulu, ruang kepala, wajaran kuota, rawak ketat, auto, lkgp, dioptimumkan konteks, dioptimumkan cache, gabungan), saluran paip —, [AUTO-COMBO.md](../routing/AUTO-COMBO.md).
+- **22 strategi penghalaan** (keutamaan, berwajaran, round-robin, konteks-relay, isi-dahulu, p2c, rawak, paling kurang digunakan, dioptimumkan kos, sedar semula, set-set semula, tamat tempoh dahulu, ruang kepala, wajaran kuota, rawak ketat, auto, lkgp, dioptimumkan konteks, dioptimumkan cache, gabungan), saluran paip —, [AUTO-COMBO.md](../routing/AUTO-COMBO.md).
 - **Tetapkan semula penghalaan sedar** (v3.8.0) — mengutamakan sambungan mengikut masa tetapan semula kuota.
-- **Kemerosotan mod latar belakang** — Respons API `background: true` direndahkan untuk disegerakkan dengan amaran.
+- **Kemerosotan mod latar belakang** — a Respons permintaan API yang melalui Selesai Sembang kehilangan `background: true` dan selesai serentak, dengan amaran dalam log. Penyedia yang menggunakan Respons API secara langsung belum menyokongnya lagi: lihat [Penyelesaian masalah](../guides/TROUBLESHOOTING.md#responses-api-background-true-fails-or-is-ignored).
 - **Pengesanan had alat dinamik** — menolak pembekal apabila had kiraan alat mencecah.
 - **Undur kecemasan** — dikawal oleh `OMNIROUTE_EMERGENCY_FALLBACK`; pengendali boleh mengatasinya daripada halaman Bendera Ciri tanpa dimulakan semula. Sasaran kombo dan probe automatik (ujian akaun papan pemuka, ujian kombo langsung, penilaian) tidak pernah mengambilnya, jadi ujian melaporkan ralat akaun yang diuji itu sendiri.
 

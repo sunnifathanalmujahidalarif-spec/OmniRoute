@@ -8,7 +8,7 @@ OmniRoute integruje się z trzema kategoriami narzędzi CLI rozmieszczonymi na t
 
 | Strona         | Trasa                   | Pojęcie                                                                                     | Liczyć         |
 | -------------- | ----------------------- | ------------------------------------------------------------------------------------------- | -------------- |
-| **Kod CLI**    | `/dashboard/cli-code`   | Narzędzia do kodowania, które wskazujesz na OmniRoute (klient → CLI → OmniRoute → Provider) | 26             |
+| **Kod CLI**    | `/dashboard/cli-code`   | Narzędzia do kodowania, które wskazujesz na OmniRoute (klient → CLI → OmniRoute → Provider) | 25             |
 | **CLI Agenci** | `/dashboard/cli-agents` | Autonomiczni agenci, których wskazujesz na OmniRoute (ten sam przepływ, szerszy zakres)     | 11             |
 | **ACP Agenci** | `/dashboard/acp-agents` | CLIs który OmniRoute pojawia się jako backend poprzez stdio/ACP (przepływ wsteczny)         | zobacz rejestr |
 
@@ -105,7 +105,7 @@ jednego interfejsu bez uwzględnienia pozostałych powoduje niepowodzenie zestaw
 
 ---
 
-## 1. Katalog kodu CLI (28 narzędzi)
+## 1. Katalog kodu CLI (30 narzędzi)
 
 Wszystkie narzędzia pojawiające się w `/dashboard/cli-code`. Te z `baseUrlSupport: none` są podłączone przez MITM lub podręcznik ręczny zamiast niestandardowego podstawowego URL:
 
@@ -133,6 +133,8 @@ Wszystkie narzędzia pojawiające się w `/dashboard/cli-code`. Te z `baseUrlSup
 | zmiażdżyć       | Zmiażdżyć                   | OSS (Urok)            | pełny          | zwyczaj                   | FAŁSZ        |
 | qwen            | Kod Qwen                    | Alibaba               | pełny          | przewodnik                | PRAWDA       |
 | openclaude      | OpenClaude                  | Gitlawb (OSS)         | pełny          | przewodnik                | FAŁSZ        |
+| kod atomowy     | AtomCode                    | AtomGit (OSS)         | pełny          | przewodnik                | FAŁSZ        |
+| klimat mistral  | Mistral Vibe CLI            | Mistral AI            | pełny          | zwyczaj                   | PRAWDA       |
 | zed             | Zed                         | Zed Industries        | pełny          | przewodnik                | FAŁSZ        |
 | kursor          | Cursor                      | Dowolna sfera         | nic            | przewodnik                | FAŁSZ        |
 | antygrawitacja  | Antigravity                 | Google                | nic            | mit                       | FAŁSZ        |
@@ -141,6 +143,7 @@ Wszystkie narzędzia pojawiające się w `/dashboard/cli-code`. Te z `baseUrlSup
 | zwyczaj         | Niestandardowe CLI          | —                     | pełny          | konstruktor na zamówienie | FAŁSZ        |
 
 Narzędzia z `baseUrlSupport: "partial"` mają na karcie deski rozdzielczej znaczek „⚠ Base URL parcial”.
+
 ---
 
 ## 2. Katalog agentów CLI (11 narzędzi)
@@ -724,7 +727,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` opierają się przede wszystkim na interfejsie API i dlatego działają w aktywnym kontekście lokalnym lub zdalnym. Dane wejściowe powinny używać `--credential-stdin` lub `--credential-env`; `--dry-run --json` raportuje tylko zredagowane presence/shape. `providers available` czyta katalog OmniRoute ; `providers list/test/test-all/validate` zachowuje swoje lokalne zachowanie SQLite i nie wymaga działania serwera.
+`providers add/import/auth/edit/remove` opierają się przede wszystkim na interfejsie API i dlatego działają w aktywnym kontekście lokalnym lub zdalnym. Dane wejściowe powinny używać `--credential-stdin` lub `--credential-env`; `--dry-run --json` raportuje tylko zredagowane presence/shape. `providers available` czyta katalog OmniRoute ; `providers list/test/test-all/validate` odczytuje bazę danych tego komputera i nie wymaga działania serwera. W przypadku serwera zdalnego zobacz [Polecenia pozostające na komputerze](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 W przypadku niestandardowego węzła zgodnego z OpenAI lub Anthropic dołącz poświadczenia do węzła ID zwróconego przez `omniroute nodes add`, używając `omniroute keys add "$NODE_ID" --stdin`. Wymaga to działającego serwera i uwierzytelniania zarządzania dla aktywnego kontekstu. CLI używa `POST /api/providers`, który sprawdza węzeł i kopiuje jego ustawienia punktu końcowego do połączenia. Brakujący węzeł, błąd autoryzacji lub niedostępny serwer zwracają błąd bez tworzenia lokalnego poświadczenia zastępczego.
 

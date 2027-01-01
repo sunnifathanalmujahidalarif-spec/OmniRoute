@@ -49,7 +49,7 @@ rankiniu būdu konfigūruoti prieigos rakto.
 
 ## 3. Prisijunkite prie + prisijungimo
 
-1. Prietaisų skydelyje pridėkite ryšį, skirtą**OpenAI Codex (programų serveris)** . Nereikalaujama jokio API rakto ar prieigos rakto (tai be autentifikavimo teikėjas — turi šoninės priekabos autentifikavimą).
+1. Prietaisų skydelyje pridėkite ryšį**OpenAI Codex (programų serveris)** . Nereikalaujama jokio API rakto ar prieigos rakto (tai be autentifikavimo teikėjas — turi šoninės priekabos autentifikavimą).
 2. Jei šoninės priekabos Codex CLI yra** dar neprisijungęs** , ryšio būklės patikrinimas praneša _"veikia, bet neprisijungta"_ (ne raudona autentifikavimo klaida). Naudokite** Prisijunkite naudodami ChatGPT** : tai paleidžia standartinį Codex device-OAuth jūsų naršyklėje ir įrašo `~/.codex/auth.json` į bendrinamą tomą per** Taikyti autentifikavimą** (tas pats prisijungimas aptarnauja ir `codex`, ir `codex-app-server` teikėjus).
 3. Prisijungę paleiskite ryšio testą. Kad `/readyz` grąžintų HTTP 200, reikia, kad būtų pasiekiamas OmniRouteWebSocket transportavimas. Jis tikrina `account/read` ir praneša apie prisijungimo reikalavimą, jei žinoma, kad CLI yra atsijungęs. Negalutinis paskyros tyrimas vis tiek gali palikti žalią testą.
 
@@ -65,7 +65,7 @@ Patvirtinus nustatymą iš naujo pagal numatytuosius nustatymus OmniRoute nepaš
 
 Siųskite `persistent_mode: true` (arba `reasoning.effort: "persistent"`) į `POST /v1/responses`, kad posūkis veiktų iki 24 valandų. Programos serveris turi paleisti Codex CLI 0.178.0 arba naujesnę versiją, būti prisijungęs ir nurodyti `persistent` tarp modelio palaikomų pastangų. Priešingu atveju užklausa nepavyksta, nes prieš prasidedant posūkiui pateikiamas `persistent_*` klaidos kodas.
 
-Jei norite gauti ne srautinio perdavimo užklausą, pridėkite `background: true` kad gautumėte atsakymo ID, kol eismas tęsis. Naudokite tą ID norėdami perskaityti būseną, atšaukti posūkį arba jį vairuoti. Žr. [Fonas ir nuolatiniai atsakymai](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Siųsti užklausą su `stream: true`. Ne srautinio perdavimo užklausa su `background: true` nepavyksta su 502, kol posūkis tęsiasi, o vykdomo posūkio dar negalima nuskaityti, atšaukti ar valdyti ID. Žr. [Fonas ir nuolatiniai atsakymai](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Diegimo scenarijai
 

@@ -10,15 +10,15 @@ valodu pakotnes un RTK komandu filtrus varētu pārskatīt, nemainot dzinēja ko
 > **Kanoniskā shēma (patiesības avots):** [`open-sse/services/compression/rules/_schema.json`](../../open-sse/services/compression/rules/_schema.json) (JSON Schema projekts 2020-12).
 > Tālāk sniegtie piemēri ir ilustratīvi — šaubu gadījumā validējiet savu pakotni pret `_schema.json`.
 
-## Caveman kārtulu pakotnes
+## Alu cilvēku noteikumu komplekti
 
-Caveman kārtulu pakotnes atrodas šeit:
+Caveman noteikumu paketes dzīvo zem:
 
 ```txt
 open-sse/services/compression/rules/<language>/<pack>.json
 ```
 
-Katrā pakotnē ir aizvietojumi, kas tiek piemēroti parastam tekstam pēc aizsargāto apgabalu izolēšanas.
+Katrā iepakojumā ir aizstājēji, kas attiecas uz parasto prozu pēc aizsargāto reģionu izolēšanas.
 
 ```json
 {
@@ -43,27 +43,26 @@ Katrā pakotnē ir aizvietojumi, kas tiek piemēroti parastam tekstam pēc aizsa
 }
 ```
 
-### Caveman lauki
+### Alu cilvēku lauki
 
-| Lauks                    | Obligāts | Apraksts                                                                                       |
-| ------------------------ | -------- | ---------------------------------------------------------------------------------------------- |
-| `language`               | jā       | BCP-47 līdzīga valodas atslēga, piemēram, `en`, `pt-BR`, `es`                                  |
-| `category`               | jā       | Pakotnes kategorijas faila nosaukums/kategorija, piemēram, `filler` vai `dedup`                |
-| `rules`                  | jā       | Regulāro izteiksmju aizvietošanas kārtulu masīvs                                               |
-| `rules[].name`           | jā       | Stabils kārtulas nosaukums                                                                     |
-| `rules[].pattern`        | jā       | JavaScript regulārās izteiksmes avots                                                          |
-| `rules[].flags`          | nē       | JavaScript regulārās izteiksmes karodziņi; noklusējums `gi`                                    |
-| `rules[].replacement`    | nē       | Aizvietošanas virkne vai rezerves vērtība, ja `replacementMap` nav atbilstības                 |
-| `rules[].replacementMap` | nē       | Konkrētām atbilstībām paredzēti aizvietojumi, kuru atslēgas ir normalizēts atbilstošais teksts |
-| `rules[].context`        | nē       | `all`, `user`, `assistant` vai `system`; noklusējums `all`                                     |
-| `rules[].category`       | nē       | `filler`, `context`, `structural`, `dedup`, `terse` vai `ultra`                                |
-| `rules[].minIntensity`   | nē       | `lite`, `full` vai `ultra`; noklusējums `lite`                                                 |
-| `rules[].description`    | nē       | Cilvēkam lasāms kārtulas kopsavilkums                                                          |
+| Lauks                    | Obligāti | Apraksts                                                           |
+| ------------------------ | -------- | ------------------------------------------------------------------ |
+| `language`               | jā       | BCP-47-like valodas atslēga, piemēram, `en`, `pt-BR`, `es`         |
+| `category`               | jā       | Pakas kategorija filename/category, piemēram, `filler` vai `dedup` |
+| `rules`                  | jā       | Regulāro izteiksmju aizstāšanas noteikumu masīvs                   |
+| `rules[].name`           | jā       | Stabils kārtulas nosaukums                                         |
+| `rules[].pattern`        | jā       | JavaScript regex avots                                             |
+| `rules[].flags`          | nē       | JavaScript regex karogi; noklusējuma `gi`                          |
+| `rules[].replacement`    | nē       | Nomaiņas virkne vai atkāpšanās, kad `replacementMap` netrāpa       |
+| `rules[].replacementMap` | nē       | Atbilstības aizstāšana ar normalizētu atbilstošo tekstu            |
+| `rules[].context`        | nē       | `all`, `user`, `assistant` vai `system`; noklusējuma `all`         |
+| `rules[].category`       | nē       | `filler`, `context`, `structural`, `dedup`, `terse` vai `ultra`    |
+| `rules[].minIntensity`   | nē       | `lite`, `full` vai `ultra`; noklusējuma `lite`                     |
+| `rules[].description`    | nē       | Cilvēkam lasāms noteikumu kopsavilkums                             |
 
-Izmantojiet `flags`, ja ir svarīga reģistra jutīga atbilstība, piemēram, noņemot artikulu pirms teksta ar mazajiem burtiem,
-bet nenoņemot `the OpenAI API`. Izmantojiet `replacementMap`, ja vienai regulārajai izteiksmei ir vairākas alternatīvas,
-kurām nepieciešami atšķirīgi rezultāti; tādējādi JSON kārtulu pakotnēs ir tikai dati, vienlaikus saglabājot
-bagātīgāko iebūvēto TypeScript aizvietošanas funkciju darbību.
+Izmantojiet `flags` ja ir svarīga reģistrjutīga atbilstība, piemēram, raksta noņemšana pirms mazajiem burtiem, neizņemot `the OpenAI API`. Izmantojiet `replacementMap` ja vienam regulārajam izteiksmei ir vairākas alternatīvas, kurām nepieciešamas dažādas izvades; tas saglabā JSON noteikumu pakotnes tikai datiem, vienlaikus saglabājot bagātīgāko iebūvēto TypeScript aizstāšanas funkciju darbību.
+
+Dzinējs izlaiž spēli, kas nāk uzreiz pēc nolieguma, piemēram, `not`, `não` vai `nicht`. Bez atbilstības noliegums attiektos uz nākamo vārdu, un "nav laimīgs apvienot" kļūtu par "neapvienot". Noteikumi ar kategoriju `terse` vai `ultra` ir atbrīvoti, tāpat arī noteikumi, kuru `replacement` satur `$`.
 
 ## RTK filtru pakotnes
 

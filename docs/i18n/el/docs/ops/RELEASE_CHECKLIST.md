@@ -151,7 +151,7 @@ E2E, χωρίς καμία ετικέτα.
 
 ### Συμβατικές δεσμεύσεις
 
-Όλες οι δεσμεύσεις που δεσμεύονται από την απελευθέρωση πρέπει να ακολουθούν τη μορφή `type(scope): subject`.
+Όλες οι δεσμεύσεις που δεσμεύονται με την απελευθέρωση πρέπει να ακολουθούν τη μορφή `type(scope): subject`.
 
 **Έγκυροι τύποι:** `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `style`, `ci`
 
@@ -212,7 +212,7 @@ E2E, χωρίς καμία ετικέτα.
 - [ ] Η έκδοση `electron/package.json` ταιριάζει με το root `package.json`
 - [ ] Αυτόματη ενημέρωση του δείκτη καναλιού ενημερώθηκε εάν απελευθερωθεί σε `stable`
 
-### Δόμηση Διάταξη
+### Διάταξη κατασκευής
 
 Το αποθετήριο χρησιμοποιεί τρεις διακριτούς καταλόγους εξόδου — ποτέ δεν τους ανακατεύει:
 
@@ -234,7 +234,7 @@ npm run build:release
   └─ writes dist/BUILD_SHA       (HEAD sentinel)
 ```
 
-Εκτελέστε NOT εκτέλεση `npm run build` ακολουθούμενο από ένα ξεχωριστό `npm run build:cli` για την ανάπτυξη — χρησιμοποιήστε `npm run build:release` που κάνει μια καθαρή αναδόμηση του φρουρού + σε μία εντολή.
+Εκτελέστε NOT εκτέλεση `npm run build` ακολουθούμενο από ξεχωριστό `npm run build:cli` για ανάπτυξη — χρησιμοποιήστε `npm run build:release` που κάνει μια καθαρή αναδόμηση του φρουρού + σε μία εντολή.
 
 ### Επικύρωση τεχνουργημάτων
 
@@ -251,6 +251,7 @@ npm run build:release
   - Ανοίγει GitHub Release με σώμα αλλαγών
   - Προσαρτά προγράμματα εγκατάστασης Electron (εάν έχουν κατασκευαστεί)
 - [ ] Ή χειροκίνητα:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -291,7 +292,7 @@ npm run build:release
 - [ ] Smoke `GET /planos`, `/termos`, `/privacidade` και `/reembolso` στον επώνυμο κεντρικό υπολογιστή Radar
 - [ ] Χειριστής αρχείων identity/contact/address και νομικός έλεγχος εγκεκριμένος από τον ιδιοκτήτη στην ιδιωτική υπηρεσία
 - [ ] Ασκήστε το Stripe Checkout και το υπογεγραμμένο webhook μόνο σε δοκιμαστική λειτουργία
-- [ ] Ασκήστε μία κρυπτογραφημένη παράδοση συναλλαγών-email με το εγκεκριμένο sender/domain
+- [ ] Ασκήστε μια κρυπτογραφημένη παράδοση συναλλαγών-email με το εγκεκριμένο sender/domain
 - [ ] Αποδείξτε την επαναφορά αντιγράφων ασφαλείας και μια εποπτευόμενη, περιορισμένη στον προϋπολογισμό εκτέλεση έρευνας
 - [ ] Εγκρίνετε την πολιτική αναθεώρησης BRL/PIX πριν αποδεχτείτε αποδεικτικά στοιχεία δωρεάς
 - [ ] Ενεργοποιήστε το δημόσιο Checkout μόνο μετά τις προηγούμενες πύλες και, στη συνέχεια, ενεργοποιήστε το νέο `news.json` ID
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] Το `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` επιστρέφει `403 LOCAL_ONLY`
 - [ ] Οι αποκρίσεις σφάλματος από το `/api/services/*` δεν περιέχουν `err.stack` ή απόλυτες διαδρομές αρχείων
 
-## Έλεγχοι v3.8.0+
+## v3.8.0 έλεγχοι +
 
-Πριν από τη διάθεση οποιασδήποτε έκδοσης v3.8.x, επαληθεύστε και τα παρακάτω στοιχεία:
+Πριν στείλετε οποιαδήποτε έκδοση v3.8.x, επαληθεύστε αυτά τα πρόσθετα στοιχεία:
 
-- [ ] Το `omniroute --tray` εκκινείται στο macOS (το systray2 είναι εγκατεστημένο στο `~/.omniroute/runtime/`)
-- [ ] Το `omniroute --tray` εκκινείται στο Linux (απαιτεί DISPLAY· εμφανίζει ομαλό μήνυμα σφάλματος εάν δεν έχει οριστεί)
-- [ ] Το `omniroute --tray` εκκινείται στα Windows (PowerShell NotifyIcon, χωρίς πρόσθετα εκτελέσιμα αρχεία)
-- [ ] Το `omniroute config tray enable` δημιουργεί καταχώριση αυτόματης εκκίνησης· η απενεργοποίηση την καταργεί
-- [ ] Το `npm install -g omniroute@<this-version>` εκτελεί το postinstall χωρίς μοιραίο τερματισμό
-- [ ] Η διαδρομή ενημέρωσης διατηρεί τα προαιρετικά dependencies: το `omniroute update --apply` και το πρόγραμμα αυτόματης ενημέρωσης
-      εκτελούν `npm install -g … --include=optional`, ώστε τα `optionalDependencies` (better-sqlite3,
-      keytar, tls-client και η στοίβα SLM του llmlingua: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) να διατηρούνται μετά από μια ενημέρωση. Το επίπεδο SLM ultra `modelPath` χρειάζεται επίσης το
-      μοντέλο tinybert, το οποίο λαμβάνεται αυτόματα στο `${DATA_DIR}/models/llmlingua` κατά την πρώτη χρήση. Στη συνέχεια, το postinstall
-      (`scripts/build/colocateOptionals.mjs`) τοποθετεί μαζί το προαιρετικό closure του SLM στο
-      `dist/node_modules`, ώστε ο worker να επιλύει ΜΙΑ ΜΟΝΟ παρουσία του `@huggingface/transformers` ^4.2.0
-      — το αυτόνομο trace συμπεριλαμβάνει μόνο το transformers, όχι τα optionals που εισάγονται δυναμικά,
-      επομένως, χωρίς αυτό, ο worker θα φόρτωνε το llmlingua-2 με το transformers του root
-      και το επίπεδο SLM θα αποτύγχανε σιωπηρά σε λειτουργία fail-open.
-- [ ] Το `omniroute status` λειτουργεί χωρίς `.env` (διαδρομή token του CLI, μόνο loopback)
-- [ ] Το `curl http://localhost:20128/api/shutdown` επιστρέφει 401 (διαδρομή που προστατεύεται πάντα)
-- [ ] Το `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` επιστρέφει 401 (προστασία loopback)
-- [ ] Το runtime του SQLite επιλύεται σε `bundled` κατά την πρώτη εκτέλεση (το ενσωματωμένο binary είναι έγκυρο για την πλατφόρμα)
-- [ ] Το runtime του SQLite υποχωρεί σε `runtime` όταν διαγραφεί το `node_modules/better-sqlite3`
-- [ ] Το έξυπνο φίλτρο MCP συμπιέζει πραγματική έξοδο του `playwright-mcp browser_snapshot` (μείωση ≥50%)
-- [ ] Και τα 10 αρχεία `skills/omniroute*/SKILL.md` είναι δημόσια προσβάσιμα μέσω raw URL του GitHub
-- [ ] Ο οδηγός αρχικής διαμόρφωσης εμφανίζει το βήμα περιήγησης στα επίπεδα "Πώς λειτουργεί" σε νέα εγκατάσταση
-- [ ] Το widget κάλυψης επιπέδων του αρχικού dashboard εμφανίζει το πλήθος των διαμορφωμένων/ενεργών στοιχείων
+- [ ] μπότες `omniroute --tray` στο macOS (το systray2 είναι εγκατεστημένο στο `~/.omniroute/runtime/`)
+- [ ] μπότες `omniroute --tray` στο Linux (απαιτείται DISPLAY, χαριτωμένο σφάλμα εάν δεν έχει οριστεί)
+- [ ] μπότες `omniroute --tray` σε Windows (PowerShell NotifyIcon, χωρίς επιπλέον δυαδικά)
+- [ ] `omniroute config tray enable` δημιουργεί εγγραφή αυτόματης εκκίνησης. απενεργοποιεί το αφαιρεί
+- [ ] `npm install -g omniroute@<this-version>` εκτελείται μετά την εγκατάσταση χωρίς μοιραία έξοδο
+- [ ] Η διαδρομή ενημέρωσης διατηρεί τα προαιρετικά βάθη: `omniroute update --apply` και το πρόγραμμα αυτόματης ενημέρωσης εκτελούνται `npm install -g … --include=optional` ώστε `optionalDependencies` (better-sqlite3, keytar και η στοίβα llmlingua SLM : `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) να επιβιώσουν από μια ενημέρωση. Η βαθμίδα ultra `modelPath` SLM χρειάζεται επίσης το μοντέλο tinybert, το οποίο γίνεται αυτόματη λήψη στο `${DATA_DIR}/models/llmlingua` κατά την πρώτη χρήση. Το Postinstall (`scripts/build/colocateOptionals.mjs`) εντοπίζει στη συνέχεια το προαιρετικό κλείσιμο SLM στο `dist/node_modules` έτσι ώστε ο εργαζόμενος να επιλύει μια περίπτωση SINGLE `@huggingface/transformers` ^4.3.2 — το αυτόνομο ίχνος δεσμεύει μόνο μετασχηματιστές, όχι τα δυναμικά εισαγόμενα προαιρετικά, οπότε χωρίς αυτό ο εργαζόμενος θα φορτώνει llmlingua-2 και τον μετασχηματιστή SLM.
+- [ ] `omniroute status` λειτουργεί χωρίς `.env` (διαδρομή διακριτικού CLI, μόνο loopback)
+- [ ] `curl http://localhost:20128/api/shutdown` επιστρέφει 401 (πάντα προστατευμένη διαδρομή)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` επιστρέφει 401 (loopback guard)
+- [ ] Ο χρόνος εκτέλεσης SQLite μετατρέπεται σε `bundled` κατά την πρώτη εκτέλεση (το δυαδικό πακέτο ισχύει για πλατφόρμα)
+- [ ] Ο χρόνος εκτέλεσης SQLite επιστρέφει στο `runtime` όταν `node_modules/better-sqlite3` διαγραφεί
+- [ ] Το έξυπνο φίλτρο MCP συμπιέζει την πραγματική έξοδο `playwright-mcp browser_snapshot` (μείωση ≥ 50%)
+- [ ] Και τα 10 αρχεία `skills/omniroute*/SKILL.md` μπορούν να ανακτηθούν δημόσια μέσω του raw GitHub URL
+- [ ] Ο οδηγός ενσωμάτωσης δείχνει το βήμα περιήγησης επιπέδου "Πώς λειτουργεί" κατά τη νέα ρύθμιση
+- [ ] Το γραφικό στοιχείο κάλυψης βαθμίδας πίνακα ταμπλό σπιτιού εμφανίζει μετρήσεις configured/active
 
 ---
 

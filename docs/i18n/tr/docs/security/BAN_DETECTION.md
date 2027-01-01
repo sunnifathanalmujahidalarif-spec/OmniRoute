@@ -52,7 +52,9 @@ Not: gibi yaygın geçici ifadeler**`rate limit`** / `429` hız sınırı / bağ
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -63,28 +65,19 @@ upstream error response
 ```
 
 - Maç bir** büyük/küçük harfe duyarlı olmayan alt dize** yanıtta arama yapın** vücut** (`isAccountDeactivated`, `accountFallback.ts`).
-- Kalıcı `banned` terminalizasyonu, herhangi bir HTTP durumunda yasaklı bir sinyal gövdesine ateşlenir** 408, 429 ve 5xx hariç** (yalnızca bir yasaklama ifadesini alıntılayan geçici bir durum, bir yasaklama değildir), `markAccountUnavailable` → `checkFallbackError` aracılığıyla. Daha dar**`deactivated`** etiketi (bağlantıda yedek API anahtarı olmadığında `isActive=false` ), satır içi `chatCore.ts` yolu tarafından yazılır.**HTTP 401 / 403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` aracılığıyla sınıflandırılmıştır). `markAccountUnavailable()` yolunun bir _farklı_ terminal durumu — yazdığını unutmayın**`expired`** — aynı `ACCOUNT_DEACTIVATED` sinyali için ( `resolveTerminalConnectionStatus` aracılığıyla), dolayısıyla aynı yasak, yanıtı hangi yolun işlediğine bağlı olarak `deactivated` veya `expired` olarak ortaya çıkabilir. (Eski kod yorumu "401 gövdesi bu dizeleri içerdiğinde" — diyor ve bu da mevcut davranışı olduğundan az gösteriyor.)
+- A** yerleşik** anahtar kelime yalnızca sağlayıcının kendi kelimelerinde sayılır. Bir HTML sayfası, sağlayıcının önündeki bir proxy veya CDN gelir, dolayısıyla bu bir karar değildir. Hatanın yalnızca tırnak işaretleri arasında tekrarladığı bir anahtar kelime (`Unknown value: '...'`) de bir anahtar kelime değildir.** Gelenek** anahtar kelimelerin de istisnası yoktur.
+- Kalıcı `banned` terminalizasyonu, herhangi bir HTTP durumunda yasaklı bir sinyal gövdesine ateşlenir** 408, 429 ve 5xx hariç** (yalnızca bir yasaklama ifadesini alıntılayan geçici bir durum, bir yasaklama değildir), `markAccountUnavailable` → `checkFallbackError` aracılığıyla. Daha dar**`deactivated`** etiket, satır içi `chatCore.ts` yoluyla yazılır**HTTP 401 / 403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` aracılığıyla sınıflandırılır) bağlantıda yedek API anahtarı bulunmadığında ve yukarıdaki ayar bağlantıyı kapattığında. Ayar kapalıyken veya kapsamı dışındayken bu yol `banned` yazar ve `isActive` olduğu gibi bırakır. `markAccountUnavailable()` yolunun bir _ Different_ terminal durumu — yazdığını unutmayın**`expired`** Aynı `ACCOUNT_DEACTIVATED` sinyali için — ( `resolveTerminalConnectionStatus` aracılığıyla), böylece aynı yasak, yanıtı hangi yolun işlediğine bağlı olarak `deactivated` veya `expired` olarak ortaya çıkabilir. (Eski kod yorumu "401 gövdesi bu dizeleri içerdiğinde" — diyor ve bu da mevcut davranışı olduğundan az gösteriyor.)
 - Bir `banned` bağlantısı, terminal durumlarının filtrelendiği her yerde (`isTerminalConnectionStatus`, kombo `QUOTA_BLOCKING_CONNECTION_STATUSES`) seçimin dışında bırakılır.
 
-## Kapsam — hangi sağlayıcılar taranır
+## Hangi sağlayıcıların tarandığı kapsam —
 
-**Tüm sağlayıcılar.** Kontrol, başarısız olan her upstream isteğin geçtiği genel
-hata işleme işlem hattında çalışır — yalnızca OAuth/abonelik scraper'larıyla
-sınırlı **değildir**. Ortaya çıkan terminal durum sağlayıcı başına değil,
-**bağlantı** başınadır.
+**Tüm sağlayıcılar.** Denetim, genel hata işleme hattında, başarısız olan her yukarı akış isteğinin — üzerinden akıp gitmediğini kontrol eder.** Olumsuz** OAuth/subscription kazıyıcılara kapılıdır. Ortaya çıkan terminal durumu başına** bağlantı** , sağlayıcı başına değil.
 
-Bununla birlikte, yerleşik _dizeler_ gerçek yasaklanma riski taşıyan
-abonelik/OAuth sağlayıcılarına yöneliktir (ChatGPT Web Codex, Claude Web, Codex,
-Muse Spark, Antigravity). API anahtarı kullanan bir sağlayıcı, yalnızca hata
-gövdesi alt dizelerden birini harfi harfine içeriyorsa algılayıcıyı tetikler.
+Bununla birlikte, yerleşik _strings_ gerçek yasaklama riski taşıyan subscription/OAuth sağlayıcılarına yöneliktir (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). Bir API anahtarı sağlayıcısı yalnızca hata gövdesi alt dizilerden birini tam anlamıyla içeriyorsa dedektörü tetikleyecektir.
 
-`autoDisableBannedScope` (`all` | `subscription`, varsayılan `all`), bir eşleşmenin
-aynı zamanda `isActive=false` yapıp yapmayacağını kontrol eder. `subscription`,
-oturum açma türündeki lisansları (web cookie oturumları dahil ücretli abonelikler
-ve ücretsiz hesaplar) ifade eder. Ön ödemeli API anahtarları için yine
-`testStatus=banned` kaydeder ancak bunları yönlendirme havuzunda bırakır. Kalıcı
-tasarım, sağlayıcı ve hesap başına geçersiz kılma seçeneğidir; global enum ilk
-uygulamadır.
+`autoDisableBannedScope` (`all` | `subscription`, varsayılan `all`), bir eşleşmenin `isActive=false` de çevirip çevirmeyeceğini kontrol eder. `subscription` oturum açma tarzı koltuklar (ücretli abonelikler ve ücretsiz hesaplar, web çerezi oturumları dahil) anlamına gelir. Ön ödemeli API anahtarları için hala `testStatus=banned` kaydediyor ancak bunları yönlendirme havuzunda bırakıyor. Dayanıklı tasarım, sağlayıcı başına ve hesap başına geçersiz kılınır; global numaralandırma ilk kesimdir.
+
+`autoDisableBannedAccounts` kapalıyken (varsayılan) veya kapsam dışındayken reddedilen hesap `isActive=true` tutar. Hala trafik almıyor çünkü `banned` durumu tek başına onu seçimin dışında tutuyor ve periyodik kimlik bilgisi durumu testi bunu atlıyor: başarılı bir kimlik bilgisi testi, yukarı akışın reddi kaldırdığını kanıtlamaz. Yukarı akışı kendi başlarına çağıran arka plan işleri (model senkronizasyonu, model durumu kontrolü, kota pingleri ve uyandırmalar, kredileri sıfırlama, günlük check-in) de bir `banned` hesabını atlar. Belirteç yenileme, başarısız bir bağlantı testi veya yeni bir bekleme süresi, açık bırakılan bir hesabın `banned` durumunun yerini almaz.
 
 ## Özel yasaklanma anahtar sözcükleri
 
@@ -108,28 +101,15 @@ Sağlayıcının gerçek bir yasaklanma durumunda döndürdüğü, belirsizlik i
 uzun ifadeyi tercih edin. Emin değilseniz önce bağlantının `lastError` değerini
 izleyin, ardından kullanılan ifadeyi tam olarak ekleyin.
 
-## İşaretlenmiş bir bağlantıyı kurtarma
+## İşaretli bir bağlantıyı kurtarma
 
-Terminal `banned` / `deactivated` durumları **hiçbir zaman otomatik olarak
-kurtarılmaz** (proaktif kurtarma döngüsünün dışında tutulurlar — yalnızca
-`unavailable` bekleme süreleri kendiliğinden sona erer). Bir operatör bunları
-açıkça temizlemelidir:
+Terminal `banned` / `deactivated` durumları** asla otomatik kurtarma** (proaktif kurtarma işaretinin dışında bırakılırlar — yalnızca `unavailable` bekleme süreleri kendi kendine iyileşir). Operatör bunları açıkça temizlemelidir:
 
-1. **Bağlantıyı yeniden test edin** — panodaki **Test** eylemi
-   (`POST /api/providers/{id}/test`); başarılı bir yoklama `testStatus` değerini
-   `active` olarak sıfırlar ve hata alanlarını temizler.
-2. **Yeniden kimlik doğrulayın / kimlik bilgilerini düzenleyin** — OAuth
-   sağlayıcıları için oturum açma / yenileme akışını yeniden çalıştırın;
-   sağlayıcı oluşturma/içe aktarma rotaları `isActive = true` olarak ayarlar.
-3. **Bağlantıyı yeniden etkinleştirin** — otomatik devre dışı bırakma işlemi
-   `isActive = false` yaptıysa (`all` kapsamı veya bir OAuth/cookie/oturum
-   bağlantısı için `subscription`), hesabı düzelttikten sonra bağlantıyı tekrar
-   açın.
+1. **Bağlantıyı yeniden test edin** kontrol paneli —** Test** eylem (`POST /api/providers/{id}/test`); Başarılı bir araştırma `testStatus` `active` sıfırlar ve hata alanlarını temizler.
+2. **Kimlik bilgilerini yeniden doğrulayın / düzenleyin** OAuth sağlayıcıları için —, tekrar oturum açın; API anahtarı sağlayıcıları için yeni bir anahtar kaydedin. Sağlayıcı create/import rotaları `isActive = true` ayarladı. Yalnızca token yenileme, açık bırakılan bir hesabı temizlemez.
+3. **Bağlantıyı yeniden etkinleştirin** — `isActive = false` ayarını otomatik olarak devre dışı bırakırsanız ( `all` kapsamı veya OAuth/cookie/session bağlantısı için `subscription` ), hesabı düzelttikten sonra tekrar açın. Hesap açık bırakıldıysa kapatıp tekrar açın. Her iki durumda da bir sonraki periyodik kimlik bilgisi testi, hiçbir bağlantı testinin reddedildiği Kimi Kodlama hesapları dışında durumu temizleyebilir.
 
-Ayrı bir "yasak işaretini temizle" düğmesi yoktur — kurtarma; yeniden test etme,
-yeniden kimlik doğrulama veya yeniden etkinleştirme yoluyla gerçekleştirilir ve
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md) içindeki genel terminal
-durum kuralıyla uyumludur.
+Ayrı bir "yasaklama bayrağını temizle" düğmesi yoktur. — kurtarma, [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md) genel terminal durumu kuralıyla eşleşen yeniden test edilir, yeniden yetkilendirilir veya yeniden etkinleştirilir.
 
 ## Yoklama yalıtımı (model test-all)
 

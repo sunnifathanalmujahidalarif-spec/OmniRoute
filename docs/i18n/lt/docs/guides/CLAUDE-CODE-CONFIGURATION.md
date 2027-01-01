@@ -4,23 +4,22 @@
 
 ---
 
-Nukreipkite **Claude Code** CLI (`claude`) į OmniRoute — vietinį arba nuotoliniame VPS —
-naudodami kiekvienam modeliui skirtus profilius, analogiškai Codex konfigūracijai.
+Nukreipkite į**Claude kodas** CLI (`claude`) OmniRoute — vietiniame arba nuotoliniame VPS — su modelio profiliais, atspindinčiais Codex sąranką. Jei norite peržiūrėti vietines peržiūras, pasirinktus pakeitimus ir atkurti, žr. [Pokalbio sujungimas arba atskiro „Git“ darbo medžio paleidimas](./CLAUDE-WORKTREES.md).
 
 ---
 
-## Greitoji pradžia
+## Greita pradžia
 
 ```bash
-# Paleiskite Claude Code su vietiniu OmniRoute (aktyvus kontekstas aptinkamas automatiškai)
+# Launch Claude Code against a local OmniRoute (auto-detects the active context)
 omniroute launch
 
-# Su nuotoliniu OmniRoute (įvykdžius `omniroute connect <host>`, tai atliekama automatiškai)
-omniroute launch --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Against a remote OmniRoute (after `omniroute connect <host>`, this is automatic)
+omniroute launch --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Sugeneruokite kiekvienam modeliui skirtus profilius, tada paleiskite vieną iš jų
-omniroute setup-claude            # įrašo ~/.claude/profiles/<name>/settings.json
-omniroute launch --profile glm52  # Claude Code naudoja glm/glm-5.2 per OmniRoute
+# Generate per-model profiles, then launch one
+omniroute setup-claude            # writes ~/.claude/profiles/<name>/settings.json
+omniroute launch --profile glm52  # Claude Code using glm/glm-5.2 via OmniRoute
 ```
 
 ---
@@ -38,6 +37,7 @@ Claude Code kalba apie**Anthropic Žinutės API** ir yra nukreiptas į pasirinkt
 | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → vietiniame `/model` rinkiklyje pateikiami `claude*`/`anthropic*` modeliai iš `/v1/models` |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | Apriboti išvesties prieigos raktus vienam atsakymui (pvz., `65536`)                             |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | Automatinio sutankinimo prieigos rakto slenkstis                                                |
+| `CLAUDE_CODE_MAX_CONTEXT_TOKENS`             | Tikrasis konteksto langas žetonuose modelio, kurio Claude kodas neatpažįsta                     |
 
 > Env vars skaitomi** vieną kartą paleidžiant** — iš naujo paleiskite Claude kodą juos pakeitę.
 
@@ -62,7 +62,7 @@ Kas įrašoma be jokio kliento sąrankos:
 | Filialas  | `Current branch:` iš git statuso Claude Kodas siunčiamas su pirmuoju pranešimu                                                                                     |
 | Klientas  | `user-agent` (`claude-cli/<version>`)                                                                                                                              |
 
-Codex (`<environment_context><cwd>`) ir OpenCode (`x-opencode-session`) atpažįstami taip pat. Raktai su** be žurnalo** įjungta išlaikyti tik seanso ID ir antraštės pateiktus projekto laukus; nieko, kas perskaityta iš ragelio (kelias, šaka), nėra saugoma.
+Codex (`<environment_context><cwd>`) ir OpenCode (`x-opencode-session`) atpažįstami taip pat. Raktai su** be žurnalo** įjungta išlaikyti tik seanso ID ir antraštės pateiktus projekto laukus; nieko, kas perskaityta iš užklausos (kelias, šaka), nesaugoma.
 
 ### Aiškiai pavadinti projektą (rekomenduojama)
 
@@ -98,17 +98,21 @@ x-omniroute-project-repo: ${repo}}" command claude "$@"
 
 Išraiška `sed` pašalina visus kredencialus, užklausos eilutę ir fragmentą, įterptą į nuotolinį URL, o antraštės jau yra `ANTHROPIC_CUSTOM_HEADERS`. IDE plėtiniai paleidžia Claude kodą be jūsų apvalkalo, todėl jų seansai grįžta į darbo katalogą.
 
+### Komandos pranešimai
+
+**„Analytics → komandos ataskaitos** (`/dashboard/analytics/team-reports`) pateikia šiuos seansus tiems, kurie valdo komandos API raktus: kainą, žetonus, užklausas ir klaidas vienam nariui (API raktas), projektą, klientą, teikėją, modelį, paskyrą ir dieną bei seansų sąrašą su naujausiomis užklausomis. Filtrai apima from/to datos ir laiko langą, narį, projektą, klientą, teikėją ir paskyrą, o kiekvieną lentelę galima rūšiuoti ir eksportuoti kaip CSV.
+
+„Team Reports“ reikalauja prisijungti, pvz., „Teams“.
+
+Skaičiai gaunami iš atskirų užklausų, todėl seansas, kuris grįžo iš vieno teikėjo į kitą, yra padalijamas abiem, o lange skaičiuojamos tik jame esančios užklausos. Kaina apskaičiuojama pagal žetonų skaičių pagal dabartinę kainodaros lentelę. Tie patys duomenys yra prieinami vadovybės skambintojams `GET /api/reports/summary`, `GET /api/reports/sessions`, `GET /api/reports/sessions/{id}` ir `GET /api/reports/export?type=…`.
+
 ---
 
-## Aptikimo slapyvardžiai — ne Claude modelių rodymas `/model` pasirinkiklyje
+## `/model` rinkiklyje „Discovery“ slapyvardžiai yra — paviršiaus ne „Claude“ modeliai
 
-Claude Code šliuzo modelių aptikimas išvardija tik ID, kurie prasideda `claude`
-arba `anthropic`, todėl su `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` įgimtasis
-`/model` pasirinkiklis paprastai rodo **tik** OmniRoute Claude/Anthropic modelius —
-`kimi/kimi-k2.6` ar `glm/glm-5.2` niekada nepasirodo, nors nukreipimas į juos veikia gerai.
+Claude kodo šliuzo modelio atradimas pateikia tik ID, kurie prasideda `claude` arba `anthropic`, todėl su `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` vietinis `/model` rinkiklis paprastai rodo** tik** OmniRouteClaude/Anthropic modeliai — a `kimi/kimi-k2.6` arba `glm/glm-5.2` niekada nerodomi, nors maršrutas yra geras.
 
-OmniRoute gali dubliuoti bet kurį įjungtą modelį (ir kombinaciją) su `claude/…` ID, kad jis
-praeitų šį filtrą ir atsirastų pasirinkiklyje:
+OmniRoute gali atspindėti bet kurį įgalintą modelį (ir kombinaciją) pagal `claude/…` ID, todėl jis praeina tą filtrą ir rodomas rinkiklyje:
 
 ```
 kimi/kimi-k2.6            →  claude/kimi/kimi-k2.6      "Kimi K2.6 (OmniRoute)"
@@ -116,39 +120,21 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 <combo "custo-otimizado"> →  claude/combo/custo-otimizado
 ```
 
-Kai Claude Code pasirenkate vieną iš jų, OmniRoute prieš nukreipimą nuima `claude/` apvalkalą
-ir atkuria tikrąjį ID — tikras `claude/<real-claude-model>` ID
-(faktinis Claude OAuth teikėjas) visada paliekamas nepaliestas.
+Kai pasirenkate vieną iš jų Claude kode, OmniRoute pašalina `claude/` paketą į tikrąjį ID prieš nukreipdamas — tikrasis `claude/<real-claude-model>` ID (tikrasis Claude OAuth teikėjas) visada lieka nepaliestas.
 
-Pagal numatymą dubliuojami tik baziniai ID. Įjungus pasirenkamą
-`CATALOG_MIRROR_REFINEMENTS_ENABLED` funkcijų vėliavėlę, samprotavimo intensyvumo variantai,
-kuriuos katalogas jau išvardija (pvz., `codex/gpt-6-sol-high`), dubliuojami kaip bet kuris
-kitas ID, todėl Claude Code gali pasirinkti aiškų intensyvumo lygį, o integruoti `auto/*` ID,
-kurių užklausos kelias negali materializuoti, nedubliuojami. Ar intensyvumo variantai
-apskritai išvardijami, vis dar lemia `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` —
-dubliavimas niekada neprideda varianto, kurio neturi bazinis katalogas.
+Pagal numatytuosius nustatymus atspindimi tik pagrindiniai ID. Kai įjungta pasirinktos `CATALOG_MIRROR_REFINEMENTS_ENABLED` funkcijos vėliavėlė, kataloge jau išvardyti samprotavimo pastangų variantai (pvz., `codex/gpt-6-sol-high`) atspindimi kaip ir bet kuris kitas ID, todėl Claude kodas gali pasirinkti aiškų pastangų lygį, o įtaisytieji `auto/*` ID, kurių užklausos kelias negali įgyvendinti, neatspindi. Ar iš viso yra išvardyti pastangų variantai, vis tiek reglamentuoja `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS` — veidrodis niekada neprideda varianto, kurio nėra pagrindiniame kataloge.
 
-**Pagal numatymą tai išjungta** ir valdoma trijų lygių kontrole (svarbiausias labiausiai
-specifinis lygmuo), todėl paprastas OmniRoute niekada nedvigubina savo katalogo klientams,
-kurie nenaudoja Claude Code:
+**Tai pagal numatytuosius nustatymus išjungta** ir valdomas trijų lygių vartais (labiausiai konkretūs laimi), todėl paprastas OmniRoute niekada nepadidina savo katalogo klientams, kurie nenaudoja Claude kodo:
 
-| Lygmuo   | Kur                                                                                |
-| -------- | ---------------------------------------------------------------------------------- |
-| Modelis  | Teikėjo detalių puslapis → kiekvieno modelio perjungiklis „Expose in Claude Code"  |
-| Teikėjas | Teikėjo detalių puslapis → teikėjo lygmens perjungiklis (apima visus jo modelius)  |
-| Globalus | Settings → Feature Flags → `EXPOSE_CC_DISCOVERY_ALIASES` (pagal numatymą išjungta) |
+| Lygis      | Kur                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------- |
+| Modelis    | Teikėjo išsamios informacijos puslapio → kiekvienam modeliui perjungiklis „Pateikti Claude kode“. |
+| Teikėjas   | Tiekėjo išsamios informacijos puslapis → teikėjo lygio perjungiklis (apima visus jo modelius)     |
+| Pasaulinis | Nustatymai → Funkcijų vėliavėlės → `EXPOSE_CC_DISCOVERY_ALIASES` (numatytasis išjungtas)          |
 
-Aplinkos kintamasis `EXPOSE_CC_DISCOVERY_ALIASES` priverčia įjungti globalų lygmenį
-ir turi pirmenybę prieš valdymo skydo pakeitimą (tokiu atveju Feature Flags ekrane rodoma
-pastaba „active via environment variable"). Teikėjo ir modelio lygmens perjungikliai toliau
-tikslina nustatymus — pvz., globaliai išjungus + Kimi teikėjui įjungus atidengiami tik Kimi modeliai.
+Aplinkos kintamasis `EXPOSE_CC_DISCOVERY_ALIASES` įjungia visuotinį lygį ir turi viršenybę prieš prietaisų skydelio nepaisymą (funkcijų vėliavėlių ekrane rodoma pastaba „aktyvus per aplinkos kintamąjį“, kai tai daroma). Kiekvienam teikėjui ir modeliui perjungia patikslinti iš ten — pvz. global off + Kimi teikėjas rodo tik Kimi modelius.
 
-> ⚠️ **Lango neatitikimas ne Claude modeliuose.** Claude Code bet kuriam neatpažįstamam ID
-> daro prielaidą, kad konteksto langas yra 200K (jis negali nuskaityti tikro lango iš
-> `/v1/models`). Modeliui su didesniu langu (pvz., Kimi K2 su 256K) nustatykite
-> `CLAUDE_CODE_AUTO_COMPACT_WINDOW` į reikšmę, mažesnę už tikrą modelio langą, kad
-> automatinis sutankinimas neįsijungtų per anksti. Aukščiau sugeneruoti profiliai tai jau
-> atlieka kiekvienam modeliui.
+> ⚠️** Langų neatitikimas ne Claude modeliuose.** Nuo 2.1.323 versijos Claude Code“ daro prielaidą, kad bet kuriam ID, kurio neatpažįsta, kontekstinis langas yra 1 mln. Senesnėse versijose buvo numatyta 200 tūkst. Jei tikrasis modelio langas yra mažesnis, pokalbis gali jį peraugti prieš prasidedant automatiniam sutankinimui. Nustatykite `CLAUDE_CODE_MAX_CONTEXT_TOKENS` į tikrąjį langą (pvz., `128000`) `settings.json` `env` bloke: `omniroute launch` numeta reikšmę, eksportuotą į apvalkalą. Kai OmniRoute žino langą, `/v1/models` nurodo jį kaip `context_length`. Jei ID prasideda `claude-`, reikalinga v2.1.324 arba naujesnė versija. ID, kuriuose yra `[1m]`, vien šio kintamojo neužtenka: pažiūrėkite, [kuriems ID jis taikomas](https://code.claude.com/docs/en/model-config#which-ids-claude_code_max_context_tokens-applies-to). Profiliai, kuriuos rašo `omniroute setup-claude`, paima langą iš katalogo arba, jei jo nėra, iš kelių modelių sąrašo. Jie nustato šį kintamąjį, kai tas langas yra mažesnis nei 200 tūkst. Visais kitais atvejais jie sutankina 190 000 žetonų ir palieka nenustatytą, todėl nustatykite patys, jei modelio langas yra mažesnis. Dar kartą sugeneravus profilius, naudojant komandą arba naudojant automatinį sinchronizavimą, failas perrašomas ir pašalinama jūsų pridėta vertė.
 
 ---
 
@@ -168,7 +154,7 @@ Claude įrankių kortelė (** Prietaisų skydelio → CLI kodas** ) pateikia tik
 
 Bazinis URL yra tas, kurį išsprendžia kortelė (įskaitant įvestą tinkintą nepaisymą), jau normalizuotas — be `/v1` galūnės, be pasvirojo brūkšnio.** Raktas niekada nepateikiamas** : blokas pristato rezervuotąją vietą, todėl ekrano kopija arba įklijuotas fragmentas negali nutekėti. Įklijuokite raktą ant jo.
 
-Pridėkite `CLAUDE_CODE_AUTO_COMPACT_WINDOW` po tuo pačiu `env` bloku bet kuriam modeliui, kurio tikrasis konteksto langas nėra 200 000 — Claude Kodas numato 200 000 kiekvieno neatpažįstamo ID, todėl automatinis sutankinimas suaktyvinamas netinkamame taške (žr. įspėjimą ankstesniame skyriuje). Jei norite, kad blokas jį parašytų už jus, užpildykite** Automatiškai sutankintas langas (žetonai, pasirinktinai)** kurių sveikas skaičius didesnis nei 0; tada nukopijuotas fragmentas apima kintamąjį. Laukas pradedamas tuščias ir yra tik skaitmenys; 0 yra pažymėtas ir nepatenka į fragmentą.
+Jei modelio tikrasis konteksto langas yra mažesnis nei 1M, pridėkite `CLAUDE_CODE_MAX_CONTEXT_TOKENS` su tuo langu po tuo pačiu `env` bloku. Claude kodas prisiima 1M už kiekvieną neatpažįstamą ID (žr. įspėjimą ankstesniame skyriuje). Norėdami pasirinkti, kada prasidės automatinis sutankinimas, nustatykite `CLAUDE_CODE_AUTO_COMPACT_WINDOW`. Jei norite, kad blokas parašytų tą už jus, užpildykite** Automatiškai sutankintas langas (žetonai, pasirinktinai)** kurių sveikas skaičius didesnis nei 0; tada nukopijuotas fragmentas apima kintamąjį. Laukas pradedamas tuščias ir yra tik skaitmenys; 0 yra pažymėtas ir nepatenka į fragmentą.
 
 Šaltinis: `src/shared/services/claudeCliConfig.ts::buildClaudeDiscoverySettingsSnippet` (grynas konstruktorius, patikrintas vienetais), pateikė `ClaudeGatewayOnboardingBlock`.
 
@@ -186,13 +172,9 @@ Nukopijuokite ID iš `xxxxxxxx…` lusto teikėjo puslapio ryšio eilutėje. Sme
 
 ## Profiliai (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **neturi savųjų profilių failų** (kitaip nei Codex `~/.codex/<name>.config.toml`).
-Įprastas mechanizmas yra `CLAUDE_CONFIG_DIR` — atskiras konfigūracijos katalogas kiekvienam
-profiliui, kuriame saugomi jo `settings.json`, prisijungimo duomenys, istorija ir podėlis.
+Claude kodas turi** nėra vietinių profilio failų** (skirtingai nei Codex `~/.codex/<name>.config.toml`). Idiominis mechanizmas yra `CLAUDE_CONFIG_DIR` — atskiras konfigūracijos katalogas kiekvienam profiliui, kiekvienas turi savo `settings.json`, kredencialus, istoriją ir talpyklą.
 
-`omniroute setup-claude` gauna dabartinį `/v1/models` katalogą ir įrašo po vieną
-profilį kiekvienam modeliui į `~/.claude/profiles/<name>/settings.json`, pakartotinai naudodama
-**tuos pačius pavadinimus kaip `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` gauna tiesioginį `/v1/models` katalogą ir įrašo vieną profilį kiekvienam modeliui `~/.claude/profiles/<name>/settings.json`, pakartotinai naudodamas** tie patys vardai kaip `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -209,39 +191,30 @@ profilį kiekvienam modeliui į `~/.claude/profiles/<name>/settings.json`, pakar
 }
 ```
 
-> **Autentifikavimo prieigos raktas niekada neįrašomas į profilį.** Paleiskite naudodami
-> `omniroute launch --profile <name>` (ši komanda įterpia `ANTHROPIC_AUTH_TOKEN` iš
-> aktyvaus konteksto) arba patys eksportuokite `ANTHROPIC_AUTH_TOKEN` ir vykdykite
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Auth prieigos raktas niekada nėra įrašomas į profilį.** Paleiskite naudodami `omniroute launch --profile <name>` (jis įveda `ANTHROPIC_AUTH_TOKEN` iš aktyvaus konteksto) arba patys eksportuokite `ANTHROPIC_AUTH_TOKEN` ir paleiskite `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Automatinis sinchronizavimas po modelių aptikimo (pasirenkamas).** OmniRoute gali automatiškai iš naujo sugeneruoti tuos pačius
-`~/.claude/profiles/<name>/settings.json` failus, kai teikėjo modelių
-sinchronizavimas pakeičia dabartinį katalogą — taip nauji arba pervadinti modeliai gauna profilius, nereikalaujant iš naujo vykdyti
-komandos. Pagal numatytuosius nustatymus ši funkcija yra **išjungta**: įjunkite ją **CLI Code valdymo skydelyje** („CLI profilių
-automatinis sinchronizavimas“ → Claude Code) arba nustatykite `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (taip pat atsižvelgiama į
-`CLI_ALLOW_CONFIG_WRITES`, kuris pagal numatytuosius nustatymus įjungtas). Įjungus šią funkciją, įrašomi tik profilių failai; ji niekada
-nekeičia aktyviosios ar numatytosios Claude konfigūracijos, autentifikavimo duomenų arba `~/.claude/settings.json`.
+**Automatinis sinchronizavimas po modelio atradimo (pasirinkimas).** OmniRoute gali automatiškai atkurti tuos pačius `~/.claude/profiles/<name>/settings.json` failus, kai tiekėjo modelio sinchronizavimas pakeičia tiesioginį katalogą — todėl new/renamed modeliai gauna profilius nevykdydami komandos iš naujo. Tai yra** išjungtas pagal numatytuosius nustatymus** : perjungti jį iš**CLI kodo prietaisų skydelis** („CLI profilio automatinis sinchronizavimas“ → Claude kodas) arba nustatykite `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (jis taip pat gerbia `CLI_ALLOW_CONFIG_WRITES`, įjungtas pagal numatytuosius nustatymus). Kai įjungta, rašo tik profilio failus; ji niekada nekeičia jūsų active/default Claude konfigūracijos, autentifikavimo ar `~/.claude/settings.json`.
 
-### Profilių generavimas ir naudojimas
+### + generavimas naudojant profilius
 
 ```bash
-# Vietinis OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# Nuotolinis VPS (įrašo VPS URL į kiekvieną profilį)
-omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Remote VPS (bakes the VPS URL into every profile)
+omniroute setup-claude --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# Tik kai kurie teikėjai
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Taip pat įrašyti profilius vietiniams CLI teikėjams (zcode, auggie, devin-cli-agentic,
-# codex-app-server), neaptiktiems šiame kompiuteryje (pagal numatytuosius nustatymus praleidžiami vietiniam tikslui)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Peržiūrėti nieko neįrašant
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Paleisti profilį
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 
@@ -274,13 +247,15 @@ papildomų parinkčių nereikia. Konkrečiam paleidimui šį nustatymą galite p
 
 ### Anthropic atmetė atidėtas įrankių apibrėžtis
 
-Pokalbio viduryje turinčiam `tool_addition`, kuriame pateikiamas visas įrankio apibrėžimas, reikalinga Anthropic `inline-tools-2026-09-15` beta versija. Kai OmniRoute siunčia tą bloką į oficialų Anthropic Messages galutinį tašką, jis išlaiko reikiamą beta versiją galutinėje užklausoje net tada, kai operatorius sukonfigūruoja kitus beta versijos prieigos raktus. Tai taip pat taikoma suderinamoms jungtims, nukreiptoms tiesiai į oficialų Anthropic galinį tašką. Užklausoje jau nurodyta nuoroda į įrankį gali išlaikyti kliento suderintą `mid-conversation-tool-changes-2026-07-01` beta versiją, kurią OmniRoute persiunčia tik į oficialų Anthropic pranešimų galutinį tašką.
+Pokalbio viduryje turinčiam `tool_addition`, kuriame pateikiama visa įrankio apibrėžtis, reikalinga Anthropic `inline-tools-2026-09-15` beta versija. Kai OmniRoute siunčia tą bloką į oficialų Anthropic Messages galutinį tašką, jis išlaiko reikiamą beta versiją galutinėje užklausoje net tada, kai operatorius sukonfigūruoja kitus beta versijos prieigos raktus. Tai taip pat taikoma suderinamoms jungtims, nukreiptoms tiesiai į oficialų Anthropic galinį tašką. Užklausoje jau nurodyta nuoroda į įrankį gali išlaikyti kliento suderintą `mid-conversation-tool-changes-2026-07-01` beta versiją, kurią OmniRoute persiunčia tik į oficialų Anthropic pranešimų galutinį tašką.
 
 Trečiųjų šalių su antropiniais tikslais suderinamuose galutiniuose taškuose OmniRoute persiunčia palaikomas kliento suderintas beta versijas, išskyrus `mid-conversation-tool-changes-2026-07-01`, ir iš užklausos nenurodo įterptųjų įrankių palaikymo. Žr. [Anthropic vidurio pokalbio įrankio pakeitimų vadovą,](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages) kad sužinotumėte apie pasiekiamumą ir palaikomus formatus.
 
 **Claude kodas nepaiso vartų** — patvirtinti, `ANTHROPIC_BASE_URL` turi** ne `/v1`** ir iš naujo paleiskite `claude` (env skaitomas vieną kartą paleidžiant). `omniroute launch` tai padarys už jus.
 
 **`/model` rinkiklis tuščias / trūksta šliuzų modelių** — reikia Claude kodo v2.1.219 + ir `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`. Rinkiklyje rodomas tik `claude*` / `anthropic*` modelis IDs ; priversti bet kurį kitą modelį naudoti `ANTHROPIC_MODEL=<id>` (tai daro profiliai).
+
+**`⚠ Model "…" isn't recognized · context assumed to be 1m tokens`** — pranešimas iš Claude kodo, o ne klaida iš OmniRoute. Atrodo, kad kombinacijos ir kiti ID nežino Claude Code, o užklausa vis tiek siunčiama su tuo ID. Jei modelio tikrasis langas yra mažesnis nei 1M, `env` bloke `settings.json` nustatykite `CLAUDE_CODE_MAX_CONTEXT_TOKENS` ir pranešimas išnyks. ID, kurie prasideda `claude-` arba kuriuose yra `[1m]` turi papildomų sąlygų: žr** Langų neatitikimas** įspėjimas aukščiau.
 
 **`400 Ambiguous model 'claude-…'`** — Claude kodas visada siunčiamas** be prefikso** modelis IDs (pvz., `claude-opus-4-8`), taigi, kai yra prijungti ir Claude Code (`cc/…`), ir Claude (`claude/…`) teikėjai, plikas ID atitinka du maršrutus ir OmniRoute atsisako spėti. Pataisykite bet kuriuo būdu: prisekite ID su priešdėliu `ANTHROPIC_MODEL=cc/claude-opus-4-8` arba įjunkite**Claude kodas numatytasis** — perjungiklį Claude kodo teikėjo puslapyje arba `OMNIROUTE_PREFER_CLAUDE_CODE_FOR_UNPREFIXED_CLAUDE_MODELS=true` (numatytasis išjungtas; žr. [Aplinka](../reference/ENVIRONMENT.md) ) — kuris nukreipia pliką `claude-*` IDs į Claude kodą. Aiškūs teikėjo priešdėliai visada laimi. Jei nė vienas neprisijungęs, brūkšnelių ID, pvz., `claude-sonnet-4-6` taip pat atitinka punktyrinį kitų teikėjų sąrašą (`claude-sonnet-4.6`): vienas aktyvus jį aptarnaujantis teikėjas gauna užklausą. Kai tai daro keli, Anthropic jį gauna, jei jis yra vienas iš jų, o kitu atveju teikėjas, kurį prijungėte, jį gauna pirmasis, o kiti – kaip pertrūkio taikinius ( [kaip pliko modelio ID pasirenka teikėją](../OMNIROUTE_PROVIDER_FAILOVER.md#how-a-bare-model-id-picks-its-provider) ). Ryšiai, sukurti per tą pačią milisekundę, išlaiko katalogo tvarką.
 

@@ -10,13 +10,12 @@ OmniRoute خانوادهای از دستورات `setup-*` را ارسال می�
 
 کاتالوگ و دستورات اتوماسیون مجموعه های مختلفی از ابزارها را پوشش می دهند:
 
-| سطح                            | بشمار              | معنی آن چیست                                                                                                                           |
-| ------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| کاتالوگ ابزار                  | 39                 | ابزارها و عوامل کدگذاری مستند، از جمله ادغام دستی و IDE                                                                                |
-| `omniroute setup-omp`          | اوه مای پی (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`، کلید از طریق env-var NAME) + اختیاری `modelRoles` ادغام در `~/.omp/agent/config.yml` | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | هر دو |
-| `omniroute run <target>`       | 8                  | آداپتورهایی را راه اندازی کنید که نقطه پایانی، اعتبار و مدل هدف را تامین می کنند                                                       |
-| `omniroute configure <target>` | 12                 | دستور العمل های پیکربندی تعاملی با پشتیبانی از دستورات `setup-*`                                                                       |
-| `setup-*` دستور می دهد         | 16                 | دستورات تنظیم ثبت شده، از جمله تنظیم ویرایشگر guided/manual                                                                            |
+| سطح                            | بشمار | معنی آن چیست                                                                     |
+| ------------------------------ | ----- | -------------------------------------------------------------------------------- |
+| کاتالوگ ابزار                  | 39    | ابزارها و عوامل کدگذاری مستند، از جمله ادغام دستی و IDE                          |
+| `omniroute run <target>`       | 8     | آداپتورهایی را راه اندازی کنید که نقطه پایانی، اعتبار و مدل هدف را تامین می کنند |
+| `omniroute configure <target>` | 12    | دستور العمل های پیکربندی تعاملی با پشتیبانی از دستورات `setup-*`                 |
+| `setup-*` دستور می دهد         | 16    | دستورات تنظیم ثبت شده، از جمله تنظیم ویرایشگر guided/manual                      |
 
 شمارش نشان دهنده [ابزار مانیفست](../../config/cli-tools-manifest.json) و [رجیستری فرمان](../../bin/cli/commands/registry.mjs) در 2026-11-17 است. ورودی کاتالوگ به معنای آداپتور راه اندازی نیست. برای موجودی کامل [به کاتالوگ ابزار CLI](../reference/CLI-TOOLS.md) مراجعه کنید.
 
@@ -34,7 +33,7 @@ omniroute providers remove <connection-id> --yes
 
 برای اسکریپت ها، `--credential-stdin` یا `--credential-env` را ترجیح دهید. `--credential` برای استفاده محلی کنترل شده حفظ می شود. `providers remove` `--yes` در یک ترمینال غیر تعاملی نیاز دارد، و هر پنج دستور به متن فعال یا گزینه های `--base-url`/`--api-key` جهانی احترام می گذارند.
 
-انتخابکنندگان ارائهدهنده پیشوندهای مبهم ID ، نامها یا نامهای ارائهدهنده را رد میکنند. هنگامی که چندین اتصال با هم مطابقت دارند از یک اتصال کامل ID استفاده کنید. ایجاد و ویرایش دستورات اتصال ذخیره شده را بازخوانی می کند، و حذف تأیید می کند که دیگر قابل خواندن نیست. واردات یک جفت provider/name موجود را رد می کند. ورودی های وارد شده نمی توانند نقطه پایانی مدیریت، زمینه یا اعتبار مدیریت ارائه شده به CLI را لغو کنند.
+انتخابکنندگان ارائهدهنده، پیشوندهای مبهم ID ، نامها یا نامهای ارائهدهنده را رد میکنند. هنگامی که چندین اتصال با هم مطابقت دارند از یک اتصال کامل ID استفاده کنید. ایجاد و ویرایش دستورات اتصال ذخیره شده را بازخوانی می کند، و حذف تأیید می کند که دیگر قابل خواندن نیست. واردات یک جفت provider/name موجود را رد می کند. ورودی های وارد شده نمی توانند نقطه پایانی مدیریت، زمینه یا اعتبار مدیریت ارائه شده به CLI را لغو کنند.
 
 برای راهاندازی پایه یکباره و دستنویس دو غنیترین ادغام، شیرجه عمیق هر ابزار را ببینید:
 
@@ -67,6 +66,7 @@ omniroute providers remove <connection-id> --yes
 | `omniroute setup-gemini`   | Gemini CLI ( APIGemini بومی) | `~/.gemini/settings.json` — auth انتخاب و مدل; کلید `~/.gemini/.env` — ، روت سرور و محیط Gemini                                                                         | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | هر دو                    |
 | `omniroute setup-5dive`    | 5 شیرجه (ناوگان عامل)        | هیچ چیز زیر `$HOME` — 5dive نمی نویسد** پروفایل تایید** (`/var/lib/5dive/auth-profiles/<name>/`) از طریق `5dive agent auth set`; فقط روت، روی میزبان ناوگان اجرا می شود | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | هر دو                    |
 | `omniroute setup-whycodes` | WhyCodes                     | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); مسیر `$WHYCODES_HOME/config.toml` یا `~/.whycodes/config.toml` است                                | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | هر دو                    |
+| `omniroute setup-omp`      | اوه مای پی (`omp`)           | `~/.omp/agent/models.yml` (`providers.omniroute`، کلید از طریق env-var NAME) + اختیاری `modelRoles` ادغام در `~/.omp/agent/config.yml`                                  | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | هر دو                    |
 | `omniroute run <target>`   | راه اندازی زمان اجرا (عمومی) | هیچ چیز — اسپون `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` با انو و ارگ راست; Qwen و Gemini از خانه ایزوله موقت استفاده می کنند             | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | هر دو                    |
 | `omniroute launch`         | کد Claude                    | هیچ چیز — `claude` را با `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` تزریق نمی کند                                                                                      | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | هر دو                    |
 | `omniroute launch <tool>`  | هر ابزار قابل راه اندازی     | هیچ چیز در پیکربندی شما: پیکربندی هر راه اندازی در یک راهنمای موقت خصوصی، یک نشانه جلسه                                                                                 | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | هر دو                    |
@@ -74,7 +74,7 @@ omniroute providers remove <connection-id> --yes
 
 نکات مربوط به پرچم ها (در منبع دستور تأیید شده است):
 
-- `--remote <url>` — از OmniRoute راه دور استفاده می کند ( `--port` و زمینه فعال را لغو می کند). `--api-key <key>` اعتبار آن سرور را تامین می کند (به طور پیش فرض `OMNIROUTE_API_KEY` env var، یا توکن زمینه فعال).
+- `--remote <url>` — از OmniRoute راه دور استفاده می کند ( `--port` و زمینه فعال را لغو می کند). `--api-key <key>` اعتبار آن سرور را تامین می کند (به طور پیش فرض `OMNIROUTE_API_KEY` env var یا توکن زمینه فعال).
 - `--only <patterns>` — زیر رشته های جدا شده با کاما; فقط مدل IDs را نگه دارید که مطابقت دارد (مثلا `--only glm,kimi`). موجود در `setup-codex`, `setup-claude`, `setup-opencode`, `setup-continue`, `setup-cursor`, `setup-crush`, `setup-zed`.
 - `--dry-run` — دقیقاً همان چیزی را که بدون دست زدن به سیستم فایل نوشته می شود چاپ می کند. در هر دستور `setup-*` موجود است** جز** `setup-cursor` (که هرگز فایلی نمی نویسد).
 - `--model <id>` — مورد نیاز (یا به صورت تعاملی انتخاب شده) برای ابزارهایی که هیچ مدلی برای کشف خودکار ندارند: Cline، Kilo، Roo، Goose، Qwen، Gemini، Aider، 5dive، WhyCodes. این ابزارها همچنین `--yes` برای اجراهای غیر تعاملی می پذیرند (که پس از آن به `--model` نیاز دارد). `setup-opencode` `--model` را برای تنظیم مدل سطح بالای پیش فرض می گیرد. `setup-omp` دارای قابلیت کشف خودکار مدل است، بنابراین هیچ پرچمی لازم نیست: `--model` نقش `default` را پین میکند و `--role <name>=<id[:thinking]>` (قابل تکرار، یا `--roles-all`) پینهای هر نقش را در `modelRoles` ادغام میکند. مقادیر `@alias` در YAML نوشته شده نقل شده است.
@@ -95,7 +95,7 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` در حال حاضر به دستور العمل های آزمایش شده برای `codex`، `claude`، `opencode`، `qwen`، `gemini`، `aider`، `goose`، `cline`، `continue`، `kilo`، `5dive`، `whycodes`، و `omp` اعزام می شود. ورودیهای کاتالوگ فقط IDE، MITM و فقط راهنما جریانهای `setup-*`/دستی صریح باقی میمانند و به عنوان اهداف قابل راهاندازی ارائه نمیشوند.
+`configure` در حال حاضر به دستور العمل های آزمایش شده برای `codex`، `claude`، `opencode`، `qwen`، `gemini`، `aider`، `goose`، `cline`، `continue`، `kilo`، `5dive`، `whycodes`، و `omp` اعزام می شود. ورودیهای کاتالوگ فقط IDE، MITM و فقط راهنما جریانهای `setup-*` /manual صریح باقی میمانند و به عنوان اهداف قابل راهاندازی ارائه نمیشوند.
 
 > `setup-opencode` است** سبک وزن سازگار با openai** ادغام OpenCode. همچنین یک افزونه غنیتر ادغام — `omniroute setup opencode` — وجود دارد که `@omniroute/opencode-plugin` را نصب میکند. آنها دستورات مختلفی هستند. جدول بالا اسناد `setup-opencode`.
 >
@@ -107,12 +107,12 @@ omniroute configure omp          # per-role model picker, then delegates to setu
 
 OpenCode 2.x (بررسی شده در 2.4.5) یک بلوک `compatibility` اختیاری را در هر مدل می خواند. این OpenCode در مورد ویژگیهای API پشت آن مدل میگوید. `setup-opencode` می نویسد هیچ. بلوک فقط در نقشه 2.x `providers` وجود دارد. ورودی `provider` که `setup-opencode` مینویسد فیلد `compatibility` در مدلهای خود ندارد، بنابراین ارائهدهنده دومی را تحت یک شناسه جدید اضافه کنید، مانند `omniroute-compat`.
 
-| تنظیم                                 | آن را برای                                                 | OmniRoute با آن چه می کند                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `reasoningField: "reasoning_content"` | مدلهای فکری که نیاز به استدلال دارند، مانند DeepSeek، Kimi | OpenCode فیلد استدلال را در هر پیام دستیار قبلی ارسال می کند. این همچنین `requireReasoning` را روشن می کند، که OpenCode قبلاً برای شناسه مدل DeepSeek روشن می کند. OmniRoute `reasoning_content` را در نوبت های تماس قبلی برای ارائه دهندگانی که به آن نیاز دارند نگه می دارد.                                                                                                            |
-| `supportsPromptCacheKey: true`        | مدل هایی که بالادست آن ها `prompt_cache_key` می پذیرد      | OpenCode سپس یک `prompt_cache_key` پایدار می فرستد. OmniRoute کلیدی را که کلاینت ارسال میکند به جای ساختن خود نگه میدارد، هنگامی که یک ترکیبی، اهدافی را برای ضربههای کش سفارش میدهد، از آن به عنوان کلید وابستگی استفاده میکند و آن را در بدنه با فرمت OpenAI نگه میدارد. کلید NVIDIA NIM را می اندازد . هنگامی که بالادست فیلدهای بدن ناشناخته را رد می کند، آن را تنظیم نشده رها کنید. |
+| تنظیم                                 | آن را برای                                                  | OmniRoute با آن چه می کند                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reasoningField: "reasoning_content"` | مدلهای تفکری که نیاز به استدلال دارند، مانند DeepSeek، Kimi | OpenCode فیلد استدلال را در هر پیام دستیار قبلی ارسال می کند. همچنین `requireReasoning` را روشن میکند، که OpenCode قبلاً برای شناسههای مدل DeepSeek روشن میکند. OmniRoute `reasoning_content` را در نوبت های تماس قبلی برای ارائه دهندگانی که به آن نیاز دارند نگه می دارد.                                                                                                                |
+| `supportsPromptCacheKey: true`        | مدل هایی که بالادست آن ها `prompt_cache_key` می پذیرد       | OpenCode سپس یک `prompt_cache_key` پایدار می فرستد. OmniRoute کلیدی را که کلاینت ارسال میکند به جای ساختن خود نگه میدارد، هنگامی که یک ترکیبی، اهدافی را برای ضربههای کش سفارش میدهد، از آن به عنوان کلید وابستگی استفاده میکند و آن را در بدنه با فرمت OpenAI نگه میدارد. کلید NVIDIA NIM را می اندازد . هنگامی که بالادست فیلدهای بدن ناشناخته را رد می کند، آن را تنظیم نشده رها کنید. |
 
-`cacheFormat` هیچ تاثیری برای مدلهای Claude که توسط OmniRoute در حالت پیشفرض ارائه میشوند، ندارد. OmniRoute نقاط شکست حافظه پنهان خود را روی درخواستهای Claude قرار میدهد و نشانگرهای `cache_control` را که OpenCode اضافه میکند حذف میکند، زیرا نشانگرهای مشتری را فقط برای کد Claude (و برای نشانگرهای صریح روی اهداف DigitalOcean ) نگه میدارد. تنظیم `Always Preserve Client Cache` برای ارائه دهندگانی که نشانگرهای با فرمت OpenAI را می پذیرند، تغییر می دهد.
+`cacheFormat` هیچ تاثیری برای مدلهای Claude که توسط OmniRoute در حالت پیشفرض ارائه میشوند، ندارد. OmniRoute نقاط شکست کش خود را روی درخواستهای Claude قرار میدهد و نشانگرهای `cache_control` را که OpenCode اضافه میکند حذف میکند، زیرا در اهداف با فرمت Claude، نشانگرهای مشتری را فقط برای کد Claude (و برای نشانگرهای صریح روی اهداف DigitalOcean ) نگه میدارد. اهدافی که نشانگرهای با فرمت OpenAI را می پذیرند، مانند مدل های Bedrock و OpenRouter `anthropic/*` ، نشانگرهای هر مشتری را حفظ می کنند.
 
 ```json
 {
@@ -194,34 +194,34 @@ omniroute run claude -- --print-system-prompt "review this diff"
 
 ---
 
-## استفادهٔ راهدور
+## استفاده از راه دور
 
-هر فرمان راهاندازی را با `--remote` + `--api-key` به یک OmniRoute راهدور متصل کنید. کاتالوگ از سرور راهدور دریافت میشود؛ پیکربندی روی دستگاه محلی شما نوشته میشود.
+هر دستور راه اندازی را با `--remote` + `--api-key` به یک OmniRoute راه دور اشاره کنید. کاتالوگ از راه دور دریافت می شود. پیکربندی روی دستگاه محلی شما نوشته شده است.
 
 ```bash
-# استفاده از OpenCode با یک VPS راهدور و نگهداشتن فقط مدلهای glm/kimi
-omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key oma_live_xxx \
+# OpenCode against a remote VPS, keep only glm/kimi models
+omniroute setup-opencode --remote http://192.168.0.15:20128 --api-key sk-xxx \
   --only glm,kimi
-opencode -m omniroute/glm/glm-5.2 "..."   # ابتدا OMNIROUTE_API_KEY را export کنید
+opencode -m omniroute/glm/glm-5.2 "..."   # export OMNIROUTE_API_KEY first
 
-# پروفایلهای Codex از یک کاتالوگ راهدور
-omniroute setup-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Codex profiles from a remote catalog
+omniroute setup-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 
-# اجرای مستقیم یک CLI روی سرور راهدور
-omniroute launch       --remote http://192.168.0.15:20128 --api-key oma_live_xxx
-omniroute launch-codex --remote http://192.168.0.15:20128 --api-key oma_live_xxx
+# Launch a CLI straight against the remote
+omniroute launch       --remote http://192.168.0.15:20128 --api-key sk-xxx
+omniroute launch-codex --remote http://192.168.0.15:20128 --api-key sk-xxx
 ```
 
-بهجای ارسال هربارهٔ `--remote`/`--api-key`، یکبار وارد شوید و اجازه دهید **زمینهٔ فعال** آنها را بهطور خودکار فراهم کند:
+به جای عبور از `--remote`/`--api-key` هر بار، یک بار وارد شوید و اجازه دهید** زمینه فعال** آنها را به صورت خودکار عرضه کنید:
 
 ```bash
-omniroute connect 192.168.0.15        # یک توکن محدود صادر و زمینه را ذخیره میکند
-omniroute setup-codex                 # ← اکنون از کاتالوگ راهدور استفاده میکند
-omniroute setup-opencode              # ← مشابه مورد بالا
-omniroute launch                      # ← اجرای Claude Code روی سرور راهدور
+omniroute connect 192.168.0.15        # mints a scoped token, stores the context
+omniroute setup-codex                 # ← now uses the remote catalog
+omniroute setup-opencode              # ← same
+omniroute launch                      # ← Claude Code against the remote
 ```
 
-برای آشنایی با زمینهها، محدودهها و مدیریت توکن، به [حالت راهدور](./REMOTE-MODE.md) مراجعه کنید.
+برای زمینهها، حوزهها و مدیریت نشانهها [به حالت از راه دور](./REMOTE-MODE.md) مراجعه کنید.
 
 ---
 

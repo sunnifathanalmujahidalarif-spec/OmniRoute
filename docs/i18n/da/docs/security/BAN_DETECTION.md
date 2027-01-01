@@ -59,7 +59,9 @@ Bemærk: almindelige forbigående sætninger som**`rate limit`** / `429` håndte
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,27 +72,19 @@ upstream error response
 ```
 
 - Kampen er en** store og små bogstaver understreng** søg på svaret** legeme** (`isAccountDeactivated`, `accountFallback.ts`).
-- Den permanente `banned` -terminalisering skyder på et forbudt-signallegeme ved enhver HTTP status** undtagen 408, 429 og 5xx** (en forbigående status, der kun citerer en forbudssætning, er ikke et forbud), via `markAccountUnavailable` → `checkFallbackError`. Jo smallere**`deactivated`** label (`isActive=false` når forbindelsen ikke har nogen ekstra API nøgler) er skrevet af den inline `chatCore.ts` -sti på**HTTP 401/403** (klassificeret via `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Bemærk, at `markAccountUnavailable()` -stien skriver en _different_ terminalstatus —**`expired`** — for det samme `ACCOUNT_DEACTIVATED` signal (via `resolveTerminalConnectionStatus`), så det samme ban kan dukke op som enten `deactivated` eller `expired` afhængigt af hvilken sti der håndterede svaret. (Den ældre kodekommentar siger "når en 401 body indeholder disse strenge" —, der underdriver den aktuelle adfærd.)
+- EN** indbygget** søgeord tæller kun med udbyderens egne ord. En HTML -side kommer fra en proxy eller en CDN foran udbyderen, så det er ikke en dom. Et nøgleord, som fejlen kun gentager mellem anførselstegn (`Unknown value: '...'`), er heller ikke et.** Skik** søgeord har ingen undtagelse.
+- Den permanente `banned` -terminalisering skyder på et forbudt-signallegeme ved enhver HTTP status** undtagen 408, 429 og 5xx** (en forbigående status, der kun citerer en forbudssætning, er ikke et forbud), via `markAccountUnavailable` → `checkFallbackError`. Jo smallere**`deactivated`** etiket er skrevet af den inline `chatCore.ts` -sti på**HTTP 401/403** (klassificeret via `classifyProviderError` → `ACCOUNT_DEACTIVATED`), når forbindelsen ikke har nogen ekstra API nøgler, og indstillingen ovenfor slår den fra. Med indstillingen off, eller uden for dens omfang, skriver den sti `banned` og efterlader `isActive` som den er. Bemærk `markAccountUnavailable()` -stien skriver en _different_ terminalstatus —**`expired`** — for det samme `ACCOUNT_DEACTIVATED` -signal (via `resolveTerminalConnectionStatus`), så det samme ban kan dukke op som enten `deactivated` eller `expired` afhængigt af hvilken sti der håndterede svaret. (Den ældre kodekommentar siger "når en 401 body indeholder disse strenge" —, der underdriver den aktuelle adfærd.)
 - En `banned` -forbindelse er udelukket fra valg overalt, hvor terminalstatusser filtreres (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Omfang — hvilke udbydere scannes
+## Scope — hvilke udbydere der scannes
 
-**Alle udbydere.** Kontrollen kører i den generiske fejlhåndteringspipeline, som
-alle mislykkede upstream-anmodninger passerer gennem — den er **ikke** begrænset til
-OAuth-/abonnementsscrapere. Den resulterende terminaltilstand gælder pr. **forbindelse**,
-ikke pr. udbyder.
+**Alle udbydere.** Kontrollen kører i den generiske fejlhåndteringspipeline, at hver mislykket opstrømsanmodning løber gennem — det er** ikke** gated til OAuth/subscription skrabere. Den resulterende terminaltilstand er pr** forbindelse** , ikke pr. udbyder.
 
-Når det er sagt, er de indbyggede _strenge_ rettet mod abonnements-/OAuth-udbydere
-med reel risiko for udelukkelse (ChatGPT Web Codex, Claude Web, Codex, Muse Spark,
-Antigravity). En API-nøgleudbyder udløser kun detektoren, hvis dens fejltekst
-bogstaveligt indeholder en af delstrengene.
+Når det er sagt, er de indbyggede _strenge_ orienteret mod subscription/OAuth udbydere med reel banrisiko (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). En API-nøgleudbyder vil kun udløse detektoren, hvis dens fejltekst bogstaveligt talt indeholder en af understrengene.
 
-`autoDisableBannedScope` (`all` | `subscription`, standardværdi `all`) styrer, om
-et match også sætter `isActive=false`. `subscription` betyder loginbaserede pladser
-(betalte abonnementer og gratis konti, herunder web-cookie-sessioner). Den
-registrerer stadig `testStatus=banned` for forudbetalte API-nøgler, men lader dem
-forblive i routingpuljen. Det robuste design er en tilsidesættelse pr. udbyder og
-pr. konto; den globale enum er første version.
+`autoDisableBannedScope` (`all` | `subscription`, standard `all`) kontrollerer, om en kamp også vender `isActive=false`. `subscription` betyder pladser i login-stil (betalte abonnementer og gratis konti, inklusive web-cookiesessioner). Den registrerer stadig `testStatus=banned` for forudbetalte API nøgler, men efterlader dem i routingpuljen. Det holdbare design er en tilsidesættelse pr. udbyder og pr. konto; den globale enum er det første snit.
+
+Med `autoDisableBannedAccounts` slået fra (standardindstillingen) eller uden for omfanget, beholder en afvist konto `isActive=true`. Den får stadig ingen trafik, fordi `banned` status alene udelukker den fra udvælgelse, og den periodiske legitimations-sundhedstest springer den over: en bestået legitimationstest beviser ikke, at upstream ophævede afslaget. De baggrundsjob, der kalder upstream på egen hånd (modelsynkronisering, modelsundhedstjek, kvotepings og wakeups, nulstil kreditter, daglig check-in) springer også en `banned` konto over. En token-opdatering, en mislykket forbindelsestest eller en ny nedkøling erstatter ikke `banned` statussen for en konto, der blev efterladt på.
 
 ## Tilpassede nøgleord for udelukkelse
 
@@ -118,25 +112,13 @@ og derefter tilføje den nøjagtige formulering.
 
 ## Gendannelse af en markeret forbindelse
 
-De terminale tilstande `banned` / `deactivated` **gendannes aldrig automatisk**
-(de er udelukket fra det proaktive gendannelsestjek — kun nedkølingsperioder med
-`unavailable` gendannes automatisk). En operatør skal rydde dem eksplicit:
+Terminal `banned` / `deactivated` tilstande** gendan aldrig automatisk** (de er udelukket fra det proaktive gendannelsesmærke — kun `unavailable` afkøling genoprettes af sig selv). En operatør skal rydde dem eksplicit:
 
-1. **Test forbindelsen igen** — dashboardets handling **Test**
-   (`POST /api/providers/{id}/test`); en vellykket kontrol nulstiller
-   `testStatus` til `active` og rydder fejlfelterne.
-2. **Godkend igen/rediger legitimationsoplysninger** — for OAuth-udbydere skal
-   login-/opdateringsflowet køres igen; udbydernes oprettelses-/importruter
-   sætter `isActive = true`.
-3. **Genaktivér forbindelsen** — hvis automatisk deaktivering satte
-   `isActive = false` (omfanget `all`, eller `subscription` for en
-   OAuth-/cookie-/sessionsforbindelse), skal den slås til igen, efter at kontoen
-   er blevet rettet.
+1. **Test forbindelsen igen** — instrumentbrættet** Prøve** handling (`POST /api/providers/{id}/test`); en vellykket probe nulstiller `testStatus` til `active` og rydder fejlfelterne.
+2. **Genautentificer / rediger legitimationsoplysninger** — for OAuth udbydere, log ind igen; for API-nøgleudbydere, gem en ny nøgle. Udbyder create/import ruter sæt `isActive = true`. En token-opdatering alene rydder ikke en konto, der blev efterladt.
+3. **Genaktiver forbindelsen** — hvis auto-deaktiver sæt `isActive = false` (omfang `all` eller `subscription` for en OAuth/cookie/session forbindelse), skal du slå det til igen efter at have rettet kontoen. Hvis kontoen blev slået til, skal du slå den fra og til igen. Uanset hvad kan den næste periodiske legitimationstest rydde status, undtagen på Kimi Coding-konti, hvis afvisninger ingen forbindelsestest rydder.
 
-Der findes ingen separat knap til at "rydde udelukkelsesflaget" — gendannelse
-sker via ny test, ny godkendelse eller genaktivering i overensstemmelse med den
-generelle regel for terminaltilstande i
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Der er ingen separat "ryd forbudsflag"-knap — gendannelse testes igen, godkendes igen eller genaktiveres, hvilket matcher den generelle regel for terminaltilstand i [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
 
 ## Isolering af kontrolkørsler (test af alle modeller)
 

@@ -56,13 +56,13 @@ Kontrolna tabla nikada ne kvari zdrav postojeći `~/.codex/auth.json` — on pi�
 
 Otvori** Ograničenja za korištenje → dobavljača** da vidite prozore korišćenja naloga na Codex App Serveru prijavljenog, plaćeni saldo kredita i kredite za resetovanje banke kada ih obezbedi Codex. Ovo također radi za Codex veze koje su eksplicitno konfigurirane da koriste transport poslužitelja aplikacija. Prijavite se na kontrolnu tablu, zatim odaberite i potvrdite bankovni kredit u biraču kredita da poništite ograničenja korištenja računa App Servera. API klijentima je potreban menadžerski akreditiv za popis ili otkup bankovnih kredita. Verzije poslužitelja aplikacija ili računi koji izostavljaju detalje o resetovanju kredita mogu prikazati broj bez ponude resetiranja.
 
-Potvrđeno resetiranje ne briše OmniRoute-inu lokalnu kvotu za hlađenje veze prema zadanim postavkama: hlađenje traje do kraja. Uključite oznaku `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` funkcije da je obrišete i zaključavanje modela Codex kvote za vezu, čim novo očitanje istog demona i naloga prijavi da je uobičajena upotreba ponovo dozvoljena.
+Potvrđeno resetiranje ne briše OmniRoute-inu lokalnu kvotu za hlađenje veze prema zadanim postavkama: hlađenje traje do kraja. Uključite oznaku `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` funkcije da je obrišete i zaključavanje modela Codex kvote za vezu, čim novo čitanje istog demona i naloga prijavi da je uobičajena upotreba ponovo dozvoljena.
 
 ### Persistent mode
 
 Pošaljite `persistent_mode: true` (ili `reasoning.effort: "persistent"`) na `POST /v1/responses` da pustite krug da radi do 24 sata. App-server mora pokrenuti Codex CLI 0.178.0 ili noviji, biti prijavljen i navesti `persistent` među podržanim naporima modela. U suprotnom zahtjev ne uspijeva sa `persistent_*` kodom greške prije početka skretanja.
 
-Na zahtjev koji se ne emituje, dodajte `background: true` da vratite ID odgovora dok se red nastavlja. Koristite taj ID da pročitate status, otkažete skretanje ili upravljate njime. Pogledajte [Pozadina i trajni odgovori](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Pošaljite zahtjev sa `stream: true`. Zahtjev koji se ne strimuje sa `background: true` ne uspijeva sa 502 dok se skretanje nastavlja, a pokretni skretanje se još ne može pročitati, otkazati ili upravljati pomoću id-a. Pogledajte [Pozadina i trajni odgovori](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Scenariji implementacije
 

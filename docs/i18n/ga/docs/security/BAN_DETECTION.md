@@ -59,7 +59,9 @@ Nóta: frásaí coitianta neamhbhuan cosúil le**`rate limit`** / `429` láimhse
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,28 +72,19 @@ upstream error response
 ```
 
 - Is é an cluiche a** fotheaghrán cás-íogair** cuardach ar an bhfreagra** comhlacht** (`isAccountDeactivated`, `accountFallback.ts`).
-- Tinte an críochfort buan `banned` ar chomhlacht comhartha toirmisc ag aon stádas HTTP** seachas 408, 429 agus 5xx** (ní cosc é stádas neamhbhuan a luann ach frása toirmeasc), via `markAccountUnavailable` → `checkFallbackError`. An níos cúinge**`deactivated`** lipéad (`isActive=false` nuair nach bhfuil aon eochracha API spártha ag an nasc) scríofa ag an cosán inlíne `chatCore.ts` ar**HTTP 401/403** (rangaithe trí `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Tabhair faoi deara go scríobhann an cosán `markAccountUnavailable()` stádas teirminéil _different_ —**`expired`** — don chomhartha `ACCOUNT_DEACTIVATED` céanna (trí `resolveTerminalConnectionStatus`), mar sin is féidir leis an gcosc céanna dromchla mar `deactivated` nó `expired` ag brath ar an gcosán a láimhseáil an freagra. (Deir an trácht cód níos sine "nuair a bhíonn na teaghráin seo i gcorp 401" — a thugann béim ar an iompar reatha.)
+- A** ionsuite** ní áirítear eochairfhocal ach i bhfocail an tsoláthraí féin. Tagann leathanach HTML ó seachfhreastalaí nó CDN os comhair an tsoláthraí, mar sin ní fíorasc é. Níl eochairfhocal nach ndéanann an earráid ach athuair idir comharthaí athfhriotail (`Unknown value: '...'`) ná ceann amháin ach an oiread.** Saincheaptha** níl aon eisceacht ag eochairfhocail.
+- Tinte an críochfort buan `banned` ar chomhlacht comharthaí toirmisc ag aon stádas HTTP** seachas 408, 429 agus 5xx** (ní cosc é stádas neamhbhuan a luann ach frása toirmeasc), via `markAccountUnavailable` → `checkFallbackError`. An níos cúinge**`deactivated`** lipéad scríofa ag an cosán inlíne `chatCore.ts` ar**HTTP 401/403** (rangaithe trí `classifyProviderError` → `ACCOUNT_DEACTIVATED`) nuair nach bhfuil aon eochracha API spártha ag an nasc agus nuair a mhúchtar an socrú thuas é. Agus é á leagan amach, nó lasmuigh dá scóip, scríobhann an cosán sin `banned` agus fágann sé `isActive` mar atá sé. Tabhair faoi deara go scríobhann an cosán `markAccountUnavailable()` stádas teirminéil _different_ —**`expired`** — don chomhartha `ACCOUNT_DEACTIVATED` céanna (trí `resolveTerminalConnectionStatus`), agus mar sin is féidir leis an gcosc céanna dromchla mar `deactivated` nó `expired` ag brath ar an gcosán a láimhseáil an freagra. (Deir an trácht cód níos sine "nuair a bhíonn na teaghráin seo i gcorp 401" — a thugann béim ar an iompar reatha.)
 - Tá nasc `banned` eisiata ón roghnú gach áit a ndéantar stádas teirminéil a scagadh (`isTerminalConnectionStatus`, teaglama `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
-## Raon feidhme — cé na soláthraithe a scanadh
+## Is é an raon — atá ag na soláthraithe a scanadh
 
-**Gach soláthraí.** Ritheann an tseiceáil sa phíblíne chineálach láimhseála earráidí
-trína dtéann gach iarratas réamhtheachtach ar theip air — **níl** sí teoranta do
-bhailitheoirí OAuth/síntiúis. Baineann an staid teirminéil a eascraíonn as le gach
-**nasc**, ní le gach soláthraí.
+**Gach soláthraí.** Ritheann an tseiceáil sa phíblíne láimhseála earráidí cineálach go sreabhann gach iarratas in aghaidh an tsrutha ar theip air trí — atá sé** nach bhfuil** gated to OAuth/subscription scríobairí. Is é an staid chríochfoirt mar thoradh air in aghaidh** nasc** , ní in aghaidh an tsoláthraí.
 
-É sin ráite, tá na _teaghráin_ ionsuite dírithe ar sholáthraithe síntiúis/OAuth
-a bhfuil fíorbhaol coisc acu (ChatGPT Web Codex, Claude Web, Codex, Muse Spark,
-Antigravity). Ní ghníomhachtóidh soláthraí eochrach API an brathadóir ach amháin
-má bhíonn ceann de na fotheaghráin go litriúil i gcorp na hearráide.
+É sin ráite, tá na _strings_ ionsuite dírithe i dtreo soláthraithe subscription/OAuth a bhfuil fíor-riosca toirmisc acu (ChatGPT Web Codex, Claude Web, Codex, Muse Spark, Antigravity). Ní dhéanfaidh soláthraí eochair-API an brathadóir a thurais ach amháin má tá ceann de na fotheaghráin ina chorp earráide.
 
-Rialaíonn `autoDisableBannedScope` (`all` | `subscription`, `all` mar réamhshocrú)
-an socraíonn meaitseáil `isActive=false` freisin. Ciallaíonn `subscription`
-suíocháin de chineál logála isteach (síntiúis íoctha agus cuntais saor in aisce,
-lena n-áirítear seisiúin fianáin ghréasáin). Taifeadann sé
-`testStatus=banned` fós le haghaidh eochracha API réamhíoctha ach fágann sé sa
-linn ródaithe iad. Is é an dearadh buan ná sárú de réir soláthraí agus de réir
-cuntais; is é an t-enum domhanda an chéad leagan.
+rialaíonn `autoDisableBannedScope` (`all` | `subscription`, `all` réamhshocraithe ) cibé an iompaíonn meaitseáil `isActive=false` freisin . Ciallaíonn `subscription` suíocháin ar nós logáil isteach (síntiúis íoctha agus cuntais in aisce, lena n-áirítear seisiúin fianán gréasáin). Taifeadann sé `testStatus=banned` fós le haghaidh eochracha API réamhíoctha ach fágtar sa linn ródaithe iad. Tá an dearadh durable sáraithe in aghaidh an tsoláthraí agus in aghaidh an chuntais; is é an enum domhanda an chéad ghearradh.
+
+Le `autoDisableBannedAccounts` as (an réamhshocrú), nó lasmuigh den raon feidhme, coinníonn cuntas diúltaithe `isActive=true`. Ní fhaigheann sé trácht ar bith go fóill, toisc go n-eisiann an stádas `banned` amháin é ón roghnú, agus ní dhéanann an tástáil dintiúr-shláinte thréimhsiúil é a scipeáil: ní chruthaíonn tástáil inchreidte pasála gur ardaigh an in aghaidh an tsrutha an diúltú. Na poist chúlra a ghlaonn an réamhtheachtacha ar a gcuid féin (sionc múnla, seiceáil sláinte múnla, pings cuóta agus wakeups, creidmheasanna athshocrú, seiceáil laethúil-i) skip cuntas `banned` chomh maith. Ní thagann athnuachan chomhartha, tástáil nasctha ar theip air nó fuarú nua in ionad an stádais `banned` do chuntais a fágadh air.
 
 ## Eochairfhocail shaincheaptha coisc
 
@@ -116,28 +109,15 @@ Roghnaigh an frása gan débhrí is faide a sheolann an soláthraí ar ais i gc�
 fíorchoisc. Mura bhfuil tú cinnte, breathnaigh ar `lastError` an naisc ar dtús,
 ansin cuir an fhoclaíocht chruinn leis.
 
-## Nasc marcáilte a aisghabháil
+## Nasc bratach á aisghabháil
 
-Ní aisghabhann staideanna teirminéil `banned` / `deactivated` **go huathoibríoch
-riamh** (eisiatar iad ón timthriall réamhghníomhach aisghabhála — ní aisghabhann
-ach tréimhsí marana `unavailable` astu féin). Ní mór d’oibreoir iad a ghlanadh
-go sainráite:
+Deir críochfoirt `banned` / `deactivated`** riamh auto-ghnóthú** (tá siad eisiata ón tic réamhghníomhach-aisghabhála — ní fhaigheann ach fuaraitheoirí `unavailable` ina n-aonar). Caithfidh oibreoir iad a ghlanadh go sainráite:
 
-1. **Déan an nasc a aththástáil** — gníomh **Tástáil** an deais
-   (`POST /api/providers/{id}/test`); athshocraíonn promhadh rathúil
-   `testStatus` go `active` agus glanann sé na réimsí earráide.
-2. **Athfhíordheimhnigh / cuir na dintiúir in eagar** — i gcás soláthraithe
-   OAuth, rith an sreabhadh logála isteach / athnuachana arís; socraíonn bealaí
-   cruthaithe/iompórtála soláthraí `isActive = true`.
-3. **Athchumasaigh an nasc** — má shocraigh an díchumasú uathoibríoch
-   `isActive = false` (raon feidhme `all`, nó `subscription` i gcás nasc
-   OAuth/fianáin/seisiúin), cuir ar siúl arís é tar éis duit an cuntas a
-   dheisiú.
+1. **Déan an nasc a thástáil arís** — an painéal** Tástáil** gníomh (`POST /api/providers/{id}/test`); athshocraíonn taiscéalaí rathúil `testStatus` go `active` agus glanann sé na réimsí earráide.
+2. **Dintiúir a athfhíordheimhniú / a chur in eagar** — do sholáthraithe OAuth, sínigh isteach arís; do sholáthraithe API-eochair, sábháil eochair nua. Soláthraí create/import bealaí socraithe `isActive = true`. Ní ghlanann athnuachan chomhartha amháin cuntas a fágadh ar siúl.
+3. **Athchumasaigh an nasc** — má dhíchumasaítear go huathoibríoch tacar `isActive = false` (scope `all`, nó `subscription` le haghaidh nasc OAuth/cookie/session ), scoránaigh ar ais air tar éis duit an cuntas a shocrú. Má fágadh an cuntas ar siúl, scoránaigh de agus air arís. Ar bhealach nó dhó, féadfaidh an chéad tástáil inchreidte thréimhsiúil eile an stádas a ghlanadh, ach amháin ar chuntais Chódála Kimi, nach nglanann aon tástáil nasctha a ndiúltuithe.
 
-Níl aon chnaipe ar leith ann chun “bratach coisc a ghlanadh” — déantar
-aisghabháil trí aththástáil, athfhíordheimhniú nó athchumasú, de réir riail
-ghinearálta na staide teirminéil in
-[RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
+Níl aon chnaipe ar leith "bratach cosc soiléir" — Is é an aisghabháil a ath-thástáil, a ath-údarú, nó a ath-chumasú, ag teacht leis an riail ghinearálta críochfoirt-stáit i [RESILIENCE_GUIDE](../architecture/RESILIENCE_GUIDE.md).
 
 ## Leithlisiú promhaidh (tástáil uile samhlacha)
 

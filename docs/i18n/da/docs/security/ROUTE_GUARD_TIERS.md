@@ -91,7 +91,7 @@ Nogle få LOCAL_ONLY stier er kun undtaget for `GET`/`HEAD`/`OPTIONS`, ved nøja
 
 Hvis du kører OmniRoute bag en omvendt proxy eller tunnel (nginx, Caddy, Cloudflare Tunnel, Tailscale, Ngrok), beskytter loopback-kontrollen stadig de spawn-kompatible ruter over — en anmodning, hvis klientadresse er non-loopback, afvises med `403 LOCAL_ONLY`** før godkendelsen kører** , så en lækket JWT kan ikke nå en spawn. To operatøransvar er tilbage:
 
-- **"Reparer" ikke en 403 ved at forfalske klientens IP som loopback.** Indstilling af `X-Forwarded-For: 127.0.0.1`, eller en proxy, der omskriver kildeadressen til loopback, genåbner præcis den RCE klasse, som denne tier lukker. Udsæt dashboard/API gennem proxyen — aldrig de spawn-kompatible ruter.
+- **"Reparer" ikke en 403 ved at forfalske klientens IP som loopback.** Indstilling af `X-Forwarded-For: 127.0.0.1` eller en proxy, der omskriver kildeadressen til loopback, genåbner præcis den RCE klasse, som denne tier lukker. Udsæt dashboard/API gennem proxyen — aldrig de spawn-kompatible ruter.
 - **Hold administrationsomfanget minimalt.** Som standard kan kun `/api/mcp/` og skrivebeskyttet `/api/resilience/connections` omgås, og kun med en `manage` -scoped API nøgle eller en autentificeret dashboard-session. `SPAWN_CAPABLE_PREFIXES` kan aldrig tilføjes til bypass-listen — zod-skemaet afviser dem og `isLocalOnlyBypassableByManageScope` nægter dem under kørsel (defence-in-depth), hvilket er hvad dashboardet mener med "kan ikke gøres omgåelig". Den samme afvisningsliste indeholder også et par LOCAL_ONLY ruter, der ikke gyder, men som aldrig må kunne nås eksternt, enten — `/api/oauth/kiro/auto-import` (læser værtslokale Kiro -legitimationsfiler), `/api/oauth/cliproxy-import` (læser CLIProxyAPI authenticitetsmappen på værten), `/api/discovery/` og `/api/issue-agent/`. Runtime snapshot-indlæseren taber også sådanne indtastninger fra en lagret indstillingsrække, og den gamle JSON import (`/api/settings/import-json`) skriver aldrig bypass-nøglerne. Hver `LOCAL_ONLY_API_PREFIXES` post skal enten være på afvisningslisten eller gennemgås som bypass-berettiget (`tests/unit/authz/local-only-bypass-spawn-denylist.test.ts`). Dynamic-segment og static-path spawn-kompatible ruter under `/api/providers/` (f.eks. `/login`, `/refresh-cursor`) er dækket af den regex-baserede `SPAWN_CAPABLE_PATTERNS` / `SPAWN_CAPABLE_PATTERN_ANCESTORS` companion i `src/shared/constants/spawnCapablePrefixes.ts`, ikke af den flade `SPAWN_CAPABLE_PREFIXES` array — den flade array skal dække hele `/api/providers/` -præfikset for at fange dem, over-udbredelse af en fjernbetjening af en CRUD rute.
 
 **Revisionsadgang** — for at bekræfte, at intet uden for værten når disse ruter:
@@ -100,7 +100,7 @@ Hvis du kører OmniRoute bag en omvendt proxy eller tunnel (nginx, Caddy, Cloudf
 - Grip dine omvendte proxy-/adgangslogfiler til præfikserne ovenfor parret med en ikke-loopback-klientadresse. Ethvert sådant hit, der returnerede `200` i stedet for `403 LOCAL_ONLY` betyder, at proxyen maskerer den rigtige klient IP — fix proxyen.
 - En `403 LOCAL_ONLY` i OmniRoute logfiler for en af disse stier er vagten, der fungerer efter hensigten, ikke en fejl, der skal undertrykkes.
 
-#### Fjerntilgængelige ruter med en call-site sondegate
+#### Fjerntilgængelige ruter med en call-site sondeport
 
 Nogle ruter skal forblive tilgængelige fra et fjernbetjeningspanel, men køre en sonde på værtssiden (`which <binary>`, `<binary> --version`, `tailscale status --json`) for lokale opkaldere. De er ikke LOCAL_ONLY for `GET`; i stedet læser handleren den betroede peer-dom med `getRequestPeerLocality()` (`src/shared/utils/apiAuth.ts`) og kører kun sonden for `loopback` / `lan` -kaldere. En `remote` opkalder får den samme svarform bygget fra ikke-spawning-kilder (vedvarende tilstand, indstillinger, fs-tjek), markeret `probed: false`.
 
@@ -131,6 +131,7 @@ Disse ruter er destruktive eller irreversible. At tillade dem i en "no-password"
 | `/api/providers/health-autopilot/actions` | Udfører autopilotudbedringshandlinger                      |
 | `/api/settings/obsidian`                  | Mints genanvendelige WebDAV creds til enhver hvælvingsrod  |
 | `/api/relay/tokens`                       | Mønter, lister, redigerer og tilbagekalder relæ-tokens     |
+| `/api/cli/tokens`                         | Opretter, lister og tilbagekalder CLI adgangstokens        |
 | `/api/agent-skills/generate`              | Skriver og beskærer færdighedsmapper på værten             |
 | `/api/skills/marketplace/install`         | Installerer en global færdighed for hver nøgle             |
 | `/api/skills/skillssh/install`            | Installerer en global færdighed for hver nøgle             |

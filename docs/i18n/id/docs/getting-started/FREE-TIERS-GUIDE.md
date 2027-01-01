@@ -45,8 +45,8 @@ Penyedia ini menawarkan hibah pendaftaran atau kredit promosi, sesuai dengan atu
 
 Penyedia ini punya** tingkatan gratis** dengan batasan tertentu:
 
-| Penyedia                    | Batas Gratis                                                                                    | Model                                | Terbaik Untuk |
-| --------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------ | ------------- |
+| Penyedia                    | Batas Gratis                                                                                    | Terbaik Untuk                        |
+| --------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------ |
 | **Model GitHub**            | Kumpulan bersama yang diaudit memperkirakan ~ 18 juta tokens/month                              | Evaluasi model yang luas             |
 | **Memeluk Wajah**           | Kumpulan bulanan kecil yang berulang                                                            | Eksperimen dan variasi model         |
 | **model gratis OpenRouter** | Kumpulan terbatas permintaan bersama; opsional top-up satu kali meningkatkan tunjangan berulang | Katalog cadangan yang luas           |

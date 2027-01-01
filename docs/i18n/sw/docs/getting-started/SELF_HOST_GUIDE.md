@@ -6,11 +6,13 @@
 
 > **TL;DR** — amri tatu, mwisho mmoja wa ndani, ada ya kila mwezi ya sifuri. Hakuna malipo SaaS, hakuna kutengwa kwa wapangaji wengi, hakuna hop ya usindikaji wa haraka iliyopangishwa. Vidokezo vyako huenda moja kwa moja kwa mtoa huduma unayemchagua.
 
+<!-- -->
+
 > **Toleo dokezo:** mtiririko huu unatumika kutoka** v3.8.51** juu. Faili mbili inazotumia (`docker-compose.selfhost.yml` na `.env.selfhost.example`) haziko katika v3.8.50 au lebo yoyote ya awali. Kwenye v3.8.50, tumia [mtiririko wa kontena moja `docker run` kwenye Mwongozo Docker](../guides/DOCKER_GUIDE.md#quick-run) badala yake.
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -18,7 +20,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 open http://127.0.0.1:20128
 ```
 
-Hii ni** mtoa huduma binafsi** kwa fomu ya bidhaa ya OmniRoute ya "零月费+自托管": container/binary iliyopakiwa unaendesha kwa mashine yako mwenyewe kwa dakika 5.
+Hii ndio** mtoa huduma binafsi** kwa fomu ya bidhaa ya OmniRoute ya "零月费+自托管": container/binary iliyopakiwa unaendesha kwa mashine yako mwenyewe kwa dakika 5.
 
 ---
 
@@ -47,11 +49,11 @@ Hakuna mnyororo wa zana za ujenzi, hakuna Njia, hakuna git clone inayohitajika: 
 
 ## Hatua ya 1 — Sanidi (dakika 1)
 
-Pakua faili mbili za mwenyeji binafsi kwenye saraka tupu, iliyobandikwa kwenye lebo ya kutolewa, na uunde `.env` yako kutoka kwa kiolezo:
+Pakua faili mbili za mwenyeji wa kibinafsi kwenye saraka tupu na uunde `.env` yako kutoka kwa kiolezo. Tawi la `main` linashikilia toleo jipya zaidi:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -68,7 +70,7 @@ REQUIRE_API_KEY=true          # was false — lock the endpoint down
 APP_BIND_HOST=127.0.0.1       # keep loopback; see "Exposing" only if needed
 ```
 
-`REQUIRE_API_KEY=true` hufanya maombi `/v1` kuhitaji ufunguo API (kipindi cha dashibodi kilichoingia pia hufanya kazi), na dashibodi inahitaji kuingia mara tu nenosiri lipo. Katika ziara ya kwanza unaunda nenosiri la kuingia katika kichawi cha ubao cha dashibodi; kuruka hatua hiyo huzima kuingia kwa dashibodi, hata kwa `REQUIRE_API_KEY=true`. Usambazaji wa mlango wa Docker hufanya kivinjari chako kionekane kuwa sio cha ndani kwenye kontena, kwa hivyo baada ya kuwasilisha nenosiri mchawi huuliza tokeni ya wakati mmoja ya bootstrap, ambayo chombo huchapisha kwenye logi yake wakati huo:
+`REQUIRE_API_KEY=true` hufanya maombi `/v1` yahitaji ufunguo API (kipindi cha dashibodi kilichoingia pia hufanya kazi), na dashibodi inahitaji kuingia mara tu nenosiri lipo. Unapotembelea mara ya kwanza unaunda nenosiri la kuingia katika kichawi cha ubao cha dashibodi; kuruka hatua hiyo huzima kuingia kwa dashibodi, hata kwa `REQUIRE_API_KEY=true`. Usambazaji wa mlango wa Docker hufanya kivinjari chako kionekane kuwa sio cha ndani kwenye kontena, kwa hivyo baada ya kuwasilisha nenosiri mchawi huuliza tokeni ya wakati mmoja ya bootstrap, ambayo chombo huchapisha kwenye logi yake wakati huo:
 
 ```bash
 docker logs omniroute | grep BOOTSTRAP
@@ -84,7 +86,7 @@ Vigezo vingine (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEMORY_
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Huvuta `cheaperinference/omniroute:latest` (zao nyingi AMD64 + ARM64, ~ 530 MB imebanwa) na `redis:8.8.5-alpine`, huanza zote mbili, na kusubiri Redis kuwa na afya kabla ya programu kuwasha.
+Huvuta `cheaperinference/omniroute:latest` (zao nyingi AMD64 + ARM64, ~ 530 MB imebanwa) na `redis:8.8.6-alpine`, huanza zote mbili, na kusubiri Redis kuwa na afya kabla ya programu kuwasha.
 
 ### Hatua ya 3 — Thibitisha (sek. 30)
 
@@ -151,7 +153,7 @@ Kumbukumbu ni dari ya lundo la V8; bafa asili (SQLite, ONNX, better-sqlite3) huk
 Je! unapendelea binary badala ya Docker? Kifurushi cha npm ni nambari sawa:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -168,11 +170,11 @@ npm run build && npm start
 
 ---
 
-## Inafichua zaidi ya mwenyeji
+## Inaonyesha zaidi ya mwenyeji
 
 **Usifanye** geuza `APP_BIND_HOST=0.0.0.0` wakati `REQUIRE_API_KEY=false`. Ambayo huchapisha proksi iliyo wazi `/v1` kwenye kila kiolesura cha LAN/WAN — mtu yeyote kwenye mtandao anaweza kuchoma viwango vya mtoa huduma wako. Agizo limewekwa:
 
-1. Weka `REQUIRE_API_KEY=true` katika `.env`.
+1. Weka `REQUIRE_API_KEY=true` ndani `.env`, kisha anza upya OmniRoute: inasoma faili hiyo tu inapoanza. Ukiwa na Docker Tunga, endesha `docker compose -f docker-compose.selfhost.yml up -d` tena, kwa sababu `docker restart` huweka thamani ya zamani.
 2. Unda nenosiri la kuingia kwenye mchawi wa upandaji (tazama hapo juu) na uingie.
 3. _Basi tu_ weka `APP_BIND_HOST=0.0.0.0` (au weka seva mbadala inayotekeleza uthibitishaji mbele na urudishe nyuma).
 
@@ -184,15 +186,23 @@ Kwa TLS / kikoa, endesha Caddy au Traefik mbele na uache `APP_BIND_HOST` kwa `12
 
 - **Data dir** : `./data` (imefungwa kwa `/app/data`). SQLite DBs, uhamaji, ufuatiliaji na funguo zote za watoa huduma zilizosimbwa huishi hapa.
 - **Hifadhi rudufu** : Hifadhi rudufu otomatiki SQLite imewashwa kwa chaguo-msingi (`DISABLE_SQLITE_AUTO_BACKUP` haijawekwa → imewezeshwa). Kwa muhtasari wa mwongozo:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Rejesha na `./bin/restore-data.sh`.
-- **Weka upya nenosiri la dashibodi** :
+
+- **Weka upya nenosiri la dashibodi** (v3.8.57 au baadaye):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Sekunde chache baadaye unaweza kuingia kwa kutumia nenosiri jipya. Kwa picha za zamani, npm na programu ya eneo-kazi, angalia [Umesahau Nenosiri la Dashibodi](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Weka upya sera** (routing/failover/quota kwa chaguo-msingi za kiwanda):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Kwa TLS / kikoa, endesha Caddy au Traefik mbele na uache `APP_BIND_HOST` kwa `12
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Faili za mwenyeji binafsi haziko kwenye saraka yako ya sasa. Pakua kwanza (tazama [Hatua ya 1](#step-1--configure-1-min) ); zinasafirisha kutoka v3.8.51 na kuendelea, kwa hivyo URLs iliyobandikwa tag haipo kwa v3.8.50 au mapema zaidi. Kwenye v3.8.50 tumia [mtiririko `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Faili za mwenyeji binafsi haziko kwenye saraka yako ya sasa. Zipakue kwanza (tazama [Hatua ya 1](#step-1--configure-1-min) ). Ni za v3.8.51 na baadaye. Kwenye v3.8.50 tumia [mtiririko wa `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -263,13 +273,13 @@ Njia mbili za kuirekebisha, bila kubadilisha chaguo-msingi iliyoandikwa:
 <summary>Watoa huduma za vidakuzi vya wavuti (Gemini Web, Claude Turnstile) wanashindwa na
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-Picha `base` inasafirishwa bila Chromium. Utungaji wa mwenyeji binafsi hutumia picha `base` iliyochapishwa. Kwa watoa huduma za vidakuzi vya wavuti, badilisha hadi utunzi kamili na wasifu wa `web` (ambao hufunga Playwright/Chromium):
+Picha `base` inasafirishwa bila Chromium. Utungaji wa mwenyeji binafsi hutumia picha `base` iliyochapishwa. Kwa watoa huduma za vidakuzi vya wavuti, badilisha hadi utunzi kamili na wasifu wa `web` (ambao hujumuisha Playwright/Chromium):
 
 ```bash
 docker compose --profile web up -d
 ```
 
-Angalia [DOCKER_GUIDE — Maelezo Mafupi Yanayopatikana](../guides/DOCKER_GUIDE.md#available-profiles).
+Angalia [DOCKER_GUIDE — Wasifu Unaopatikana](../guides/DOCKER_GUIDE.md#available-profiles).
 </details>
 
 <details>

@@ -175,7 +175,7 @@ Prelomne promjene: dodajte `BREAKING CHANGE:` podnožje ili `!` nakon opsega (np
 
 ### i18n
 
-- [ ] `npm run i18n:check` izlazi iz 0 — stanja prijevoda (`.i18n-state.json`) u sinhronizaciji s izvornim dokumentima (nema promijenjenih izvora u strogom načinu rada; upozorenje o načinu rada je prihvatljivo za doradu dokumenata u posljednjem trenutku, ali bi trebalo biti 0 prije označavanja)
+- [ ] `npm run i18n:check` izlazi iz 0 — stanja prijevoda (`.i18n-state.json`) u sinkronizaciji s izvornim dokumentima (nema promijenjenih izvora u strogom načinu rada; upozorenje o načinu rada je prihvatljivo za doradu dokumenata u posljednjem trenutku, ali treba biti 0 prije označavanja)
 - [ ] `npm run i18n:check-ui-coverage` izlazi iz 0 — svake UI lokalizacije na ili iznad poda pokrivenosti od 80%.
 - [ ] `npm run i18n:sync-ui:dry` prijavljuje 0 nedostajućih ključeva u svih 66 ciljnih lokala (svaki lokalitet osim `en` izvora)
 - [ ] Ako su izvorni engleski dokumenti promijenjeni, pokrenite `npm run i18n:run` (zahtijeva `OMNIROUTE_TRANSLATION_API_KEY` u `.env`) prije označavanja
@@ -222,7 +222,7 @@ Repozitorijum koristi tri različita izlazna direktorija — ih nikada ne miješ
 | `.build/` | Izgradite međuprodukte — `next build` output (`distDir`)                      | Ne (ignorirano) |
 | `dist/`   | npm paket — koji se može isporučiti sastavljen od strane `assembleStandalone` | Ne (ignorirano) |
 
-> **Napomena operatera:** udaljeni VPS direktorij slika ostaje `/usr/lib/node_modules/omniroute/app/`. Samo** in-repo** build output je pomjeren (`app/` → `dist/`). Vještine postavljanja rsync `dist/` sadržaja u udaljeni `app/` dir — nisu potrebne promjene VPS putanje.
+> **Napomena operatera:** udaljeni VPS direktorij slika ostaje `/usr/lib/node_modules/omniroute/app/`. Samo** in-repo** build output premješten (`app/` → `dist/`). Vještine postavljanja rsync `dist/` sadržaja u udaljeni `app/` dir — nisu potrebne promjene VPS putanje.
 
 **Jednostruki tok:**
 
@@ -241,7 +241,7 @@ Pokrenite NOT `npm run build` nakon čega slijedi poseban `npm run build:cli` za
 - [ ] `npm run build:release` uspijeva i `dist/BUILD_SHA` == `git rev-parse --short HEAD`
 - [ ] `npm run check:pack-artifact` clean — bez `app.__qa_backup`, `scripts/scratch`, `package-lock.json` ili drugih lokalnih ostataka
 - [ ] `dist/server.js` postoji nakon izgradnje
-- [ ] Opcionalno lokalno upakovano vrijeme izvođenja dim: `npm run dev:candidate -- validate` nakon `npm run dev:candidate -- build` pokreće upakovani tarball na izolovanom `DATA_DIR` i provjerava `/api/health` + `/v1/models` (pogledajte [Zlatni put doprinosa](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
+- [ ] Opcionalno lokalno upakovano izvođenje dim: `npm run dev:candidate -- validate` nakon `npm run dev:candidate -- build` pokreće upakovani tarball na izolovanom `DATA_DIR` i provjerava `/api/health` + `/v1/models` (pogledajte [Zlatni put doprinosa](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
 
 ### Označavanje i objavljivanje
 
@@ -251,6 +251,7 @@ Pokrenite NOT `npm run build` nakon čega slijedi poseban `npm run build:cli` za
   - Otvara GitHub izdanje sa tijelom dnevnika promjena
   - Priključuje Electron instalatere (ako je izgrađen)
 - [ ] Ili ručno:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -268,7 +269,7 @@ Vještine implementacije koriste lagani rsync tok — no `npm pack`, no `npm i -
 - [ ] Prije postavljanja, potvrdite `dist/BUILD_SHA` == `git rev-parse --short HEAD`
 - [ ] Izgradnja se mora izvoditi tamo gdje je `node_modules` stvaran (glavni checkout ili `npm ci`'d worktree — NOT simbolično radno stablo)
 - [ ] Instanca za testiranje dima:
-  - Otvorite `/dashboard/health` → niz za provjeru verzije odgovara izdanju
+  - Otvorite `/dashboard/health` → za provjeru verzije odgovara izdanju
   - Pokrenite `/v1/chat/completions` zahtjev protiv poznatog provajdera
   - Provjerite `/api/monitoring/health` vraća `CLOSED` prekidače
   - Potvrdite odgovor MCP transporta (`/mcp` HTTP, `/mcp-sse` SSE)
@@ -335,34 +336,25 @@ Prije objavljivanja bilo kojeg izdanja koje uključuje izmjene ugrađenih servis
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` vraća `403 LOCAL_ONLY`
 - [ ] Odgovori o greškama iz `/api/services/*` ne sadrže `err.stack` niti apsolutne putanje datoteka
 
-## Provjere za v3.8.0+
+## v3.8.0 + provjere
 
-Prije objavljivanja bilo kojeg izdanja v3.8.x, provjerite i sljedeće stavke:
+Prije isporuke bilo kojeg izdanja v3.8.x, provjerite ove dodatne stavke:
 
-- [ ] `omniroute --tray` pokreće se na macOS-u (systray2 instaliran u `~/.omniroute/runtime/`)
-- [ ] `omniroute --tray` pokreće se na Linuxu (zahtijeva DISPLAY; jasna greška ako nije postavljen)
-- [ ] `omniroute --tray` pokreće se na Windowsu (PowerShell NotifyIcon, bez dodatnih binarnih datoteka)
-- [ ] `omniroute config tray enable` kreira unos za automatsko pokretanje; onemogućavanje ga uklanja
-- [ ] `npm install -g omniroute@<this-version>` izvršava postinstall bez fatalnog prekida
-- [ ] Putanja ažuriranja zadržava opcionalne zavisnosti: `omniroute update --apply` i program za automatsko ažuriranje
-      pokreću `npm install -g … --include=optional` kako bi `optionalDependencies` (better-sqlite3,
-      keytar, tls-client i llmlingua SLM stek: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) ostale sačuvane nakon ažuriranja. Ultra `modelPath` SLM nivo također zahtijeva
-      tinybert model, koji se pri prvoj upotrebi automatski preuzima u `${DATA_DIR}/models/llmlingua`. Postinstall
-      (`scripts/build/colocateOptionals.mjs`) zatim smješta opcionalno SLM stablo zavisnosti u
-      `dist/node_modules` kako bi worker koristio JEDNU instancu `@huggingface/transformers` ^4.2.0
-      — samostalni trace paket uključuje samo transformers, a ne dinamički uvezene
-      opcionalne zavisnosti, pa bi bez ovoga worker učitao llmlingua-2 uz transformers iz korijenskog direktorija
-      i SLM nivo bi neprimjetno prešao u otvoreni način rada.
-- [ ] `omniroute status` radi bez `.env` (putanja CLI tokena, samo povratna petlja)
-- [ ] `curl http://localhost:20128/api/shutdown` vraća 401 (ruta koja je uvijek zaštićena)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` vraća 401 (zaštita povratne petlje)
-- [ ] SQLite okruženje se pri prvom pokretanju razrješava na `bundled` (uključena binarna datoteka valjana je za platformu)
-- [ ] SQLite okruženje prelazi na `runtime` kada se `node_modules/better-sqlite3` izbriše
-- [ ] Pametni MCP filter komprimira stvarni `playwright-mcp browser_snapshot` izlaz (smanjenje ≥50%)
-- [ ] Svih 10 datoteka `skills/omniroute*/SKILL.md` javno je dostupno putem sirovog GitHub URL-a
-- [ ] Čarobnjak za početno postavljanje prikazuje korak obilaska nivoa "Kako radi" pri novom postavljanju
-- [ ] Widget pokrivenosti nivoa na početnoj kontrolnoj ploči prikazuje broj konfiguriranih/aktivnih nivoa
+- [ ] `omniroute --tray` boots na macOS (systray2 instaliran u `~/.omniroute/runtime/`)
+- [ ] `omniroute --tray` se pokreće na Linux (zahtijeva DISPLAY; graciozna greška ako nije postavljena)
+- [ ] `omniroute --tray` boots na Windows (PowerShell NotifyIcon, bez dodatnih binarnih datoteka)
+- [ ] `omniroute config tray enable` kreira unos za automatsko pokretanje; disable ga uklanja
+- [ ] `npm install -g omniroute@<this-version>` pokreće postinstalaciju bez fatalnog izlaza
+- [ ] Putanja ažuriranja zadržava opcione deps: `omniroute update --apply` i automatski ažuriranje pokreću `npm install -g … --include=optional` tako da `optionalDependencies` (better-sqlite3, keytar i llmlingua SLM stack: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) preživi ažuriranje. Ultra `modelPath` SLM nivo takođe treba tinybert model, koji se automatski preuzima na `${DATA_DIR}/models/llmlingua` prilikom prve upotrebe. Postinstall (`scripts/build/colocateOptionals.mjs`) zatim ko-locira SLM opciono zatvaranje u `dist/node_modules` tako da radnik rješava SINGLE `@huggingface/transformers` ^4.3.2 instancu — samostalni trag povezuje samo transformatore, ne i dinamički uvezene opcione, tako da bi bez toga radnik učitao llmlingua-2 i SLM ti neuspjeli transformatore.
+- [ ] `omniroute status` radi bez `.env` (puta CLI tokena, samo povratna petlja)
+- [ ] `curl http://localhost:20128/api/shutdown` vraća 401 (uvijek zaštićena ruta)
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` vraća 401 (štitnik petlje)
+- [ ] SQLite runtime se rješava u `bundled` pri prvom pokretanju (u paketu binarno vrijedi za platformu)
+- [ ] SQLite runtime se vraća na `runtime` kada se `node_modules/better-sqlite3` izbriše
+- [ ] Pametni MCP filter komprimira stvarni `playwright-mcp browser_snapshot` izlaz (≥ smanjenje od 50%)
+- [ ] Svih 10 `skills/omniroute*/SKILL.md` fajlova je javno dostupno putem sirovog GitHub URL
+- [ ] Čarobnjak za onboarding pokazuje korak obilaska nivoa "Kako radi" na novom podešavanju
+- [ ] Vidžet pokrivenosti početne kontrolne table pokazuje configured/active counts
 
 ---
 

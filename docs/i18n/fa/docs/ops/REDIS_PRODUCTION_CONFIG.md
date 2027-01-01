@@ -77,7 +77,7 @@ const redis = new Redis(REDIS_URL, {
 **معاوضه های کلیدی:**
 
 - `maxRetriesPerRequest: null` + `retryStrategy` — برای تولید ترجیح داده میشود، بنابراین راهاندازی مجدد Redis فوراً هر درخواستی را با شکست مواجه نمیکند. بازگشت به حافظه در `checkRateLimit()` مسیر شکست را جذب می کند.
-- `lazyConnect: true` — از وابستگی راه اندازی به بالا بودن Redis قبل از شروع پذیرش اتصالات توسط سرور جلوگیری می کند.
+- `lazyConnect: true` — از وابستگی راه اندازی به Redis قبل از شروع پذیرش اتصال توسط سرور جلوگیری می کند.
 - `enableAutoPipelining: true` — سفرهای رفت و برگشت را برای بررسی های همزمان نرخ محدود کاهش می دهد. سودمند در > 50 RPS در یک اتصال.
 
 ### 2. پیکربندی سرور Redis (`redis.conf`)
@@ -102,15 +102,15 @@ hz 10                                # default; 100 for latency‑sensitive
 activedefrag yes                     # auto‑defragment when fragmentation >10%
 ```
 
-**معاوضه برای `maxmemory-policy allkeys-lru`:** ورودیهای حافظه پنهان ممکن است تحت فشار حافظه حذف شوند. این ایمن است — `setCachedApiKey` همیشه در هنگام از دست دادن مجدداً پر می شود و نسخه بازگشتی SQLite معتبر است. اسکریپت محدود کننده نرخ Lua کلیدهای کوچکی را ایجاد می کند که با طراحی کوتاه مدت هستند.
+**مبادله برای `maxmemory-policy allkeys-lru`:** ورودیهای حافظه پنهان ممکن است تحت فشار حافظه حذف شوند. این ایمن است — `setCachedApiKey` همیشه در هنگام از دست دادن مجدداً پر می شود و نسخه بازگشتی SQLite معتبر است. اسکریپت محدود کننده نرخ Lua کلیدهای کوچکی را ایجاد می کند که با طراحی کوتاه مدت هستند.
 
 ### 3. Docker Compose Settings
 
-prod compose (`docker-compose.prod.yml`) از `redis:8.8.5-alpine` استفاده می کند. اضافه کردن:
+prod compose (`docker-compose.prod.yml`) از `redis:8.8.6-alpine` استفاده می کند. اضافه کردن:
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -183,13 +183,13 @@ flowchart LR
 
 ## مراجع
 
-| فایل                               | هدف                                                          |
-| ---------------------------------- | ------------------------------------------------------------ |
-| `src/shared/utils/rateLimiter.ts`  | کلاینت اصلی Redis ، اسکریپت Lua rate-limit، بازگشتی در حافظه |
-| `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite backback                           |
-| `src/lib/quota/redisQuotaStore.ts` | مشتری Redis را برای فروشگاه سهمیه اختیاری جدا کنید           |
-| `src/lib/quota/storeFactory.ts`    | بین درایورهای سهمیه `sqlite` و `redis` سوئیچ می کند          |
-| `docker-compose.prod.yml`          | ظرف Prod Redis (تصویر `redis:8.8.5-alpine`)                  |
-| `.env.example`                     | مستندات Redis env vars                                       |
-| `src/app/api/local/redis/`         | مسیرهای API برای ارکستراسیون کانتینر توسعه دهنده             |
-| `bin/cli/commands/redis.mjs`       | دستورات CLI برای ارکستراسیون کانتینر توسعه دهنده             |
+| فایل                               | هدف                                                           |
+| ---------------------------------- | ------------------------------------------------------------- |
+| `src/shared/utils/rateLimiter.ts`  | کلاینت اصلی Redis ، اسکریپت نرخ-محدودیت Lua، بازگشتی در حافظه |
+| `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite backback                            |
+| `src/lib/quota/redisQuotaStore.ts` | مشتری Redis را برای فروشگاه سهمیه اختیاری جدا کنید            |
+| `src/lib/quota/storeFactory.ts`    | بین درایورهای سهمیه `sqlite` و `redis` سوئیچ می کند           |
+| `docker-compose.prod.yml`          | ظرف Prod Redis (تصویر `redis:8.8.6-alpine`)                   |
+| `.env.example`                     | مستندات Redis env vars                                        |
+| `src/app/api/local/redis/`         | مسیرهای API برای ارکستراسیون کانتینر توسعه دهنده              |
+| `bin/cli/commands/redis.mjs`       | دستورات CLI برای ارکستراسیون کانتینر توسعه دهنده              |

@@ -57,7 +57,7 @@ Ces routes génèrent des processus enfants ou exécutent du code d'exécution. 
 | `/api/acp/agents`                                                                                        | ACP — découvre et génère les binaires de l'agent CLI local                                                                     |
 | `/api/resilience/connections`                                                                            | Résilience par compte JSON (temps de recharge, disjoncteur, verrouillage). Le tableau de bord HTML n'est pas uniquement local. |
 | `/api/providers/cursor/agent-availability`                                                               | La vérification de l'installation et du coup de pouce du tableau de bord — génère `cursor-agent status --format json`          |
-| `/api/providers/{id}/login` (expression régulière)                                                       | Lance un Playwright Chromium puissant pour la connexion par cookie Web                                                         |
+| `/api/providers/{id}/login` (expression régulière)                                                       | Lance un headful Playwright Chromium pour la connexion par cookie Web                                                          |
 | `/api/providers/volcengine-plan/connect` (expression régulière)                                          | Connexion automatique phone/SMS basée sur une session + à flux manuel (génére Playwright)                                      |
 | `/api/providers/{id}/refresh-cursor` (expression régulière)                                              | Renouvellement manuel de la session Cursor — nudges `cursor-agent`                                                             |
 | `/api/providers/{id}/chatgpt-web-codex-doctor` (expression régulière)                                    | Diagnostique l'installation locale Codex CLI (génére le binaire)                                                               |
@@ -117,7 +117,7 @@ Une nouvelle route de lecture qui sonde l'hôte suit le même modèle ou est car
 
 ### Niveau 2 — ALWAYS_PROTECTED
 
-**Appliqué par :** `isAlwaysProtectedPath(path)` → ignorer le contournement `requireLogin=false`** By-pass:** Aucun quand `requireLogin=false`; JWT est toujours requis
+**Appliqué par :** `isAlwaysProtectedPath(path)` → ignorer le contournement `requireLogin=false`** By-pass:** Aucun quand `requireLogin=false`; JWT toujours requis
 
 Ces itinéraires sont destructeurs ou irréversibles. Les autoriser dans une installation « sans mot de passe » signifierait que n'importe qui sur le même LAN pourrait effacer la base de données ou tuer le processus du serveur.
 
@@ -131,6 +131,7 @@ Ces itinéraires sont destructeurs ou irréversibles. Les autoriser dans une ins
 | `/api/providers/health-autopilot/actions` | Exécute les actions correctives du pilote automatique                             |
 | `/api/settings/obsidian`                  | Crée des crédits WebDAV réutilisables pour n'importe quelle racine de coffre-fort |
 | `/api/relay/tokens`                       | Monnaye, répertorie, modifie et révoque les jetons de relais                      |
+| `/api/cli/tokens`                         | Crée, répertorie et révoque les jetons d'accès CLI                                |
 | `/api/agent-skills/generate`              | Écrit et élague les dossiers de compétences sur l'hôte                            |
 | `/api/skills/marketplace/install`         | Installe une compétence globale pour chaque clé                                   |
 | `/api/skills/skillssh/install`            | Installe une compétence globale pour chaque clé                                   |

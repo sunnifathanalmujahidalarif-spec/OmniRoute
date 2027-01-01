@@ -48,8 +48,8 @@ Ces fournisseurs offrent des subventions d'inscription ou des crédits promotion
 
 Ces fournisseurs ont** niveaux gratuits** avec des limites précises :
 
-| Fournisseur                     | Limite gratuite                                                                                     | Modèles                           | Idéal pour |
-| ------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------- | ---------- |
+| Fournisseur                     | Limite gratuite                                                                                     | Idéal pour                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------- |
 | **Modèles GitHub**              | Estimations auditées du pool partagé ~ 18M tokens/month                                             | Évaluation générale du modèle     |
 | **Visage câlin**                | Petite cagnotte mensuelle récurrente                                                                | Expériences et variété de modèles |
 | **modèles gratuits OpenRouter** | Pool partagé à requêtes limitées ; une recharge unique facultative augmente l’allocation récurrente | Large catalogue de secours        |
