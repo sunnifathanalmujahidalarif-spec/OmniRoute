@@ -78,7 +78,7 @@ A row counts toward the free figures when all of this holds:
 
 What each public count means:
 
-- **Providers with free access** (78 today: 75 with an API key, 1 without a key, 2 through a tool account): providers with at least one catalog row that gives free access, by how you reach it.
+- **Providers with free access** (79 today: 76 with an API key, 1 without a key, 2 through a tool account): providers with at least one catalog row that gives free access, by how you reach it.
 - **Catalog rows with free access** (214 today): one row per provider and model.
 - **Pools with a published quota** (12 today): the shared quotas behind the real figure, each counted once.
 - **Distinct free models** (185 today): the rows grouped by model ID.
@@ -335,7 +335,7 @@ Most "free tokens per month" figures in this space are sums of per-model labels.
 
 ---
 
-## Per-provider free-tier (catalog audited 2026-12-16)
+## Per-provider free-tier (catalog audited 2026-12-25)
 
 > Generated from the per-model catalog (`open-sse/config/freeModelCatalog.data.ts`) by the derived refresh. To change a row, change the catalog; edits here are overwritten. Rows with a public monthly token total come first, highest total first. Then come uncapped offers by highest first-month credit, recurring offers without a public monthly total by provider ID, recurring-credit offers by provider ID, signup credits by highest first-month credit, and keyless offers by provider ID. Equal amounts are ordered by provider ID, with missing credits last. `uncapped*` means recurring free access without a published token cap and contributes no monthly tokens to the public total. `not counted` means a recurring offer has no positive public monthly quota in the catalog. `not counted` followed by (`avoid`) marks recurring quotas excluded by their ToS verdict. `behind a … check` means every free record for the provider is gated, with the first applicable gate shown. `—` means the catalog has no public token amount for that cell. Providers whose offer ended are in [Removed / no free tier](#removed--no-free-tier).
 
@@ -406,6 +406,7 @@ Most "free tokens per month" figures in this space are sums of per-model labels.
 | `navy`           | recurring     | behind a Discord check           | —                  | caution   | 5      |
 | `t3-web`         | recurring     | not counted (`avoid`)            | —                  | avoid     | 23     |
 | `bytez`          | credit (rec.) | —                                | —                  | ambiguous | 1      |
+| `moondream`      | credit (rec.) | —                                | —                  | caution   | 1      |
 | `dahl`           | signup credit | —                                | 100M               | caution   | 3      |
 | `regolo`         | signup credit | —                                | 30M                | ok        | 1      |
 | `gonkarouter`    | signup credit | —                                | 1M                 | caution   | 3      |

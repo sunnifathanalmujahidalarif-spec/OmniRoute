@@ -5,6 +5,8 @@
     "authRequired": "Vyžaduje sa overenie. Nastavte OMNIROUTE_API_KEY alebo spustite: omniroute setup",
     "rateLimited": "Prekročený limit požiadaviek. Skúste za {seconds}s.",
     "timeout": "Požiadavka vypršala po {ms}ms.",
+    "timeoutWrite": "Časový limit požiadavky vypršal po {ms} ms. Akcia už mohla byť vykonaná. Pred opätovným spustením príkazu skontrolujte.",
+    "timeoutInvalid": "Ignorovanie {name} {value}: musí to byť celý počet milisekúnd.",
     "success": "Hotovo.",
     "yes": "áno",
     "no": "nie",
@@ -16,9 +18,28 @@
     "positiveIntegerRequired": "Limit musí byť kladné celé číslo.",
     "starHint": "★ OmniRoute je zadarmo. Ak to pomohlo, hviezda pomáha ostatným nájsť to: {url}"
   },
+  "localOnly": {
+    "refused": "`omniroute {command}` funguje iba na tomto počítači, ale cieľom je {server}. Nič sa nezmenilo.",
+    "useThere": "  Pre tento server spustite: `omniroute {alternative}`",
+    "runOnThatMachine": "  Pre tento server ho spustite na tomto počítači.",
+    "runHere": "  Pre tento stroj použite: --base-url {url}",
+    "actsHere": "`omniroute {command}` pôsobí na tomto stroji, nie na {server}.",
+    "needsValue": "--base-url a --context potrebujú hodnotu. Nič sa nezmenilo."
+  },
   "setup": {
     "title": "Nastavenie OmniRoute",
+    "database": "Databáza: {path}",
+    "askPassword": "Chcete teraz nastaviť heslo správcu?",
     "passwordPrompt": "Heslo správcu",
+    "confirmPassword": "Potvrďte heslo",
+    "passwordMismatch": "Heslá sa nezhodujú.",
+    "passwordTooShort": "Heslo musí mať aspoň 8 znakov.",
+    "passwordSkipped": "Nastavenie hesla bolo preskočené. Prihlásenie do ovládacieho panela zostáva zakázané.",
+    "askProvider": "Chcete teraz pridať svojho prvého poskytovateľa?",
+    "chooseProvider": "Vyberte si poskytovateľa:",
+    "provider": "Poskytovateľ",
+    "providerApiKey": "API prístupový kľúč pre {name}",
+    "providerApiKeyRequired": "Vyžaduje sa kľúč API poskytovateľa. Použite --api-key alebo nastavte OMNIROUTE_API_KEY.",
     "providerPrompt": "Predvolený poskytovateľ (ak chcete preskočiť, nechajte prázdne)",
     "done": "Nastavenie dokončené",
     "passwordSet": "Heslo správcu nakonfigurované",
@@ -27,8 +48,10 @@
     "testPassed": "Test poskytovateľa bol úspešný",
     "testFailed": "Test poskytovateľa zlyhal: {error}",
     "loginEnabled": "Prihlásenie: povolené (heslo aktualizované)",
+    "loginUnchanged": "Prihlásenie: povolené",
     "loginDisabled": "Prihlásenie: zakázané",
     "providerInfo": "Poskytovateľ: {info}",
+    "providerSkipped": "Poskytovateľ: preskočené",
     "opencode": "Nainštalovať a nakonfigurovať pribalený doplnok @omniroute/opencode-plugin pre OpenCode"
   },
   "doctor": {
@@ -176,9 +199,16 @@
     },
     "budget": {
       "description": "Spravovať rozpočty nákladov",
+      "unknownKey": "Žiadny kľúč API nemá názov alebo ID \"{scope}\". Každý rozpočet patrí jednému kľúču API.",
+      "ambiguousKey": "Niekoľko klávesov API má názov „{scope}“. Použite jeden z týchto IDs: {ids}",
       "set": {
-        "scope": "Rozsah rozpočtu (predvolené: global)",
-        "period": "Obdobie rozpočtu: daily|weekly|monthly (predvolené: monthly)"
+        "key": "Názov alebo ID kľúča API na obmedzenie",
+        "period": "Obdobie rozpočtu: daily|weekly|monthly (predvolené: monthly)",
+        "invalidAmount": "Neplatná suma: {amount}. Použite číslo nad 0 alebo spustite `omniroute usage budget reset <key>` na odstránenie limitov.",
+        "limitEnded": "Upozornenie: Limit {period} ${limit} na \"{name}\" už neplatí. Išlo to z denného limitu. Ak ho chcete znova nastaviť, spustite: `omniroute usage budget set {limit} --scope {id} --period {period}`"
+      },
+      "reset": {
+        "confirm": "Odstrániť každý rozpočtový limit „{name}“? Stratí sa aj prah varovania a čas resetovania."
       }
     },
     "quota": {
@@ -209,8 +239,7 @@
       "api_key": "Filtrovať protokoly podľa kľúča API"
     },
     "utilization": {
-      "description": "Zobraziť metriky využitia kľúča API",
-      "api_key": "Filtrovať podľa kľúča API"
+      "description": "Zobraziť metriky využitia kľúča API"
     },
     "history": {
       "description": "Zobraziť históriu požiadaviek",
@@ -295,7 +324,6 @@
     "confirmRestore": "Prepísať aktuálne údaje zálohou z {ts}?",
     "createDescription": "Vytvoriť zálohu údajov OmniRoute",
     "nameOpt": "Vlastný názov zálohy",
-    "cloudOpt": "Nahrať zálohu do cloudového úložiska",
     "encryptOpt": "Zašifrovať zálohu pomocou AES-256-GCM",
     "keyFileOpt": "Cesta k súboru obsahujúcemu šifrovacie heslo",
     "excludeOpt": "Vylúčiť súbor zodpovedajúci vzoru (možno opakovať)",
@@ -303,8 +331,7 @@
     "passphrasePrompt": "Šifrovacie heslo:",
     "noPassphrase": "Pre šifrovanú zálohu sa vyžaduje heslo.",
     "restoreDecryptFailed": "Zálohu {name} nebolo možné dešifrovať (nesprávna prístupová fráza alebo poškodený súbor); nič sa nezmenilo.",
-    "cloudFailed": "Upozornenie: nahrávanie do cloudu zlyhalo. Lokálna záloha bola uložená.",
-    "cloudUploaded": "Cloudová záloha bola nahraná: {url}",
+    "cloudRefused": "--cloud nefunguje a teraz je odmietnutá. Nič sa neurobilo. Bez neho sa záloha uchováva na tomto počítači.",
     "auto": {
       "title": "Plán zálohovania",
       "enableDescription": "Povoliť plánované automatické zálohovanie",
@@ -357,6 +384,15 @@
     "noProviders": "Nie sú nakonfigurovaní žiadni poskytovatelia. Pridajte jedného pomocou: omniroute keys add"
   },
   "update": {
+    "description": "Skontrolujte alebo použite aktualizácie OmniRoute",
+    "title": "Aktualizácia OmniRoute",
+    "current": "Aktuálna verzia: {version}",
+    "latest": "Najnovšia verzia: {version}",
+    "currentUnknown": "Nepodarilo sa určiť aktuálnu verziu",
+    "latestUnknown": "Nepodarilo sa skontrolovať najnovšiu verziu. Je k dispozícii npm?",
+    "applyHint": "Spustite `omniroute update --apply` na automatickú inštaláciu.",
+    "confirm": "Pokračovať v aktualizácii na {latest}?",
+    "backupFailed": "Nepodarilo sa vytvoriť zálohu. Aktualizácia bola zrušená.",
     "checking": "Kontrolujú sa aktualizácie...",
     "upToDate": "Už používate najnovšiu verziu ({version}).",
     "available": "Je dostupná aktualizácia: {current} → {latest}",
@@ -438,38 +474,10 @@
   "policy": {
     "description": "Spravovať autorizačné politiky OmniRoute",
     "list": {
-      "description": "Zobraziť zoznam politík",
-      "kind": "Filtrovať podľa typu (allow|deny|rate-limit|cost-cap)",
-      "scope": "Filtrovať podľa rozsahu (global|api-key|provider)"
-    },
-    "get": {
-      "description": "Získať podrobnosti politiky podľa ID"
-    },
-    "create": {
-      "description": "Vytvoriť politiku zo súboru JSON",
-      "file": "Cesta k súboru JSON s politikou"
-    },
-    "update": {
-      "description": "Aktualizovať politiku zo súboru JSON",
-      "file": "Cesta k súboru JSON s politikou"
-    },
-    "delete": {
-      "description": "Odstrániť politiku podľa ID",
-      "yes": "Preskočiť výzvu na potvrdenie"
-    },
-    "evaluate": {
-      "description": "Skúšobné vyhodnotenie politiky (ukončovací kód 0=povolené, 4=zamietnuté)",
-      "api_key": "Kľúč API na vyhodnotenie",
-      "action": "Akcia na kontrolu (napr. chat, embed, admin)",
-      "resource": "Cesta k prostriedku alebo identifikátor",
-      "context": "Dodatočný kontext ako objekt JSON"
+      "description": "Zobraziť zoznam politík"
     },
     "export": {
       "description": "Exportovať všetky politiky do súboru JSON"
-    },
-    "import": {
-      "description": "Importovať politiky zo súboru JSON",
-      "overwrite": "Prepísať existujúce politiky s rovnakým ID"
     }
   },
   "compression": {
@@ -520,8 +528,15 @@
     "tailOpt": "Počet riadkov protokolu, ktoré sa majú zobraziť",
     "typeRequired": "Typ tunela je povinný.",
     "noLogs": "Nie sú k dispozícii žiadne protokoly.",
-    "notAvailable": "Informácie o tuneli nie sú k dispozícii.",
-    "noTunnels": "Žiadne aktívne tunely.",
+    "approveFirst": "Tailscale potrebuje najprv váš súhlas. Otvorte {url} a skúste to znova.",
+    "notOpened": "Tunel sa neotvoril.",
+    "stillOpen": "Tunel je stále otvorený.",
+    "tailscaleStopWarning": "Týmto sa lievik OmniRoute zatvorí. Ak OmniRoute spustil Tailscale na tomto zariadení, Tailscale sa tiež zastaví a môžete stratiť vzdialený prístup prostredníctvom neho. Koncová stupnica, ktorá už bola spustená, stále beží.",
+    "openElsewhere": "Iný program udržuje port 443 tohto počítača otvorený pre internet.",
+    "closedPort": "Lievik je teraz vypnutý pre celý port 443 vrátane vstupov iných programov.",
+    "daemonNeedsPassword": "Tailscale, ktorý spustil OmniRoute, stále beží. Ak ho chcete zastaviť, spustite a zastavte zúženie na paneli s vyplneným heslom sudo.",
+    "daemonUnverified": "Tailscale môže byť stále v prevádzke. OmniRoute ho zastaví iba vtedy, keď môže potvrdiť, že ho spustil.",
+    "daemonKeptInUse": "Tailscale stále beží, pretože sa cez ňu podáva niečo iné.",
     "infoTitle": "Informácie o tuneli: {type}",
     "rotated": "Adresa URL tunela bola zmenená: {url}",
     "confirmRotate": "Zmeniť adresu URL tunela {type}? (vygeneruje sa nová adresa URL)"
@@ -583,8 +598,7 @@
       "description": "Zobraziť zoznam nainštalovaných zručností",
       "type": "Filtrovať podľa typu (sandbox|custom|builtin|hybrid|skillssh)",
       "enabled": "Zobraziť iba povolené zručnosti",
-      "disabled": "Zobraziť iba zakázané zručnosti",
-      "api_key": "Filtrovať podľa kľúča API"
+      "disabled": "Zobraziť iba zakázané zručnosti"
     },
     "get": {
       "description": "Získať podrobnosti o zručnosti podľa ID"
@@ -784,7 +798,8 @@
       "combo": "Vynútiť konkrétnu kombináciu podľa názvu",
       "concurrency": "Počet súbežných vzoriek (predvolené: 4)",
       "tag": "Označiť tento beh značkou na neskoršie filtrovanie",
-      "watch": "Sledovať priebeh behu až do dokončenia"
+      "watch": "Sledovať priebeh behu až do dokončenia",
+      "waiting": "Prevádzkovanie apartmánu. Môže to trvať niekoľko minút. Ctrl + C zastaví čakanie, ale server dokončí beh."
     },
     "list": {
       "description": "Zobraziť zoznam evaluačných behov",
@@ -928,6 +943,75 @@
       "limit": "Maximálny počet výsledkov"
     }
   },
+  "review": {
+    "description": "Skontrolujte vybranú opravu lokálne alebo otvorte požiadavku na stiahnutie prostredníctvom svojho účtu GitHub CLI",
+    "local": "Otvorte opravu Git na tomto počítači bez kontaktovania GitHub",
+    "list": "Zobraziť najnovšie, pripnuté, autorské alebo vyžiadané recenzie",
+    "filter": "Vyberte `recent`, `pinned`, `authored` alebo `requested`",
+    "show": "Otvorte požiadavku na stiahnutie a uložte overený rozdiel do súkromného lokálneho úložiska",
+    "pin": "Pripnite túto požiadavku na stiahnutie pre aktívneho používateľa GitHub",
+    "remove": "Uvoľnite túto požiadavku na stiahnutie na tomto počítači",
+    "expand": "Ukážte záplaty testovacích súborov a testovacích údajov",
+    "draft": "Uložte súkromný koncept proti zobrazenému hlavnému odovzdaniu",
+    "drafts": "Obnovte uložené koncepty na tejto hlave alebo vybranú staršiu verziu",
+    "discard": "Odstrániť jeden lokálny koncept podľa jeho ID",
+    "revision": "Plný 40-znakový head commit od `omniroute review show`",
+    "input": "UTF-8 súbor obsahujúci komentár alebo náhradný text",
+    "path": "Aktuálna cesta k súboru v žiadosti o stiahnutie",
+    "line": "Posledný riadok vo vybranom kuse",
+    "start": "Prvý riadok pre viacriadkový komentár",
+    "side": "RIGHT pre aktuálny súbor alebo LEFT pre predchádzajúci súbor",
+    "asSuggestion": "Vstupný súbor považujte za náhradu. Prázdny súbor navrhuje vymazanie.",
+    "copy": "Vytlačte náhradu za aktuálny návrh ID zo `omniroute review show`",
+    "submit": "Ukážte recenziu z uloženého konceptu a odošlite ju až po potvrdení",
+    "event": "Vyberte `comment`, `approve` alebo `request-changes`",
+    "labels": "Vyhľadajte existujúce štítky úložiska",
+    "search": "Filtrujte názvy štítkov podľa textu",
+    "label": "Ukážka pridania alebo odstránenia existujúceho štítku",
+    "confirm": "Opakujte príkaz s presným kódom z náhľadu",
+    "pending": "Pred opätovným pokusom skontrolujte zostávajúcu operáciu GitHub",
+    "resolve": "Zaznamenajte skontrolovaný výsledok ako `applied` alebo `not-applied`. Tým sa mení iba miestny stav.",
+    "localHeading": "Lokálna oprava · vzdialené akcie sú vypnuté",
+    "collapsed": "Testovacia náplasť je skrytá. Ukážte to pomocou --expand-tests.",
+    "noPatch": "Binárny súbor alebo nedostupná textová oprava",
+    "stale": "Stale diff · vzdialené akcie sú vypnuté",
+    "current": "Najnovší záväzok",
+    "base": "Základný záväzok",
+    "checks": "Automatizované kontroly",
+    "activeLabels": "Štítky",
+    "depends": "Závisí od",
+    "partial": "Panel zobrazuje obmedzený súbor kontrol, štítkov alebo diskusií. Otvorte GitHub pre úplný zoznam.",
+    "readOnly": "Iba na čítanie",
+    "outstanding": "Nevyriešené diskusie",
+    "outdated": "Zastaraná alebo neoverená kotva",
+    "suggestion": "Návrh",
+    "original": "Aktuálne linky",
+    "replacement": "Výmena",
+    "deleteLines": "Odstráňte tieto riadky",
+    "command": "Kontrola žiadosti o kontrolu.",
+    "loading": "Overenie aktívneho účtu GitHub a úložiska.",
+    "localOnly": "Lokálne načítanie vybranej opravy.",
+    "confirmNotice": "Skontrolujte účet, revíziu a obsah. Opakujte tento príkaz so --confirm a zobrazeným kódom, aby ste ho odoslali.",
+    "submitted": "GitHub uznal zmenu.",
+    "failedRefresh": "Nepodarilo sa obnoviť rozdiel. Zobrazuje sa posledné overené odovzdanie.",
+    "error": {
+      "file": "Skontrolujte vybranú opravu UTF-8 alebo súbor konceptu a jeho veľkosť.",
+      "target": "Použite owner/repository a kladné číslo žiadosti o stiahnutie.",
+      "github": "GitHub nevrátil použiteľný výsledok. Skontrolujte svoj existujúci účet gh a prístup k úložisku.",
+      "owner": "Zmenil sa aktívny používateľ alebo úložisko GitHub. Znova otvorte recenziu.",
+      "anchor": "Vyberte aktuálny návrh ID alebo súvislé riadky v jednom kuse. Návrhy potrebujú aktuálne riadky vpravo.",
+      "changed": "Potvrdenie, návrh alebo vybrané riadky sa zmenili. Pred pokračovaním otvorte najnovšiu recenziu.",
+      "staleView": "Uložená recenzia je neaktuálna. Pred písaním počkajte na úspešné obnovenie.",
+      "limit": "Táto recenzia prekračuje limity miestnych panelov. Otvorte ho v GitHub.",
+      "permission": "Tento účet tu nemôže vykonať túto akciu. Skontrolujte účet a vytiahnite stav žiadosti.",
+      "event": "Vyberte podporovanú akciu. Schválenia a žiadosti o zmenu potrebujú všeobecný návrh.",
+      "label": "Vyberte existujúci štítok, ktorého aktuálny stav umožňuje túto zmenu.",
+      "confirmation": "Potvrdenie sa nezhoduje s aktuálnou recenziou. Požiadajte o novú ukážku.",
+      "busy": "Ďalšia akcia kontroly podrží zámok účtenky. Počkajte, kým to skončí. Ak bol prerušený, postupujte podľa krokov na obnovenie v príručke CLI review.",
+      "unconfirmed": "Výsledok je neistý. Použite `omniroute review pending`, skontrolujte GitHub a pred opätovným pokusom zaznamenajte výsledok pomocou `omniroute review resolve`.",
+      "failed": "Akciu kontroly sa nepodarilo dokončiť. Skontrolujte vstupy, miestne povolenia a prístup GitHub CLI."
+    }
+  },
   "pricing": {
     "description": "Spravovať cenové údaje modelov",
     "sync": {
@@ -1027,16 +1111,13 @@
       "provider": "Názov poskytovateľa",
       "baseUrl": "Základná URL adresa uzla",
       "name": "Názov uzla",
-      "weight": "Váha vyvažovania záťaže",
-      "region": "Značka regiónu",
+      "type": "Ktoré API uzol hovorí",
+      "apiType": "OpenAI API ktorý uzol obsluhuje (chat, odpovede, vkladanie, ...)",
       "authHeader": "Vlastná autorizačná hlavička (key=value)"
     },
     "update": {
       "baseUrl": "Nová základná URL adresa",
-      "name": "Nový názov",
-      "weight": "Nová váha",
-      "region": "Nový región",
-      "enabled": "Povoliť alebo zakázať (true|false)"
+      "name": "Nový názov"
     },
     "remove": {
       "yes": "Preskočiť potvrdenie"
@@ -1158,9 +1239,6 @@
     "suggest": {
       "description": "Navrhnúť najlepšiu kombináciu pre úlohu pomocou hodnotenia AI",
       "task": "Opis úlohy",
-      "maxCost": "Maximálne náklady na požiadavku v USD",
-      "maxLatencyMs": "Maximálna latencia v milisekundách",
-      "weights": "Váhy hodnotenia vo formáte JSON, napr. {\"latency\":0.7,\"cost\":0.3}",
       "top": "Počet najlepších kandidátov na zobrazenie (predvolené: 5)",
       "explain": "Vypísať odôvodnenie na štandardný chybový výstup",
       "switch": "Aktivovať najvyššie hodnotenú kombináciu"
@@ -1292,9 +1370,7 @@
     "filter": "Filtrovať podľa úrovne (error,warn,info) — hodnoty oddelené čiarkami",
     "lines": "Počet riadkov na načítanie",
     "timeout": "Časový limit pripojenia v ms",
-    "baseUrl": "Základná URL adresa API OmniRoute",
     "requestId": "Filtrovať podľa ID požiadavky",
-    "apiKey": "Filtrovať podľa kľúča API",
     "combo": "Filtrovať podľa názvu kombinácie",
     "status": "Filtrovať podľa stavového kódu HTTP",
     "durationMin": "Minimálne trvanie požiadavky v ms",
@@ -1332,6 +1408,72 @@
         "signal": "Aktualizácia agy bola prerušená {signal}."
       }
     }
+  },
+  "fork": {
+    "description": "Rozviňte čet alebo pripravte samostatný pracovný strom Git na tomto počítači",
+    "worktree": "Vidličkou do nového pracovného stromu. V predvolenom nastavení zobraziť ukážku čistého pracovného stromu aktuálneho HEAD.",
+    "directory": "Vytvorte pracovný strom na tejto novej ceste mimo akéhokoľvek úložiska",
+    "compare": "Porovnajte základné odovzdanie s lokálnou referenciou sledovania pre HEAD vzdialeného úložiska",
+    "include": "Skopírujte tento zmenený súbor vzhľadom na koreňový adresár úložiska. Opakujte pre ďalšie súbory.",
+    "confirm": "Presný náhľad potvrďte zopakovaním príkazu s jeho kódom",
+    "status": "Overte pracovný strom, vetvu, súbory a poslednú uloženú snímku",
+    "restore": "Dokončite predtým potvrdený pracovný strom bez nahradenia miestnych úprav",
+    "chat": "Rozviňte miestnu reláciu Claude Code alebo začnite nový rozhovor so schváleným úryvkom.",
+    "resume": "Rozdeľte túto miestnu reláciu Claude Code z vybratého profilu a pracovného priestoru",
+    "resumeAt": "Prečítajte si túto dokončenú správu asistenta Clauda. Predvolene sa použije posledné odbočenie.",
+    "launch": "Spustite novú reláciu Claude Code v overenom pracovnom strome",
+    "profile": "Profil Claude Code pod ~/.claude/profiles",
+    "model": "OmniRoute model ID",
+    "handoff": "JSON súbor obsahujúci iba schválenú viditeľnú konverzáciu sa zobrazí vo vybranej správe",
+    "review": "Skontrolujte ukážku. Ak chcete pokračovať, zopakujte tento príkaz so --confirm a zobrazeným kódom.",
+    "clean": "Nový pracovný strom nebude obsahovať žiadne čakajúce zmeny.",
+    "transferNotice": "Skopírujú sa iba uvedené zmeny. Vymazania sa vzťahujú len na nový pracovný strom.",
+    "starting": "Kontrola ukážky pred spustením novej relácie Claude Code.",
+    "inspect": "Pred opätovným pokusom skontrolujte `omniroute fork status`. Neúplný pracovný strom môže potrebovať `omniroute fork restore`.",
+    "progress": {
+      "setup": "Kontrola zdroja a rezervácia nového pracovného stromu.",
+      "reserve": "Kontrola cieľového adresára.",
+      "register": "Registrácia schváleného pracovného stromu v Git.",
+      "registered": "Overenie vlastníctva pracovného stromu Git.",
+      "publish": "Uloženie vybraného súboru po overení jeho obsahu.",
+      "checkout": "Obnovenie chýbajúcich sledovaných súborov.",
+      "transfer": "Kontrola a kopírovanie vybratých zmien.",
+      "verify": "Overenie vetvy, HEAD, indexu a súborov.",
+      "restore": "Kontrola uloženého pracovného stromu a jeho vlastníka."
+    },
+    "error": {
+      "name": "Použite jednoduchý názov s písmenami, číslami, bodkami, podčiarkovníkmi alebo spojovníkmi.",
+      "path": "Použite lokálnu cestu v aktuálnom operačnom systéme.",
+      "git": "Git nemohol overiť toto úložisko alebo pracovný strom. Skontrolujte Git, prístup k úložisku a všetky aktívne operácie.",
+      "repository": "Nainštalujte Git a spustite tento príkaz vo funkčnom úložisku.",
+      "base": "Úložisko potrebuje platné potvrdenie HEAD.",
+      "submodules": "Vybrané odovzdanie obsahuje submoduly. Vyberte potvrdenie bez podmodulov alebo spravujte tento pracovný strom v Git.",
+      "restoreSource": "Spustite `omniroute fork status`, aby ste videli uložené odovzdanie a zdrojovú vetvu. Pred opätovným pokusom `omniroute fork restore` obnovte túto vetvu a revíziu.",
+      "remote": "Vybrané vzdialené úložisko nemá žiadne použiteľné miestne predvolené ref. Skontrolujte jeho HEAD.",
+      "destination": "Vyberte nový názov pobočky a novú cestu mimo všetkých repozitárov.",
+      "storage": "Nastavte DATA_DIR na súkromný adresár mimo zdroja a cieľa.",
+      "receipt": "Tomuto pracovnému stromu a zdroju nezodpovedá žiadny obnoviteľný záznam. Skontrolujte `omniroute fork status` a `git worktree list`.",
+      "exists": "Pre toto meno už existuje záznam. Skontrolujte `omniroute fork status` alebo vyberte iné meno.",
+      "stale": "Náhľad sa zmenil. Spustite príkaz znova bez --confirm a skontrolujte nový výsledok.",
+      "file": "Vyberte zmenené bežné súbory. Súkromné, generované, ignorované, prepojené alebo príliš veľké cesty sú vylúčené.",
+      "changed": "Pracovný strom sa líši od uloženej snímky. Pred pokračovaním ho skontrolujte v Git.",
+      "incomplete": "Pracovný strom je neúplný. Skontrolujte `omniroute fork status`. Ak bolo jeho vytváranie prerušené, použite `omniroute fork restore`.",
+      "locked": "Git je zaneprázdnený. Počkajte na dokončenie operácie podržaním indexového zámku.",
+      "busy": "Prebieha ďalšia operácia vidlice. Počkajte na dokončenie a potom skontrolujte `omniroute fork status`.",
+      "restart": "Prebieha reštart pracovnej plochy. Skúste to znova po opätovnom otvorení OmniRoute.",
+      "review": "Skontrolujte vlastníka vidlice, povolenia súboru a `git worktree list`. Ponechajte všetky úpravy. Skúste to znova až po potvrdení zastavenia predchádzajúcej operácie.",
+      "handoff": "Skontrolujte viditeľný úryvok, jeho záverečnú správu ID a jeho veľkosť.",
+      "offerHandoff": "Nepodarilo sa overiť Claudeovu reláciu, vybrané poradie alebo podporu klienta. Pre novú reláciu vynechajte --resume a --resume-session-at a použite --handoff so schváleným úryvkom.",
+      "model": "Vyberte platný model OmniRoute ID.",
+      "gateway": "Skontrolujte vybraný kontext. Použite bránu HTTPS alebo server lokálnej slučky.",
+      "native": "Nainštalujte pôvodný spustiteľný Claude Code na Windows.",
+      "child": "Claude Code skončil s chybou. Skontrolujte natívnu inštaláciu a vybraný profil.",
+      "failed": "Operáciu sa nepodarilo dokončiť. Skontrolujte oprávnenia súborov, formát vstupu a aktívne zámky."
+    },
+    "debug": "Kontrola požiadavky na lokálnu vidlicu.",
+    "debugHook": "Kontrola identity spúšťacej udalosti a výpisu.",
+    "hookLoaded": "OmniRoute načítal schválený úryvok do tejto novej relácie.",
+    "hookRejected": "OmniRoute nemohla overiť toto odovzdanie. Ukážte to znova."
   },
   "repl": {
     "description": "Interaktívny viackolový REPL s LLM",

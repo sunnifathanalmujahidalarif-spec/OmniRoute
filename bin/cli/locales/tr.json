@@ -5,6 +5,8 @@
     "authRequired": "Kimlik doğrulama gerekli. OMNIROUTE_API_KEY ayarlayın veya çalıştırın: omniroute setup",
     "rateLimited": "İstek limiti aşıldı. {seconds}s sonra tekrar deneyin.",
     "timeout": "İstek {ms}ms sonra zaman aşımına uğradı.",
+    "timeoutWrite": "{ms} ms'den sonra istek zaman aşımına uğradı. Eylem zaten yapılmış olabilir. Komutu tekrar çalıştırmadan önce kontrol edin.",
+    "timeoutInvalid": "{name} {value} göz ardı etmek: tam sayı milisaniye olmalıdır.",
     "success": "Tamamlandı.",
     "yes": "evet",
     "no": "hayır",
@@ -16,9 +18,28 @@
     "positiveIntegerRequired": "Limit pozitif bir tam sayı olmalıdır.",
     "starHint": "★ OmniRoute ücretsizdir. Yardımcı olduysa, bir yıldız başkalarının onu bulmasına yardımcı olur: {url}"
   },
+  "localOnly": {
+    "refused": "`omniroute {command}` yalnızca bu makinede çalışır ancak hedef {server}. Hiçbir şey değişmedi.",
+    "useThere": "  Bu sunucu için şunu çalıştırın: `omniroute {alternative}`",
+    "runOnThatMachine": "  Bu sunucu için, o makinede çalıştırın.",
+    "runHere": "  Bu makine için şunu kullanın: --base-url {url}",
+    "actsHere": "`omniroute {command}` {server} üzerinde değil, bu makine üzerinde hareket eder.",
+    "needsValue": "--base-url ve --context bir değere ihtiyacı vardır. Hiçbir şey değişmedi."
+  },
   "setup": {
     "title": "OmniRoute Kurulumu",
+    "database": "Veritabanı: {path}",
+    "askPassword": "Şimdi bir yönetici şifresi ayarlansın mı?",
     "passwordPrompt": "Yönetici parolası",
+    "confirmPassword": "Şifreyi onayla",
+    "passwordMismatch": "Şifreler eşleşmiyor.",
+    "passwordTooShort": "Şifre en az 8 karakter olmalıdır.",
+    "passwordSkipped": "Şifre kurulumu atlandı. Kontrol paneline giriş devre dışı kalır.",
+    "askProvider": "İlk sağlayıcınız şimdi eklensin mi?",
+    "chooseProvider": "Bir sağlayıcı seçin:",
+    "provider": "sağlayıcı",
+    "providerApiKey": "{name} için API erişim anahtarı",
+    "providerApiKeyRequired": "Sağlayıcı API anahtarı gerekli. --api-key kullanın veya OMNIROUTE_API_KEY ayarlayın.",
     "providerPrompt": "Varsayılan sağlayıcı (atlamak için boş bırakın)",
     "done": "Kurulum tamamlandı",
     "passwordSet": "Yönetici parolası yapılandırıldı",
@@ -27,8 +48,10 @@
     "testPassed": "Sağlayıcı testi başarılı",
     "testFailed": "Sağlayıcı testi başarısız: {error}",
     "loginEnabled": "Oturum açma: etkin (parola güncellendi)",
+    "loginUnchanged": "Giriş: etkin",
     "loginDisabled": "Oturum açma: devre dışı",
     "providerInfo": "Sağlayıcı: {info}",
+    "providerSkipped": "Sağlayıcı: atlandı",
     "opencode": "OpenCode için paketle birlikte gelen @omniroute/opencode-plugin eklentisini yükleyip yapılandırın"
   },
   "doctor": {
@@ -176,9 +199,16 @@
     },
     "budget": {
       "description": "Maliyet bütçelerini yönet",
+      "unknownKey": "API anahtarının adı veya ID \"{scope}\" yoktur. Her bütçe bir API anahtarına aittir.",
+      "ambiguousKey": "Birkaç API anahtarı \"{scope}\" olarak adlandırılır. Şu IDs birini kullanın: {ids}",
       "set": {
-        "scope": "Bütçe kapsamı (varsayılan: global)",
-        "period": "Bütçe dönemi: daily|weekly|monthly (varsayılan: monthly)"
+        "key": "Sınırlanacak API anahtarının adı veya ID",
+        "period": "Bütçe dönemi: daily|weekly|monthly (varsayılan: monthly)",
+        "invalidAmount": "Geçersiz tutar: {amount}. 0'ın üzerinde bir sayı kullanın veya sınırları kaldırmak için `omniroute usage budget reset <key>` çalıştırın.",
+        "limitEnded": "Uyarı: \"{name}\" üzerindeki ${limit} {period} sınırı artık geçerli değil. Günlük limitten geldi. Tekrar ayarlamak için şunu çalıştırın: `omniroute usage budget set {limit} --scope {id} --period {period}`"
+      },
+      "reset": {
+        "confirm": "\"{name}\"nın tüm bütçe limitleri kaldırılsın mı? Uyarı eşiği ve sıfırlama süresi de kaybolur."
       }
     },
     "quota": {
@@ -209,8 +239,7 @@
       "api_key": "Günlükleri API anahtarına göre filtrele"
     },
     "utilization": {
-      "description": "API anahtarı kullanım metriklerini göster",
-      "api_key": "API anahtarına göre filtrele"
+      "description": "API anahtarı kullanım metriklerini göster"
     },
     "history": {
       "description": "İstek geçmişini göster",
@@ -295,7 +324,6 @@
     "confirmRestore": "Mevcut verilerin üzerine {ts} tarihli yedek yazılsın mı?",
     "createDescription": "OmniRoute verilerinin yedeğini oluştur",
     "nameOpt": "Özel yedek adı",
-    "cloudOpt": "Yedeği bulut depolama alanına yükle",
     "encryptOpt": "Yedeği AES-256-GCM ile şifrele",
     "keyFileOpt": "Şifreleme parolasını içeren dosyanın yolu",
     "excludeOpt": "Desenle eşleşen dosyaları hariç tut (tekrarlanabilir)",
@@ -303,8 +331,7 @@
     "passphrasePrompt": "Şifreleme parolası:",
     "noPassphrase": "Şifrelenmiş yedek için parola gereklidir.",
     "restoreDecryptFailed": "Yedek {name} çözülemedi (yanlış parola veya hasarlı dosya); hiçbir şey değişmedi.",
-    "cloudFailed": "Uyarı: Buluta yükleme başarısız oldu. Yerel yedek kaydedildi.",
-    "cloudUploaded": "Bulut yedeği yüklendi: {url}",
+    "cloudRefused": "--cloud çalışmıyor ve artık reddediliyor. Hiçbir şey yapılmadı. Bu olmadan yedekleme bu makinede tutulur.",
     "auto": {
       "title": "Yedekleme Zamanlaması",
       "enableDescription": "Zamanlanmış otomatik yedeklemeleri etkinleştir",
@@ -357,6 +384,15 @@
     "noProviders": "Yapılandırılmış sağlayıcı yok. Şununla bir tane ekleyin: omniroute keys add"
   },
   "update": {
+    "description": "OmniRoute güncellemelerini kontrol edin veya uygulayın",
+    "title": "OmniRoute Güncellemesi",
+    "current": "Güncel sürüm: {version}",
+    "latest": "En son sürüm: {version}",
+    "currentUnknown": "Geçerli sürüm belirlenemedi",
+    "latestUnknown": "En son sürüm kontrol edilemedi. Npm mevcut mu?",
+    "applyHint": "Otomatik olarak yüklemek için `omniroute update --apply` çalıştırın.",
+    "confirm": "{latest} güncellemesine devam edilsin mi?",
+    "backupFailed": "Yedekleme oluşturulamadı. Güncelleme iptal edildi.",
     "checking": "Güncellemeler kontrol ediliyor...",
     "upToDate": "Zaten güncel ({version}).",
     "available": "Güncelleme mevcut: {current} → {latest}",
@@ -438,38 +474,10 @@
   "policy": {
     "description": "OmniRoute yetkilendirme politikalarını yönet",
     "list": {
-      "description": "Politikaları listele",
-      "kind": "Türe göre filtrele (allow|deny|rate-limit|cost-cap)",
-      "scope": "Kapsama göre filtrele (global|api-key|provider)"
-    },
-    "get": {
-      "description": "Kimliğe göre politika ayrıntılarını al"
-    },
-    "create": {
-      "description": "Bir JSON dosyasından politika oluştur",
-      "file": "Politika JSON dosyasının yolu"
-    },
-    "update": {
-      "description": "Bir politikayı JSON dosyasından güncelle",
-      "file": "Politika JSON dosyasının yolu"
-    },
-    "delete": {
-      "description": "Kimliğe göre politika sil",
-      "yes": "Onay istemini atla"
-    },
-    "evaluate": {
-      "description": "Politika değerlendirmesini deneme amaçlı çalıştır (çıkış 0=izin verildi, 4=reddedildi)",
-      "api_key": "Değerlendirilecek API anahtarı",
-      "action": "Denetlenecek eylem (ör. chat, embed, admin)",
-      "resource": "Kaynak yolu veya tanımlayıcısı",
-      "context": "JSON nesnesi olarak ek bağlam"
+      "description": "Politikaları listele"
     },
     "export": {
       "description": "Tüm politikaları bir JSON dosyasına aktar"
-    },
-    "import": {
-      "description": "Politikaları bir JSON dosyasından içe aktar",
-      "overwrite": "Aynı kimliğe sahip mevcut politikaların üzerine yaz"
     }
   },
   "compression": {
@@ -520,8 +528,15 @@
     "tailOpt": "Gösterilecek günlük satırı sayısı",
     "typeRequired": "Tünel türü gereklidir.",
     "noLogs": "Kullanılabilir günlük yok.",
-    "notAvailable": "Tünel bilgisi kullanılamıyor.",
-    "noTunnels": "Etkin tünel yok.",
+    "approveFirst": "Tailscale'in öncelikle onayınıza ihtiyacı var. {url} açın ve tekrar deneyin.",
+    "notOpened": "Tünel açılmadı.",
+    "stillOpen": "Tünel hâlâ açık.",
+    "tailscaleStopWarning": "Bu, OmniRoute Hunisini kapatır. OmniRoute bu makinede Tailscale'i başlatırsa Tailscale de durur ve uzaktan erişimi kaybedebilirsiniz. Zaten çalışmakta olan bir Kuyruk Ölçeği çalışmaya devam eder.",
+    "openElsewhere": "Başka bir program bu makinenin 443 numaralı bağlantı noktasını internete açık tutar.",
+    "closedPort": "Dönüşüm hunisi artık diğer programların girişleri de dahil olmak üzere 443 numaralı bağlantı noktasının tamamı için kapalı.",
+    "daemonNeedsPassword": "OmniRoute başlattığı Tailscale hala çalışıyor. Bunu durdurmak için kontrol panelindeki Huniyi sudo şifresini doldurarak başlatın ve durdurun.",
+    "daemonUnverified": "Kuyruk ölçeği hala çalışıyor olabilir. OmniRoute yalnızca başlattığını doğrulayabildiğinde durdurur.",
+    "daemonKeptInUse": "Kuyruk ölçeği hala çalışıyor çünkü üzerinden başka bir şey servis ediliyor.",
     "infoTitle": "Tünel bilgisi: {type}",
     "rotated": "Tünel URL'si yenilendi: {url}",
     "confirmRotate": "{type} tüneli yenilensin mi? (yeni bir URL oluşturulacak)"
@@ -583,8 +598,7 @@
       "description": "Yüklü becerileri listele",
       "type": "Türe göre filtrele (sandbox|custom|builtin|hybrid|skillssh)",
       "enabled": "Yalnızca etkin becerileri göster",
-      "disabled": "Yalnızca devre dışı becerileri göster",
-      "api_key": "API anahtarına göre filtrele"
+      "disabled": "Yalnızca devre dışı becerileri göster"
     },
     "get": {
       "description": "Kimliğe göre bir becerinin ayrıntılarını al"
@@ -784,7 +798,8 @@
       "combo": "Ada göre belirli bir kombinasyonu zorunlu kıl",
       "concurrency": "Eşzamanlı örnek sayısı (varsayılan: 4)",
       "tag": "Daha sonra filtrelemek için bu çalıştırmayı etiketle",
-      "watch": "Çalıştırma ilerlemesini tamamlanana kadar izle"
+      "watch": "Çalıştırma ilerlemesini tamamlanana kadar izle",
+      "waiting": "Süiti çalıştırıyorum. Bu birkaç dakika sürebilir. Ctrl + C beklemeyi durdurur ancak sunucu çalışmayı bitirir."
     },
     "list": {
       "description": "Değerlendirme çalıştırmalarını listele",
@@ -928,6 +943,75 @@
       "limit": "Maksimum sonuç sayısı"
     }
   },
+  "review": {
+    "description": "Seçilen bir yamayı yerel olarak inceleyin veya GitHub CLI hesabınız aracılığıyla bir çekme isteği açın",
+    "local": "GitHub ile iletişim kurmadan bu bilgisayarda bir Git yaması açın",
+    "list": "En son, sabitlenen, yazılan veya talep edilen incelemeleri göster",
+    "filter": "`recent`, `pinned`, `authored` veya `requested` seçin",
+    "show": "Bir çekme isteği açın ve doğrulanan farkı özel yerel depolamaya kaydedin",
+    "pin": "Bu çekme isteğini aktif GitHub kullanıcısı için sabitleyin",
+    "remove": "Bu bilgisayardaki bu çekme isteğinin sabitlemesini kaldır",
+    "expand": "Test dosyalarının ve test verilerinin yamalarını gösterin",
+    "draft": "Görüntülenen kafa taahhüdüne karşı özel bir taslak kaydedin",
+    "drafts": "Kaydedilen taslakları bu başlıkta veya seçilen daha eski bir revizyonda geri yükleyin",
+    "discard": "Bir yerel taslağı ID göre silin",
+    "revision": "`omniroute review show` 40 karakterlik tam başlık taahhüdü",
+    "input": "Yorumu veya değiştirme metnini içeren UTF-8 dosyası",
+    "path": "Çekme isteğindeki mevcut dosya yolu",
+    "line": "Seçilen parçanın son satırı",
+    "start": "Çok satırlı bir yorumun ilk satırı",
+    "side": "Geçerli dosya için RIGHT veya önceki dosya için LEFT",
+    "asSuggestion": "Giriş dosyasını yedek olarak değerlendirin. Boş bir dosya silmeyi önerir.",
+    "copy": "`omniroute review show` güncel bir öneri ID değiştirilmesini yazdırın",
+    "submit": "Kaydedilmiş bir taslaktan incelemeyi önizleyin ve yalnızca onaylandıktan sonra gönderin",
+    "event": "`comment`, `approve` veya `request-changes` seçin",
+    "labels": "Mevcut kod deposu etiketlerini arayın",
+    "search": "Etiket adlarını metne göre filtreleyin",
+    "label": "Mevcut bir etiketi eklemeyi veya kaldırmayı önizleyin",
+    "confirm": "Komutu önizlemedeki tam kodla tekrarlayın",
+    "pending": "Yeniden denemeden önce olağanüstü bir GitHub işlemini inceleyin",
+    "resolve": "Kontrol edilen sonucu `applied` veya `not-applied` olarak kaydedin. Bu yalnızca yerel durumu değiştirir.",
+    "localHeading": "Yerel yama · uzaktan işlemler devre dışı bırakıldı",
+    "collapsed": "Test yaması gizlendi. Göstermek için --expand-tests kullanın.",
+    "noPatch": "İkili dosya veya kullanılamayan metin yaması",
+    "stale": "Eski fark · uzaktan işlemler devre dışı",
+    "current": "En son taahhüt",
+    "base": "Temel taahhüt",
+    "checks": "Otomatik kontroller",
+    "activeLabels": "Etiketler",
+    "depends": "bağlıdır",
+    "partial": "Panelde sınırlı sayıda kontrol, etiket veya tartışma gösterilir. Listenin tamamı için GitHub açın.",
+    "readOnly": "Salt okunur",
+    "outstanding": "Çözülmemiş tartışmalar",
+    "outdated": "Güncelliğini yitirmiş veya doğrulanmamış bağlantı",
+    "suggestion": "Telkin",
+    "original": "Mevcut satırlar",
+    "replacement": "Yenisiyle değiştirme",
+    "deleteLines": "Bu satırları kaldır",
+    "command": "İnceleme isteği kontrol ediliyor.",
+    "loading": "Aktif GitHub hesabını ve deposunu doğrulama.",
+    "localOnly": "Seçilen yamayı yerel olarak okuma.",
+    "confirmNotice": "Hesabı, revizyonu ve içeriği kontrol edin. Göndermek için bu komutu --confirm ve görüntülenen kodla tekrarlayın.",
+    "submitted": "GitHub değişikliği kabul etti.",
+    "failedRefresh": "Fark yenilenemedi. Son doğrulanan taahhüt gösteriliyor.",
+    "error": {
+      "file": "Seçilen UTF-8 yamasını veya taslak dosyasını ve boyutunu kontrol edin.",
+      "target": "owner/repository ve pozitif çekme isteği numarası kullanın.",
+      "github": "GitHub kullanılabilir bir sonuç döndürmedi. Mevcut gh hesabınızı ve depo erişiminizi kontrol edin.",
+      "owner": "Etkin GitHub kullanıcısı veya deposu değişti. İncelemeyi tekrar açın.",
+      "anchor": "Tek bir parçada mevcut bir öneri ID veya bitişik satırları seçin. Önerilerin sağda güncel satırlara ihtiyacı vardır.",
+      "changed": "Taahhüt, öneri veya seçilen satırlar değişti. Devam etmeden önce en son incelemeyi açın.",
+      "staleView": "Kaydedilen inceleme eski. Yazmadan önce başarılı bir yenilemeyi bekleyin.",
+      "limit": "Bu inceleme yerel panel sınırlarını aşıyor. GitHub açın.",
+      "permission": "Bu hesap bu işlemi burada gerçekleştiremez. Hesabı kontrol edin ve istek durumunu çekin.",
+      "event": "Desteklenen bir eylem seçin. Onaylar ve değişiklik talepleri genel bir taslağa ihtiyaç duyar.",
+      "label": "Mevcut durumu bu değişikliğe izin veren mevcut bir etiketi seçin.",
+      "confirmation": "Onay mevcut incelemeyle eşleşmiyor. Yeni bir önizleme isteyin.",
+      "busy": "Başka bir inceleme eylemi, makbuz kilidini tutar. Bitmesini bekleyin. Kesintiye uğradıysa CLI inceleme kılavuzundaki kurtarma adımlarını izleyin.",
+      "unconfirmed": "Sonuç belirsizdir. `omniroute review pending` kullanın, GitHub kontrol edin ve yeniden denemeden önce sonucu `omniroute review resolve` ile kaydedin.",
+      "failed": "İnceleme işlemi tamamlanamadı. Girişleri, yerel izinleri ve GitHub CLI erişimini kontrol edin."
+    }
+  },
   "pricing": {
     "description": "Modellerin fiyatlandırma verilerini yönet",
     "sync": {
@@ -1027,16 +1111,13 @@
       "provider": "Sağlayıcı adı",
       "baseUrl": "Düğümün temel URL'si",
       "name": "Düğüm adı",
-      "weight": "Yük dengeleme ağırlığı",
-      "region": "Bölge etiketi",
+      "type": "Düğümün hangi API konuştuğu",
+      "apiType": "Düğümün hizmet verdiği OpenAI API (sohbet, yanıtlar, yerleştirmeler, ...)",
       "authHeader": "Özel kimlik doğrulama başlığı (key=value)"
     },
     "update": {
       "baseUrl": "Yeni temel URL",
-      "name": "Yeni ad",
-      "weight": "Yeni ağırlık",
-      "region": "Yeni bölge",
-      "enabled": "Etkinleştir veya devre dışı bırak (true|false)"
+      "name": "Yeni ad"
     },
     "remove": {
       "yes": "Onayı atla"
@@ -1158,9 +1239,6 @@
     "suggest": {
       "description": "Yapay zekâ puanlamasını kullanarak bir görev için en iyi kombinasyonu öner",
       "task": "Görev açıklaması",
-      "maxCost": "İstek başına USD cinsinden maksimum maliyet",
-      "maxLatencyMs": "Milisaniye cinsinden maksimum gecikme",
-      "weights": "JSON puanlama ağırlıkları, örn. {\"latency\":0.7,\"cost\":0.3}",
       "top": "Gösterilecek en iyi adayların sayısı (varsayılan: 5)",
       "explain": "Gerekçeyi stderr'e yazdır",
       "switch": "En yüksek sıralamalı kombinasyonu etkinleştir"
@@ -1292,9 +1370,7 @@
     "filter": "Düzeye göre filtrele (error,warn,info) — virgülle ayrılmış",
     "lines": "Getirilecek satır sayısı",
     "timeout": "Bağlantı zaman aşımı (ms)",
-    "baseUrl": "OmniRoute API temel URL'si",
     "requestId": "İstek kimliğine göre filtrele",
-    "apiKey": "API anahtarına göre filtrele",
     "combo": "Kombinasyon adına göre filtrele",
     "status": "HTTP durum koduna göre filtrele",
     "durationMin": "Minimum istek süresi (ms)",
@@ -1332,6 +1408,72 @@
         "signal": "agy güncellemesi {signal} tarafından kesintiye uğradı."
       }
     }
+  },
+  "fork": {
+    "description": "Bu bilgisayarda bir sohbeti çatallayın veya ayrı bir Git çalışma ağacı hazırlayın",
+    "worktree": "Yeni bir çalışma ağacına dalın. Varsayılan olarak geçerli HEAD temiz bir çalışma ağacını önizleyin.",
+    "directory": "Çalışma ağacını herhangi bir havuzun dışındaki bu yeni yolda oluşturun",
+    "compare": "Temel taahhüdü uzak havuzun HEAD için yerel izleme referansıyla karşılaştırın",
+    "include": "Değiştirilen bu dosyayı depo köküne göre kopyalayın. Daha fazla dosya için işlemi tekrarlayın.",
+    "confirm": "Komutu koduyla birlikte tekrarlayarak tam önizlemeyi onaylayın",
+    "status": "Çalışma ağacını, şubeyi, dosyaları ve son kaydedilen anlık görüntüyü doğrulayın",
+    "restore": "Daha önce onaylanmış bir çalışma ağacını yerel düzenlemeleri değiştirmeden bitirin",
+    "chat": "Yerel bir Claude Code oturumunu çatallayın veya onaylanmış bir alıntıyla yeni bir sohbet başlatın.",
+    "resume": "Bu yerel Claude Code oturumunu seçilen profilden ve çalışma alanından ayırın",
+    "resumeAt": "Bu tamamlanmış Claude asistan mesajını iletin. Varsayılan olarak en son sırayı alır.",
+    "launch": "Doğrulanmış bir çalışma ağacında yeni bir Claude Code oturumu başlatın",
+    "profile": "~/.claude/profiles altında Claude Code profili",
+    "model": "OmniRoute modeli ID",
+    "handoff": "Yalnızca onaylanmış görünür konuşmayı içeren JSON dosyası seçilen mesaja çıkıyor",
+    "review": "Önizlemeyi inceleyin. Devam etmek için bu komutu --confirm ve görüntülenen kodla tekrarlayın.",
+    "clean": "Yeni çalışma ağacı, bekleyen değişiklikleri içermeyecektir.",
+    "transferNotice": "Yalnızca listelenen değişiklikler kopyalanacaktır. Silme işlemleri yalnızca yeni çalışma ağacına uygulanır.",
+    "starting": "Yeni bir Claude Code oturumu başlatmadan önce önizleme kontrol ediliyor.",
+    "inspect": "Yeniden denemeden önce `omniroute fork status` kontrol edin. Tamamlanmamış bir çalışma ağacının `omniroute fork restore` ihtiyacı olabilir.",
+    "progress": {
+      "setup": "Kaynağı kontrol etme ve yeni çalışma ağacını ayırma.",
+      "reserve": "Hedef dizin kontrol ediliyor.",
+      "register": "Onaylanan çalışma ağacının Git'e kaydedilmesi.",
+      "registered": "Git çalışma ağacının sahipliği doğrulanıyor.",
+      "publish": "İçeriği doğrulandıktan sonra seçilen dosya kaydediliyor.",
+      "checkout": "Eksik izlenen dosyaları geri yükleme.",
+      "transfer": "Seçilen değişiklikleri kontrol etme ve kopyalama.",
+      "verify": "Şube, HEAD, dizin ve dosyalar doğrulanıyor.",
+      "restore": "Kaydedilen çalışma ağacı ve sahibi kontrol ediliyor."
+    },
+    "error": {
+      "name": "Harfler, sayılar, noktalar, alt çizgiler veya kısa çizgiler içeren basit bir ad kullanın.",
+      "path": "Geçerli işletim sisteminde yerel bir yol kullanın.",
+      "git": "Git bu depoyu veya çalışma ağacını doğrulayamadı. Git'i, depo erişimini ve tüm etkin işlemleri kontrol edin.",
+      "repository": "Git'i yükleyin ve bu komutu çalışan bir depoda çalıştırın.",
+      "base": "Deponun geçerli bir HEAD taahhüdüne ihtiyacı var.",
+      "submodules": "Seçilen taahhüt alt modüller içeriyor. Alt modüller olmadan bir taahhüt seçin veya bu çalışma ağacını Git'te yönetin.",
+      "restoreSource": "Kaydedilen taahhüt ve kaynak dalını görmek için `omniroute fork status` çalıştırın. `omniroute fork restore` yeniden denemeden önce bu dalı ve revizyonu geri yükleyin.",
+      "remote": "Seçilen uzak depoda kullanılabilir yerel varsayılan izleme referansı yok. HEAD kontrol edin.",
+      "destination": "Tüm depoların dışında yeni bir dal adı ve yeni bir yol seçin.",
+      "storage": "DATA_DIR kaynak ve hedefin dışındaki özel bir dizine ayarlayın.",
+      "receipt": "Bu çalışma ağacı ve kaynakla eşleşen devam ettirilebilir kayıt yok. `omniroute fork status` ve `git worktree list` kontrol edin.",
+      "exists": "Bu ad için zaten bir kayıt var. `omniroute fork status` kontrol edin veya başka bir ad seçin.",
+      "stale": "Önizleme değişti. Komutu --confirm olmadan tekrar çalıştırın ve yeni sonucu inceleyin.",
+      "file": "Değiştirilen normal dosyaları seçin. Özel, oluşturulan, göz ardı edilen, bağlantılı veya büyük boyutlu yollar hariç tutulur.",
+      "changed": "Çalışma ağacı kaydedilen anlık görüntüsünden farklı. Devam etmeden önce Git'te inceleyin.",
+      "incomplete": "Çalışma ağacı tamamlanmadı. `omniroute fork status` kontrol edin. Oluşturulması kesintiye uğradıysa `omniroute fork restore` kullanın.",
+      "locked": "Git meşgul. İndeks kilidini tutma işleminin bitmesini bekleyin.",
+      "busy": "Başka bir çatal işlemi yürütülüyor. Bitmesini bekleyin, ardından `omniroute fork status` kontrol edin.",
+      "restart": "Masaüstü yeniden başlatma işlemi sürüyor. OmniRoute yeniden açıldıktan sonra yeniden deneyin.",
+      "review": "Çatal sahibini, dosya izinlerini ve `git worktree list` kontrol edin. Düzenlemeleri saklayın. Yalnızca önceki işlemin durdurulduğunu doğruladıktan sonra yeniden deneyin.",
+      "handoff": "Görünen alıntıyı, son mesajı ID ve boyutunu kontrol edin.",
+      "offerHandoff": "Claude oturumu, seçilen dönüş veya istemci desteği doğrulanamadı. Yeni bir oturum için --resume ve --resume-session-at çıkarın ve --handoff onaylanmış bir alıntıyla birlikte kullanın.",
+      "model": "Geçerli bir OmniRoute modeli ID seçin.",
+      "gateway": "Seçilen bağlamı kontrol edin. Bir HTTPS ağ geçidi veya yerel bir geridöngü sunucusu kullanın.",
+      "native": "Yerel Claude Code yürütülebilir dosyasını Windows yükleyin.",
+      "child": "Claude Kodundan bir hatayla çıkıldı. Yerel kurulumu ve seçilen profili kontrol edin.",
+      "failed": "İşlem tamamlanamadı. Dosya izinlerini, giriş formatını ve etkin kilitleri kontrol edin."
+    },
+    "debug": "Yerel çatal talebi kontrol ediliyor.",
+    "debugHook": "Başlangıç olayı ve alıntı kimliği kontrol ediliyor.",
+    "hookLoaded": "OmniRoute bu yeni oturumda onaylanmış alıntıyı yükledi.",
+    "hookRejected": "OmniRoute bu aktarımı doğrulayamadı. Tekrar önizleyin."
   },
   "repl": {
     "description": "LLM ile etkileşimli, çok turlu REPL",

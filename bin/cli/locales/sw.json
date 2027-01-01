@@ -5,6 +5,8 @@
     "authRequired": "Uthibitishaji unahitajika. Weka OMNIROUTE_API_KEY au endesha: omniroute setup",
     "rateLimited": "Kikomo cha maombi kimezidi. Jaribu tena baada ya sekunde {seconds}.",
     "timeout": "Muda wa ombi uliisha baada ya ms {ms}.",
+    "timeoutWrite": "Muda wa ombi umekwisha baada ya {ms} ms. Huenda kitendo tayari kimefanywa. Angalia kabla ya kutekeleza amri tena.",
+    "timeoutInvalid": "Kupuuza {name} {value}: lazima iwe idadi nzima ya milisekunde.",
     "success": "Imekamilika.",
     "yes": "ndiyo",
     "no": "hapana",
@@ -16,9 +18,28 @@
     "positiveIntegerRequired": "Kikomo lazima kiwe nambari kamili chanya.",
     "starHint": "★ OmniRoute ni bure. Ikiwa ilisaidia, nyota husaidia wengine kuipata: {url}"
   },
+  "localOnly": {
+    "refused": "`omniroute {command}` inafanya kazi kwenye mashine hii pekee, lakini lengo ni {server}. Hakuna kilichobadilishwa.",
+    "useThere": "  Kwa seva hiyo, endesha: `omniroute {alternative}`",
+    "runOnThatMachine": "  Kwa seva hiyo, iendeshe kwenye mashine hiyo.",
+    "runHere": "  Kwa mashine hii, tumia: --base-url {url}",
+    "actsHere": "`omniroute {command}` hufanya kazi kwenye mashine hii, sio kwenye {server}.",
+    "needsValue": "--base-url na --context zinahitaji thamani. Hakuna kilichobadilishwa."
+  },
   "setup": {
     "title": "Usanidi wa OmniRoute",
+    "database": "Hifadhidata: {path}",
+    "askPassword": "Ungependa kuweka nenosiri la msimamizi sasa?",
     "passwordPrompt": "Nenosiri la msimamizi",
+    "confirmPassword": "Thibitisha nenosiri",
+    "passwordMismatch": "Manenosiri hayalingani.",
+    "passwordTooShort": "Nenosiri lazima liwe na angalau vibambo 8.",
+    "passwordSkipped": "Usanidi wa nenosiri umerukwa. Kuingia kwenye dashibodi bado kumezimwa.",
+    "askProvider": "Ungependa kuongeza mtoa huduma wako wa kwanza sasa?",
+    "chooseProvider": "Chagua mtoaji:",
+    "provider": "Mtoa huduma",
+    "providerApiKey": "API ufunguo wa ufikiaji wa {name}",
+    "providerApiKeyRequired": "Ufunguo API wa mtoaji unahitajika. Tumia --api-key au weka OMNIROUTE_API_KEY.",
     "providerPrompt": "Mtoa huduma chaguo-msingi (acha wazi ili kuruka)",
     "done": "Usanidi umekamilika",
     "passwordSet": "Nenosiri la msimamizi limesanidiwa",
@@ -27,8 +48,10 @@
     "testPassed": "Jaribio la mtoa huduma limefaulu",
     "testFailed": "Jaribio la mtoa huduma limeshindwa: {error}",
     "loginEnabled": "Kuingia: kumewashwa (nenosiri limesasishwa)",
+    "loginUnchanged": "Kuingia: kumewezeshwa",
     "loginDisabled": "Kuingia: kumezimwa",
     "providerInfo": "Mtoa huduma: {info}",
+    "providerSkipped": "Mtoa huduma: aliruka",
     "opencode": "Sakinisha na usanidi @omniroute/opencode-plugin iliyojumuishwa kwa OpenCode"
   },
   "doctor": {
@@ -176,9 +199,16 @@
     },
     "budget": {
       "description": "Dhibiti bajeti za gharama",
+      "unknownKey": "Hakuna kitufe cha API kilicho na jina au ID \"{scope}\". Kila bajeti ni ya ufunguo mmoja API.",
+      "ambiguousKey": "Vifunguo kadhaa vya API vinaitwa \"{scope}\". Tumia mojawapo ya hizi IDs: {ids}",
       "set": {
-        "scope": "Upeo wa bajeti (chaguo-msingi: global)",
-        "period": "Kipindi cha bajeti: daily|weekly|monthly (chaguo-msingi: monthly)"
+        "key": "Jina au ID ya kitufe cha API kuweka kikomo",
+        "period": "Kipindi cha bajeti: daily|weekly|monthly (chaguo-msingi: monthly)",
+        "invalidAmount": "Kiasi kisicho sahihi: {amount}. Tumia nambari iliyo juu ya 0, au endesha `omniroute usage budget reset <key>` ili kuondoa vikomo.",
+        "limitEnded": "Onyo: kikomo cha {period} cha ${limit} kwenye \"{name}\" hakitumiki tena. Ilitoka kwa kikomo cha kila siku. Ili kuiweka tena, endesha: `omniroute usage budget set {limit} --scope {id} --period {period}`"
+      },
+      "reset": {
+        "confirm": "Ungependa kuondoa kila kikomo cha bajeti cha \"{name}\"? Kiwango chake cha onyo na muda wa kuweka upya hupotea pia."
       }
     },
     "quota": {
@@ -209,8 +239,7 @@
       "api_key": "Chuja kumbukumbu kwa ufunguo wa API"
     },
     "utilization": {
-      "description": "Onyesha vipimo vya matumizi ya ufunguo wa API",
-      "api_key": "Chuja kwa ufunguo wa API"
+      "description": "Onyesha vipimo vya matumizi ya ufunguo wa API"
     },
     "history": {
       "description": "Onyesha historia ya maombi",
@@ -295,7 +324,6 @@
     "confirmRestore": "Ungependa kubatilisha data ya sasa kwa nakala rudufu ya {ts}?",
     "createDescription": "Unda nakala rudufu ya data ya OmniRoute",
     "nameOpt": "Jina maalum la nakala rudufu",
-    "cloudOpt": "Pakia nakala rudufu kwenye hifadhi ya wingu",
     "encryptOpt": "Simba nakala rudufu kwa AES-256-GCM",
     "keyFileOpt": "Njia ya faili iliyo na kaulisiri ya usimbaji fiche",
     "excludeOpt": "Ondoa faili inayolingana na ruwaza (inaweza kurudiwa)",
@@ -303,8 +331,7 @@
     "passphrasePrompt": "Kaulisiri ya usimbaji fiche:",
     "noPassphrase": "Kaulisiri inahitajika kwa nakala rudufu iliyosimbwa kwa njia fiche.",
     "restoreDecryptFailed": "Hifadhi rudufu {name} haikuweza kusimbwa (kauli ya siri isiyo sahihi au faili iliyoharibika); hakuna kilichobadilika.",
-    "cloudFailed": "Onyo: upakiaji kwenye wingu umeshindikana. Nakala rudufu ya ndani imehifadhiwa.",
-    "cloudUploaded": "Nakala rudufu ya wingu imepakiwa: {url}",
+    "cloudRefused": "--cloud haifanyi kazi na sasa imekataliwa. Hakuna kilichofanyika. Bila hivyo, chelezo huwekwa kwenye mashine hii.",
     "auto": {
       "title": "Ratiba ya Nakala Rudufu",
       "enableDescription": "Washa nakala rudufu za kiotomatiki zilizoratibiwa",
@@ -357,6 +384,15 @@
     "noProviders": "Hakuna watoa huduma waliosanidiwa. Ongeza mmoja kwa: omniroute keys add"
   },
   "update": {
+    "description": "Angalia au utumie masasisho OmniRoute",
+    "title": "OmniRoute Mwisho",
+    "current": "Toleo la sasa: {version}",
+    "latest": "Toleo la hivi punde: {version}",
+    "currentUnknown": "Haikuweza kubainisha toleo la sasa",
+    "latestUnknown": "Haikuweza kuangalia toleo jipya zaidi. Je, npm inapatikana?",
+    "applyHint": "Endesha `omniroute update --apply` ili kusakinisha kiotomatiki.",
+    "confirm": "Ungependa kuendelea kusasisha {latest}?",
+    "backupFailed": "Haikuweza kuunda nakala rudufu. Sasisho lilighairiwa.",
     "checking": "Inatafuta masasisho...",
     "upToDate": "Tayari imesasishwa ({version}).",
     "available": "Sasisho linapatikana: {current} → {latest}",
@@ -438,38 +474,10 @@
   "policy": {
     "description": "Dhibiti sera za uidhinishaji za OmniRoute",
     "list": {
-      "description": "Orodhesha sera",
-      "kind": "Chuja kwa aina (allow|deny|rate-limit|cost-cap)",
-      "scope": "Chuja kwa upeo (global|api-key|provider)"
-    },
-    "get": {
-      "description": "Pata maelezo ya sera kwa kitambulisho"
-    },
-    "create": {
-      "description": "Unda sera kutoka kwenye faili ya JSON",
-      "file": "Njia ya faili ya JSON ya sera"
-    },
-    "update": {
-      "description": "Sasisha sera kutoka kwenye faili ya JSON",
-      "file": "Njia ya faili ya JSON ya sera"
-    },
-    "delete": {
-      "description": "Futa sera kwa kitambulisho",
-      "yes": "Ruka kidokezo cha uthibitishaji"
-    },
-    "evaluate": {
-      "description": "Tathmini sera kwa majaribio (exit 0=allowed, 4=denied)",
-      "api_key": "Ufunguo wa API wa kutathmini",
-      "action": "Kitendo cha kukagua (mf. chat, embed, admin)",
-      "resource": "Njia au kitambulisho cha rasilimali",
-      "context": "Muktadha wa ziada kama kipengee cha JSON"
+      "description": "Orodhesha sera"
     },
     "export": {
       "description": "Hamisha sera zote kwenye faili ya JSON"
-    },
-    "import": {
-      "description": "Leta sera kutoka kwenye faili ya JSON",
-      "overwrite": "Andika juu ya sera zilizopo zenye ID sawa"
     }
   },
   "compression": {
@@ -520,8 +528,15 @@
     "tailOpt": "Idadi ya mistari ya kumbukumbu ya kuonyesha",
     "typeRequired": "Aina ya kichuguu inahitajika.",
     "noLogs": "Hakuna kumbukumbu zinazopatikana.",
-    "notAvailable": "Taarifa za kichuguu hazipatikani.",
-    "noTunnels": "Hakuna vichuguu vinavyotumika.",
+    "approveFirst": "Tailscale inahitaji idhini yako kwanza. Fungua {url} na ujaribu tena.",
+    "notOpened": "Mtaro haukufunguka.",
+    "stillOpen": "Njia bado iko wazi.",
+    "tailscaleStopWarning": "Hii inafunga OmniRoute Funnel. Ikiwa OmniRoute ilianza Tailscale kwenye mashine hii, Tailcale itasimama pia, na unaweza kupoteza ufikiaji wa mbali kupitia hiyo. Tailscale ambayo tayari ilikuwa inakimbia inaendelea kukimbia.",
+    "openElsewhere": "Mpango mwingine huweka bandari 443 ya mashine hii wazi kwa mtandao.",
+    "closedPort": "Funnel sasa imezimwa kwa bandari nzima 443, ikijumuisha maingizo ya programu zingine.",
+    "daemonNeedsPassword": "Tailscale ambayo OmniRoute ilianza bado inaendelea. Ili kuisimamisha, anza na usimamishe Funeli kwenye dashibodi huku nenosiri la sudo likijazwa.",
+    "daemonUnverified": "Tailscale bado inaweza kufanya kazi. OmniRoute huisimamisha pale tu inapoweza kuthibitisha kwamba iliianzisha.",
+    "daemonKeptInUse": "Tailscale bado inaendelea kwa sababu kitu kingine kinatolewa kupitia hiyo.",
     "infoTitle": "Taarifa za kichuguu: {type}",
     "rotated": "URL ya kichuguu imebadilishwa: {url}",
     "confirmRotate": "Badilisha URL ya kichuguu cha aina ya {type}? (URL mpya itazalishwa)"
@@ -583,8 +598,7 @@
       "description": "Orodhesha ujuzi uliosakinishwa",
       "type": "Chuja kwa aina (sandbox|custom|builtin|hybrid|skillssh)",
       "enabled": "Onyesha ujuzi uliowezeshwa pekee",
-      "disabled": "Onyesha ujuzi uliozimwa pekee",
-      "api_key": "Chuja kwa ufunguo wa API"
+      "disabled": "Onyesha ujuzi uliozimwa pekee"
     },
     "get": {
       "description": "Pata maelezo ya ujuzi kwa kitambulisho"
@@ -784,7 +798,8 @@
       "combo": "Lazimisha mseto mahususi kwa jina",
       "concurrency": "Idadi ya sampuli zinazoendeshwa kwa wakati mmoja (chaguo-msingi: 4)",
       "tag": "Weka lebo kwenye uendeshaji huu kwa ajili ya kuchuja baadaye",
-      "watch": "Fuatilia maendeleo ya uendeshaji hadi ukamilike"
+      "watch": "Fuatilia maendeleo ya uendeshaji hadi ukamilike",
+      "waiting": "Kuendesha Suite. Hii inaweza kuchukua dakika kadhaa. Ctrl + C huacha kusubiri, lakini seva inamaliza kukimbia."
     },
     "list": {
       "description": "Orodhesha uendeshaji wa tathmini",
@@ -928,6 +943,75 @@
       "limit": "Idadi ya juu ya matokeo"
     }
   },
+  "review": {
+    "description": "Kagua kiraka ulichochagua ndani ya nchi au fungua ombi la kuvuta kupitia akaunti yako GitHub CLI",
+    "local": "Fungua kiraka cha Git kwenye kompyuta hii bila kuwasiliana na GitHub",
+    "list": "Onyesha hakiki za hivi majuzi, zilizobandikwa, zilizoandikwa au zilizoombwa",
+    "filter": "Chagua `recent`, `pinned`, `authored` au `requested`",
+    "show": "Fungua ombi la kuvuta na uhifadhi tofauti iliyothibitishwa katika hifadhi ya kibinafsi ya ndani",
+    "pin": "Bandika ombi hili la kuvuta kwa mtumiaji amilifu GitHub",
+    "remove": "Bandua ombi hili la kuvuta kwenye kompyuta hii",
+    "expand": "Onyesha viraka vya faili za jaribio na data ya jaribio",
+    "draft": "Hifadhi rasimu ya faragha dhidi ya ahadi ya kichwa iliyoonyeshwa",
+    "drafts": "Rejesha rasimu zilizohifadhiwa kwenye kichwa hiki au marekebisho ya zamani yaliyochaguliwa",
+    "discard": "Futa rasimu moja ya ndani kwa ID yake",
+    "revision": "Ahadi kamili ya kichwa cha herufi 40 kutoka `omniroute review show`",
+    "input": "UTF-8 faili iliyo na maoni au maandishi mbadala",
+    "path": "Njia ya faili ya sasa katika ombi la kuvuta",
+    "line": "Mstari wa mwisho katika hunk iliyochaguliwa",
+    "start": "Mstari wa kwanza kwa maoni ya mistari mingi",
+    "side": "RIGHT kwa faili ya sasa au LEFT kwa faili iliyotangulia",
+    "asSuggestion": "Tumia faili ya ingizo kama mbadala. Faili tupu inapendekeza kufutwa.",
+    "copy": "Chapisha mbadala wa pendekezo la sasa ID kutoka `omniroute review show`",
+    "submit": "Hakiki ukaguzi kutoka kwa rasimu iliyohifadhiwa na uiwasilishe baada ya uthibitisho pekee",
+    "event": "Chagua `comment`, `approve` au `request-changes`",
+    "labels": "Tafuta lebo zilizopo za hazina",
+    "search": "Chuja majina ya lebo kwa maandishi",
+    "label": "Hakiki kuongeza au kuondoa lebo iliyopo",
+    "confirm": "Rudia amri na msimbo halisi kutoka kwa hakikisho",
+    "pending": "Kagua operesheni bora GitHub kabla ya kujaribu tena",
+    "resolve": "Rekodi matokeo yaliyochaguliwa kama `applied` au `not-applied`. Hii inabadilisha hali ya ndani pekee.",
+    "localHeading": "Kiraka cha ndani · vitendo vya mbali vimezimwa",
+    "collapsed": "Kiraka cha majaribio kimefichwa. Tumia --expand-tests kuionyesha.",
+    "noPatch": "Faili ya jozi au kiraka cha maandishi kisichopatikana",
+    "stale": "Tofauti mbaya · vitendo vya mbali vimezimwa",
+    "current": "Ahadi ya hivi punde",
+    "base": "Dhamira ya msingi",
+    "checks": "Ukaguzi otomatiki",
+    "activeLabels": "Lebo",
+    "depends": "Inategemea",
+    "partial": "Paneli inaonyesha seti chache za hundi, lebo au majadiliano. Fungua GitHub kwa orodha kamili.",
+    "readOnly": "Soma tu",
+    "outstanding": "Majadiliano ambayo hayajatatuliwa",
+    "outdated": "Nanga iliyopitwa na wakati au ambayo haijathibitishwa",
+    "suggestion": "Pendekezo",
+    "original": "Mistari ya sasa",
+    "replacement": "Uingizwaji",
+    "deleteLines": "Ondoa mistari hii",
+    "command": "Inakagua ombi la ukaguzi.",
+    "loading": "Inathibitisha akaunti GitHub inayotumika na hazina.",
+    "localOnly": "Kusoma kiraka kilichochaguliwa ndani ya nchi.",
+    "confirmNotice": "Angalia akaunti, marekebisho na maudhui. Rudia amri hii na --confirm na nambari iliyoonyeshwa ili kuituma.",
+    "submitted": "GitHub alikubali mabadiliko.",
+    "failedRefresh": "Haikuweza kuonyesha upya tofauti. Inaonyesha ahadi ya mwisho iliyothibitishwa.",
+    "error": {
+      "file": "Angalia kiraka cha UTF-8 kilichochaguliwa au faili ya rasimu na ukubwa wake.",
+      "target": "Tumia owner/repository na nambari chanya ya ombi la kuvuta.",
+      "github": "GitHub haikurudisha matokeo yanayoweza kutumika. Angalia akaunti yako iliyopo ya gh na ufikiaji wa hazina.",
+      "owner": "Mtumiaji au hazina ya GitHub inayotumika imebadilika. Fungua ukaguzi tena.",
+      "anchor": "Chagua pendekezo la sasa ID au mistari inayoambatana katika hunk moja. Mapendekezo yanahitaji mistari ya sasa upande wa kulia.",
+      "changed": "Ahadi, pendekezo au mistari iliyochaguliwa imebadilika. Fungua ukaguzi wa hivi punde kabla ya kuendelea.",
+      "staleView": "Ukaguzi uliohifadhiwa ni wa zamani. Subiri uonyeshaji upya kwa ufanisi kabla ya kuandika.",
+      "limit": "Ukaguzi huu unazidi vikomo vya paneli za ndani. Fungua kwa GitHub.",
+      "permission": "Akaunti hii haiwezi kutekeleza kitendo hicho hapa. Angalia akaunti na uvute hali ya ombi.",
+      "event": "Chagua kitendo kinachotumika. Uidhinishaji na maombi ya mabadiliko yanahitaji rasimu ya jumla.",
+      "label": "Chagua lebo iliyopo ambayo hali yake ya sasa inaruhusu mabadiliko haya.",
+      "confirmation": "Uthibitishaji haulingani na ukaguzi wa sasa. Omba onyesho jipya la kukagua.",
+      "busy": "Kitendo kingine cha kukagua kinashikilia kufuli ya risiti. Subiri amalize. Ikiwa ilikatizwa, fuata hatua za uokoaji katika mwongozo wa ukaguzi CLI.",
+      "unconfirmed": "Matokeo yake hayana uhakika. Tumia `omniroute review pending`, angalia GitHub na urekodi matokeo na `omniroute review resolve` kabla ya kujaribu tena.",
+      "failed": "Haikuweza kukamilisha kitendo cha kukagua. Angalia pembejeo, ruhusa za ndani na ufikiaji wa GitHub CLI."
+    }
+  },
   "pricing": {
     "description": "Dhibiti data ya bei za modeli",
     "sync": {
@@ -1027,16 +1111,13 @@
       "provider": "Jina la mtoa huduma",
       "baseUrl": "URL msingi ya nodi",
       "name": "Jina la nodi",
-      "weight": "Uzito wa usawazishaji wa mzigo",
-      "region": "Lebo ya eneo",
+      "type": "Ambayo API nodi inazungumza",
+      "apiType": "OpenAI API ambayo nodi hutumikia (soga, majibu, upachikaji, ...)",
       "authHeader": "Kijajuu maalum cha uthibitishaji (key=value)"
     },
     "update": {
       "baseUrl": "URL mpya ya msingi",
-      "name": "Jina jipya",
-      "weight": "Uzito mpya",
-      "region": "Eneo jipya",
-      "enabled": "Washa au zima (true|false)"
+      "name": "Jina jipya"
     },
     "remove": {
       "yes": "Ruka uthibitishaji"
@@ -1158,9 +1239,6 @@
     "suggest": {
       "description": "Pendekeza mseto bora kwa kazi kwa kutumia ukadiriaji wa AI",
       "task": "Maelezo ya kazi",
-      "maxCost": "Gharama ya juu zaidi kwa kila ombi katika USD",
-      "maxLatencyMs": "Muda wa juu zaidi wa kusubiri katika milisekunde",
-      "weights": "Uzani wa ukadiriaji wa JSON, k.m. {\"latency\":0.7,\"cost\":0.3}",
       "top": "Idadi ya wagombea bora wa kuonyesha (chaguo-msingi: 5)",
       "explain": "Chapisha sababu kwenye stderr",
       "switch": "Washa mseto ulioorodheshwa wa kwanza"
@@ -1292,9 +1370,7 @@
     "filter": "Chuja kwa kiwango (error,warn,info) — vilivyotenganishwa kwa koma",
     "lines": "Idadi ya mistari ya kuleta",
     "timeout": "Muda wa kuisha kwa muunganisho kwa ms",
-    "baseUrl": "URL msingi ya API ya OmniRoute",
     "requestId": "Chuja kwa kitambulisho cha ombi",
-    "apiKey": "Chuja kwa ufunguo wa API",
     "combo": "Chuja kwa jina la mchanganyiko",
     "status": "Chuja kwa msimbo wa hali ya HTTP",
     "durationMin": "Muda wa chini wa ombi kwa ms",
@@ -1332,6 +1408,72 @@
         "signal": "sasisho la agy lilikatizwa na {signal}."
       }
     }
+  },
+  "fork": {
+    "description": "Piga gumzo au tayarisha mti wa kazi tofauti wa Git kwenye kompyuta hii",
+    "worktree": "Fanya uma kwenye mti mpya wa kazi. Kwa chaguo-msingi, hakiki kwanza mti safi wa kazi wa HEAD ya sasa.",
+    "directory": "Unda mti wa kazi kwenye njia hii mpya nje ya hazina yoyote",
+    "compare": "Linganisha ahadi ya msingi na ref ya ufuatiliaji wa karibu kwa HEAD ya hazina ya mbali",
+    "include": "Nakili faili hii iliyobadilishwa inayohusiana na mzizi wa hazina. Rudia kwa faili zaidi.",
+    "confirm": "Thibitisha onyesho la kukagua halisi kwa kurudia amri na msimbo wake",
+    "status": "Thibitisha mti wa kazi, tawi, faili na picha iliyohifadhiwa mwisho",
+    "restore": "Maliza mtindi wa kazi uliothibitishwa hapo awali bila kubadilisha hariri za ndani",
+    "chat": "Fanya kikao cha karibu cha Msimbo wa Claude au anza gumzo mpya kwa dondoo iliyoidhinishwa.",
+    "resume": "Fanya kipindi hiki cha karibu cha Msimbo wa Claude kutoka kwa wasifu na nafasi ya kazi iliyochaguliwa",
+    "resumeAt": "Pitia ujumbe huu wa msaidizi wa Claude uliokamilika. Chaguomsingi hadi zamu ya hivi punde.",
+    "launch": "Anzisha kipindi kipya cha Msimbo wa Claude katika mti wa kazi ulioidhinishwa",
+    "profile": "Claude Code profile chini ya ~/.claude/profiles",
+    "model": "mfano IDOmniRoute",
+    "handoff": "JSON iliyo na mazungumzo yanayoonekana tu yaliyoidhinishwa hugeuka hadi ujumbe uliochaguliwa",
+    "review": "Kagua onyesho la kukagua. Ili kuendelea, rudia amri hii na --confirm na msimbo ulioonyeshwa.",
+    "clean": "Mtindo mpya wa kazi hautajumuisha mabadiliko yoyote yanayosubiri.",
+    "transferNotice": "Ni mabadiliko yaliyoorodheshwa pekee yatakayonakiliwa. Ufutaji unatumika kwa mtindo mpya wa kazi pekee.",
+    "starting": "Kuangalia onyesho la kukagua kabla ya kuanza kipindi kipya cha Msimbo wa Claude.",
+    "inspect": "Angalia `omniroute fork status` kabla ya kujaribu tena. Mti wa kazi ambao haujakamilika unaweza kuhitaji `omniroute fork restore`.",
+    "progress": {
+      "setup": "Kuangalia chanzo na kuhifadhi mti mpya wa kazi.",
+      "reserve": "Inakagua saraka lengwa.",
+      "register": "Kusajili mti wa kazi ulioidhinishwa na Git.",
+      "registered": "Inathibitisha umiliki wa mti wa kazi wa Git.",
+      "publish": "Kuhifadhi faili iliyochaguliwa baada ya kuthibitisha yaliyomo.",
+      "checkout": "Inarejesha faili zilizofuatiliwa ambazo hazipo.",
+      "transfer": "Kuangalia na kunakili mabadiliko yaliyochaguliwa.",
+      "verify": "Inathibitisha tawi, HEAD, faharisi na faili.",
+      "restore": "Kuangalia mti wa kazi uliohifadhiwa na mmiliki wake."
+    },
+    "error": {
+      "name": "Tumia jina rahisi lenye herufi, nambari, nukta, mistari chini au vistari.",
+      "path": "Tumia njia ya ndani katika mfumo wa uendeshaji wa sasa.",
+      "git": "Git haikuweza kuthibitisha hazina hii au mti wa kazi. Angalia Git, ufikiaji wa hazina na shughuli zozote zinazotumika.",
+      "repository": "Sakinisha Git na uendesha amri hii ndani ya hazina inayofanya kazi.",
+      "base": "Hifadhi inahitaji ahadi halali HEAD.",
+      "submodules": "Ahadi iliyochaguliwa ina moduli ndogo. Chagua ahadi bila moduli ndogo au udhibiti mtindo huu wa kazi katika Git.",
+      "restoreSource": "Endesha `omniroute fork status` ili kuona ahadi iliyohifadhiwa na tawi la chanzo. Rejesha tawi hilo na masahihisho kabla ya kujaribu tena `omniroute fork restore`.",
+      "remote": "Hifadhi ya mbali iliyochaguliwa haina rejeleo ya ufuatiliaji chaguomsingi inayoweza kutumika. Angalia HEAD yake.",
+      "destination": "Chagua jina jipya la tawi na njia mpya nje ya hazina zote.",
+      "storage": "Weka DATA_DIR kwenye saraka ya kibinafsi nje ya chanzo na lengwa.",
+      "receipt": "Hakuna rekodi inayoweza kurejeshwa inayolingana na mti huu wa kazi na chanzo. Angalia `omniroute fork status` na `git worktree list`.",
+      "exists": "Tayari kuna rekodi ya jina hilo. Angalia `omniroute fork status` au chagua jina lingine.",
+      "stale": "Onyesho la kukagua lilibadilika. Endesha amri tena bila --confirm na uhakiki matokeo mapya.",
+      "file": "Chagua faili za kawaida zilizobadilishwa. Njia za kibinafsi, zinazozalishwa, zilizopuuzwa, zilizounganishwa au kubwa zaidi zimetengwa.",
+      "changed": "Mti wa kazi hutofautiana na picha yake iliyohifadhiwa. Ikague katika Git kabla ya kuendelea.",
+      "incomplete": "Mti wa kazi haujakamilika. Angalia `omniroute fork status`. Ikiwa uundaji wake uliingiliwa, tumia `omniroute fork restore`.",
+      "locked": "Git ana shughuli nyingi. Subiri operesheni iliyoshikilia kufuli ya faharasa ikamilike.",
+      "busy": "Operesheni nyingine ya uma inaendeshwa. Subiri ikamilike, kisha angalia `omniroute fork status`.",
+      "restart": "Kuanzisha upya eneo-kazi kunaendelea. Jaribu tena baada ya OmniRoute kufunguliwa tena.",
+      "review": "Angalia mmiliki wa uma, ruhusa za faili na `git worktree list`. Weka mabadiliko yoyote. Jaribu tena baada ya kuthibitisha kwamba operesheni ya awali iliacha.",
+      "handoff": "Angalia dondoo inayoonekana, ujumbe wake wa mwisho ID na ukubwa wake.",
+      "offerHandoff": "Haikuweza kuthibitisha kipindi cha Claude, zamu iliyochaguliwa au usaidizi wa mteja. Kwa kipindi kipya, acha --resume na --resume-session-at na utumie --handoff na dondoo iliyoidhinishwa.",
+      "model": "Chagua muundo sahihi OmniRoute ID.",
+      "gateway": "Angalia muktadha uliochaguliwa. Tumia lango la HTTPS au seva ya nyuma ya eneo la ndani.",
+      "native": "Sakinisha Nambari asilia ya Claude inayoweza kutekelezwa Windows.",
+      "child": "Claude Code aliondoka na hitilafu. Angalia usakinishaji asilia na wasifu uliochaguliwa.",
+      "failed": "Haikuweza kumaliza operesheni. Angalia ruhusa za faili, umbizo la ingizo na kufuli zinazotumika."
+    },
+    "debug": "Kuangalia ombi la uma la ndani.",
+    "debugHook": "Inakagua tukio la kuanza na utambulisho wa dondoo.",
+    "hookLoaded": "OmniRoute imepakia dondoo lililoidhinishwa katika kikao hiki kipya.",
+    "hookRejected": "OmniRoute haikuweza kuthibitisha utoaji huu. Ihakiki tena."
   },
   "repl": {
     "description": "REPL shirikishi ya hatua nyingi kwa kutumia LLM",
